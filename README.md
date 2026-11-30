@@ -229,6 +229,24 @@ node scripts/card-navigation-check.js --base http://127.0.0.1:4173  # 正式实�
 ```
 
 
+## 版本管理（GitHub）
+
+源码仓库（私有）：`https://github.com/xdu111560/shiyong-resource-hub`，默认分支 `main`。
+
+日常改动的最短流程：
+
+```bash
+git pull --rebase          # 先同步远端
+git add -A
+git commit -m "说明这次改了什么"
+git push                   # 推送到 origin/main
+```
+
+`.gitignore` 已排除数据库（`data/`）、上传附件（`uploads/`）、备份（`backups/`）、
+测试临时产物与浏览器缓存（`tests/.tmp*/`、`evidence/`、`.playwright-cli/`）、依赖
+（`node_modules/`）和本地环境文件（`.env*`，仅保留 `.env.example`），这些内容不要强行加入提交。
+提交前可先 `git status --short` 确认改动范围，再 `npm test` 确认 93 条断言仍通过。
+
 ## 生产部署（阿里云）
 
 当前线上入口：`https://8-130-147-68.sslip.io`（临时动态 DNS，正式域名备案后替换 `server_name` 即可）。
