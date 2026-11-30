@@ -1,0 +1,922 @@
+/* 管理后台：会话引导、CSRF、资源/分类/投稿审核/设置。 */
+(function () {
+  'use strict';
+  const { el, formatDate, formatBytes, toast } = window.SY;
+
+  let csrf = null;
+  let operator = '';
+  let cachedCategories = [];
+  let editingResourceId = null;
+  let editingCategoryId = null;
+  let activeTab = 'dashboard';
+
+  const $ = (selector, root) => (root || document).querySelector(selector);
+  const loginView = $('#login-view');
+  const adminView = $('#admin-view');
+  const loginForm = $('#login-form');
+  const loginError = $('#login-error');
+  const loginSubmit = $('#login-submit');
+
+  function readCookie(name) {
+    const parts = document.cookie ? document.cookie.split(';') : [];
+    for (const part of parts) {
+      const index = part.indexOf('=');
+      const key = (index < 0 ? part : part.slice(0, index)).trim();
+      if (key === name) return decodeURIComponent((index < 0 ? '' : part.slice(index + 1)).trim());
+    }
+    return '';
+  }
+
+  function errorText(error) {
+    return (error && error.message) || '请求失败，请稍后重试';
+  }
+
+  async function adminFetch(path, options) {
+    const opts = options || {};
+    const method = opts.method || 'GET';
+    const headers = Object.assign({ accept: 'application/json' }, opts.headers || {});
+    const init = { method, credentials: 'same-origin', headers };
+    if (opts.body !== undefined) {
+      headers['content-type'] = 'application/json';
+      init.body = JSON.stringify(opts.body);
+    }
+    if (method !== 'GET' && method !== 'HEAD') headers['x-csrf-token'] = csrf || readCookie('csrf');
+    const response = await fetch(`/api/admin${path}`, init);
+    const text = await response.text();
+    let data = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = null;
+    }
+    if (!response.ok) {
+      const error = new Error((data && data.error && data.error.message) || `请求失败（${response.status}）`);
+      error.status = response.status;
+      error.code = data && data.error && data.error.code;
+      error.retryAfter = response.headers.get('retry-after');
+      if (response.status === 401) {
+        csrf = null;
+        showLogin();
+        toast('登录状态已失效，请重新登录', 'error');
+      }
+      throw error;
+    }
+    return data;
+  }
+
+  function showLogin() {
+    adminView.hidden = true;
+    loginView.hidden = false;
+    const input = $('#login-username');
+    if (input instanceof HTMLInputElement) input.focus();
+  }
+
+  function enterAdmin(name) {
+    operator = name || '管理员';
+    loginView.hidden = true;
+    adminView.hidden = false;
+    loginError.hidden = true;
+    $('#side-who').textContent = `已登录：${operator}`;
+    $('#admin-who').textContent = `当前账号：${operator}`;
+    setTab(activeTab);
+    loadDashboard();
+    loadResources();
+    loadCategories();
+    loadSubmissionCounts();
+    loadSettings();
+  }
+
+  // ---------- tabs ----------
+  const TAB_TITLES = {
+    dashboard: '概览',
+    resources: '资源管理',
+    categories: '分类管理',
+    submissions: '投稿审核',
+    settings: '站点设置',
+  };
+
+  function setTab(name) {
+    activeTab = name;
+    for (const button of document.querySelectorAll('#admin-tabs button')) {
+      button.setAttribute('aria-selected', String(button.dataset.tab === name));
+    }
+    for (const panel of document.querySelectorAll('[data-panel]')) {
+      panel.classList.toggle('hidden', panel.dataset.panel !== name);
+    }
+    $('#admin-title').textContent = TAB_TITLES[name] || '后台';
+    const focusTarget = document.querySelector(`[data-panel="${name}"] h2`);
+    if (focusTarget) {
+      focusTarget.setAttribute('tabindex', '-1');
+      focusTarget.focus({ preventScroll: true });
+    }
+  }
+
+  for (const button of document.querySelectorAll('#admin-tabs button')) {
+    button.addEventListener('click', () => {
+      setTab(button.dataset.tab);
+      if (button.dataset.tab === 'dashboard') loadDashboard();
+      if (button.dataset.tab === 'resources') loadResources();
+      if (button.dataset.tab === 'categories') loadCategories();
+      if (button.dataset.tab === 'submissions') { loadSubmissions(); loadSubmissionCounts(); }
+      if (button.dataset.tab === 'settings') loadSettings();
+    });
+  }
+
+  // ---------- dashboard ----------
+  const STAT_LABELS = [
+    ['total', '资源总数'],
+    ['published', '已发布'],
+    ['draft', '草稿'],
+    ['websites', '网站'],
+    ['software', '软件'],
+    ['featured', '首页推荐'],
+  ];
+
+  async function loadDashboard() {
+    const grid = $('#stat-grid');
+    try {
+      const { stats } = await adminFetch('/stats');
+      grid.textContent = '';
+      for (const [key, label] of STAT_LABELS) {
+        grid.appendChild(el('div', { class: 'stat' }, [el('div', { class: 'n', text: String(stats.resources[key]) }), el('div', { class: 'k', text: label })]));
+      }
+      grid.appendChild(el('div', { class: 'stat' }, [el('div', { class: 'n', text: String(stats.categories) }), el('div', { class: 'k', text: '分类' })]));
+    } catch (error) {
+      toast(errorText(error), 'error');
+    }
+    const body = $('#recent-body');
+    try {
+      const data = await adminFetch('/resources?pageSize=5&sort=updated&status=all');
+      body.textContent = '';
+      if (!data.items.length) {
+        body.appendChild(el('tr', {}, [el('td', { colspan: '4', class: 'muted', text: '还没有任何资源。到「资源」页新建第一条。' })]));
+        return;
+      }
+      for (const item of data.items) {
+        body.appendChild(
+          el('tr', {}, [
+            el('td', { class: 'cell-name', text: item.name }),
+            el('td', { text: item.type === 'website' ? '网站' : item.platform === 'android' ? 'Android 软件' : 'Windows 软件' }),
+            el('td', {}, [el('span', { class: `badge-status ${item.status}`, text: item.status === 'published' ? '已发布' : '草稿' })]),
+            el('td', { text: formatDate(item.updatedAt, true) }),
+          ])
+        );
+      }
+    } catch (error) {
+      body.textContent = '';
+      body.appendChild(el('tr', {}, [el('td', { colspan: '4', class: 'muted', text: errorText(error) })]));
+    }
+  }
+
+  function refreshDashboard() {
+    if (activeTab === 'dashboard') loadDashboard();
+  }
+
+  // ---------- resources ----------
+  async function ensureCategories(force) {
+    if (cachedCategories.length && !force) return cachedCategories;
+    const data = await adminFetch('/categories');
+    cachedCategories = data.items || [];
+    return cachedCategories;
+  }
+
+  async function loadResources() {
+    const body = $('#resources-body');
+    const note = $('#resources-note');
+    const params = new URLSearchParams({ status: $('#filter-status').value || 'all', pageSize: '50', sort: 'updated' });
+    const type = $('#filter-type').value;
+    if (type) params.set('type', type);
+    try {
+      const data = await adminFetch(`/resources?${params.toString()}`);
+      body.textContent = '';
+      if (!data.items.length) {
+        body.appendChild(el('tr', {}, [el('td', { colspan: '6', class: 'muted', text: '当前筛选条件下没有资源。' })]));
+      }
+      for (const item of data.items) {
+        const typeLabel = item.type === 'website' ? '网站' : item.platform === 'android' ? 'Android 软件' : 'Windows 软件';
+        const actions = el('div', { class: 'cell-actions' });
+        const edit = el('button', { type: 'button', class: 'mini', text: '编辑' });
+        edit.addEventListener('click', () => openResourceModal(item.id));
+        actions.appendChild(edit);
+        const toggle = el('button', { type: 'button', class: 'mini', text: item.status === 'published' ? '撤回为草稿' : '发布' });
+        toggle.addEventListener('click', () => toggleStatus(item, toggle));
+        actions.appendChild(toggle);
+        if (item.status === 'published') {
+          actions.appendChild(el('a', { class: 'mini', href: `/resources/${item.id}`, target: '_blank', rel: 'noopener', text: '预览' }));
+        }
+        const del = el('button', { type: 'button', class: 'mini danger', text: '删除' });
+        del.addEventListener('click', () => removeResource(item));
+        actions.appendChild(del);
+        body.appendChild(
+          el('tr', {}, [
+            el('td', { class: 'cell-name', title: item.name, text: item.name }),
+            el('td', { text: typeLabel }),
+            el('td', { text: item.category ? item.category.name : '未分类' }),
+            el('td', {}, [el('span', { class: `badge-status ${item.status}`, text: item.status === 'published' ? '已发布' : '草稿' })]),
+            el('td', { text: formatDate(item.updatedAt, true) }),
+            el('td', {}, [actions]),
+          ])
+        );
+      }
+      note.textContent = `共 ${data.total} 条${data.total > 50 ? '，当前最多显示 50 条' : ''}。`;
+    } catch (error) {
+      body.textContent = '';
+      body.appendChild(el('tr', {}, [el('td', { colspan: '6', class: 'muted', text: errorText(error) })]));
+    }
+  }
+
+  async function toggleStatus(item, button) {
+    const next = item.status === 'published' ? 'draft' : 'published';
+    button.disabled = true;
+    try {
+      await adminFetch(`/resources/${item.id}`, { method: 'PUT', body: { status: next } });
+      toast(next === 'published' ? '已发布' : '已撤回为草稿');
+      loadResources();
+      refreshDashboard();
+    } catch (error) {
+      toast(errorText(error), 'error');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function removeResource(item) {
+    if (!window.confirm(`确定删除「${item.name}」？删除后条目会从公开页面消失。`)) return;
+    try {
+      await adminFetch(`/resources/${item.id}`, { method: 'DELETE' });
+      toast('已删除');
+      loadResources();
+      refreshDashboard();
+    } catch (error) {
+      toast(errorText(error), 'error');
+    }
+  }
+
+  // ---------- resource modal ----------
+  const resourceModal = $('#resource-modal');
+  const resourceForm = $('#resource-form');
+  const resourceError = $('#resource-error');
+
+  const categoryModal = $('#category-modal');
+  const categoryForm = $('#category-form');
+  const categoryError = $('#category-error');
+
+  function resourceFields() {
+    return {
+      type: $('#res-type').value,
+      platform: $('#res-platform').value,
+      officialUrl: ($('#res-official') ? $('#res-official').value.trim() : ''),
+    };
+  }
+
+  function syncTypeFields() {
+    const type = $('#res-type').value;
+    $('#field-url').hidden = type !== 'website';
+    $('#field-software').hidden = type !== 'software';
+  }
+
+  function pickValue(id) {
+    const node = document.getElementById(id);
+    return node ? String(node.value || '').trim() : '';
+  }
+
+  function setValue(id, value) {
+    const node = document.getElementById(id);
+    if (node) node.value = value === null || value === undefined ? '' : String(value);
+  }
+
+  async function openResourceModal(id) {
+    editingResourceId = id || null;
+    resourceError.hidden = true;
+    resourceForm.reset();
+    $('#resource-modal-title').textContent = id ? '编辑资源' : '新建资源';
+    await ensureCategories();
+    const select = $('#res-category');
+    select.textContent = '';
+    select.appendChild(el('option', { value: '', text: '未分类' }));
+    for (const category of cachedCategories) {
+      select.appendChild(el('option', { value: String(category.id), text: category.name }));
+    }
+    setValue('res-type', 'website');
+    setValue('res-status', 'draft');
+    if (id) {
+      const data = await adminFetch(`/resources/${id}`);
+      const item = data.resource;
+      setValue('res-type', item.type);
+      setValue('res-name', item.name);
+      setValue('res-summary', item.summary);
+      setValue('res-description', item.description || '');
+      setValue('res-url', item.url || '');
+      setValue('res-platform', item.platform || 'windows');
+      setValue('res-version', item.version || '');
+      setValue('res-version-source', item.versionSource || '');
+      setValue('res-official', item.officialUrl || '');
+      setValue('res-tutorial', item.tutorialUrl || '');
+      setValue('res-tutorial-title', item.tutorialTitle || '');
+      setValue('res-tutorial-author', item.tutorialAuthor || '');
+      setValue('res-tutorial-likes', item.tutorialLikes === null || item.tutorialLikes === undefined ? '' : item.tutorialLikes);
+      setValue('res-tutorial-checked', item.tutorialCheckedAt || '');
+      setValue('res-tutorial-kind', item.tutorialKind || 'tutorial');
+      setValue('res-category', item.categoryId || '');
+      setValue('res-status', item.status);
+      setValue('res-tags', (item.tags || []).join(', '));
+      $('#res-featured').checked = Boolean(item.featured);
+    }
+    syncTypeFields();
+    resourceModal.showModal();
+    $('#res-name').focus();
+  }
+
+  function resourcePayload() {
+    const type = $('#res-type').value;
+    const payload = {
+      type,
+      name: pickValue('res-name'),
+      summary: pickValue('res-summary'),
+      description: pickValue('res-description'),
+      status: pickValue('res-status') || 'draft',
+      categoryId: pickValue('res-category') || null,
+      tags: pickValue('res-tags'),
+      featured: $('#res-featured').checked,
+      officialUrl: pickValue('res-official'),
+      tutorialUrl: pickValue('res-tutorial'),
+      tutorialTitle: pickValue('res-tutorial-title'),
+      tutorialAuthor: pickValue('res-tutorial-author'),
+      tutorialLikes: pickValue('res-tutorial-likes'),
+      tutorialCheckedAt: pickValue('res-tutorial-checked'),
+      tutorialKind: pickValue('res-tutorial-kind') || 'tutorial',
+      versionSource: pickValue('res-version-source'),
+    };
+    if (type === 'website') {
+      payload.url = pickValue('res-url');
+    } else {
+      payload.platform = pickValue('res-platform') || 'windows';
+      payload.version = pickValue('res-version');
+    }
+    return payload;
+  }
+
+  resourceForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    resourceError.hidden = true;
+    const payload = resourcePayload();
+    if (!payload.name || !payload.summary) {
+      resourceError.textContent = '名称与一句话简介是必填项。';
+      resourceError.hidden = false;
+      return;
+    }
+    if (payload.type === 'software' && !payload.officialUrl) {
+      resourceError.textContent = '软件条目必须填写官方下载地址（本站不托管安装包）。';
+      resourceError.hidden = false;
+      return;
+    }
+    $('#resource-submit').disabled = true;
+    try {
+      if (editingResourceId) await adminFetch(`/resources/${editingResourceId}`, { method: 'PUT', body: payload });
+      else await adminFetch('/resources', { method: 'POST', body: payload });
+      resourceModal.close();
+      toast(editingResourceId ? '资源已保存' : '已创建资源');
+      loadResources();
+      refreshDashboard();
+    } catch (error) {
+      resourceError.textContent = errorText(error);
+      resourceError.hidden = false;
+    } finally {
+      $('#resource-submit').disabled = false;
+    }
+  });
+
+  $('#res-type').addEventListener('change', syncTypeFields);
+  $('#btn-new-resource').addEventListener('click', () => openResourceModal(null));
+
+  async function loadCategories() {
+    const body = $('#categories-body');
+    try {
+      const items = await ensureCategories(true);
+      body.textContent = '';
+      if (!items.length) {
+        body.appendChild(el('tr', {}, [el('td', { colspan: '5', class: 'muted', text: '还没有分类。' })]));
+        return;
+      }
+      for (const item of items) {
+        const actions = el('div', { class: 'cell-actions' });
+        const edit = el('button', { type: 'button', class: 'mini', text: '编辑' });
+        edit.addEventListener('click', () => openCategoryModal(item));
+        actions.appendChild(edit);
+        const remove = el('button', { type: 'button', class: 'mini danger', text: '删除' });
+        remove.addEventListener('click', () => removeCategory(item));
+        actions.appendChild(remove);
+        body.appendChild(
+          el('tr', {}, [
+            el('td', { class: 'cell-name', text: item.name }),
+            el('td', { class: 'mono', text: item.slug }),
+            el('td', { text: String(item.sortOrder) }),
+            el('td', { text: String(item.count) }),
+            el('td', {}, [actions]),
+          ])
+        );
+      }
+    } catch (error) {
+      body.textContent = '';
+      body.appendChild(el('tr', {}, [el('td', { colspan: '5', class: 'muted', text: errorText(error) })]));
+    }
+  }
+
+  function openCategoryModal(category) {
+    editingCategoryId = category ? category.id : null;
+    categoryForm.reset();
+    categoryError.hidden = true;
+    $('#category-modal-title').textContent = category ? '编辑分类' : '新建分类';
+    if (category) {
+      $('#cat-name').value = category.name;
+      $('#cat-slug').value = category.slug;
+      $('#cat-sort').value = String(category.sortOrder);
+    } else {
+      $('#cat-sort').value = '0';
+    }
+    categoryModal.showModal();
+    $('#cat-name').focus();
+  }
+
+  categoryForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    categoryError.hidden = true;
+    const payload = {
+      name: $('#cat-name').value.trim(),
+      slug: $('#cat-slug').value.trim(),
+      sortOrder: $('#cat-sort').value,
+    };
+    try {
+      if (editingCategoryId) await adminFetch(`/categories/${editingCategoryId}`, { method: 'PUT', body: payload });
+      else await adminFetch('/categories', { method: 'POST', body: payload });
+      categoryModal.close();
+      toast('分类已保存');
+      loadCategories();
+      loadResources();
+      refreshDashboard();
+    } catch (error) {
+      categoryError.textContent = errorText(error);
+      categoryError.hidden = false;
+    }
+  });
+
+  async function removeCategory(category) {
+    if (!window.confirm(`确定删除分类「${category.name}」？`)) return;
+    try {
+      await adminFetch(`/categories/${category.id}`, { method: 'DELETE' });
+      toast('分类已删除');
+      loadCategories();
+      refreshDashboard();
+    } catch (error) {
+      toast(errorText(error), 'error');
+    }
+  }
+
+  $('#btn-new-category').addEventListener('click', () => openCategoryModal(null));
+
+  // ---------- settings ----------
+  const settingsForm = $('#settings-form');
+  const settingsError = $('#settings-error');
+  const settingsOk = $('#settings-ok');
+  let settingsDefaults = null;
+
+  function fillSettings(settings) {
+    $('#set-siteName').value = settings.siteName || '';
+    $('#set-tagline').value = settings.tagline || '';
+    $('#set-description').value = settings.description || '';
+    $('#set-announcement').value = settings.announcement || '';
+  }
+
+  async function loadSettings() {
+    try {
+      const data = await adminFetch('/settings');
+      settingsDefaults = data.defaults;
+      fillSettings(data.settings);
+    } catch (error) {
+      toast(errorText(error), 'error');
+    }
+  }
+
+  settingsForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    settingsError.hidden = true;
+    settingsOk.hidden = true;
+    const payload = {
+      siteName: $('#set-siteName').value.trim(),
+      tagline: $('#set-tagline').value.trim(),
+      description: $('#set-description').value.trim(),
+      announcement: $('#set-announcement').value.trim(),
+    };
+    try {
+      const data = await adminFetch('/settings', { method: 'PUT', body: payload });
+      fillSettings(data.settings);
+      settingsOk.textContent = '设置已保存，公开页面刷新后生效。';
+      settingsOk.hidden = false;
+      toast('设置已保存');
+      try {
+        const site = await window.SY.api('/api/settings');
+        for (const node of document.querySelectorAll('[data-site-name]')) node.textContent = site.settings.siteName;
+      } catch {
+        /* ignore */
+      }
+    } catch (error) {
+      settingsError.textContent = errorText(error);
+      settingsError.hidden = false;
+    }
+  });
+
+  $('#btn-reset-settings').addEventListener('click', () => {
+    if (!settingsDefaults) {
+      toast('默认文案还没加载完成', 'error');
+      return;
+    }
+    fillSettings(settingsDefaults);
+    toast('已填入默认文案，点击「保存设置」后生效');
+  });
+
+  // ---------- password visibility ----------
+  function setPasswordToggle(button, visible) {
+    const input = document.getElementById(button.dataset.pwToggle);
+    if (!input) return;
+    input.type = visible ? 'text' : 'password';
+    button.setAttribute('aria-pressed', String(visible));
+    const name = button.dataset.pwLabel || '密码';
+    const label = visible ? `隐藏${name}` : `显示${name}`;
+    button.setAttribute('aria-label', label);
+    button.setAttribute('title', label);
+  }
+
+  function resetPasswordToggles(root) {
+    (root || document).querySelectorAll('[data-pw-toggle]').forEach((button) => setPasswordToggle(button, false));
+  }
+
+  document.querySelectorAll('[data-pw-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+      setPasswordToggle(button, button.getAttribute('aria-pressed') !== 'true');
+    });
+  });
+
+  // ---------- password ----------
+  const passwordModal = $('#password-modal');
+  const passwordForm = $('#password-form');
+  const passwordError = $('#password-error');
+
+  $('#btn-password').addEventListener('click', () => {
+    passwordForm.reset();
+    resetPasswordToggles(passwordForm);
+    passwordError.hidden = true;
+    passwordModal.showModal();
+    $('#pw-current').focus();
+  });
+
+  passwordForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    passwordError.hidden = true;
+    const currentPassword = $('#pw-current').value;
+    const newPassword = $('#pw-new').value;
+    const confirmPassword = $('#pw-confirm').value;
+    if (newPassword !== confirmPassword) {
+      passwordError.textContent = '两次输入的新密码不一致';
+      passwordError.hidden = false;
+      return;
+    }
+    try {
+      await adminFetch('/password', { method: 'POST', body: { currentPassword, newPassword } });
+      passwordModal.close();
+      csrf = null;
+      toast('密码已更新，请用新密码重新登录');
+      showLogin();
+    } catch (error) {
+      passwordError.textContent = errorText(error);
+      passwordError.hidden = false;
+    }
+  });
+
+  // ---------- logout ----------
+  $('#btn-logout').addEventListener('click', async () => {
+    try {
+      await adminFetch('/logout', { method: 'POST' });
+    } catch {
+      /* 即使请求失败也回到登录界面 */
+    }
+    csrf = null;
+    operator = '';
+    loginForm.reset();
+    resetPasswordToggles(loginForm);
+    showLogin();
+    toast('已退出登录');
+  });
+
+  // ---------- submissions（投稿审核） ----------
+  const submissionModal = $('#submission-modal');
+  const submissionError = $('#submission-error');
+  let submissionState = { status: 'pending', page: 1, pageSize: 10, totalPages: 1 };
+  let currentSubmission = null;
+
+  const SUB_STATUS_TEXT = { pending: '待审核', approved: '已通过', rejected: '已拒绝' };
+
+  async function loadSubmissionCounts() {
+    try {
+      const { counts } = await adminFetch('/submissions/counts');
+      const badge = $('#pending-count');
+      if (!badge) return;
+      const pending = (counts && counts.pending) || 0;
+      badge.textContent = String(pending);
+      badge.hidden = pending === 0;
+    } catch {
+      /* 角标失败不影响审核列表 */
+    }
+  }
+
+  async function loadSubmissions() {
+    const body = $('#submissions-body');
+    const note = $('#submission-note');
+    body.textContent = '';
+    try {
+      const data = await adminFetch(
+        `/submissions?status=${encodeURIComponent(submissionState.status)}&page=${submissionState.page}&pageSize=${submissionState.pageSize}`
+      );
+      submissionState.totalPages = data.totalPages || 1;
+      $('#submissions-page').textContent = `第 ${data.page} / ${data.totalPages} 页 · 共 ${data.total} 条`;
+      $('#submissions-prev').disabled = data.page <= 1;
+      $('#submissions-next').disabled = data.page >= data.totalPages;
+      note.textContent =
+        data.counts && data.counts.pending
+          ? `还有 ${data.counts.pending} 条待审核。投稿只收官方链接，维护者打开来源核对后再决定是否发布。`
+          : '当前筛选下没有待处理投稿。投稿只收官方链接，维护者打开来源核对后再决定是否发布。';
+      if (!data.items.length) {
+        body.appendChild(el('tr', {}, [el('td', { colspan: '7', class: 'muted', text: '这一栏还没有投稿。' })]));
+        return;
+      }
+      for (const item of data.items) {
+        const open = el('button', { class: 'mini', type: 'button', text: '查看' });
+        open.addEventListener('click', () => openSubmission(item.id));
+        const actions = el('div', { class: 'cell-actions' }, [open]);
+        if (item.status === 'rejected') {
+          const remove = el('button', { class: 'mini danger', type: 'button', text: '删除' });
+          remove.addEventListener('click', () => deleteSubmission(item));
+          actions.appendChild(remove);
+        }
+        body.appendChild(
+          el('tr', {}, [
+            el('td', { class: 'mono small', text: item.code }),
+            el('td', { class: 'cell-name', text: item.name }),
+            el('td', { text: item.type === 'website' ? '网站' : item.platform === 'android' ? 'Android' : 'Windows' }),
+            el('td', { text: item.category ? item.category.name : '未指定' }),
+            el('td', { text: formatDate(item.createdAt, true) }),
+            el('td', {}, [el('span', { class: `badge-status ${item.status === 'approved' ? 'published' : item.status === 'rejected' ? 'draft' : 'pending'}`, text: SUB_STATUS_TEXT[item.status] || item.status })]),
+            el('td', {}, [actions]),
+          ])
+        );
+      }
+    } catch (error) {
+      body.appendChild(el('tr', {}, [el('td', { colspan: '7', class: 'muted', text: errorText(error) })]));
+    }
+  }
+
+  function fillSubmissionModal(item) {
+    $('#submission-code').textContent = `回执 ${item.code} · ${SUB_STATUS_TEXT[item.status] || item.status} · 提交于 ${formatDate(item.createdAt, true)}`;
+    $('#sub-edit-name').value = item.name || '';
+    $('#sub-edit-summary').value = item.summary || '';
+    $('#sub-edit-description').value = item.description || '';
+    $('#sub-edit-url').value = item.url || '';
+    $('#sub-edit-version').value = item.version || '';
+    $('#sub-edit-platform').value = item.platform || 'android';
+    $('#sub-edit-tags').value = (item.tags || []).join(', ');
+    $('#sub-edit-note').value = item.reviewNote || '';
+
+    const category = $('#sub-edit-category');
+    category.textContent = '';
+    category.appendChild(el('option', { value: '', text: '未指定分类' }));
+    for (const cat of cachedCategories || []) {
+      category.appendChild(el('option', { value: cat.slug, text: cat.name }));
+    }
+    category.value = item.category ? item.category.slug : '';
+    if (category.value !== (item.category ? item.category.slug : '')) category.value = '';
+
+    const fileChip = $('#submission-file');
+    if (item.file && item.file.available) {
+      fileChip.textContent = '';
+      fileChip.appendChild(
+        el('span', {
+          text: `${item.file.name} · ${formatBytes(item.file.size)} · ${item.file.sha256.slice(0, 16)}…`,
+        })
+      );
+      if (item.status === 'pending') {
+        const link = el('a', { class: 'mini', href: `/api/admin/submissions/${item.id}/file`, text: '下载核对' });
+        fileChip.appendChild(link);
+        fileChip.appendChild(el('span', { class: 'small muted', text: '历史附件，仅登录管理员可下载' }));
+      } else if (item.file.transferred) {
+        fileChip.appendChild(el('span', { class: 'small muted', text: '已移交到正式链装包库' }));
+      } else {
+        fileChip.appendChild(el('span', { class: 'small muted', text: '附件已清理' }));
+      }
+    } else {
+      fileChip.textContent = '没有附件';
+    }
+
+    const contact = [];
+    if (item.contact && item.contact.name) contact.push(item.contact.name);
+    if (item.contact && item.contact.email) contact.push(item.contact.email);
+    $('#submission-contact').textContent = '联系方式（仅管理员可见）：' + (contact.length ? contact.join(' · ') : '未填写');
+    $('#submission-review').textContent =
+      item.status === 'pending'
+        ? '审核记录：尚未审核'
+        : `审核记录：${SUB_STATUS_TEXT[item.status]} · ${item.reviewer || 'admin'} · ${item.reviewedAt ? formatDate(item.reviewedAt, true) : ''}${item.reviewNote ? ' · ' + item.reviewNote : ''}`;
+
+    const isWebsite = item.type === 'website';
+    const urlRow = $('#sub-edit-url-row');
+    const platformRow = $('#sub-edit-platform-row');
+    if (urlRow) urlRow.hidden = !isWebsite;
+    if (platformRow) platformRow.hidden = isWebsite;
+
+    const locked = item.status !== 'pending';
+    for (const id of ['#sub-edit-name', '#sub-edit-summary', '#sub-edit-description', '#sub-edit-url', '#sub-edit-version', '#sub-edit-platform', '#sub-edit-tags', '#sub-edit-note', '#sub-edit-category']) {
+      $(id).disabled = locked;
+    }
+    $('#submission-approve').disabled = locked;
+    $('#submission-reject').disabled = locked;
+    $('#submission-approve').textContent = item.type === 'website' ? '批准并发布到网站导航' : '批准并发布到软件下载';
+  }
+
+  async function openSubmission(id) {
+    submissionError.hidden = true;
+    try {
+      await ensureCategories();
+      const { submission } = await adminFetch(`/submissions/${id}`);
+      currentSubmission = submission;
+      fillSubmissionModal(submission);
+      submissionModal.showModal();
+    } catch (error) {
+      toast(errorText(error), 'error');
+    }
+  }
+
+  function submissionPayload() {
+    return {
+      name: $('#sub-edit-name').value.trim(),
+      summary: $('#sub-edit-summary').value.trim(),
+      description: $('#sub-edit-description').value.trim(),
+      url: $('#sub-edit-url').value.trim(),
+      platform: $('#sub-edit-platform').value,
+      version: $('#sub-edit-version').value.trim(),
+      categorySlug: $('#sub-edit-category').value,
+      tags: $('#sub-edit-tags').value.trim(),
+      reviewNote: $('#sub-edit-note').value.trim(),
+    };
+  }
+
+  $('#submission-approve').addEventListener('click', async () => {
+    if (!currentSubmission) return;
+    submissionError.hidden = true;
+    try {
+      await adminFetch(`/submissions/${currentSubmission.id}/approve`, { method: 'POST', body: submissionPayload() });
+      submissionModal.close();
+      toast('已批准并发布');
+      await loadSubmissions();
+      await loadSubmissionCounts();
+    } catch (error) {
+      submissionError.textContent = errorText(error);
+      submissionError.hidden = false;
+    }
+  });
+
+  $('#submission-reject').addEventListener('click', async () => {
+    if (!currentSubmission) return;
+    const note = $('#sub-edit-note').value.trim();
+    submissionError.hidden = true;
+    if (!note) {
+      submissionError.textContent = '拒绝时请填写理由。';
+      submissionError.hidden = false;
+      return;
+    }
+    if (!window.confirm('确认拒绝这条投稿？附件会被删除。')) return;
+    try {
+      await adminFetch(`/submissions/${currentSubmission.id}/reject`, { method: 'POST', body: { note } });
+      submissionModal.close();
+      toast('已拒绝并清理附件');
+      await loadSubmissions();
+      await loadSubmissionCounts();
+    } catch (error) {
+      submissionError.textContent = errorText(error);
+      submissionError.hidden = false;
+    }
+  });
+
+  async function deleteSubmission(item) {
+    if (!window.confirm(`确认删除投稿「${item.name}」？`)) return;
+    try {
+      await adminFetch(`/submissions/${item.id}`, { method: 'DELETE' });
+      toast('已删除');
+      await loadSubmissions();
+      await loadSubmissionCounts();
+    } catch (error) {
+      toast(errorText(error), 'error');
+    }
+  }
+
+  $('#submission-status').addEventListener('change', (event) => {
+    submissionState.status = event.target.value;
+    submissionState.page = 1;
+    loadSubmissions();
+  });
+
+  $('#submissions-prev').addEventListener('click', () => {
+    if (submissionState.page > 1) {
+      submissionState.page -= 1;
+      loadSubmissions();
+    }
+  });
+
+  $('#submissions-next').addEventListener('click', () => {
+    if (submissionState.page < submissionState.totalPages) {
+      submissionState.page += 1;
+      loadSubmissions();
+    }
+  });
+
+  $('#btn-refresh-submissions').addEventListener('click', () => {
+    loadSubmissions();
+    loadSubmissionCounts();
+  });
+
+  // ---------- modal close buttons ----------
+  for (const button of document.querySelectorAll('[data-close]')) {
+    button.addEventListener('click', () => {
+      const dialog = button.closest('dialog');
+      if (dialog) dialog.close();
+    });
+  }
+
+  // ---------- login ----------
+  async function fetchCsrf() {
+    const response = await fetch('/api/admin/session', { credentials: 'same-origin', headers: { accept: 'application/json' } });
+    if (!response.ok) throw new Error('无法连接管理接口');
+    return response.json();
+  }
+
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    loginError.hidden = true;
+    const username = $('#login-username').value.trim();
+    const password = $('#login-password').value;
+    if (!username || !password) {
+      loginError.textContent = '请输入用户名和密码';
+      loginError.hidden = false;
+      return;
+    }
+    loginSubmit.disabled = true;
+    try {
+      // 先取一次匿名 CSRF token（写入 csrf cookie），再做 double-submit
+      await fetchCsrf();
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json', 'x-csrf-token': readCookie('csrf') },
+        body: JSON.stringify({ username, password }),
+      });
+      const text = await response.text();
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch {
+        data = null;
+      }
+      if (response.ok && data && data.ok) {
+        csrf = data.csrfToken;
+        $('#login-password').value = '';
+        resetPasswordToggles(loginForm);
+        enterAdmin(data.username || username);
+        toast('登录成功');
+        return;
+      }
+      const message = (data && data.error && data.error.message) || `登录失败（${response.status}）`;
+      loginError.textContent = response.status === 429 ? `${message}（请等待后重试）` : message;
+      loginError.hidden = false;
+    } catch (error) {
+      loginError.textContent = errorText(error);
+      loginError.hidden = false;
+    } finally {
+      loginSubmit.disabled = false;
+    }
+  });
+
+  // ---------- boot ----------
+  (async function boot() {
+    try {
+      const data = await fetchCsrf();
+      if (data.authenticated) {
+        csrf = data.csrfToken;
+        enterAdmin(data.username);
+      } else {
+        showLogin();
+      }
+    } catch (error) {
+      // 便于排查：把真实异常留在控制台，页面上仍给读者友好提示。
+      console.error('[admin] boot failed', error);
+      showLogin();
+      loginError.textContent = '管理接口暂时不可用，请确认服务已启动。';
+      loginError.hidden = false;
+    }
+  })();
+})();

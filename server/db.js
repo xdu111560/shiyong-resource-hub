@@ -1,0 +1,240 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { DatabaseSync } = require('node:sqlite');
+const config = require('./config');
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS categories (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  slug TEXT NOT NULL UNIQUE,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS files (
+  id TEXT PRIMARY KEY,
+  original_name TEXT NOT NULL,
+  size INTEGER NOT NULL,
+  sha256 TEXT NOT NULL,
+  ext TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS resources (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  type TEXT NOT NULL CHECK (type IN ('website','software')),
+  name TEXT NOT NULL,
+  summary TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  url TEXT NOT NULL DEFAULT '',
+  platform TEXT CHECK (platform IS NULL OR platform IN ('android','windows')),
+  version TEXT NOT NULL DEFAULT '',
+  category_id INTEGER,
+  tags TEXT NOT NULL DEFAULT '[]',
+  featured INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published')),
+  file_id TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT,
+  FOREIGN KEY (file_id) REFERENCES files(id) ON DELETE RESTRICT
+);
+CREATE INDEX IF NOT EXISTS idx_resources_public ON resources(status, type, updated_at);
+CREATE INDEX IF NOT EXISTS idx_resources_category ON resources(category_id);
+CREATE INDEX IF NOT EXISTS idx_resources_file ON resources(file_id);
+CREATE TABLE IF NOT EXISTS admins (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  id TEXT PRIMARY KEY,
+  admin_id INTEGER NOT NULL,
+  csrf TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  FOREIGN KEY (admin_id) REFERENCES admins(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS login_attempts (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL DEFAULT 0,
+  first_at INTEGER NOT NULL,
+  blocked_until INTEGER NOT NULL DEFAULT 0
+);
+-- 个人投稿：附件在审核通过前只存在私有目录，表里保存私有文件名与原始元数据。
+CREATE TABLE IF NOT EXISTS submissions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  public_code TEXT NOT NULL UNIQUE,
+  type TEXT NOT NULL CHECK (type IN ('website','software')),
+  name TEXT NOT NULL,
+  summary TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  url TEXT NOT NULL DEFAULT '',
+  platform TEXT CHECK (platform IS NULL OR platform IN ('android','windows')),
+  version TEXT NOT NULL DEFAULT '',
+  category_slug TEXT NOT NULL DEFAULT '',
+  tags TEXT NOT NULL DEFAULT '[]',
+  contact_name TEXT NOT NULL DEFAULT '',
+  contact_email TEXT NOT NULL DEFAULT '',
+  consent INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+  file_path TEXT NOT NULL DEFAULT '',
+  file_name TEXT NOT NULL DEFAULT '',
+  file_size INTEGER NOT NULL DEFAULT 0,
+  file_sha256 TEXT NOT NULL DEFAULT '',
+  file_ext TEXT NOT NULL DEFAULT '',
+  file_id TEXT,
+  review_note TEXT NOT NULL DEFAULT '',
+  reviewed_at TEXT,
+  reviewed_by TEXT,
+  resource_id INTEGER,
+  ip_hash TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  FOREIGN KEY (resource_id) REFERENCES resources(id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status, created_at);
+`;
+
+// 添加式迁移：只加表/索引/列，不删列不改老表，老库升级后原管理员、资源、附件都保持原样。
+const SCHEMA_VERSION = 4;
+
+// 本轮新增的资源列：官网与 B 站教程资料。老库用 ALTER TABLE 逐列补齐，可重复执行。
+const RESOURCE_EXTRA_COLUMNS = [
+  ['official_url', 'TEXT'],
+  ['tutorial_url', 'TEXT'],
+  ['tutorial_title', 'TEXT'],
+  ['tutorial_author', 'TEXT'],
+  ['tutorial_likes', 'INTEGER'],
+  ['tutorial_checked_at', 'TEXT'],
+  ['version_source', 'TEXT'],
+  ['tutorial_kind', 'TEXT'],
+];
+
+function migrateResourceColumns() {
+  const existing = new Set(db.prepare('PRAGMA table_info(resources)').all().map((row) => row.name));
+  for (const [name, type] of RESOURCE_EXTRA_COLUMNS) {
+    if (existing.has(name)) continue;
+    db.exec(`ALTER TABLE resources ADD COLUMN ${name} ${type};`);
+  }
+}
+
+const DEFAULT_SETTINGS = {
+  siteName: '拾用',
+  tagline: '好用的资源，清楚地呈现',
+  description: '按用途找网站，按平台找软件｜先了解，再前往官方页面',
+  announcement: '',
+};
+
+const DEFAULT_CATEGORIES = [
+  { name: '效率工具', slug: 'productivity', sortOrder: 10 },
+  { name: '学习资料', slug: 'learning', sortOrder: 20 },
+  { name: '设计资源', slug: 'design', sortOrder: 30 },
+  { name: '开发工具', slug: 'development', sortOrder: 40 },
+  { name: '系统工具', slug: 'system', sortOrder: 50 },
+  { name: '影音图像', slug: 'media', sortOrder: 60 },
+];
+
+let db = null;
+let currentDbPath = null;
+
+function ensureDirs() {
+  fs.mkdirSync(config.dataDir, { recursive: true });
+  fs.mkdirSync(config.uploadsDir, { recursive: true });
+  fs.mkdirSync(config.privateUploadsDir, { recursive: true });
+}
+
+function initDb(options = {}) {
+  ensureDirs();
+  const dbPath = options.dbPath || config.dbPath;
+  if (db && currentDbPath === dbPath) return db;
+  if (db) closeDb();
+  db = new DatabaseSync(dbPath);
+  currentDbPath = dbPath;
+  db.exec('PRAGMA journal_mode = WAL;');
+  db.exec('PRAGMA foreign_keys = ON;');
+  db.exec('PRAGMA busy_timeout = 5000;');
+  db.exec(SCHEMA);
+  migrateResourceColumns();
+  db.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`);
+  seedDefaults();
+  return db;
+}
+
+function seedDefaults() {
+  const now = new Date().toISOString();
+  const insertSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
+  for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) insertSetting.run(key, value);
+  const count = db.prepare('SELECT COUNT(*) AS n FROM categories').get().n;
+  if (count === 0) {
+    const insertCategory = db.prepare(
+      'INSERT INTO categories (name, slug, sort_order, created_at) VALUES (?, ?, ?, ?)'
+    );
+    for (const c of DEFAULT_CATEGORIES) insertCategory.run(c.name, c.slug, c.sortOrder, now);
+  }
+}
+
+function closeDb() {
+  if (db) {
+    try {
+      db.close();
+    } catch {
+      /* already closed */
+    }
+  }
+  db = null;
+  currentDbPath = null;
+}
+
+function handle() {
+  if (!db) initDb();
+  return db;
+}
+
+const q = {
+  get(sql, ...params) {
+    return handle().prepare(sql).get(...params);
+  },
+  all(sql, ...params) {
+    return handle().prepare(sql).all(...params);
+  },
+  run(sql, ...params) {
+    return handle().prepare(sql).run(...params);
+  },
+  exec(sql) {
+    return handle().exec(sql);
+  },
+};
+
+function getSettings() {
+  const rows = q.all('SELECT key, value FROM settings');
+  const out = { ...DEFAULT_SETTINGS };
+  for (const row of rows) out[row.key] = row.value;
+  return out;
+}
+
+function setSettings(patch) {
+  const stmt = handle().prepare(
+    'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+  );
+  for (const [key, value] of Object.entries(patch)) stmt.run(key, value);
+  return getSettings();
+}
+
+module.exports = {
+  initDb,
+  closeDb,
+  handle,
+  q,
+  getSettings,
+  setSettings,
+  DEFAULT_SETTINGS,
+  DEFAULT_CATEGORIES,
+};

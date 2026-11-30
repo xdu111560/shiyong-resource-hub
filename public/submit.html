@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>推荐资源 · 拾用</title>
+    <meta name="description" content="推荐网站或软件的官方页面，无需注册｜提交后由维护者核对，通过后才会公开" />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <script src="/assets/site.js" defer></script>
+    <script src="/assets/effects.js" defer></script>
+    <script src="/assets/submit.js" defer></script>
+  </head>
+  <body data-page="submit" data-page-title="推荐资源">
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <header class="nav">
+      <a class="brand" href="/">
+        <img src="/assets/logo.svg" alt="" width="26" height="26" />
+        <span data-site-name>拾用</span>
+        <span class="brand-en">SHIYONG</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/websites">找网站</a>
+        <a href="/software">找软件</a>
+        <a href="/about">关于拾用</a>
+        <a href="/submit" aria-current="page">推荐资源</a>
+      </nav>
+      <span class="nav-spacer"></span>
+      <div class="nav-side">
+        <a class="btn sm" href="/websites">
+          <span>浏览资源</span>
+          <span class="knob"><span class="dot"></span>
+            <svg class="arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </span>
+        </a>
+      </div>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单"><span></span></button>
+    </header>
+    <div class="mobile-menu" id="mobile-menu">
+      <a href="/">首页</a>
+      <a href="/websites">找网站</a>
+      <a href="/software">找软件</a>
+      <a href="/about">关于拾用</a>
+      <a href="/submit">推荐资源</a>
+    </div>
+
+    <main id="main">
+      <div class="announce" data-announcement hidden></div>
+      <section class="page-head page-head--stage">
+        <div class="wrap stage">
+          <div class="stage-copy">
+            <span class="eyebrow">Submit</span>
+            <h1>把值得一用的资源，<br class="br-mobile" />推荐给更多人</h1>
+            <p class="lede">推荐网站或软件的官方页面，无需注册｜提交后由维护者核对，通过后才会公开</p>
+          </div>
+          <figure class="stage-art stage-art--submit">
+            <img src="/assets/art/ill-submit.svg" alt="推荐流程场景：文件进入审核通道并显示进度与回执" width="720" height="520" loading="eager" decoding="async" />
+          </figure>
+        </div>
+      </section>
+
+      <section class="submit-shell">
+        <div class="wrap">
+          <div class="submit-grid">
+            <form class="submit-form" id="submit-form" novalidate>
+              <div class="field">
+                <span class="label">条目类型</span>
+                <div class="seg" role="radiogroup" aria-label="条目类型">
+                  <label><input type="radio" name="type" value="website" checked /><span>网站</span></label>
+                  <label><input type="radio" name="type" value="software" /><span>软件（官方链接）</span></label>
+                </div>
+                <span class="hint">请填公开网页或官方仓库地址；软件只接收官方链接，不接收安装包</span>
+              </div>
+
+              <div class="field">
+                <label class="label" for="sub-name">名称</label>
+                <input class="input" id="sub-name" name="name" maxlength="80" required placeholder="例：极简番茄钟 / 某某输入法" />
+              </div>
+
+              <div class="field">
+                <label class="label" for="sub-summary">一句话简介</label>
+                <input class="input" id="sub-summary" name="summary" maxlength="200" required placeholder="用一句话说明它适合做什么" />
+              </div>
+
+              <div class="field">
+                <label class="label" for="sub-description">详细介绍</label>
+                <textarea class="textarea" id="sub-description" name="description" rows="6" maxlength="4000" required placeholder="写明适用场景、基本用法与使用条件"></textarea>
+                <span class="hint">按纯文本保存，页面不会把标签当 HTML 解析。</span>
+              </div>
+
+              <div class="field" data-when="website">
+                <label class="label" for="sub-url">网站地址</label>
+                <input class="input" id="sub-url" name="url" inputmode="url" maxlength="500" placeholder="https://example.com" />
+                <span class="hint">必须是 http 或 https 开头的公开地址。</span>
+              </div>
+
+              <div class="field" data-when="software" hidden>
+                <label class="label" for="sub-platform">平台</label>
+                <select class="input" id="sub-platform" name="platform">
+                  <option value="android">Android</option>
+                  <option value="windows">Windows</option>
+                </select>
+              </div>
+
+              <div class="field" data-when="software" hidden>
+                <label class="label" for="sub-version">版本号</label>
+                <input class="input" id="sub-version" name="version" maxlength="40" placeholder="例：1.4.2" />
+                <span class="hint">请填写软件自身的版本号，而不是发布日期；不确定可以留空。</span>
+              </div>
+
+              <div class="field" data-when="software" hidden>
+                <label class="label" for="sub-url-software">官方页面或仓库地址</label>
+                <input class="input" id="sub-url-software" name="url" inputmode="url" maxlength="500" placeholder="https://soft.example.com/download" />
+                <span class="hint">只接受软件官方域名或官方仓库地址，不接收安装包</span>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label class="label" for="sub-category">建议分类</label>
+                  <select class="input" id="sub-category" name="categorySlug">
+                    <option value="">由管理员决定</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="label" for="sub-tags">标签</label>
+                  <input class="input" id="sub-tags" name="tags" maxlength="120" placeholder="用逗号分隔，最多 5 个" />
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label class="label" for="sub-contact-name">昵称（选填）</label>
+                  <input class="input" id="sub-contact-name" name="contactName" maxlength="40" autocomplete="nickname" />
+                </div>
+                <div class="field">
+                  <label class="label" for="sub-contact-email">邮箱（选填）</label>
+                  <input class="input" id="sub-contact-email" name="contactEmail" type="email" maxlength="120" autocomplete="email" />
+                </div>
+              </div>
+              <span class="hint">昵称与邮箱仅用于审核联系，不会公开</span>
+
+              <div class="honey" aria-hidden="true">
+                <label for="sub-company">公司（不要填写）</label>
+                <input id="sub-company" name="company" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <label class="checkbox">
+                <input type="checkbox" id="sub-consent" name="consent" required />
+                <span>我确认这条内容是我自己核实过的，可以授权拾用整理、展示并标注来源；我知道投稿需要人工审核，不保证一定发布。</span>
+              </label>
+
+              <div class="form-error" id="submit-error" role="alert" hidden></div>
+              <div class="form-ok" id="submit-wait" hidden>正在提交，请不要关闭页面。</div>
+
+              <div class="progress" id="submit-progress-wrap" hidden><span id="submit-progress"></span></div>
+              <p class="small muted" id="submit-status" role="status" aria-live="polite"></p>
+
+              <div class="form-actions">
+                <button class="btn-solid" type="submit" id="submit-button">提交资源</button>
+                <a class="btn-line" href="/about#standards">先看收录标准</a>
+              </div>
+            </form>
+
+            <aside class="side-card submit-side">
+              <h3>审核流程</h3>
+              <div class="kv"><span>1</span><div><strong>提交资源</strong><br /><span class="small muted">获得回执编号</span></div></div>
+              <div class="kv"><span>2</span><div><strong>核对来源</strong><br /><span class="small muted">确认用途、平台与官方地址</span></div></div>
+              <div class="kv"><span>3</span><div><strong>审核发布</strong><br /><span class="small muted">通过后出现在相应目录</span></div></div>
+              <div class="notice">
+                推荐只收官方链接：提交后由维护者人工打开核对，不接收也不会保存安装包文件。
+              </div>
+              <div class="notice warn">
+                请勿提交破解、激活、带捆绑安装的软件；本站不提供此类内容。
+              </div>
+              <div class="kv"><span>回执</span><div class="small muted">回执编号只用于管理员核对，本站不提供公开查询接口。</div></div>
+            </aside>
+          </div>
+
+          <div class="receipt" id="submit-receipt" hidden>
+            <span class="eyebrow">已收到</span>
+            <h2>推荐已收到</h2>
+            <p>回执编号：<strong class="mono" id="receipt-code"></strong></p>
+            <p class="muted">请保存回执编号，审核通过后条目会出现在公开目录</p>
+            <div class="cta-row">
+              <a class="btn-solid" href="/websites">浏览网站</a>
+              <button class="btn-line" type="button" id="submit-again">再推荐一条</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <a class="brand" href="/">
+              <img src="/assets/logo-mono.svg" alt="" width="26" height="26" />
+              <span data-site-name>拾用</span>
+              <span class="brand-en">SHIYONG</span>
+            </a>
+            <p data-site-tagline>好用的资源，清楚地呈现</p>
+          </div>
+          <div>
+            <h4>浏览</h4>
+            <a href="/websites">找网站</a>
+            <a href="/software">找软件</a>
+            <a href="/software?platform=android">Android</a>
+            <a href="/software?platform=windows">Windows</a>
+          </div>
+          <div>
+            <h4>站点</h4>
+            <a href="/about">关于拾用</a>
+            <a href="/submit">推荐资源</a>
+            <a href="/about#standards">收录标准</a>
+          </div>
+        </div>
+        <div class="foot-disclaimer">
+          <p><strong>免责声明</strong>资源仅供个人学习与交流，未经授权请勿用于商业用途；本站提供介绍与官方链接，不托管安装包；访问、下载或使用第三方资源的后果由使用者自行承担，本站不承担相关责任</p>
+          <p>合作与交流　<a href="mailto:mse320769@gmail.com">mse320769@gmail.com</a></p>
+        </div>
+        <div class="foot-bottom">
+          <span>© <span data-year>2026</span> <span data-site-name>拾用</span> SHIYONG · 本站不提供破解、激活与盗版资源</span>
+          <span>内容整理中 · 介绍先于链接</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

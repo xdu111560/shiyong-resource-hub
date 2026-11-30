@@ -1,0 +1,773 @@
+{
+  "generatedAt": "2026-11-29T12:27:26.219Z",
+  "scannedDirs": [
+    "uploads",
+    "data",
+    "backups",
+    "tmp",
+    "tests",
+    "content",
+    "public",
+    "scripts"
+  ],
+  "skippedDirs": [
+    "node_modules",
+    "browser-profile",
+    "official-icons"
+  ],
+  "inventory": {
+    "total": 0,
+    "installers": 0,
+    "archives": 0,
+    "partials": 0,
+    "items": []
+  },
+  "databases": {
+    "before": {
+      "file": "backups/2026-11-29T11-00-04-356Z-official-links/shiyong.db",
+      "integrity": "ok",
+      "totals": {
+        "resources": 26,
+        "software": 19,
+        "files": 19,
+        "withFile": 19,
+        "admins": 0,
+        "submissions": 0
+      },
+      "resources": [
+        {
+          "id": 3,
+          "name": "驱动总裁",
+          "summary": "驱动总裁是系统总裁推出的 Windows 驱动工具，能自动识别主板、显卡、网卡、声卡等硬件并匹配安装驱动，也提供离线驱动包与 PE 环境下的安装方式。适合重装系统后一次性补齐驱动，或某个设备一直缺驱动的用户。本安装器是在线版，本身不含驱动，安装和使用都要联网，下载量与耗时取决于网络状况。",
+          "url": "",
+          "official_url": "https://www.sysceo.com/",
+          "tutorial_url": "https://www.bilibili.com/video/BV19XzCBVENg",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "c9f3a932214092be0b2d93b851470162"
+        },
+        {
+          "id": 4,
+          "name": "图吧工具箱",
+          "summary": "图吧工具箱把 CPU-Z、GPU-Z、AIDA64、CrystalDiskInfo、MemTest、屏幕检测等几十款硬件检测与烤机工具打包成一个合集，方便装机验机、看配置、查硬盘通电时间与跑压力测试。适合自己装机或帮人验机的用户。它本质是工具合集而非单一软件，界面朴素，部分工具为英文，个别杀毒软件可能对其中工具误报。",
+          "url": "",
+          "official_url": "https://www.tbtool.cn/",
+          "tutorial_url": "https://www.bilibili.com/video/BV16FvrBTEna",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "9030c8ce3d270b45753521a1785bef8c"
+        },
+        {
+          "id": 5,
+          "name": "Blender",
+          "summary": "Blender 是免费开源的 3D 创作套件，建模、绑定、动画、模拟、渲染、合成、运动跟踪和视频剪辑都能在同一个软件里完成。适合想学建模动画的学生、独立创作者和需要自写工具的小团队。它靠快捷键操作，思维和界面跟传统商业三维软件差别很大，入门要花时间，渲染大场景也吃显卡和内存。",
+          "url": "",
+          "official_url": "https://www.blender.org/",
+          "tutorial_url": "https://www.bilibili.com/video/BV14u41147YH",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "9eceea114733b9151b434cf5fc91b808"
+        },
+        {
+          "id": 6,
+          "name": "CC Switch",
+          "summary": "给 Claude Code、Codex、Gemini CLI 等工具做「供应商开关」：预先存好各家 API Key 与端点，一键切换当前使用的模型服务商，还能集中管理 MCP、Skills 与提示词，省去手改配置文件。适合同时用多家模型的开发者；需自备密钥，切换后要重启对应 CLI。",
+          "url": "",
+          "official_url": "https://github.com/farion1231/cc-switch",
+          "tutorial_url": "https://www.bilibili.com/video/BV1ENXDBqE4N",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "6b9f0d08c89cf1f9c0ff188b8ecbbfd1"
+        },
+        {
+          "id": 7,
+          "name": "ChatGPT（Windows 桌面版）",
+          "summary": "微软商店版 ChatGPT 桌面端的引导安装器，双击后由商店安装正式客户端；装好后可用 Alt+Space 唤出伴随窗口，把截图、文件、屏幕内容直接交给模型。适合已在 Windows 10/11 上用 ChatGPT 的人；需要 Microsoft 账户并能访问商店与 OpenAI 服务。",
+          "url": "",
+          "official_url": "https://openai.com/chatgpt/download/",
+          "tutorial_url": "https://www.bilibili.com/video/BV1SZCZYhE96",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "ea9d6a59bf16458b2f9e3cff42488aec"
+        },
+        {
+          "id": 8,
+          "name": "Clash Verge Rev",
+          "summary": "把 mihomo（Clash Meta）内核包进图形界面：导入订阅、切换节点、看延迟与流量都在一个窗口里完成，支持 Windows、macOS、Linux。适合需要按规则分流的上网场景；要自备订阅链接，配置项偏多，首次使用需要理解代理模式、规则与 TUN 的区别。",
+          "url": "",
+          "official_url": "https://github.com/clash-verge-rev/clash-verge-rev",
+          "tutorial_url": "",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "b3c00dc2640c8a9cd0ec1a96e800b75d"
+        },
+        {
+          "id": 9,
+          "name": "Claude Desktop",
+          "summary": "Anthropic 官方 Claude 桌面端的在线安装器，约 7MB，运行后联网拉取完整客户端；装好可在桌面直接对话、读取本地文件与截图，并挂载桌面扩展。适合日常写作、读文档、跑 Claude Code 的用户；需要 Anthropic 账号，部分网络环境访问受限。",
+          "url": "",
+          "official_url": "https://claude.ai/download",
+          "tutorial_url": "https://www.bilibili.com/video/BV1anhG6KEYc",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "babe6a6e3b2407440f85a2ea26f1d826"
+        },
+        {
+          "id": 10,
+          "name": "CrossDesk",
+          "summary": "CrossDesk 是国产免费开源的跨平台远程桌面工具，Windows、macOS、Linux、手机可互连：既能用 ID 跨网络连接，也能在同一局域网直接填 IP，还提供网页客户端和文件传输。适合临时远程协助、在外取家里电脑的文件；两端都要装好并在线，画质延迟看网络。",
+          "url": "",
+          "official_url": "https://www.crossdesk.cn/",
+          "tutorial_url": "https://www.bilibili.com/video/BV1Ss1Nz8E2Q",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "cb1639479c3fb082b9fe94a8454a7c1c"
+        },
+        {
+          "id": 11,
+          "name": "DeepSeek Harness",
+          "summary": "DeepSeek 开源的 agent harness 桌面客户端：把 dsh 运行时、插件市场与多模型对话打包成 Electron 应用，可本地执行命令、接 MCP 与自定义插件。适合想折腾 AI 编程代理的开发者；仍是 developer preview，版本间可能有破坏性变更。",
+          "url": "",
+          "official_url": "https://github.com/deepseek-ai/deepseek-harness",
+          "tutorial_url": "https://www.bilibili.com/video/BV1Amap6HEs9",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "27661841bdd36ce70ee165704cfa6fe1"
+        },
+        {
+          "id": 12,
+          "name": "Folia",
+          "summary": "把本地或在线的音乐库变成一块全屏歌词画布：自动匹配歌词、随封面生成配色，支持网易云、QQ 音乐、Navidrome 等来源，桌面端还能接波点、YouTube Music。适合喜欢边听边看歌词的人；需要自备音源或登录相应平台账号，安装包约 240MB。",
+          "url": "",
+          "official_url": "https://foliapro.cn/",
+          "tutorial_url": "https://www.bilibili.com/video/BV1gVTZ6NEko",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "cb3baf29d55be77f46d96fcae6a556d5"
+        },
+        {
+          "id": 13,
+          "name": "HiBit Uninstaller",
+          "summary": "HiBit Uninstaller 是 Windows 上的卸载增强工具：卸载程序后还能扫描残留文件与注册表、强制卸载卸不掉的顽固软件、批量卸载，并附带安装监控、启动项/服务管理与垃圾清理。适合想彻底清掉软件残留或处理卸载失败的用户。免费版已够日常使用，但注册表清理项建议逐条看清再删，误删可能影响系统或其他软件。",
+          "url": "",
+          "official_url": "https://www.hibitsoft.ir/Uninstaller.html",
+          "tutorial_url": "https://www.bilibili.com/video/BV1bbyvBxED3",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "8dbc7105b551e6c0b3bb0ba6f7d61b77"
+        },
+        {
+          "id": 14,
+          "name": "OBS Studio",
+          "summary": "OBS Studio 是免费开源的录屏与直播推流软件，可以采集屏幕、窗口、摄像头、麦克风和游戏画面，再编码推流到 B 站、斗鱼、YouTube 等平台，也能直接录制成本地视频文件。适合录课、游戏实况和日常直播。功能全但参数多，码率、编码器、音轨都要自己调，新手最好先照一套成熟配置抄。",
+          "url": "",
+          "official_url": "https://obsproject.com/download",
+          "tutorial_url": "https://www.bilibili.com/video/BV1cS8gzRE7R",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "8ef9c10749fa296e553bb90c51fbd1ce"
+        },
+        {
+          "id": 15,
+          "name": "PyCharm",
+          "summary": "PyCharm 是面向 Python 的集成开发环境，提供智能补全、重构、调试、单元测试、虚拟环境与 Jupyter 支持，从入门学习到 Web、数据、机器学习项目都能覆盖。安装包体积大、占用数 GB 磁盘并建议 SSD；统一版首次启动自带 30 天 Pro 试用，试用结束后核心功能仍可免费用，高级框架支持需订阅。",
+          "url": "",
+          "official_url": "https://www.jetbrains.com/pycharm/",
+          "tutorial_url": "https://www.bilibili.com/video/BV1v1rhB7E2U",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "52f4642b8abf7b4ce4d7f587ac2d86ed"
+        },
+        {
+          "id": 16,
+          "name": "Watt Toolkit（瓦特工具箱，原名 Steam++）",
+          "summary": "Watt Toolkit（原名 Steam++）是开源跨平台的游戏辅助工具箱，主要靠本地反向代理给 Steam 社区、GitHub、Epic 等平台的访问提速，另带账号切换、库存管理和本地令牌。适合校园网或访问不畅时使用。首次运行要安装本地证书，用前也需自行确认符合所在平台的使用条款。",
+          "url": "",
+          "official_url": "https://steampp.net/",
+          "tutorial_url": "https://www.bilibili.com/video/BV1v94y1x7hy",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "dc4dd6eda4f110f5476830260a2d712e"
+        },
+        {
+          "id": 17,
+          "name": "Visual Studio Code",
+          "summary": "Visual Studio Code 是微软推出的免费代码编辑器，通过扩展支持几乎所有编程语言，内置 Git、调试、集成终端和 AI 编程助手，适合前端、脚本、多语言开发与日常文本编辑。Windows 安装包分用户级与系统级，多数人用用户级即可；开箱只是编辑器，真正能力靠扩展，需要自己挑插件并做基本配置。",
+          "url": "",
+          "official_url": "https://code.visualstudio.com/",
+          "tutorial_url": "https://www.bilibili.com/video/BV1mh9NYvEwH",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "c6417c483eb9f36545fd6af7cb508eff"
+        },
+        {
+          "id": 18,
+          "name": "Winstep Nexus",
+          "summary": "Winstep Nexus 给 Windows 加一条 Dock 栏：常用程序、文件夹和运行中的窗口都能收进可自定义外观的图标栏，还自带时钟、天气、CPU/内存监控、回收站等模块，支持多显示器与高 DPI。适合桌面美化。免费版受限，多 Dock、子 Dock 要买 Ultimate，商用需许可。",
+          "url": "",
+          "official_url": "https://www.winstep.net/nexus.asp",
+          "tutorial_url": "https://www.bilibili.com/video/BV1meksBsE8e",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "b59769ca5688f18933aa4538e9601110"
+        },
+        {
+          "id": 19,
+          "name": "WorkBuddy",
+          "summary": "WorkBuddy 是腾讯推出的桌面 AI 办公助手：用一句话描述需求，它会自主拆解步骤、调用工具并直接产出文档、表格、PPT 等文件，还能连接腾讯会议、腾讯文档、微信等办公应用。适合想用 AI 处理周报、会议纪要、资料整理等日常事务的职场用户。需要登录账号并联网，部分能力和连接器受账号权限或企业策略限制。",
+          "url": "",
+          "official_url": "https://www.workbuddy.cn/",
+          "tutorial_url": "https://www.bilibili.com/video/BV1ABu96JEAR",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "c54db5f8bca1279c13c4e45e869ce89a"
+        },
+        {
+          "id": 20,
+          "name": "云析 YunX Desktop",
+          "summary": "把夸克、百度、迅雷、123 等网盘的分享链接粘进去，自动解析成直链并多线程下载，也能处理 B 站、抖音视频与磁力链接，界面偏工具化、上手快。适合经常转存、下载网盘资源的人；解析依赖各平台规则，稳定性会随官方改动波动，使用时需自行判断版权与合规风险。",
+          "url": "",
+          "official_url": "https://github.com/tidain/YunX-Desktop",
+          "tutorial_url": "https://www.bilibili.com/video/BV1Vpx46YESn",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "69f3bdd45f5854961672ca08b902a574"
+        },
+        {
+          "id": 21,
+          "name": "Zotero",
+          "summary": "Zotero 是免费开源的文献管理工具，装上浏览器插件后能一键抓取网页上的论文、书籍信息，把 PDF 和元数据归档进自己的库，写论文时直接插入引文、自动生成参考文献表。适合研究生、教师和需要长期攒资料的写作者。多人同步、网盘挂载和插件配置有点学习门槛，中文文献的抓取偶尔要手动补字段。",
+          "url": "",
+          "official_url": "https://www.zotero.org/download/",
+          "tutorial_url": "https://www.bilibili.com/video/BV1tqTe6hEWw",
+          "platform": "windows",
+          "status": "published",
+          "file_id": "e724f9a7343955f5417ae0d381003c5a"
+        }
+      ]
+    },
+    "current": {
+      "file": "data/shiyong.db",
+      "integrity": "ok",
+      "totals": {
+        "resources": 26,
+        "software": 19,
+        "files": 0,
+        "withFile": 0,
+        "admins": 0,
+        "submissions": 0
+      },
+      "resources": [
+        {
+          "id": 3,
+          "name": "驱动总裁",
+          "summary": "驱动总裁是系统总裁推出的 Windows 驱动工具，能自动识别主板、显卡、网卡、声卡等硬件并匹配安装驱动，也提供离线驱动包与 PE 环境下的安装方式。适合重装系统后一次性补齐驱动，或某个设备一直缺驱动的用户。本安装器是在线版，本身不含驱动，安装和使用都要联网，下载量与耗时取决于网络状况。",
+          "url": "",
+          "official_url": "https://www.sysceo.com/",
+          "tutorial_url": "https://www.bilibili.com/video/BV19XzCBVENg",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 4,
+          "name": "图吧工具箱",
+          "summary": "图吧工具箱把 CPU-Z、GPU-Z、AIDA64、CrystalDiskInfo、MemTest、屏幕检测等几十款硬件检测与烤机工具打包成一个合集，方便装机验机、看配置、查硬盘通电时间与跑压力测试。适合自己装机或帮人验机的用户。它本质是工具合集而非单一软件，界面朴素，部分工具为英文，个别杀毒软件可能对其中工具误报。",
+          "url": "",
+          "official_url": "https://www.tbtool.cn/",
+          "tutorial_url": "https://www.bilibili.com/video/BV16FvrBTEna",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 5,
+          "name": "Blender",
+          "summary": "Blender 是免费开源的 3D 创作套件，建模、绑定、动画、模拟、渲染、合成、运动跟踪和视频剪辑都能在同一个软件里完成。适合想学建模动画的学生、独立创作者和需要自写工具的小团队。它靠快捷键操作，思维和界面跟传统商业三维软件差别很大，入门要花时间，渲染大场景也吃显卡和内存。",
+          "url": "",
+          "official_url": "https://www.blender.org/",
+          "tutorial_url": "https://www.bilibili.com/video/BV14u41147YH",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 6,
+          "name": "CC Switch",
+          "summary": "给 Claude Code、Codex、Gemini CLI 等工具做「供应商开关」：预先存好各家 API Key 与端点，一键切换当前使用的模型服务商，还能集中管理 MCP、Skills 与提示词，省去手改配置文件。适合同时用多家模型的开发者；需自备密钥，切换后要重启对应 CLI。",
+          "url": "",
+          "official_url": "https://github.com/farion1231/cc-switch",
+          "tutorial_url": "https://www.bilibili.com/video/BV1ENXDBqE4N",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 7,
+          "name": "ChatGPT（Windows 桌面版）",
+          "summary": "微软商店版 ChatGPT 桌面端的引导安装器，双击后由商店安装正式客户端；装好后可用 Alt+Space 唤出伴随窗口，把截图、文件、屏幕内容直接交给模型。适合已在 Windows 10/11 上用 ChatGPT 的人；需要 Microsoft 账户并能访问商店与 OpenAI 服务。",
+          "url": "",
+          "official_url": "https://chatgpt.com/download/",
+          "tutorial_url": "https://www.bilibili.com/video/BV1SZCZYhE96",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 8,
+          "name": "Clash Verge Rev",
+          "summary": "把 mihomo（Clash Meta）内核包进图形界面：导入订阅、切换节点、看延迟与流量都在一个窗口里完成，支持 Windows、macOS、Linux。适合需要按规则分流的上网场景；要自备订阅链接，配置项偏多，首次使用需要理解代理模式、规则与 TUN 的区别。",
+          "url": "",
+          "official_url": "https://github.com/clash-verge-rev/clash-verge-rev",
+          "tutorial_url": "",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 9,
+          "name": "Claude Desktop",
+          "summary": "Anthropic 官方 Claude 桌面端的在线安装器，约 7MB，运行后联网拉取完整客户端；装好可在桌面直接对话、读取本地文件与截图，并挂载桌面扩展。适合日常写作、读文档、跑 Claude Code 的用户；需要 Anthropic 账号，部分网络环境访问受限。",
+          "url": "",
+          "official_url": "https://claude.com/download",
+          "tutorial_url": "https://www.bilibili.com/video/BV1anhG6KEYc",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 10,
+          "name": "CrossDesk",
+          "summary": "CrossDesk 是国产免费开源的跨平台远程桌面工具，Windows、macOS、Linux、手机可互连：既能用 ID 跨网络连接，也能在同一局域网直接填 IP，还提供网页客户端和文件传输。适合临时远程协助、在外取家里电脑的文件；两端都要装好并在线，画质延迟看网络。",
+          "url": "",
+          "official_url": "https://www.crossdesk.cn/",
+          "tutorial_url": "https://www.bilibili.com/video/BV1Ss1Nz8E2Q",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 11,
+          "name": "DeepSeek Harness",
+          "summary": "DeepSeek 开源的 agent harness 桌面客户端：把 dsh 运行时、插件市场与多模型对话打包成 Electron 应用，可本地执行命令、接 MCP 与自定义插件。适合想折腾 AI 编程代理的开发者；仍是 developer preview，版本间可能有破坏性变更。",
+          "url": "",
+          "official_url": "https://github.com/deepseek-ai/deepseek-harness",
+          "tutorial_url": "https://www.bilibili.com/video/BV1Amap6HEs9",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 12,
+          "name": "Folia",
+          "summary": "把本地或在线的音乐库变成一块全屏歌词画布：自动匹配歌词、随封面生成配色，支持网易云、QQ 音乐、Navidrome 等来源，桌面端还能接波点、YouTube Music。适合喜欢边听边看歌词的人；需要自备音源或登录相应平台账号，安装包约 240MB。",
+          "url": "",
+          "official_url": "https://foliapro.cn/",
+          "tutorial_url": "https://www.bilibili.com/video/BV1gVTZ6NEko",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 13,
+          "name": "HiBit Uninstaller",
+          "summary": "HiBit Uninstaller 是 Windows 上的卸载增强工具：卸载程序后还能扫描残留文件与注册表、强制卸载卸不掉的顽固软件、批量卸载，并附带安装监控、启动项/服务管理与垃圾清理。适合想彻底清掉软件残留或处理卸载失败的用户。免费版已够日常使用，但注册表清理项建议逐条看清再删，误删可能影响系统或其他软件。",
+          "url": "",
+          "official_url": "https://www.hibitsoft.ir/Uninstaller.html",
+          "tutorial_url": "https://www.bilibili.com/video/BV1bbyvBxED3",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 14,
+          "name": "OBS Studio",
+          "summary": "OBS Studio 是免费开源的录屏与直播推流软件，可以采集屏幕、窗口、摄像头、麦克风和游戏画面，再编码推流到 B 站、斗鱼、YouTube 等平台，也能直接录制成本地视频文件。适合录课、游戏实况和日常直播。功能全但参数多，码率、编码器、音轨都要自己调，新手最好先照一套成熟配置抄。",
+          "url": "",
+          "official_url": "https://obsproject.com/download",
+          "tutorial_url": "https://www.bilibili.com/video/BV1cS8gzRE7R",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 15,
+          "name": "PyCharm",
+          "summary": "PyCharm 是面向 Python 的集成开发环境，提供智能补全、重构、调试、单元测试、虚拟环境与 Jupyter 支持，从入门学习到 Web、数据、机器学习项目都能覆盖。安装包体积大、占用数 GB 磁盘并建议 SSD；统一版首次启动自带 30 天 Pro 试用，试用结束后核心功能仍可免费用，高级框架支持需订阅。",
+          "url": "",
+          "official_url": "https://www.jetbrains.com/pycharm/",
+          "tutorial_url": "https://www.bilibili.com/video/BV1v1rhB7E2U",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 16,
+          "name": "Watt Toolkit（瓦特工具箱，原名 Steam++）",
+          "summary": "Watt Toolkit（原名 Steam++）是开源跨平台的游戏辅助工具箱，主要靠本地反向代理给 Steam 社区、GitHub、Epic 等平台的访问提速，另带账号切换、库存管理和本地令牌。适合校园网或访问不畅时使用。首次运行要安装本地证书，用前也需自行确认符合所在平台的使用条款。",
+          "url": "",
+          "official_url": "https://steampp.net/",
+          "tutorial_url": "https://www.bilibili.com/video/BV1v94y1x7hy",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 17,
+          "name": "Visual Studio Code",
+          "summary": "Visual Studio Code 是微软推出的免费代码编辑器，通过扩展支持几乎所有编程语言，内置 Git、调试、集成终端和 AI 编程助手，适合前端、脚本、多语言开发与日常文本编辑。Windows 安装包分用户级与系统级，多数人用用户级即可；开箱只是编辑器，真正能力靠扩展，需要自己挑插件并做基本配置。",
+          "url": "",
+          "official_url": "https://code.visualstudio.com/",
+          "tutorial_url": "https://www.bilibili.com/video/BV1mh9NYvEwH",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 18,
+          "name": "Winstep Nexus",
+          "summary": "Winstep Nexus 给 Windows 加一条 Dock 栏：常用程序、文件夹和运行中的窗口都能收进可自定义外观的图标栏，还自带时钟、天气、CPU/内存监控、回收站等模块，支持多显示器与高 DPI。适合桌面美化。免费版受限，多 Dock、子 Dock 要买 Ultimate，商用需许可。",
+          "url": "",
+          "official_url": "https://www.winstep.net/nexus.asp",
+          "tutorial_url": "https://www.bilibili.com/video/BV1meksBsE8e",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 19,
+          "name": "WorkBuddy",
+          "summary": "WorkBuddy 是腾讯推出的桌面 AI 办公助手：用一句话描述需求，它会自主拆解步骤、调用工具并直接产出文档、表格、PPT 等文件，还能连接腾讯会议、腾讯文档、微信等办公应用。适合想用 AI 处理周报、会议纪要、资料整理等日常事务的职场用户。需要登录账号并联网，部分能力和连接器受账号权限或企业策略限制。",
+          "url": "",
+          "official_url": "https://www.workbuddy.cn/",
+          "tutorial_url": "https://www.bilibili.com/video/BV1ABu96JEAR",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 20,
+          "name": "云析 YunX Desktop",
+          "summary": "把夸克、百度、迅雷、123 等网盘的分享链接粘进去，自动解析成直链并多线程下载，也能处理 B 站、抖音视频与磁力链接，界面偏工具化、上手快。适合经常转存、下载网盘资源的人；解析依赖各平台规则，稳定性会随官方改动波动，使用时需自行判断版权与合规风险。",
+          "url": "",
+          "official_url": "https://github.com/tidain/YunX-Desktop",
+          "tutorial_url": "https://www.bilibili.com/video/BV1Vpx46YESn",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        },
+        {
+          "id": 21,
+          "name": "Zotero",
+          "summary": "Zotero 是免费开源的文献管理工具，装上浏览器插件后能一键抓取网页上的论文、书籍信息，把 PDF 和元数据归档进自己的库，写论文时直接插入引文、自动生成参考文献表。适合研究生、教师和需要长期攒资料的写作者。多人同步、网盘挂载和插件配置有点学习门槛，中文文献的抓取偶尔要手动补字段。",
+          "url": "",
+          "official_url": "https://www.zotero.org/download/",
+          "tutorial_url": "https://www.bilibili.com/video/BV1tqTe6hEWw",
+          "platform": "windows",
+          "status": "published",
+          "file_id": null
+        }
+      ]
+    }
+  },
+  "metadataDiff": {
+    "count": [
+      {
+        "id": 3,
+        "name": "驱动总裁",
+        "field": "file_id",
+        "before": "c9f3a932214092be0b2d93b851470162",
+        "after": null
+      },
+      {
+        "id": 4,
+        "name": "图吧工具箱",
+        "field": "file_id",
+        "before": "9030c8ce3d270b45753521a1785bef8c",
+        "after": null
+      },
+      {
+        "id": 5,
+        "name": "Blender",
+        "field": "file_id",
+        "before": "9eceea114733b9151b434cf5fc91b808",
+        "after": null
+      },
+      {
+        "id": 6,
+        "name": "CC Switch",
+        "field": "file_id",
+        "before": "6b9f0d08c89cf1f9c0ff188b8ecbbfd1",
+        "after": null
+      },
+      {
+        "id": 7,
+        "name": "ChatGPT（Windows 桌面版）",
+        "field": "official_url",
+        "before": "https://openai.com/chatgpt/download/",
+        "after": "https://chatgpt.com/download/"
+      },
+      {
+        "id": 7,
+        "name": "ChatGPT（Windows 桌面版）",
+        "field": "file_id",
+        "before": "ea9d6a59bf16458b2f9e3cff42488aec",
+        "after": null
+      },
+      {
+        "id": 8,
+        "name": "Clash Verge Rev",
+        "field": "file_id",
+        "before": "b3c00dc2640c8a9cd0ec1a96e800b75d",
+        "after": null
+      },
+      {
+        "id": 9,
+        "name": "Claude Desktop",
+        "field": "official_url",
+        "before": "https://claude.ai/download",
+        "after": "https://claude.com/download"
+      },
+      {
+        "id": 9,
+        "name": "Claude Desktop",
+        "field": "file_id",
+        "before": "babe6a6e3b2407440f85a2ea26f1d826",
+        "after": null
+      },
+      {
+        "id": 10,
+        "name": "CrossDesk",
+        "field": "file_id",
+        "before": "cb1639479c3fb082b9fe94a8454a7c1c",
+        "after": null
+      },
+      {
+        "id": 11,
+        "name": "DeepSeek Harness",
+        "field": "file_id",
+        "before": "27661841bdd36ce70ee165704cfa6fe1",
+        "after": null
+      },
+      {
+        "id": 12,
+        "name": "Folia",
+        "field": "file_id",
+        "before": "cb3baf29d55be77f46d96fcae6a556d5",
+        "after": null
+      },
+      {
+        "id": 13,
+        "name": "HiBit Uninstaller",
+        "field": "file_id",
+        "before": "8dbc7105b551e6c0b3bb0ba6f7d61b77",
+        "after": null
+      },
+      {
+        "id": 14,
+        "name": "OBS Studio",
+        "field": "file_id",
+        "before": "8ef9c10749fa296e553bb90c51fbd1ce",
+        "after": null
+      },
+      {
+        "id": 15,
+        "name": "PyCharm",
+        "field": "file_id",
+        "before": "52f4642b8abf7b4ce4d7f587ac2d86ed",
+        "after": null
+      },
+      {
+        "id": 16,
+        "name": "Watt Toolkit（瓦特工具箱，原名 Steam++）",
+        "field": "file_id",
+        "before": "dc4dd6eda4f110f5476830260a2d712e",
+        "after": null
+      },
+      {
+        "id": 17,
+        "name": "Visual Studio Code",
+        "field": "file_id",
+        "before": "c6417c483eb9f36545fd6af7cb508eff",
+        "after": null
+      },
+      {
+        "id": 18,
+        "name": "Winstep Nexus",
+        "field": "file_id",
+        "before": "b59769ca5688f18933aa4538e9601110",
+        "after": null
+      },
+      {
+        "id": 19,
+        "name": "WorkBuddy",
+        "field": "file_id",
+        "before": "c54db5f8bca1279c13c4e45e869ce89a",
+        "after": null
+      },
+      {
+        "id": 20,
+        "name": "云析 YunX Desktop",
+        "field": "file_id",
+        "before": "69f3bdd45f5854961672ca08b902a574",
+        "after": null
+      },
+      {
+        "id": 21,
+        "name": "Zotero",
+        "field": "file_id",
+        "before": "e724f9a7343955f5417ae0d381003c5a",
+        "after": null
+      }
+    ],
+    "changes": [
+      {
+        "id": 3,
+        "name": "驱动总裁",
+        "field": "file_id",
+        "before": "c9f3a932214092be0b2d93b851470162",
+        "after": null
+      },
+      {
+        "id": 4,
+        "name": "图吧工具箱",
+        "field": "file_id",
+        "before": "9030c8ce3d270b45753521a1785bef8c",
+        "after": null
+      },
+      {
+        "id": 5,
+        "name": "Blender",
+        "field": "file_id",
+        "before": "9eceea114733b9151b434cf5fc91b808",
+        "after": null
+      },
+      {
+        "id": 6,
+        "name": "CC Switch",
+        "field": "file_id",
+        "before": "6b9f0d08c89cf1f9c0ff188b8ecbbfd1",
+        "after": null
+      },
+      {
+        "id": 7,
+        "name": "ChatGPT（Windows 桌面版）",
+        "field": "official_url",
+        "before": "https://openai.com/chatgpt/download/",
+        "after": "https://chatgpt.com/download/"
+      },
+      {
+        "id": 7,
+        "name": "ChatGPT（Windows 桌面版）",
+        "field": "file_id",
+        "before": "ea9d6a59bf16458b2f9e3cff42488aec",
+        "after": null
+      },
+      {
+        "id": 8,
+        "name": "Clash Verge Rev",
+        "field": "file_id",
+        "before": "b3c00dc2640c8a9cd0ec1a96e800b75d",
+        "after": null
+      },
+      {
+        "id": 9,
+        "name": "Claude Desktop",
+        "field": "official_url",
+        "before": "https://claude.ai/download",
+        "after": "https://claude.com/download"
+      },
+      {
+        "id": 9,
+        "name": "Claude Desktop",
+        "field": "file_id",
+        "before": "babe6a6e3b2407440f85a2ea26f1d826",
+        "after": null
+      },
+      {
+        "id": 10,
+        "name": "CrossDesk",
+        "field": "file_id",
+        "before": "cb1639479c3fb082b9fe94a8454a7c1c",
+        "after": null
+      },
+      {
+        "id": 11,
+        "name": "DeepSeek Harness",
+        "field": "file_id",
+        "before": "27661841bdd36ce70ee165704cfa6fe1",
+        "after": null
+      },
+      {
+        "id": 12,
+        "name": "Folia",
+        "field": "file_id",
+        "before": "cb3baf29d55be77f46d96fcae6a556d5",
+        "after": null
+      },
+      {
+        "id": 13,
+        "name": "HiBit Uninstaller",
+        "field": "file_id",
+        "before": "8dbc7105b551e6c0b3bb0ba6f7d61b77",
+        "after": null
+      },
+      {
+        "id": 14,
+        "name": "OBS Studio",
+        "field": "file_id",
+        "before": "8ef9c10749fa296e553bb90c51fbd1ce",
+        "after": null
+      },
+      {
+        "id": 15,
+        "name": "PyCharm",
+        "field": "file_id",
+        "before": "52f4642b8abf7b4ce4d7f587ac2d86ed",
+        "after": null
+      },
+      {
+        "id": 16,
+        "name": "Watt Toolkit（瓦特工具箱，原名 Steam++）",
+        "field": "file_id",
+        "before": "dc4dd6eda4f110f5476830260a2d712e",
+        "after": null
+      },
+      {
+        "id": 17,
+        "name": "Visual Studio Code",
+        "field": "file_id",
+        "before": "c6417c483eb9f36545fd6af7cb508eff",
+        "after": null
+      },
+      {
+        "id": 18,
+        "name": "Winstep Nexus",
+        "field": "file_id",
+        "before": "b59769ca5688f18933aa4538e9601110",
+        "after": null
+      },
+      {
+        "id": 19,
+        "name": "WorkBuddy",
+        "field": "file_id",
+        "before": "c54db5f8bca1279c13c4e45e869ce89a",
+        "after": null
+      },
+      {
+        "id": 20,
+        "name": "云析 YunX Desktop",
+        "field": "file_id",
+        "before": "69f3bdd45f5854961672ca08b902a574",
+        "after": null
+      },
+      {
+        "id": 21,
+        "name": "Zotero",
+        "field": "file_id",
+        "before": "e724f9a7343955f5417ae0d381003c5a",
+        "after": null
+      }
+    ]
+  }
+}

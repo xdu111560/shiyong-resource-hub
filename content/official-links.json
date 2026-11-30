@@ -1,0 +1,202 @@
+{
+  "generatedAt": "2026-11-29T11:04:26.483Z",
+  "method": "Node fetch，跟随重定向，20s 超时；记录最终 URL、HTTP 状态与页面标题",
+  "count": 19,
+  "ok": 17,
+  "items": [
+    {
+      "id": 3,
+      "name": "驱动总裁",
+      "url": "https://www.sysceo.com/",
+      "status": 200,
+      "finalUrl": "https://www.sysceo.com/",
+      "title": "驱动总裁官网_驱动在线安装_离线驱动_系统封装_封装系统_Windows系统封装工具_封装软件推广联盟-系统总裁",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": 4,
+      "name": "图吧工具箱",
+      "url": "https://www.tbtool.cn/",
+      "status": 200,
+      "finalUrl": "https://www.tbtool.cn/",
+      "title": "图吧工具箱 - DIY爱好者的必备工具合集",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": 5,
+      "name": "Blender",
+      "url": "https://www.blender.org/",
+      "status": 403,
+      "finalUrl": "https://www.blender.org/",
+      "title": "Just a moment...",
+      "ok": false,
+      "note": "blender.org 在本机返回 403「Just a moment…」（Cloudflare 挑战，浏览器同样被拦），链接保留官网；下载页需人工在浏览器完成验证后访问。",
+      "restricted": true
+    },
+    {
+      "id": 6,
+      "name": "CC Switch",
+      "url": "https://github.com/farion1231/cc-switch",
+      "status": 200,
+      "finalUrl": "https://github.com/farion1231/cc-switch",
+      "title": "GitHub - farion1231/cc-switch: A cross-platform desktop All-in-One assistant for Claude Code, Codex, OpenCode,DeepSeek H",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": 7,
+      "name": "ChatGPT（Windows 桌面版）",
+      "url": "https://openai.com/chatgpt/download/",
+      "status": 200,
+      "finalUrl": "https://chatgpt.com/download/",
+      "title": "Download ChatGPT",
+      "ok": true,
+      "note": "重定向到 https://chatgpt.com/download/"
+    },
+    {
+      "id": 8,
+      "name": "Clash Verge Rev",
+      "url": "https://github.com/clash-verge-rev/clash-verge-rev",
+      "status": 200,
+      "finalUrl": "https://github.com/clash-verge-rev/clash-verge-rev",
+      "title": "GitHub - clash-verge-rev/clash-verge-rev: A modern GUI client based on Tauri, designed to run in Windows, macOS and Linu",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": 9,
+      "name": "Claude Desktop",
+      "url": "https://claude.ai/download",
+      "status": 200,
+      "finalUrl": "https://claude.com/download",
+      "title": "Download Claude | Claude by Anthropic",
+      "ok": true,
+      "note": "重定向到 https://claude.com/download"
+    },
+    {
+      "id": 10,
+      "name": "CrossDesk",
+      "url": "https://www.crossdesk.cn/",
+      "status": 200,
+      "finalUrl": "https://www.crossdesk.cn/",
+      "title": "CrossDesk - 免费开源的跨平台远程桌面",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": 11,
+      "name": "DeepSeek Harness",
+      "url": "https://github.com/deepseek-ai/deepseek-harness",
+      "status": 200,
+      "finalUrl": "https://github.com/deepseek-ai/deepseek-harness",
+      "title": "GitHub - deepseek-ai/deepseek-harness: DeepSeek Harness: Everything is a Plugin. · GitHub",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": 12,
+      "name": "Folia",
+      "url": "https://foliapro.cn/",
+      "status": 200,
+      "finalUrl": "https://foliapro.cn/",
+      "title": "Folia - 把歌词听成现场的音乐播放器",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": 13,
+      "name": "HiBit Uninstaller",
+      "url": "https://www.hibitsoft.ir/Uninstaller.html",
+      "status": 0,
+      "finalUrl": "",
+      "title": "",
+      "ok": false,
+      "note": "www.hibitsoft.ir 在本机 node fetch 报 fetch failed、浏览器报 ERR_CONNECTION_CLOSED，属网络可达性受限，链接保留官网页面。",
+      "restricted": true
+    },
+    {
+      "id": 14,
+      "name": "OBS Studio",
+      "url": "https://obsproject.com/download",
+      "status": 200,
+      "finalUrl": "https://obsproject.com/download",
+      "title": "Download | OBS",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": 15,
+      "name": "PyCharm",
+      "url": "https://www.jetbrains.com/pycharm/",
+      "status": 200,
+      "finalUrl": "https://www.jetbrains.com/pycharm/",
+      "title": "PyCharm: The Python IDE for you and your agents",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": 16,
+      "name": "Watt Toolkit（瓦特工具箱，原名 Steam++）",
+      "url": "https://steampp.net/",
+      "status": 200,
+      "finalUrl": "https://steampp.net/",
+      "title": "Watt Toolkit",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": 17,
+      "name": "Visual Studio Code",
+      "url": "https://code.visualstudio.com/",
+      "status": 200,
+      "finalUrl": "https://code.visualstudio.com/",
+      "title": "Visual Studio Code - Build what comes next",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": 18,
+      "name": "Winstep Nexus",
+      "url": "https://www.winstep.net/nexus.asp",
+      "status": 200,
+      "finalUrl": "https://www.winstep.net/nexus.asp",
+      "title": "Winstep Nexus Dock and Nexus Ultimate - The Advanced Docking System for Windows",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": 19,
+      "name": "WorkBuddy",
+      "url": "https://www.workbuddy.cn/",
+      "status": 200,
+      "finalUrl": "https://www.workbuddy.cn/",
+      "title": "WorkBuddy - AI Agent 办公新范式",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": 20,
+      "name": "云析 YunX Desktop",
+      "url": "https://github.com/tidain/YunX-Desktop",
+      "status": 200,
+      "finalUrl": "https://github.com/tidain/YunX-Desktop",
+      "title": "GitHub - tidain/YunX-Desktop: YunX（云析）的官方 windows 桌面端 · GitHub",
+      "ok": true,
+      "note": ""
+    },
+    {
+      "id": 21,
+      "name": "Zotero",
+      "url": "https://www.zotero.org/download/",
+      "status": 200,
+      "finalUrl": "https://www.zotero.org/download/",
+      "title": "Zotero | Your personal research assistant",
+      "ok": true,
+      "note": ""
+    }
+  ],
+  "restricted": 2,
+  "note": "本文件是 O3 的原始核实记录：可达写 OK，本机不可达写 restricted 并保留原因，不把失败当成正常。"
+}

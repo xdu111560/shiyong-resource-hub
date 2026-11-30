@@ -1,0 +1,410 @@
+{
+  "apps": [
+    {
+      "slug": "watt-toolkit",
+      "fileName": "Steam++_v3.3.0_win_x64.exe",
+      "name": "Watt Toolkit（瓦特工具箱，原名 Steam++）",
+      "identity": "开源跨平台多功能游戏工具箱，由 BeyondDimension 团队开发维护；GitHub 仓库 BeyondDimension/SteamTools 的仓库简介写明「🛠「Watt Toolkit」是一个开源跨平台的多功能 Steam 工具箱」，安装包文件名 Steam++ 是它更名前的旧名。",
+      "officialUrl": "https://steampp.net",
+      "officialSources": [
+        {
+          "url": "https://github.com/BeyondDimension/SteamTools",
+          "title": "GitHub - BeyondDimension/SteamTools: 🛠「Watt Toolkit」是一个开源跨平台的多功能 Steam 工具箱。",
+          "note": "确认项目归属 BeyondDimension、GPL-3.0 开源、仓库主页字段指向 steampp.net，并确认 Steam++ 已更名为 Watt Toolkit（约 2.78 万 stars）。"
+        },
+        {
+          "url": "https://steampp.net",
+          "title": "Watt Toolkit",
+          "note": "GitHub 仓库登记的项目官网，打开后站点标题即 Watt Toolkit，与仓库信息互相印证。"
+        }
+      ],
+      "summary": "Watt Toolkit（原名 Steam++）是开源跨平台的游戏辅助工具箱，主要靠本地反向代理给 Steam 社区、GitHub、Epic 等平台的访问提速，另带账号切换、库存管理和本地令牌。适合校园网或访问不畅时使用。首次运行要安装本地证书，用前也需自行确认符合所在平台的使用条款。",
+      "steps": [
+        "从官方 GitHub Releases 或 steampp.net 下载 x64 安装包，安装时保持默认目录即可。",
+        "首次启动按提示安装本地证书，否则部分平台的加速功能无法生效。",
+        "进入「网络加速」，勾选需要加速的平台（如 Steam 社区、GitHub），点「一键加速」并等待代理启动。",
+        "需要多个 Steam 账号切换时用「账号切换」，令牌相关功能在「本地令牌」里管理。",
+        "用完后在客户端里关闭加速，避免与公司或校园网的代理设置冲突。"
+      ],
+      "version": "3.3.0（取自文件名 Steam++_v3.3.0_win_x64.exe）",
+      "categorySlug": "system",
+      "tags": [
+        "游戏工具",
+        "网络加速",
+        "开源"
+      ],
+      "tutorial": {
+        "bvid": "BV1v94y1x7hy",
+        "url": "https://www.bilibili.com/video/BV1v94y1x7hy",
+        "title": "【Watt-Toolkit】实用工具，免费加速器，下载以及介绍使用，原名Steam++",
+        "author": "-不曾遗忘-",
+        "likes": 9621,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1v94y1x7hy（stat.like）",
+        "checkedAt": "2026-11-29T15:40:00+08:00",
+        "reason": "中文入门向，讲下载、安装与加速使用，点赞 9621 为同批候选中最高，标题即对应 Watt Toolkit（原名 Steam++），与安装包一致。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1v94y1x7hy",
+          "title": "【Watt-Toolkit】实用工具，免费加速器，下载以及介绍使用，原名Steam++",
+          "likes": 9621,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV16U4y1279G",
+          "title": "【教程】Steam等平台玩家必备工具!Watt Toolkit(Steam++)保姆级教程",
+          "likes": 4902,
+          "verdict": "淘汰：同为中文保姆级教程，点赞低于选用条目"
+        },
+        {
+          "bvid": "BV16ETJz4Ez3",
+          "title": "免费加速器！Watt Toolkit瓦特工具箱下载安装与使用介绍",
+          "likes": 2904,
+          "verdict": "淘汰：偏下载安装介绍，功能讲解较少，点赞较低"
+        },
+        {
+          "bvid": "BV1PvgNzcE6s",
+          "title": "Watt Toolkit（steam++）安装教程",
+          "likes": 2858,
+          "verdict": "淘汰：只讲安装，覆盖面窄"
+        }
+      ],
+      "notes": "加速类工具的实际效果依赖网络环境，安装包版本 3.3.0 为用户手上的具体文件版本，官网/Release 可能已有更新版本。"
+    },
+    {
+      "slug": "obs-studio",
+      "fileName": "OBS-Studio-33.0.1-Windows-x64-Installer.exe",
+      "name": "OBS Studio",
+      "identity": "免费开源的录屏与直播推流软件，由 OBS Project 维护；官方下载页 obsproject.com/download 标题为「Download | OBS」，GitHub 仓库 obsproject/obs-studio 简介为「OBS Studio - Free and open source software for live streaming and screen recording」。",
+      "officialUrl": "https://obsproject.com/download",
+      "officialSources": [
+        {
+          "url": "https://obsproject.com/download",
+          "title": "Download | OBS",
+          "note": "确认官方下载页，提供 Windows/macOS/Linux 安装包；页面当前显示版本 33.0.3，说明文件名中的 33.0.1 是略早的小版本。"
+        },
+        {
+          "url": "https://github.com/obsproject/obs-studio",
+          "title": "GitHub - obsproject/obs-studio: OBS Studio - Free and open source software for live streaming and screen recording",
+          "note": "确认开源项目归属 obsproject、GPL-2.0、约 8 万 stars，官网字段指向 obsproject.com。"
+        }
+      ],
+      "summary": "OBS Studio 是免费开源的录屏与直播推流软件，可以采集屏幕、窗口、摄像头、麦克风和游戏画面，再编码推流到 B 站、斗鱼、YouTube 等平台，也能直接录制成本地视频文件。适合录课、游戏实况和日常直播。功能全但参数多，码率、编码器、音轨都要自己调，新手最好先照一套成熟配置抄。",
+      "steps": [
+        "安装后首次启动走自动配置向导，用途选「仅录制」或「为直播优化」，分辨率按屏幕实际填写。",
+        "在「来源」里添加显示器采集或窗口采集，需要出镜再加视频采集设备（摄像头）。",
+        "在「音频混音器」里确认桌面音频与麦克风有跳动，必要时给麦克风加降噪滤镜。",
+        "输出设置里先选录像路径与格式（如 mp4/mkv），直播则在「推流」中填平台推流地址与串流密钥。",
+        "点「开始录制」或「开始推流」，结束后在文件菜单里打开录像所在文件夹确认成片。"
+      ],
+      "version": "33.0.1（取自文件名；官网下载页当前为 33.0.3）",
+      "categorySlug": "media",
+      "tags": [
+        "录屏",
+        "直播推流",
+        "开源"
+      ],
+      "tutorial": {
+        "bvid": "BV1cS8gzRE7R",
+        "url": "https://www.bilibili.com/video/BV1cS8gzRE7R",
+        "title": "最强的录屏和直播软件：OBS全面教学！",
+        "author": "HuskyBleh",
+        "likes": 77106,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1cS8gzRE7R（stat.like）",
+        "checkedAt": "2026-11-29T15:40:00+08:00",
+        "reason": "面向新手的 OBS 全面教学，同时覆盖录制与直播的基础设置，点赞 77106 远高于其他候选，与安装包用途直接对应。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1cS8gzRE7R",
+          "title": "最强的录屏和直播软件：OBS全面教学！",
+          "likes": 77106,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1c1KG6XEuu",
+          "title": "OBS录制设置保姆级教程 无脑照抄即可 不讲原理【十年UP主游戏实况录制经验分享】",
+          "likes": 2091,
+          "verdict": "淘汰：只聚焦录制参数，不是整体入门"
+        },
+        {
+          "bvid": "BV1B4uezNEK1",
+          "title": "最强OBS快速录屏教程，小学生都能学会！",
+          "likes": 1644,
+          "verdict": "淘汰：时长很短，只讲快速录屏，内容偏浅"
+        },
+        {
+          "bvid": "BV1oZ8J6FETn",
+          "title": "2026全网最细OBS教程！录制、直播、编码器设置、原理全都告诉你！",
+          "likes": 804,
+          "verdict": "淘汰：偏原理与疑难排查，点赞偏低"
+        }
+      ],
+      "notes": "文件名版本 33.0.1 早于检索时官网的 33.0.3，安装后可能提示更新；插件兼容性通常跟着 OBS 大版本走。"
+    },
+    {
+      "slug": "blender",
+      "fileName": "blender-5.2.1-windows-x64.msi",
+      "name": "Blender",
+      "identity": "免费开源的 3D 创作套件，由 Blender Foundation 主导；官方代码镜像 github.com/blender/blender 的仓库简介为「Official mirror of Blender」，该仓库存在 v5.2.1 标签，与安装包版本对应。",
+      "officialUrl": "https://www.blender.org",
+      "officialSources": [
+        {
+          "url": "https://github.com/blender/blender",
+          "title": "GitHub - blender/blender: Official mirror of Blender",
+          "note": "确认是 Blender 官方代码镜像、GPL 开源，README 写明它覆盖建模/绑定/动画/模拟/渲染/合成/运动跟踪/视频剪辑的完整 3D 管线；仓库标签含 v5.2.1，对应安装包版本。"
+        }
+      ],
+      "summary": "Blender 是免费开源的 3D 创作套件，建模、绑定、动画、模拟、渲染、合成、运动跟踪和视频剪辑都能在同一个软件里完成。适合想学建模动画的学生、独立创作者和需要自写工具的小团队。它靠快捷键操作，思维和界面跟传统商业三维软件差别很大，入门要花时间，渲染大场景也吃显卡和内存。",
+      "steps": [
+        "双击 MSI 按向导安装，可以改安装目录；首次启动在启动页选择 General 新建通用场景。",
+        "用鼠标中键旋转视图、Shift+中键平移，G/R/S 分别移动、旋转、缩放选中物体。",
+        "在物体模式里加基本体练手，Tab 进编辑模式改点线面，右侧属性面板调整材质与灯光。",
+        "渲染前在「渲染属性」里选引擎（EEVEE 快、Cycles 真实），设置输出分辨率与帧率。",
+        "用「文件 > 另存为」保存 .blend 工程，渲染结果用 F12 出图后另存为 PNG。"
+      ],
+      "version": "5.2.1（取自文件名 blender-5.2.1-windows-x64.msi）",
+      "categorySlug": "design",
+      "tags": [
+        "3D建模",
+        "动画",
+        "开源"
+      ],
+      "tutorial": {
+        "bvid": "BV14u41147YH",
+        "url": "https://www.bilibili.com/video/BV14u41147YH",
+        "title": "【Kurt】Blender零基础入门教程 | Blender中文区新手必刷教程(已完结)",
+        "author": "KurTips",
+        "likes": 606286,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV14u41147YH（stat.like）",
+        "checkedAt": "2026-11-29T15:40:00+08:00",
+        "reason": "Blender 中文区公认的零基础入门系列，体系完整且已完结，点赞 60.6 万远高于其他候选，适合作为安装后的第一套教程。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV14u41147YH",
+          "title": "【Kurt】Blender零基础入门教程 | Blender中文区新手必刷教程(已完结)",
+          "likes": 606286,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1kX4y1m7G5",
+          "title": "【Blender】爆肝两个月！拜托三连了！这绝对是全B站最用心的（没有之一）Blender 3D建模零基础入门公开教程，耗时千余小时开发！",
+          "likes": 84143,
+          "verdict": "淘汰：同为超长入门公开课，点赞次之，更新节奏较慢"
+        },
+        {
+          "bvid": "BV1DFuE6tEqU",
+          "title": "【blender】零基础救命！从0到1全流程入门指南（附工程文件）/持续更新案例",
+          "likes": 16960,
+          "verdict": "淘汰：还在持续更新，体系完整度不如选用条目"
+        },
+        {
+          "bvid": "BV1BZGy6sEwk",
+          "title": "Blender5.0建模入门教程_超细节100集课程",
+          "likes": 5100,
+          "verdict": "淘汰：面向 5.0 的百集课，点赞较低"
+        }
+      ],
+      "notes": "blender.org 与 download.blender.org 在本次检索中被 Cloudflare 人机校验拦截（返回 403 Just a moment），无法直接引用官网页面，故以官方 GitHub 镜像作为已读官方来源；软件官网为 https://www.blender.org。"
+    },
+    {
+      "slug": "zotero",
+      "fileName": "Zotero-10.0.8_x64_setup.exe",
+      "name": "Zotero",
+      "identity": "免费开源的文献管理与引用工具，是 Corporation for Digital Scholarship 的项目（官网 about 页写明「Zotero is a project of the Corporation for Digital Scholarship」）；官网下载页标题为「Zotero | Your personal research assistant」，页面提供「Zotero 10 for Windows」64 位安装包。",
+      "officialUrl": "https://www.zotero.org/download/",
+      "officialSources": [
+        {
+          "url": "https://www.zotero.org/download/",
+          "title": "Zotero | Your personal research assistant",
+          "note": "确认官方下载页，提供 Windows 64 位安装包（对应文件名 10.0.8）、ARM/32 位与 macOS/Linux 版本，以及浏览器扩展 Zotero Connector。"
+        },
+        {
+          "url": "https://www.zotero.org/about/",
+          "title": "Zotero | About",
+          "note": "确认 Zotero 由非营利组织 Corporation for Digital Scholarship 开发运营，并说明其收集、整理、引用、共享研究资料的定位。"
+        }
+      ],
+      "summary": "Zotero 是免费开源的文献管理工具，装上浏览器插件后能一键抓取网页上的论文、书籍信息，把 PDF 和元数据归档进自己的库，写论文时直接插入引文、自动生成参考文献表。适合研究生、教师和需要长期攒资料的写作者。多人同步、网盘挂载和插件配置有点学习门槛，中文文献的抓取偶尔要手动补字段。",
+      "steps": [
+        "安装后先注册或登录 Zotero 账号，用于多设备同步（云端空间有限，附件可另配网盘）。",
+        "在浏览器装 Zotero Connector 插件，打开知网、期刊或出版社页面点插件图标抓取条目与 PDF。",
+        "在左侧分类里建收藏夹、给条目打标签，PDF 阅读时用批注工具做高亮和笔记。",
+        "写 Word/WPS 时用 Zotero 插件插入引文，文末选一种引用样式自动生成参考文献表。",
+        "需要换电脑时用同步功能拉回文献库，插件（如翻译、笔记类）按需在首选项里安装。"
+      ],
+      "version": "10.0.8",
+      "categorySlug": "learning",
+      "tags": [
+        "文献管理",
+        "论文写作",
+        "开源"
+      ],
+      "tutorial": {
+        "bvid": "BV1tqTe6hEWw",
+        "url": "https://www.bilibili.com/video/BV1tqTe6hEWw",
+        "title": "【20分钟速成Zotero】Zotero8/9/10零基础保姆级教程，一个视频学会Zotero软件及插件安装、文献抓取及管理、引文插入与参考文献生成！",
+        "author": "智研学术",
+        "likes": 15841,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1tqTe6hEWw（stat.like）",
+        "checkedAt": "2026-11-29T15:40:00+08:00",
+        "reason": "明确覆盖 Zotero 8/9/10，与安装包 10.0.8 的界面一致；单集讲完安装、抓取、管理与引文生成，点赞 1.58 万，相关性和完成度都合适。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1tqTe6hEWw",
+          "title": "【20分钟速成Zotero】Zotero8/9/10零基础保姆级教程，一个视频学会Zotero软件及插件安装、文献抓取及管理、引文插入与参考文献生成！",
+          "likes": 15841,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV136dUYKEYU",
+          "title": "Zotero7保姆级教程｜科研党/研究生必备文献管理终极指南",
+          "likes": 63707,
+          "verdict": "淘汰：点赞最高，但面向 Zotero 7 旧版界面，与 10.0.8 的菜单差异较大"
+        },
+        {
+          "bvid": "BV1pxep6WEur",
+          "title": "2026 Zotero 10喂饭级系统教程：从安装到引用，一条视频彻底学会",
+          "likes": 374,
+          "verdict": "淘汰：版本对应但点赞过低，参考价值不如选用条目"
+        },
+        {
+          "bvid": "BV1BaYN6aE72",
+          "title": "【Zotero保姆级教程】20分钟从0学会Zotero！文献抓取、管理、引用、参考文献一套搞定",
+          "likes": 94,
+          "verdict": "淘汰：点赞过低"
+        }
+      ],
+      "notes": "Zotero 大版本更新后部分插件会短暂不兼容，安装 10.x 后如插件失效可先关闭自动更新等待适配。 文件名写 10.0.8，但安装器 VersionInfo 的 FileVersion / ProductVersion 都是 7.0，两者不一致；本条目只陈述这两个来源，不声称已确认应用版本。",
+      "versionSource": "文件名标注 10.0.8；安装器内置 VersionInfo 为 7.0；应用实际版本未确认"
+    },
+    {
+      "slug": "crossdesk",
+      "fileName": "CrossDesk-Setup-v1.7.7.exe",
+      "name": "CrossDesk",
+      "identity": "国产免费开源的跨平台远程桌面软件，由 JUNKUN DI（GitHub 账号 kunkundi）开发；官网 crossdesk.cn 标题为「CrossDesk - 免费开源的跨平台远程桌面」，GitHub 仓库 kunkundi/crossdesk 简介为「A lightweight, cross-platform remote desktop software with support for Web Client access」。注意与同类同名的其他远控产品区分。",
+      "officialUrl": "https://www.crossdesk.cn/",
+      "officialSources": [
+        {
+          "url": "https://www.crossdesk.cn/",
+          "title": "CrossDesk - 免费开源的跨平台远程桌面",
+          "note": "确认官网与产品定位：免费开源、跨平台远程桌面，支持电脑/手机/浏览器访问、多设备管理、自托管部署，并可通过 MCP 用自然语言让 AI 操作远程设备；页面提供下载与 Web 客户端入口。"
+        },
+        {
+          "url": "https://github.com/kunkundi/crossdesk",
+          "title": "GitHub - kunkundi/crossdesk: A lightweight, cross-platform remote desktop software with support for Web Client access",
+          "note": "确认仓库归属 kunkundi、约 9100 stars，简介与官网一致（轻量、跨平台、支持 Web 客户端），可核对版本与发布包。"
+        }
+      ],
+      "summary": "CrossDesk 是国产免费开源的跨平台远程桌面工具，Windows、macOS、Linux、手机可互连：既能用 ID 跨网络连接，也能在同一局域网直接填 IP，还提供网页客户端和文件传输。适合临时远程协助、在外取家里电脑的文件；两端都要装好并在线，画质延迟看网络。",
+      "steps": [
+        "在两台设备上分别安装 CrossDesk 并启动，按提示注册/登录同一账号。",
+        "被控端保持在线，在主界面查看它的设备 ID；主控端输入该 ID 发起连接。",
+        "在同一局域网时改用 IP 直连，填被控端内网地址即可，延迟通常更低。",
+        "连接建立后在会话工具栏里切换画质、开关声音与文件传输。",
+        "临时借用别人的电脑时可直接用浏览器打开 Web 客户端登录操作，无需安装。"
+      ],
+      "version": "1.7.7（取自文件名 CrossDesk-Setup-v1.7.7.exe）",
+      "categorySlug": "productivity",
+      "tags": [
+        "远程桌面",
+        "开源",
+        "跨平台"
+      ],
+      "tutorial": {
+        "bvid": "BV1Ss1Nz8E2Q",
+        "url": "https://www.bilibili.com/video/BV1Ss1Nz8E2Q",
+        "title": "GitHub届又传来新动静！开源远控工具 CrossDesk 来了，还能在浏览器里直接使用，UU远程收费前先备个免费方案！",
+        "author": "忙忙软件社",
+        "likes": 4661,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1Ss1Nz8E2Q（stat.like）",
+        "checkedAt": "2026-11-29",
+        "reason": "近期发布、专门介绍 CrossDesk 的开源远控视频，讲清安装与浏览器端使用，点赞 4439，是同类 CrossDesk 视频里明显最高的一条。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1Ss1Nz8E2Q",
+          "title": "GitHub届又传来新动静！开源远控工具 CrossDesk 来了，还能在浏览器里直接使用，UU远程收费前先备个免费方案！",
+          "likes": 4439,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1JQ1EzJEoN",
+          "title": "真的夯！GitHub免费开源神器！8.2k星标，crossdesk远程控制软件，支持手机控制电脑、支持区域网直连IP、ID终端控制、还支持日常操作等控制操作！",
+          "likes": 28,
+          "verdict": "淘汰：内容对口但点赞过低（28）"
+        },
+        {
+          "bvid": "BV13VySzXEUd",
+          "title": "远控界最高的山来了！CrossDesk 开源远程桌面，网页也能操控电脑，手把手带你连上家里的电脑！",
+          "likes": 21,
+          "verdict": "淘汰：点赞过低（21），参考价值不足"
+        }
+      ],
+      "notes": "「CrossDesk」这个名字在远控领域有多个同名/近名产品，本条仅对应 GitHub kunkundi/crossdesk 与 crossdesk.cn；B 站搜索「CrossDesk 远程桌面」时结果混有大量通用 RDP/远控教程，已全部剔除。示例视频中提到的 8.2k 星标为发布时数据，当前约 9.1k。"
+    },
+    {
+      "slug": "winstep-nexus",
+      "fileName": "Winstep-Nexus-Setup.exe",
+      "name": "Winstep Nexus",
+      "identity": "Windows 桌面 Dock 栏软件，由 Winstep Software Technologies 开发；官网 winstep.net/nexus.asp 页面标题为「Winstep Nexus Dock and Nexus Ultimate - The Advanced Docking System for Windows」，页面标注当前版本 26.11，与 Nexus Mod Manager 等同名工具无关。",
+      "officialUrl": "https://www.winstep.net/nexus.asp",
+      "officialSources": [
+        {
+          "url": "https://www.winstep.net/nexus.asp",
+          "title": "Winstep Nexus Dock and Nexus Ultimate - The Advanced Docking System for Windows",
+          "note": "确认产品归属 Winstep Software Technologies、定位为 Windows 桌面 Dock，页面出现版本号 26.11 与 Ultimate 授权价格 29.95 美元，并列出免费版与 Ultimate 的功能差异。"
+        }
+      ],
+      "summary": "Winstep Nexus 给 Windows 加一条 Dock 栏：常用程序、文件夹和运行中的窗口都能收进可自定义外观的图标栏，还自带时钟、天气、CPU/内存监控、回收站等模块，支持多显示器与高 DPI。适合桌面美化。免费版受限，多 Dock、子 Dock 要买 Ultimate，商用需许可。",
+      "steps": [
+        "安装后首次启动进入设置，先在 Dock 属性里挑一个主题并调整图标大小、位置与自动隐藏。",
+        "把桌面快捷方式或开始菜单里的程序直接拖到 Dock 上添加图标，右键图标可改组内项目。",
+        "在「模块」里添加时钟、天气、CPU/RAM 监控、回收站等桌面小模块。",
+        "需要多条 Dock 或子 Dock、Shelf 时再考虑购买 Ultimate 授权，免费版只能用单条 Dock 的基础功能。",
+        "折腾前在设置里导出/备份自己的主题配置，换机器可以直接导入。"
+      ],
+      "version": "26.9",
+      "categorySlug": "system",
+      "tags": [
+        "桌面美化",
+        "Dock",
+        "Windows"
+      ],
+      "tutorial": {
+        "bvid": "BV1meksBsE8e",
+        "url": "https://www.bilibili.com/video/BV1meksBsE8e",
+        "title": "超详细电脑桌面美化教程 最新版nexus教程",
+        "author": "RE_十年",
+        "likes": 29999,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1meksBsE8e（stat.like）",
+        "checkedAt": "2026-11-29T15:40:00+08:00",
+        "reason": "面向新版 Nexus 的详细桌面美化教程，覆盖安装与常用设置，点赞 3 万为 Winstep Nexus 相关视频中最高，且发布时间较新。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1meksBsE8e",
+          "title": "超详细电脑桌面美化教程 最新版nexus教程",
+          "likes": 29999,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1yy421h7gW",
+          "title": "nexus桌面美化插件保姆级安装教程！",
+          "likes": 19482,
+          "verdict": "淘汰：偏安装步骤，功能与设置讲得较少，点赞次之"
+        },
+        {
+          "bvid": "BV1XmFUzyESU",
+          "title": "Nexus实用功能设置及常见问题解答",
+          "likes": 982,
+          "verdict": "淘汰：同 UP 的补充问答视频，适合进阶排查，不适合当入门教程"
+        }
+      ],
+      "notes": "安装包文件名不含版本号，version 取自官网页面标注的 26.11；软件界面只有英文，部分设置项需要查词；个人使用免费，商业环境使用需遵守其授权条款。 文件名不带版本号；官网当前版本 26.11 与此源包不同，以源包 26.9 为准。",
+      "versionSource": "源安装包 VersionInfo（FileVersion / ProductVersion 均为 26.9）"
+    }
+  ]
+}

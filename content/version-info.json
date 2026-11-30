@@ -1,0 +1,159 @@
+{
+  "generatedAt": "2026-11-29T08:15:21.528Z",
+  "sourceDir": "D:\\个人网站开发\\exe安装包",
+  "note": "静态 VersionInfo（只读），不执行安装包；MSI 无 VersionInfo 时字段为空，版本以文件名或研究结果为准。",
+  "files": [
+    {
+      "name": "驱动总裁-setup.exe",
+      "ext": ".exe",
+      "fileVersion": "2, 0, 0, 1141",
+      "productVersion": "2, 0, 0, 1141",
+      "productName": "",
+      "companyName": "360.cn"
+    },
+    {
+      "name": "图吧工具箱202608安装包.exe",
+      "ext": ".exe",
+      "fileVersion": "",
+      "productVersion": "2026.08",
+      "productName": "图吧工具箱",
+      "companyName": "Dawn Studio"
+    },
+    {
+      "name": "blender-5.2.1-windows-x64.msi",
+      "ext": ".msi",
+      "fileVersion": "",
+      "productVersion": "",
+      "productName": "",
+      "companyName": ""
+    },
+    {
+      "name": "CC-Switch-v4.0.42-Windows.msi",
+      "ext": ".msi",
+      "fileVersion": "",
+      "productVersion": "",
+      "productName": "",
+      "companyName": ""
+    },
+    {
+      "name": "ChatGPT-Installer.exe",
+      "ext": ".exe",
+      "fileVersion": "22504.418.1.0",
+      "productVersion": "22504.0418.01.0+88d4431a5e7625ea51830218ca1a0e0aa192321d",
+      "productName": "Store Installer",
+      "companyName": "Microsoft Corporation"
+    },
+    {
+      "name": "Clash.Verge_2.5.10_x64-setup.exe",
+      "ext": ".exe",
+      "fileVersion": "2.5.10",
+      "productVersion": "2.5.10",
+      "productName": "Clash Verge",
+      "companyName": ""
+    },
+    {
+      "name": "ClaudeSetup.exe",
+      "ext": ".exe",
+      "fileVersion": "1.0.0.0",
+      "productVersion": "1.0.0.0",
+      "productName": "Claude",
+      "companyName": "Anthropic, PBC"
+    },
+    {
+      "name": "CrossDesk-Setup-v1.7.7.exe",
+      "ext": ".exe",
+      "fileVersion": "v1.7.7-20261124",
+      "productVersion": "v1.7.7-20261124",
+      "productName": "CrossDesk",
+      "companyName": "CrossDesk"
+    },
+    {
+      "name": "deepseek-harness-0.2.2-rc.5-win-x64.exe",
+      "ext": ".exe",
+      "fileVersion": "0.2.2-rc.5",
+      "productVersion": "0.2.2-rc.5",
+      "productName": "DeepSeek Harness",
+      "companyName": "Hangzhou DeepSeek Artificial Intelligence Co., Ltd."
+    },
+    {
+      "name": "Folia-Setup-0.7.26.exe",
+      "ext": ".exe",
+      "fileVersion": "0.7.26",
+      "productVersion": "0.7.26",
+      "productName": "Folia",
+      "companyName": "chthollyphile"
+    },
+    {
+      "name": "HiBitUninstaller-setup-4.0.10.exe",
+      "ext": ".exe",
+      "fileVersion": "4.0.10.100",
+      "productVersion": "4.0.10.100",
+      "productName": "HiBit Uninstaller",
+      "companyName": "HiBitSoftware"
+    },
+    {
+      "name": "OBS-Studio-33.0.1-Windows-x64-Installer.exe",
+      "ext": ".exe",
+      "fileVersion": "33.0.1",
+      "productVersion": "",
+      "productName": "OBS Studio",
+      "companyName": "OBS Project"
+    },
+    {
+      "name": "PyCharm-2026.2.3.exe",
+      "ext": ".exe",
+      "fileVersion": "262.10968.92",
+      "productVersion": "2026.2.3",
+      "productName": "PyCharm",
+      "companyName": "JetBrains s.r.o."
+    },
+    {
+      "name": "Steam++_v3.3.0_win_x64.exe",
+      "ext": ".exe",
+      "fileVersion": "3.3.0.0",
+      "productVersion": "3.3.0.0",
+      "productName": "Watt Toolkit",
+      "companyName": "江苏蒸汽凡星科技有限公司"
+    },
+    {
+      "name": "VSCode-Setup-1.148.0.exe",
+      "ext": ".exe",
+      "fileVersion": "1.148.0",
+      "productVersion": "1.148.0",
+      "productName": "Visual Studio Code",
+      "companyName": "Microsoft Corporation"
+    },
+    {
+      "name": "Winstep-Nexus-Setup.exe",
+      "ext": ".exe",
+      "fileVersion": "26.9",
+      "productVersion": "26.9",
+      "productName": "Nexus",
+      "companyName": ""
+    },
+    {
+      "name": "WorkBuddy-Setup-5.12.1.exe",
+      "ext": ".exe",
+      "fileVersion": "5.12.1",
+      "productVersion": "5.12.1",
+      "productName": "WorkBuddy",
+      "companyName": "Tencent Technology (Shenzhen) Company Limited"
+    },
+    {
+      "name": "YunX-Desktop-setup-1.3.4.exe",
+      "ext": ".exe",
+      "fileVersion": "1.3.4",
+      "productVersion": "1.3.4",
+      "productName": "云析",
+      "companyName": "tidain"
+    },
+    {
+      "name": "Zotero-10.0.8_x64_setup.exe",
+      "ext": ".exe",
+      "fileVersion": "7.0",
+      "productVersion": "7.0",
+      "productName": "Zotero",
+      "companyName": "Corporation for Digital Scholarship"
+    }
+  ]
+}

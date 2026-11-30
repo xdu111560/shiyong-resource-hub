@@ -1,0 +1,131 @@
+{
+  "generatedAt": "2026-11-29",
+  "note": "仅按用户提供目录中的实际 APK 整理资料；源APK不复制、不托管、不执行。公开资源只提供官方渠道链接。APK清单中列出但目录缺失的项目记录于 notPresent，不导入。",
+  "apps": [
+    {
+      "slug": "ente-auth",
+      "name": "Ente Auth",
+      "packageName": "io.ente.auth.independent",
+      "version": "4.4.27",
+      "architecture": "arm64-v8a、armeabi-v7a、x86_64（APK内native libraries核验）",
+      "categorySlug": "productivity",
+      "officialUrl": "https://ente.com/auth/",
+      "sources": [
+        "https://ente.com/auth/",
+        "https://help.ente.io/auth/faq/installing",
+        "https://github.com/ente/ente/blob/main/docs/docs/auth/faq/index.md"
+      ],
+      "summary": "Ente Auth 是开源的双重验证器，可保存各网站和应用的 TOTP/HOTP 动态验证码。添加账号时可扫描服务提供的二维码，也可手动输入密钥；支持加密云端同步，也能选择离线使用。适合为邮箱、社交账号及开发者平台增加登录验证。验证码属于敏感凭据，请妥善保管恢复方式，并从官方渠道安装。",
+      "description": "基本使用步骤：\n1. 从 Ente 官方页面选择 Android 安装渠道；官方提供 Google Play、F-Droid 与 GitHub 等渠道。\n2. 打开 Ente Auth，点“+”，扫描网站显示的 2FA 二维码，或选择手动输入密钥。\n3. 输入应用生成的 6 位动态码，回到对应网站完成绑定。\n4. 按需要登录账号开启加密同步，或选择无备份离线使用；确认换机前已有可用备份。\n5. 从一个渠道安装后尽量在同一渠道更新；直接安装 GitHub APK 时参照 Ente 官方 APK 校验说明。",
+      "tags": [
+        "双重验证",
+        "动态口令",
+        "开源"
+      ],
+      "tutorial": null
+    },
+    {
+      "slug": "flclash",
+      "name": "FlClash",
+      "packageName": "com.follow.clash",
+      "version": "0.9.4",
+      "architecture": "arm64-v8a",
+      "categorySlug": "system",
+      "officialUrl": "https://github.com/chen08209/FlClash",
+      "sources": [
+        "https://github.com/chen08209/FlClash",
+        "https://github.com/chen08209/FlClash/releases"
+      ],
+      "summary": "FlClash 是基于 Clash.Meta（mihomo）的开源代理客户端，支持导入订阅或配置文件、代理组与规则路由、延迟测试和连接日志，也提供按应用代理等 Android 功能。它本身不提供代理订阅或网络服务；使用前需要自行准备合法可用的配置。当前本地文件名显示 arm64-v8a，只适用于兼容的 64 位 Android 设备。",
+      "description": "基本使用步骤：\n1. 在官方 GitHub 仓库确认项目与设备架构，再从 Releases 页面选择 Android arm64-v8a 发布包。\n2. 首次打开阅读并确认应用提示，准备自己的配置文件或订阅链接。\n3. 在配置页导入文件或链接，选择配置并检查代理组与规则。\n4. 回到仪表盘启动连接，按 Android 系统提示授权 VPN；通过延迟测试选择节点。\n5. 连接失败时检查配置来源、节点状态和日志；不要把订阅链接分享给他人。",
+      "tags": [
+        "代理客户端",
+        "Clash.Meta",
+        "arm64"
+      ],
+      "tutorial": null
+    },
+    {
+      "slug": "localsend-android",
+      "name": "LocalSend（Android）",
+      "packageName": "org.localsend.localsend_app",
+      "version": "1.18.2",
+      "architecture": "arm64-v8a",
+      "categorySlug": "system",
+      "officialUrl": "https://localsend.org/download",
+      "sources": [
+        "https://localsend.org/download",
+        "https://github.com/localsend/localsend/releases",
+        "https://f-droid.org/packages/org.localsend.localsend_app/"
+      ],
+      "summary": "LocalSend 可让同一局域网内的手机和电脑互传文件与文字，不依赖云盘账号，也不需要互联网连接。发送和接收设备需安装 LocalSend 并接入可互通的网络；传输通过 HTTPS 加密。适合在 Android、Windows、macOS、Linux 和 iOS 设备之间快速交换文件。",
+      "description": "基本使用步骤：\n1. 从 LocalSend 官方下载页选择 Android 渠道；官方主页也列出桌面和其他手机平台。\n2. 确认发送与接收设备连接到同一个可互通的 Wi-Fi/局域网，并打开 LocalSend。\n3. 在发送设备选择文件或文字，再从附近设备列表选择接收方。\n4. 在接收设备确认请求并选择保存位置。\n5. 若找不到设备，检查双方网络隔离、系统局域网权限和 VPN 设置。",
+      "tags": [
+        "局域网传输",
+        "跨平台",
+        "开源"
+      ],
+      "tutorial": null
+    },
+    {
+      "slug": "pydroid-3",
+      "name": "Pydroid 3",
+      "packageName": "ru.iiec.pydroid3",
+      "version": "8.6",
+      "architecture": "包内 native libraries 为 arm64-v8a（静态 ZIP 目录核验）",
+      "categorySlug": "development",
+      "officialUrl": "https://play.google.com/store/apps/details?id=ru.iiec.pydroid3",
+      "sources": [
+        "https://play.google.com/store/apps/details?id=ru.iiec.pydroid3",
+        "https://n0n3m4.ru/iiec_contact/"
+      ],
+      "summary": "Pydroid 3 是 Android 上的 Python 3 编程环境，提供代码编辑器、语法高亮、终端和可离线运行的 Python 解释器；还包含 pip 与适用于 Android 的预编译科学计算库仓库。适合在手机上学习 Python、编写并运行小型脚本。部分库或高级功能可能需要额外安装或付费；大型依赖会占用较多存储空间。",
+      "description": "基本使用步骤：\n1. 从 Google Play 官方应用页确认包名 ru.iiec.pydroid3 与开发者信息。\n2. 打开应用新建 Python 文件，输入代码并保存。\n3. 点运行按钮执行脚本，在下方终端查看输出和错误信息。\n4. 需要第三方库时通过应用内 pip/Quick Install 安装兼容版本。\n5. 首次安装包或科学计算库会占用额外存储；部分库、编译或高级功能按官方页面说明提供。",
+      "tags": [
+        "Python",
+        "移动开发",
+        "学习"
+      ],
+      "tutorial": null
+    },
+    {
+      "slug": "termux",
+      "name": "Termux",
+      "packageName": "com.termux",
+      "version": "0.118.3",
+      "architecture": "arm64-v8a",
+      "categorySlug": "development",
+      "officialUrl": "https://github.com/termux/termux-app",
+      "sources": [
+        "https://github.com/termux/termux-app",
+        "https://github.com/termux/termux-app/blob/master/README.md",
+        "https://f-droid.org/packages/com.termux/"
+      ],
+      "summary": "Termux 是 Android 终端模拟器及 Linux 用户空间，可在手机运行 shell，并通过 APT/pkg 安装命令行工具和编程语言环境。适合熟悉终端、SSH、Git 或轻量开发的用户；初次使用需了解 Android 对后台进程和存储的限制。GitHub、F-Droid 等发行渠道签名不同，主程序与插件应从同一渠道安装更新。本目录APK为 arm64-v8a。",
+      "description": "基本使用步骤：\n1. 打开 Termux，先执行 pkg update 更新软件包索引。\n2. 使用 pkg install 安装需要的命令行工具；输入 pkg search 搜索可用包。\n3. 用 termux-setup-storage 按需申请共享存储访问权限。\n4. 按官方文档配置 SSH、Git 或编程环境；命令行程序在手机本地运行。\n5. 安装及更新时始终使用同一发行渠道；GitHub 与 F-Droid 签名不同，混装主程序/插件可能无法更新，换渠道前需按官方说明卸载并备份数据。",
+      "tags": [
+        "终端",
+        "Linux环境",
+        "开发工具"
+      ],
+      "tutorial": null
+    }
+  ],
+  "notPresent": [
+    {
+      "name": "Gmail",
+      "expectedFile": "Gmail-2026.11.09.apk",
+      "reason": "APK清单列出，但目录无此文件；本轮不录入。"
+    },
+    {
+      "name": "创乐博WIFI蓝牙",
+      "expectedFile": "创乐博WIFI蓝牙.apk",
+      "reason": "APK清单列出，但目录无此文件；本轮不录入。"
+    },
+    {
+      "name": "Bluetooth18",
+      "expectedFile": "Bluetooth18.apk",
+      "reason": "APK清单列出，但目录无此文件；本轮不录入。"
+    }
+  ]
+}

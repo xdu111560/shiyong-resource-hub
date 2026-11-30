@@ -1,0 +1,31 @@
+# content/ · 导入用资料
+
+这里存放「把本机安装包导入站点」所需的全部资料。都是纯 JSON / 文本，可直接 diff 复核。
+
+| 文件 | 生成方式 | 内容 |
+| --- | --- | --- |
+| `source-manifest.json` | `node tmp/hash-source.js`（一次性盘点脚本） | 源目录 19 个安装包的文件名、字节数、扩展名、修改时间与 SHA-256；`skipped` 记录被忽略的 `安装清单.txt` |
+| `version-info.json` | `node scripts/scan-versioninfo.js`（只读扫描） | 每个安装包的 FileVersion / ProductVersion / ProductName / CompanyName，以及「无版本资源」的备注；用来核对文件名标注与安装包内静态版本是否一致 |
+| `metadata-fixes.json` | 人工维护（首轮导入审查 `REVIEW-import.md` 后新增） | 按 slug 记录需要覆盖的 `version`、`versionSource`、`notesAppend`、`tutorialKind`；`build-app-mapping.js` 每次都会重新应用，重跑不会退回错误版本 |
+| `research/part-A.json`、`part-B.json`、`part-C.json` | 三个并行研究子任务产出 | 每款的 slug、元数据、官方来源、简介、使用步骤、分类标签、B 站教程候选与淘汰理由 |
+| `windows-apps.json` | `node scripts/build-app-mapping.js` | 把源清单、版本信息、修正表与三份研究按文件名对齐后的最终映射，导入脚本只读这一份 |
+| `websites-seven.json` | 人工维护 + 逐站核查 | 7 条网站的准确 URL、40–90 字简介、2–3 步使用说明、分类标签与 `research` 核对状态（wymp3 不可达、pixabay/skillsmp 需人工过人机验证） |
+| `import-report.json` | `node scripts/import-local-installers.js` | 最近一次 dry-run / apply 的逐条状态、`metadataUpdated`、资源与文件总数、管理员与投稿计数、问题列表 |
+
+约定：
+
+- 版本号只写数字部分，括号里的来源说明移到 `notes`（导入脚本对 `version` 有 40 字上限，超了整体不落盘）。
+- 每条都要写 `versionSource`：说明版本号来自文件名、安装包 VersionInfo 还是在线安装器；安装引导器与应用版本不一致时（驱动总裁、ChatGPT、Claude、Zotero）必须写清各自是什么版本。
+- 静态 VersionInfo 只用于「版本来源」与核对，不直接覆盖用户看到的版本号（否则 `CrossDesk` 会显示成 `v1.7.7-20261124`）。
+- 教程一律存 `https://www.bilibili.com/video/BV…`，点赞数是核查时刻的 `stat.like` 快照，会随时间小幅变动；`verify-tutorials.js --apply` 会同时写回映射、研究分片与数据库，避免重跑 `build-app-mapping.js` 时回退。
+- 教程性质：`tutorial`（逐步操作）或 `demo`（演示/介绍）。云析 YunX 只有偏介绍的 194 赞视频，标为 `demo`，页面显示「演示 / 介绍」并给「看演示视频」按钮。
+- 找不到合适教程的条目 `tutorial` 为 `null`，在报告里单独列缺项（当前为 Clash Verge Rev，已用 7 组关键词逐页检索确认）。
+
+重新生成顺序：
+
+```powershell
+node scripts/build-app-mapping.js          # 读取 version-info + metadata-fixes 重新合成映射
+node scripts/import-local-installers.js --dry-run
+node scripts/verify-tutorials.js           # 需要时加 --apply 刷新点赞（会同步研究分片）
+node scripts/import-local-installers.js --apply   # 已导入的条目只同步元数据，不重复复制安装包
+```

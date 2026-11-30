@@ -1,0 +1,43 @@
+{
+  "generatedFrom": [
+    "content/windows-apps.json",
+    "content/android-apps.json",
+    "content/websites-seven.json",
+    "public/assets/icons/real",
+    "public/assets/icons/android"
+  ],
+  "realIcons": 19,
+  "icons": {
+    "驱动总裁": "/assets/icons/real/drivergenius.png",
+    "图吧工具箱": "/assets/icons/real/tbtool.png",
+    "Blender": "/assets/icons/real/blender.png",
+    "CC Switch": "/assets/icons/real/cc-switch.png",
+    "ChatGPT（Windows 桌面版）": "/assets/icons/real/chatgpt.png",
+    "Clash Verge Rev": "/assets/icons/real/clash-verge.png",
+    "Claude Desktop": "/assets/icons/real/claude.png",
+    "CrossDesk": "/assets/icons/real/crossdesk.png",
+    "DeepSeek Harness": "/assets/icons/real/deepseek-harness.png",
+    "Folia": "/assets/icons/real/folia.png",
+    "HiBit Uninstaller": "/assets/icons/real/hibit-uninstaller.png",
+    "OBS Studio": "/assets/icons/real/obs-studio.png",
+    "PyCharm": "/assets/icons/real/pycharm.png",
+    "Watt Toolkit（瓦特工具箱，原名 Steam++）": "/assets/icons/real/watt-toolkit.png",
+    "Visual Studio Code": "/assets/icons/real/vscode.png",
+    "Winstep Nexus": "/assets/icons/real/winstep-nexus.png",
+    "WorkBuddy": "/assets/icons/real/workbuddy.png",
+    "云析 YunX Desktop": "/assets/icons/real/yunx.png",
+    "Zotero": "/assets/icons/real/zotero.png",
+    "wymp3.com": "/assets/icons/wymp3.svg",
+    "下载兔工具": "/assets/icons/xiazaitu.svg",
+    "MotionSites": "/assets/icons/motionsites.svg",
+    "React Bits": "/assets/icons/reactbits.svg",
+    "Uiverse": "/assets/icons/uiverse.svg",
+    "Ente Auth": "/assets/icons/android/ente-auth.png",
+    "FlClash": "/assets/icons/android/flclash.png",
+    "LocalSend（Android）": "/assets/icons/android/localsend-android.png",
+    "Pydroid 3": "/assets/icons/android/pydroid-3.png",
+    "Termux": "/assets/icons/android/termux.png",
+    "Pixabay 视频": "/assets/icons/pixabay.svg",
+    "SkillsMP Skill 社区": "/assets/icons/skillsmp.svg"
+  }
+}

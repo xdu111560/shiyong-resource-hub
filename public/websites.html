@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>找网站 · 拾用</title>
+    <meta name="description" content="按用途浏览网站，按平台筛选｜效率、学习、设计与开发资源，支持关键词、分类与排序筛选" />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <script src="/assets/site.js" defer></script>
+    <script src="/assets/effects.js" defer></script>
+    <script src="/assets/list.js" defer></script>
+  </head>
+  <body data-list-type="website" data-page="websites" data-page-title="找网站">
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <header class="nav">
+      <a class="brand" href="/">
+        <img src="/assets/logo.svg" alt="" width="26" height="26" />
+        <span data-site-name>拾用</span>
+        <span class="brand-en">SHIYONG</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/websites" aria-current="page">找网站</a>
+        <a href="/software">找软件</a>
+        <a href="/about">关于拾用</a>
+        <a href="/submit">推荐资源</a>
+      </nav>
+      <span class="nav-spacer"></span>
+      <div class="nav-side">
+        <a class="btn sm" href="/software">
+          <span>找软件</span>
+          <span class="knob"><span class="dot"></span>
+            <svg class="arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </span>
+        </a>
+      </div>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单"><span></span></button>
+    </header>
+    <div class="mobile-menu" id="mobile-menu">
+      <a href="/">首页</a>
+      <a href="/websites">找网站</a>
+      <a href="/software">找软件</a>
+      <a href="/about">关于拾用</a>
+      <a href="/submit">推荐资源</a>
+    </div>
+
+    <main id="main">
+      <div class="announce" data-announcement hidden></div>
+      <section class="page-head page-head--stage">
+        <div class="wrap stage">
+          <div class="stage-copy">
+            <span class="eyebrow">Websites</span>
+            <h1>按用途，找到合适的网站</h1>
+            <p class="lede">效率、学习、设计与开发资源按用途整理｜搜索名称或选择分类，直达介绍与原站</p>
+          </div>
+          <figure class="stage-art stage-art--site">
+            <img src="/assets/art/ill-website.svg" alt="网站目录场景：层叠的浏览页面、资源卡片与搜索条" width="720" height="520" loading="eager" decoding="async" />
+          </figure>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <div class="wrap">
+          <form id="filter-form" class="console-filter" role="search" aria-label="筛选网站">
+            <div class="console-head">
+              <span class="console-title">筛选网站</span>
+              <span class="console-hint">搜索、分类与排序可组合使用，筛选条件会保留在链接中</span>
+            </div>
+            <div class="toolbar-row">
+              <div class="search-box search-float">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.6"></circle><path d="m10.6 10.6 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+                <label for="q">搜索名称、简介或标签</label>
+                <input id="q" name="q" type="search" autocomplete="off" maxlength="80" />
+              </div>
+              <label class="sr-only" for="category">分类</label>
+              <select class="select" id="category" name="category">
+                <option value="">全部分类</option>
+              </select>
+              <label class="sr-only" for="sort">排序</label>
+              <select class="select" id="sort" name="sort">
+                <option value="updated">最近更新</option>
+                <option value="created">最近收录</option>
+                <option value="name">按名称</option>
+              </select>
+              <button class="btn sm" type="submit">
+                <span>应用筛选</span>
+                <span class="knob"><span class="dot"></span>
+                  <svg class="arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </span>
+              </button>
+            </div>
+            <div class="filter-note" id="filter-note"></div>
+          </form>
+        </div>
+      </div>
+
+      <section class="list-area" aria-label="网站列表">
+        <div class="wrap">
+          <p class="list-status" id="list-status" role="status" aria-live="polite">正在读取资源库…</p>
+          <div class="grid-res" id="results"></div>
+          <nav class="pagination" id="pagination" aria-label="分页"></nav>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <a class="brand" href="/">
+              <img src="/assets/logo-mono.svg" alt="" width="26" height="26" />
+              <span data-site-name>拾用</span>
+              <span class="brand-en">SHIYONG</span>
+            </a>
+            <p data-site-tagline>好用的资源，清楚地呈现</p>
+          </div>
+          <div>
+            <h4>浏览</h4>
+            <a href="/websites">找网站</a>
+            <a href="/software">找软件</a>
+            <a href="/software?platform=android">Android</a>
+            <a href="/software?platform=windows">Windows</a>
+          </div>
+          <div>
+            <h4>站点</h4>
+            <a href="/about">关于拾用</a>
+            <a href="/submit">推荐资源</a>
+            <a href="/about#standards">收录标准</a>
+          </div>
+        </div>
+        <div class="foot-disclaimer">
+          <p><strong>免责声明</strong>资源仅供个人学习与交流，未经授权请勿用于商业用途；本站提供介绍与官方链接，不托管安装包；访问、下载或使用第三方资源的后果由使用者自行承担，本站不承担相关责任</p>
+          <p>合作与交流　<a href="mailto:mse320769@gmail.com">mse320769@gmail.com</a></p>
+        </div>
+        <div class="foot-bottom">
+          <span>© <span data-year>2026</span> <span data-site-name>拾用</span> SHIYONG · 本站不提供破解、激活与盗版资源</span>
+          <span>内容整理中 · 介绍先于链接</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

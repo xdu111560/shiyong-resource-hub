@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="拾用 SHIYONG">
+  <rect x="1" y="1" width="30" height="30" rx="9.5" fill="none" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="1.6"/>
+  <path d="M7.6 12.4h16.8v3.1c0 4.7-3.8 8.5-8.4 8.5s-8.4-3.8-8.4-8.5v-3.1Z" fill="#FFFFFF" fill-opacity=".9"/>
+  <circle cx="21.4" cy="8.4" r="2.5" fill="#2FE0D0"/>
+</svg>

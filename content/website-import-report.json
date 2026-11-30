@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-11-29T09:13:01.274Z",
+  "mode": "apply",
+  "source": "content\\websites-seven.json",
+  "before": {
+    "total": 26,
+    "websites": 7,
+    "software": 19,
+    "admins": 0,
+    "submissions": 0
+  },
+  "plans": [
+    {
+      "slug": "wymp3",
+      "url": "https://www.wymp3.com/",
+      "action": "unchanged",
+      "changed": []
+    },
+    {
+      "slug": "xiazaitu",
+      "url": "http://xiazaitu.com/",
+      "action": "unchanged",
+      "changed": []
+    },
+    {
+      "slug": "motionsites",
+      "url": "https://motionsites.ai/?prompt=halden-port-hero",
+      "action": "unchanged",
+      "changed": []
+    },
+    {
+      "slug": "reactbits",
+      "url": "https://reactbits.dev/get-started/index",
+      "action": "unchanged",
+      "changed": []
+    },
+    {
+      "slug": "uiverse",
+      "url": "https://uiverse.io/",
+      "action": "unchanged",
+      "changed": []
+    },
+    {
+      "slug": "pixabay-videos",
+      "url": "https://pixabay.com/videos/",
+      "action": "unchanged",
+      "changed": []
+    },
+    {
+      "slug": "skillsmp-community",
+      "url": "https://skillsmp.com/zh/community",
+      "action": "unchanged",
+      "changed": []
+    }
+  ],
+  "summary": {
+    "total": 7,
+    "created": 0,
+    "updated": 0,
+    "unchanged": 7
+  },
+  "backup": null,
+  "after": {
+    "total": 26,
+    "websites": 7,
+    "software": 19,
+    "admins": 0,
+    "submissions": 0
+  },
+  "softwareUnchanged": true
+}

@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-11-29T11:00:04.513Z",
+  "mode": "apply",
+  "backupDir": "backups\\2026-11-29T11-00-04-356Z-official-links",
+  "removedFiles": 19,
+  "removedBytes": 3568728395,
+  "dbAfter": {
+    "resources": 26,
+    "withFile": 0,
+    "files": 0
+  },
+  "uploadsDir": "uploads"
+}

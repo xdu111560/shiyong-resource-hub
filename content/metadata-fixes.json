@@ -1,0 +1,53 @@
+{
+  "generatedAt": "2026-11-29T16:05:00+08:00",
+  "note": "首轮导入审查（REVIEW-import.md）的元数据修正。build-app-mapping.js 每次都会重新应用这里的内容，所以重跑不会退回错误版本。",
+  "apps": {
+    "drivergenius": {
+      "version": "2.0.0.1141",
+      "versionSource": "源安装包 VersionInfo（FileVersion / ProductVersion 均为 2, 0, 0, 1141）",
+      "notesAppend": "这里的 2.0.0.1141 是安装引导器自身版本；驱动总裁组件的实际版本未在本机核验，官网当前 2.21.x 不代表此源包。安装引导需联网下载驱动。"
+    },
+    "winstep-nexus": {
+      "version": "26.9",
+      "versionSource": "源安装包 VersionInfo（FileVersion / ProductVersion 均为 26.9）",
+      "notesAppend": "文件名不带版本号；官网当前版本 26.11 与此源包不同，以源包 26.9 为准。"
+    },
+    "zotero": {
+      "version": "10.0.8",
+      "versionSource": "文件名标注 10.0.8；安装器内置 VersionInfo 为 7.0；应用实际版本未确认",
+      "notesAppend": "文件名写 10.0.8，但安装器 VersionInfo 的 FileVersion / ProductVersion 都是 7.0，两者不一致；本条目只陈述这两个来源，不声称已确认应用版本。"
+    },
+    "chatgpt": {
+      "version": "22504.418.1.0",
+      "versionSource": "安装器 VersionInfo（Microsoft Store Installer 22504.418.1.0）；ChatGPT 应用版本由商店决定，未确认",
+      "notesAppend": "这是微软 Store 安装器的版本号，不是 ChatGPT 桌面应用版本；实际应用版本在安装后由 Microsoft Store 决定。"
+    },
+    "claude": {
+      "version": "1.0.0.0",
+      "versionSource": "在线安装器 VersionInfo（1.0.0.0，Anthropic）；应用版本在安装时下载，未确认",
+      "notesAppend": "这是 Anthropic 在线安装器（stub）的版本号，不是 Claude 应用版本；应用本体在安装过程中联网下载。"
+    },
+    "workbuddy": {
+      "version": "5.12.1",
+      "versionSource": "源安装包 VersionInfo（5.12.1）",
+      "notesAppend": "官网更新日志此前最高只到 5.11.4，与源包 VersionInfo 5.12.1 不一致；以源包为准，官网日志可能滞后。"
+    },
+    "tbtool": {
+      "version": "2026.08",
+      "versionSource": "源安装包 VersionInfo（ProductVersion 2026.08）",
+      "notesAppend": "版本取自源安装包的 ProductVersion，与文件名中的 202608 为同一版本的两种写法。"
+    },
+    "hibit-uninstaller": {
+      "version": "4.0.10.100",
+      "versionSource": "源安装包 VersionInfo（FileVersion 4.0.10.100）",
+      "notesAppend": "文件名只写到 4.0.10，完整静态版本为 4.0.10.100。"
+    },
+    "yunx": {
+      "tutorialKind": "demo",
+      "notesAppend": "当前教程视频偏功能介绍（194 赞、9685 播放），不是逐步操作教程；已检索同关键词下 40+ 条视频，标题含「使用教程」的匹配视频点赞均不超过 10，故保留点赞最高的一条并在页面标注为「演示/介绍」。"
+    },
+    "clash-verge": {
+      "notesAppend": "B 站公开搜索 7 组关键词（Clash Verge 教程 / Rev 使用教程 / 配置 / 保姆级 / 使用 / 安装教程 / 小白安装）均未找到专门的配置或使用教程，结果只有 RCE 漏洞新闻、透明皮肤与故障求助；按缺项处理，不凑数。"
+    }
+  }
+}

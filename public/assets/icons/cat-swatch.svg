@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="cat-swatch">
+  <defs>
+    <linearGradient id="bg-catswatch" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a8b8ff" />
+      <stop offset="1" stop-color="#5b7cf0" />
+    </linearGradient>
+    <linearGradient id="gl-catswatch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".92" />
+      <stop offset="1" stop-color="#fff" stop-opacity=".62" />
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="96" height="96" rx="26" fill="url(#bg-catswatch)" />
+  <rect x="1" y="1" width="94" height="94" rx="25.5" fill="none" stroke="#fff" stroke-opacity=".28" />
+  <path d="M0 26c14 10 30 15 48 15s34-5 48-15V26a26 26 0 00-26-26H26A26 26 0 000 26z" fill="#fff" fill-opacity=".16" />
+  <g transform="translate(16 18) scale(1)" stroke="url(#gl-catswatch)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" color="#fff">
+    <circle cx="27" cy="30" r="11" />
+    <rect x="38" y="30" width="13" height="13" rx="4" opacity=".75" />
+    <path d="M17 46h30" opacity=".4" />
+    <path d="M42 15l7 7-7 3z" fill="currentColor" stroke="none" opacity=".85" />
+  </g>
+  <rect x="14" y="80" width="68" height="1.6" rx=".8" fill="#fff" fill-opacity=".18" />
+</svg>

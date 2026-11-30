@@ -1,0 +1,200 @@
+(function () {
+  'use strict';
+
+  var SY = window.SY;
+  var form = document.getElementById('submit-form');
+  if (!form || !SY) return;
+
+  var errorBox = document.getElementById('submit-error');
+  var statusLine = document.getElementById('submit-status');
+  var waitBox = document.getElementById('submit-wait');
+  var progressWrap = document.getElementById('submit-progress-wrap');
+  var progressBar = document.getElementById('submit-progress');
+  var submitBtn = document.getElementById('submit-button');
+  var receipt = document.getElementById('submit-receipt');
+  var categorySelect = document.getElementById('sub-category');
+  var typeInputs = Array.prototype.slice.call(document.querySelectorAll('input[name="type"]'));
+  var token = '';
+
+  function readCookie(name) {
+    var match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)'));
+    return match ? decodeURIComponent(match[1]) : '';
+  }
+
+  function setError(message) {
+    if (!message) {
+      errorBox.hidden = true;
+      errorBox.textContent = '';
+      return;
+    }
+    errorBox.hidden = false;
+    errorBox.textContent = message;
+  }
+
+  function setBusy(busy) {
+    submitBtn.disabled = busy;
+    submitBtn.textContent = busy ? '正在提交…' : '提交资源';
+  }
+
+  function currentType() {
+    var picked = typeInputs.filter(function (input) { return input.checked; })[0];
+    return picked ? picked.value : 'website';
+  }
+
+  /* 按类型显示对应字段：网站填网站地址，软件填官方下载地址 + 平台 + 版本 */
+  function syncType() {
+    var type = currentType();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-when]'), function (node) {
+      var when = node.getAttribute('data-when');
+      var shouldShow = when === type;
+      node.hidden = !shouldShow;
+      Array.prototype.forEach.call(node.querySelectorAll('input, select, textarea'), function (field) {
+        field.disabled = !shouldShow;
+      });
+    });
+  }
+
+  function loadConfig() {
+    return fetch('/api/submit/config', { credentials: 'same-origin' })
+      .then(function (response) { return response.json(); })
+      .then(function (data) {
+        token = (data && data.token) || readCookie('submit_token');
+        if (categorySelect && data && Array.isArray(data.categories)) {
+          data.categories.forEach(function (category) {
+            var option = document.createElement('option');
+            option.value = category.slug;
+            option.textContent = category.name;
+            categorySelect.appendChild(option);
+          });
+        }
+      })
+      .catch(function () {
+        token = readCookie('submit_token');
+      });
+  }
+
+  function valueOf(id) {
+    var node = document.getElementById(id);
+    return node ? String(node.value || '').trim() : '';
+  }
+
+  function validate() {
+    var type = currentType();
+    if (valueOf('sub-name').length < 2) return '名称至少 2 个字符。';
+    if (!valueOf('sub-summary')) return '请填写一句话简介。';
+    if (!valueOf('sub-description')) return '请填写详细介绍。';
+    var url = type === 'website' ? valueOf('sub-url') : valueOf('sub-url-software');
+    if (!/^https?:\/\/[^\s]+$/i.test(url)) {
+      return type === 'website'
+        ? '网站地址必须以 http:// 或 https:// 开头。'
+        : '官方链接地址必须以 http:// 或 https:// 开头。';
+    }
+    if (!document.getElementById('sub-consent').checked) return '请先勾选授权与待审核说明。';
+    return '';
+  }
+
+  function collect() {
+    var type = currentType();
+    var payload = {
+      type: type,
+      name: valueOf('sub-name'),
+      summary: valueOf('sub-summary'),
+      description: valueOf('sub-description'),
+      url: type === 'website' ? valueOf('sub-url') : valueOf('sub-url-software'),
+      categorySlug: valueOf('sub-category'),
+      tags: valueOf('sub-tags'),
+      contactName: valueOf('sub-contact-name'),
+      contactEmail: valueOf('sub-contact-email'),
+      consent: document.getElementById('sub-consent').checked,
+    };
+    if (valueOf('sub-company')) payload.company = valueOf('sub-company');
+    if (type === 'software') {
+      payload.platform = valueOf('sub-platform');
+      payload.version = valueOf('sub-version');
+    }
+    return payload;
+  }
+
+  function send(retried) {
+    return fetch('/api/submissions', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'content-type': 'application/json',
+        'x-submit-token': token || readCookie('submit_token'),
+      },
+      body: JSON.stringify(collect()),
+    }).then(function (response) {
+      return response.json().catch(function () { return null; }).then(function (data) {
+        if (response.ok && data) return data;
+        var message = (data && data.error && data.error.message) || '提交失败（HTTP ' + response.status + '）';
+        if (response.status === 403 && !retried) {
+          return loadConfig().then(function () { return send(true); });
+        }
+        var error = new Error(message);
+        error.status = response.status;
+        throw error;
+      });
+    });
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    setError('');
+    var problem = validate();
+    if (problem) {
+      setError(problem);
+      statusLine.textContent = '';
+      return;
+    }
+    progressWrap.hidden = false;
+    progressBar.style.width = '40%';
+    setBusy(true);
+    statusLine.textContent = '正在提交…';
+    var stopLoading = window.SYEffect
+      ? window.SYEffect.showLoading(statusLine, '正在提交，请不要关闭页面…')
+      : null;
+    send(false).then(
+      function (data) {
+        if (stopLoading) stopLoading();
+        setBusy(false);
+        progressBar.style.width = '100%';
+        waitBox.hidden = true;
+        form.hidden = true;
+        var grid = document.querySelector('.submit-grid');
+        if (grid) grid.hidden = true;
+        receipt.hidden = false;
+        document.getElementById('receipt-code').textContent = data.submission.code;
+        statusLine.textContent = '';
+        progressWrap.hidden = true;
+      },
+      function (error) {
+        if (stopLoading) stopLoading();
+        setBusy(false);
+        progressWrap.hidden = true;
+        statusLine.textContent = '';
+        setError(error.message || '提交失败，请稍后重试。');
+      }
+    );
+  });
+
+  typeInputs.forEach(function (input) {
+    input.addEventListener('change', syncType);
+  });
+
+  var again = document.getElementById('submit-again');
+  if (again) {
+    again.addEventListener('click', function () {
+      receipt.hidden = true;
+      form.hidden = false;
+      var grid = document.querySelector('.submit-grid');
+      if (grid) grid.hidden = false;
+      form.reset();
+      syncType();
+      setError('');
+    });
+  }
+
+  syncType();
+  loadConfig();
+})();

@@ -1,0 +1,434 @@
+{
+  "apps": [
+    {
+      "slug": "folia",
+      "fileName": "Folia-Setup-0.7.26.exe",
+      "name": "Folia",
+      "identity": "chthollyphile 开发的开源桌面音乐播放器（Electron），主打全屏沉浸式歌词；安装包元数据 Product=Folia、Company=chthollyphile、描述 Lyrics Reimagine，与 GitHub 仓库 folia-major 及官网 foliapro.cn 相互印证。",
+      "officialUrl": "https://foliapro.cn",
+      "officialSources": [
+        {
+          "url": "https://github.com/chthollyphile/folia-major",
+          "title": "Folia · GitHub",
+          "note": "README 说明：以全屏沉浸式歌词播放为核心的音乐播放器，支持网易云、酷狗、QQ 音乐、Navidrome 与本地曲库，桌面端另支持波点音乐、YouTube Music、Spotify、汽水音乐；安装包发布在 Releases。"
+        },
+        {
+          "url": "https://foliapro.cn",
+          "title": "FOLIA // OFFICIAL SITE",
+          "note": "官网首页，当前版本 0.7.27，下载页为 foliapro.cn/download.html，页面提示「认准浏览器地址栏中的 foliapro.cn」，确认该域名为官方站点。"
+        },
+        {
+          "url": "https://folia-site.cielaniska.top/guide/",
+          "title": "Folia 使用指南",
+          "note": "官方文档站，包含安装与歌词/音源设置步骤说明。"
+        }
+      ],
+      "summary": "把本地或在线的音乐库变成一块全屏歌词画布：自动匹配歌词、随封面生成配色，支持网易云、QQ 音乐、Navidrome 等来源，桌面端还能接波点、YouTube Music。适合喜欢边听边看歌词的人；需要自备音源或登录相应平台账号，安装包约 240MB。",
+      "steps": [
+        "运行 Folia-Setup-0.7.26.exe 完成安装并从开始菜单启动。",
+        "在设置中添加音源：登录网易云/QQ 音乐，或填写 Navidrome 地址、选择本地音乐目录。",
+        "播放任意歌曲进入全屏歌词页，按需调整歌词样式与配色主题。",
+        "在设置中开启桌面歌词、窗口置顶等选项，适配自己的听歌习惯。"
+      ],
+      "version": "0.7.26",
+      "categorySlug": "media",
+      "tags": [
+        "音乐播放器",
+        "歌词",
+        "开源",
+        "Electron"
+      ],
+      "tutorial": {
+        "bvid": "BV1gVTZ6NEko",
+        "url": "https://www.bilibili.com/video/BV1gVTZ6NEko",
+        "title": "最夯的音乐播放器！Mineradio&Folia&音理音理详细使用教程！",
+        "author": "子宸的技术教学",
+        "likes": 3270,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1gVTZ6NEko（stat.like）",
+        "checkedAt": "2026-11-29",
+        "reason": "中文入门教程，逐项演示电脑端与手机端的安装、音源配置和使用，播放 10.6 万、点赞 3175，相关性与口碑都优于其它候选。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1gVTZ6NEko",
+          "title": "最夯的音乐播放器！Mineradio&Folia&音理音理详细使用教程！",
+          "likes": 3175,
+          "verdict": "选用：安装+音源+使用全套演示，点赞高"
+        },
+        {
+          "bvid": "BV1Hbbx6nE3T",
+          "title": "【Folia播放器 v0.7.4】音乐，平面，以及想象力的边界",
+          "likes": 8304,
+          "verdict": "淘汰：属于效果展示/宣传向，不含安装与设置教学"
+        },
+        {
+          "bvid": "BV1ZB4L61EXS",
+          "title": "最强音乐播放器Folia最新详细教程分享！",
+          "likes": 372,
+          "verdict": "淘汰：同为子宸的技术教学，但点赞与播放明显低于选用视频"
+        }
+      ],
+      "notes": "官网当前版本已到 0.7.27，本安装包为 0.7.26；安装包未做代码签名（NotSigned），下载时需核对来源域名。"
+    },
+    {
+      "slug": "clash-verge",
+      "fileName": "Clash.Verge_2.5.10_x64-setup.exe",
+      "name": "Clash Verge Rev",
+      "identity": "clash-verge-rev 团队基于 Tauri 2 + mihomo（Clash Meta）内核开发的开源代理客户端 GUI；安装包 FileVersion 2.5.10、文件描述 Clash Verge Rev，与官方 Release v2.5.10 的资产名完全对应。",
+      "officialUrl": "https://github.com/clash-verge-rev/clash-verge-rev",
+      "officialSources": [
+        {
+          "url": "https://github.com/clash-verge-rev/clash-verge-rev",
+          "title": "Clash Verge Rev · GitHub",
+          "note": "仓库说明：基于 Tauri 2 与 Rust 的 Clash Meta(mihomo) 图形客户端，GPL-3.0，支持 Windows/macOS/Linux。"
+        },
+        {
+          "url": "https://github.com/clash-verge-rev/clash-verge-rev/releases/tag/v2.5.10",
+          "title": "Clash Verge Rev v2.5.10 · Release",
+          "note": "2026-11-03 发布的正式版，资产列表含 Clash.Verge_2.5.10_x64-setup.exe，与本地文件名一致；更新内容涉及策略组、SSH 私钥、GEO 数据库与 DNS 覆写修复。"
+        },
+        {
+          "url": "https://clash-verge-rev.github.io/",
+          "title": "Clash Verge Rev 文档",
+          "note": "官方文档站，含安装、订阅导入、代理模式与 TUN 模式说明。"
+        }
+      ],
+      "summary": "把 mihomo（Clash Meta）内核包进图形界面：导入订阅、切换节点、看延迟与流量都在一个窗口里完成，支持 Windows、macOS、Linux。适合需要按规则分流的上网场景；要自备订阅链接，配置项偏多，首次使用需要理解代理模式、规则与 TUN 的区别。",
+      "steps": [
+        "安装后打开 Clash Verge，进入「订阅」页粘贴订阅链接并导入。",
+        "在「代理」页选择节点或策略组，观察延迟后启用。",
+        "到「设置」确认系统代理或 TUN（虚拟网卡）模式按需开启。",
+        "用浏览器访问常用站点，验证分流规则是否符合预期，再按需微调。"
+      ],
+      "version": "2.5.10",
+      "categorySlug": "system",
+      "tags": [
+        "代理",
+        "Clash",
+        "mihomo",
+        "开源"
+      ],
+      "tutorial": null,
+      "candidates": [],
+      "notes": "未找到合适教程：先后用「Clash Verge 教程」「Clash Verge」「clash verge 保姆级教程」「Clash Verge 使用教程」「Clash Verge Rev 使用教程」「clash verge 订阅 导入」在 B 站搜索，结果几乎全是高危 RCE 漏洞新闻（如 BV1DyjezMECM）、无法使用/订阅失败吐槽、透明皮肤分享与 SSL VPN 等无关内容，没有可用的中文入门安装/使用教程，故 tutorial 置 null；不拿漏洞新闻冒充教程。安装包未签名（NotSigned），建议只从官方 Release 下载并核对哈希。 B 站公开搜索 7 组关键词（Clash Verge 教程 / Rev 使用教程 / 配置 / 保姆级 / 使用 / 安装教程 / 小白安装）均未找到专门的配置或使用教程，结果只有 RCE 漏洞新闻、透明皮肤与故障求助；按缺项处理，不凑数。"
+    },
+    {
+      "slug": "chatgpt",
+      "fileName": "ChatGPT-Installer.exe",
+      "name": "ChatGPT（Windows 桌面版）",
+      "identity": "1.05MB 的微软商店引导安装器：文件属性 Product=Store Installer、Company=Microsoft Corporation，数字签名有效（Microsoft），运行后从 Microsoft Store 拉取并安装 OpenAI 发行的 ChatGPT Windows 桌面版。",
+      "officialUrl": "https://openai.com/chatgpt/download/",
+      "officialSources": [
+        {
+          "url": "https://openai.com/chatgpt/download/",
+          "title": "Download ChatGPT for desktop",
+          "note": "OpenAI 官方桌面端下载页，说明桌面版包含 ChatGPT Work 与 Codex，可在应用内使用截图、文件与屏幕上下文。"
+        },
+        {
+          "url": "https://help.openai.com/en/articles/9982051-using-the-chatgpt-windows-app",
+          "title": "Using the ChatGPT Windows app",
+          "note": "官方帮助中心原文写明「Because ChatGPT is distributed on the Microsoft Store…」，并给出 Alt+Space 伴随窗口、系统要求 Windows 10 x64/arm64 17763+、winget 安装方式，确认 Windows 版经 Microsoft Store 分发，与 1.1MB 引导器一致。"
+        },
+        {
+          "url": "https://apps.microsoft.com/detail/9plm9xgg6vks",
+          "title": "ChatGPT - Free download and install on Windows",
+          "note": "Microsoft Store 应用页，发行者为 OpenAI；本网络未能抓取页面正文，仅确认商店条目存在。"
+        }
+      ],
+      "summary": "微软商店版 ChatGPT 桌面端的引导安装器，双击后由商店安装正式客户端；装好后可用 Alt+Space 唤出伴随窗口，把截图、文件、屏幕内容直接交给模型。适合已在 Windows 10/11 上用 ChatGPT 的人；需要 Microsoft 账户并能访问商店与 OpenAI 服务。",
+      "steps": [
+        "双击 ChatGPT-Installer.exe，允许 Microsoft Store 打开并下载安装。",
+        "安装完成后从开始菜单启动 ChatGPT，登录自己的 OpenAI 账户。",
+        "按 Alt+Space 唤出伴随窗口，拖入截图或文件直接提问。",
+        "在 Settings > App 中按需修改伴随窗口快捷键与开机启动。"
+      ],
+      "version": "22504.418.1.0",
+      "categorySlug": "productivity",
+      "tags": [
+        "AI 助手",
+        "桌面客户端",
+        "Microsoft Store"
+      ],
+      "tutorial": {
+        "bvid": "BV1SZCZYhE96",
+        "url": "https://www.bilibili.com/video/BV1SZCZYhE96",
+        "title": "一步到位！ChatGPT Windows桌面版下载与安装全指南！",
+        "author": "圣-阿呆",
+        "likes": 21330,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1SZCZYhE96（stat.like）",
+        "checkedAt": "2026-11-29T15:28:00+08:00",
+        "reason": "标题与简介直接对应 Windows 桌面版下载安装，2 分 16 秒短教程、播放 46.7 万、点赞 21330，是同类中互动最高的入门视频。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1SZCZYhE96",
+          "title": "一步到位！ChatGPT Windows桌面版下载与安装全指南！",
+          "likes": 21330,
+          "verdict": "选用：下载+安装全流程，点赞最高"
+        },
+        {
+          "bvid": "BV1ZByLzqE5f",
+          "title": "ChatGPT桌面版/Codex从安装到使用保姆级教程",
+          "likes": 31,
+          "verdict": "淘汰：18 分 P 的系列课，桌面版安装只占其中一节（P3），点赞过低"
+        }
+      ],
+      "notes": "version 取自安装器文件版本 22504.418.1.0，并非 ChatGPT 应用版本；引导器本身不含应用代码，实际安装需要联网访问 Microsoft Store。 这是微软 Store 安装器的版本号，不是 ChatGPT 桌面应用版本；实际应用版本在安装后由 Microsoft Store 决定。",
+      "versionSource": "安装器 VersionInfo（Microsoft Store Installer 22504.418.1.0）；ChatGPT 应用版本由商店决定，未确认"
+    },
+    {
+      "slug": "claude",
+      "fileName": "ClaudeSetup.exe",
+      "name": "Claude Desktop",
+      "identity": "Anthropic 官方的 Claude 桌面端在线安装器：7.24MB，文件属性 Product=Claude、Company=Anthropic, PBC，数字签名有效（Anthropic, PBC），运行后联网下载完整客户端并安装。",
+      "officialUrl": "https://claude.ai/download",
+      "officialSources": [
+        {
+          "url": "https://support.claude.com/en/articles/10065433-install-claude-desktop",
+          "title": "Install Claude Desktop",
+          "note": "官方帮助中心：Claude 桌面端支持 macOS 13+、Windows 10+ 与 Linux beta；Windows 从 claude.ai/download 下载后运行安装程序，从开始菜单启动并登录，可安装桌面扩展。"
+        },
+        {
+          "url": "https://claude.ai/download",
+          "title": "Download Claude",
+          "note": "官方下载入口（本网络访问时页面提示 App unavailable，存在地区限制）。"
+        }
+      ],
+      "summary": "Anthropic 官方 Claude 桌面端的在线安装器，约 7MB，运行后联网拉取完整客户端；装好可在桌面直接对话、读取本地文件与截图，并挂载桌面扩展。适合日常写作、读文档、跑 Claude Code 的用户；需要 Anthropic 账号，部分网络环境访问受限。",
+      "steps": [
+        "运行 ClaudeSetup.exe，等待其联网下载并完成安装。",
+        "从开始菜单启动 Claude，用 Anthropic 账户登录。",
+        "在对话中拖入文件或截图，让 Claude 直接读取内容。",
+        "按需在设置里启用桌面扩展（Extensions）并授权可访问的目录。"
+      ],
+      "version": "1.0.0.0",
+      "categorySlug": "productivity",
+      "tags": [
+        "AI 助手",
+        "桌面客户端",
+        "Anthropic"
+      ],
+      "tutorial": {
+        "bvid": "BV1anhG6KEYc",
+        "url": "https://www.bilibili.com/video/BV1anhG6KEYc",
+        "title": "3分钟搞定Claude桌面版安装+汉化+自由接入大模型",
+        "author": "大海资源",
+        "likes": 905,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1anhG6KEYc（stat.like）",
+        "checkedAt": "2026-11-29T15:29:00+08:00",
+        "reason": "标题即「Claude 桌面版安装」，6 分 40 秒覆盖安装、界面汉化与接入第三方模型，播放 7.9 万、点赞 905，在明确针对 Claude Desktop 的教程中点赞最高。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1anhG6KEYc",
+          "title": "3分钟搞定Claude桌面版安装+汉化+自由接入大模型",
+          "likes": 905,
+          "verdict": "选用：直接讲 Claude 桌面版安装与上手"
+        },
+        {
+          "bvid": "BV1h3W76wEem",
+          "title": "Claude(Code)桌面APP，保姆级全攻略，一期视频精通，顶级Agent软件长什么样？",
+          "likes": 14602,
+          "verdict": "淘汰：讲的是 Claude Code 桌面应用，不是 Claude Desktop，点赞虽高但对象不符"
+        },
+        {
+          "bvid": "BV17x4t6VEJK",
+          "title": "Claude安装与使用教程｜没有账号也能用上桌面端",
+          "likes": 180,
+          "verdict": "淘汰：点赞明显低于选用视频，且偏「无账号使用」而非标准安装流程"
+        }
+      ],
+      "notes": "文件名不含应用版本，version 只能取安装器自身文件版本 1.0.0.0；claude.ai/download 在本网络被地区限制，无法直接核对官方当前版本号，安装包签名与 Anthropic 官方一致。 这是 Anthropic 在线安装器（stub）的版本号，不是 Claude 应用版本；应用本体在安装过程中联网下载。",
+      "versionSource": "在线安装器 VersionInfo（1.0.0.0，Anthropic）；应用版本在安装时下载，未确认"
+    },
+    {
+      "slug": "deepseek-harness",
+      "fileName": "deepseek-harness-0.2.2-rc.5-win-x64.exe",
+      "name": "DeepSeek Harness",
+      "identity": "DeepSeek 官方开源的 agent harness 桌面客户端（Electron 外壳 + 内置 dsh 运行时与外部插件），文件属性 Product=DeepSeek Harness、Company=Hangzhou DeepSeek Artificial Intelligence Co., Ltd.，签名有效，版本 0.2.2-rc.5，属 developer preview。",
+      "officialUrl": "https://github.com/deepseek-ai/deepseek-harness",
+      "officialSources": [
+        {
+          "url": "https://github.com/deepseek-ai/deepseek-harness",
+          "title": "DeepSeek Harness · GitHub",
+          "note": "官方仓库：DeepSeek AI 开源的 agent harness（dsh），插件化架构（everything-is-a-plugin，Cordis），MIT 协议，标注为 developer preview、版本间可能有破坏性变更。"
+        },
+        {
+          "url": "https://www.deepseek.com/en/harness/",
+          "title": "DeepSeek Harness",
+          "note": "DeepSeek 官方产品页，介绍 Harness 定位，并提供桌面版下载入口 deepseek.com/en/download/。"
+        },
+        {
+          "url": "https://deepseek-harness.github.io/deepseek-harness/",
+          "title": "DeepSeek Harness 文档",
+          "note": "官方文档站，含安装、插件开发与配置说明。"
+        }
+      ],
+      "summary": "DeepSeek 开源的 agent harness 桌面客户端：把 dsh 运行时、插件市场与多模型对话打包成 Electron 应用，可本地执行命令、接 MCP 与自定义插件。适合想折腾 AI 编程代理的开发者；仍是 developer preview，版本间可能有破坏性变更。",
+      "steps": [
+        "运行 deepseek-harness-0.2.2-rc.5-win-x64.exe 安装并启动。",
+        "用 DeepSeek 账户登录，选择模型与工作目录。",
+        "在插件市场安装所需插件，或接入自有 MCP 服务。",
+        "新建会话下达任务，查看工具调用过程与文件改动。"
+      ],
+      "version": "0.2.2-rc.5",
+      "categorySlug": "development",
+      "tags": [
+        "AI 编程",
+        "Agent",
+        "开源",
+        "DeepSeek"
+      ],
+      "tutorial": {
+        "bvid": "BV1Amap6HEs9",
+        "url": "https://www.bilibili.com/video/BV1Amap6HEs9",
+        "title": "DeepSeek Harness 桌面端来了！从安装到亲手开发插件，全程实录",
+        "author": "程序员阿江-Relakkes",
+        "likes": 3878,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1Amap6HEs9（stat.like）",
+        "checkedAt": "2026-11-29T15:29:30+08:00",
+        "reason": "针对桌面端的安装+插件开发实录，11 分钟，播放 18 万、点赞 3878，与 win-x64 桌面安装包直接对应，相关性和热度都优于其它候选。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1Amap6HEs9",
+          "title": "DeepSeek Harness 桌面端来了！从安装到亲手开发插件，全程实录",
+          "likes": 3878,
+          "verdict": "选用：桌面端安装+插件开发，点赞最高"
+        },
+        {
+          "bvid": "BV189yszEEDV",
+          "title": "零基础DeepSeek Harness「大肥鱼」终极教程！从零到给公司定制智能体！",
+          "likes": 449,
+          "verdict": "淘汰：50 分钟系列课第 7 集，安装只占开头，点赞与针对性弱于选用视频"
+        }
+      ],
+      "notes": "官方标注 developer preview，0.2.2-rc.5 为预发布版本；教程基于较早版本，界面与插件 API 可能已变化。"
+    },
+    {
+      "slug": "yunx",
+      "fileName": "YunX-Desktop-setup-1.3.4.exe",
+      "name": "云析 YunX Desktop",
+      "identity": "tidain 开发的云析桌面版（YunX-Desktop）Windows 客户端，用于解析网盘/视频分享链接并下载；安装包 Product=云析、Company=tidain、描述「云析 - 网盘分享链接解析与高速下载器」，与官方仓库 tidain/YunX-Desktop 一致。",
+      "officialUrl": "https://github.com/tidain/YunX-Desktop",
+      "officialSources": [
+        {
+          "url": "https://github.com/tidain/YunX-Desktop",
+          "title": "云析桌面版 · YunX-Desktop · GitHub",
+          "note": "官方仓库：粘贴网盘/视频分享链接即可浏览、在线预览与高速下载，支持夸克、UC、迅雷、百度、139、123、115、蓝奏云等网盘，B 站/小红书/抖音等视频解析，以及磁力/BT/ed2k；AGPL-3.0，与安卓版 CYQawa/YunX 同属云析项目。"
+        }
+      ],
+      "summary": "把夸克、百度、迅雷、123 等网盘的分享链接粘进去，自动解析成直链并多线程下载，也能处理 B 站、抖音视频与磁力链接，界面偏工具化、上手快。适合经常转存、下载网盘资源的人；解析依赖各平台规则，稳定性会随官方改动波动，使用时需自行判断版权与合规风险。",
+      "steps": [
+        "安装后打开云析桌面版，复制网盘或视频的分享链接。",
+        "粘贴到输入框，等待解析出文件列表或直链。",
+        "勾选需要的文件、选择保存目录，开始多线程下载。",
+        "磁力/BT 链接走对应任务页；在设置中调整并发数与默认下载目录。"
+      ],
+      "version": "1.3.4",
+      "categorySlug": "system",
+      "tags": [
+        "网盘下载",
+        "链接解析",
+        "开源",
+        "下载工具"
+      ],
+      "tutorial": {
+        "bvid": "BV1Vpx46YESn",
+        "url": "https://www.bilibili.com/video/BV1Vpx46YESn",
+        "title": "云析（YunX）一个开源免费的网盘解析软件",
+        "author": "by-yibai",
+        "likes": 194,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1Vpx46YESn（stat.like）",
+        "checkedAt": "2026-11-29T15:30:00+08:00",
+        "reason": "1 分 28 秒的云析专项演示，展示界面与解析下载流程，播放 9682、点赞 194，是云析相关视频里互动最好且内容对口的一条。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1Vpx46YESn",
+          "title": "云析（YunX）一个开源免费的网盘解析软件",
+          "likes": 194,
+          "verdict": "选用：云析专项介绍+解析演示，点赞最高"
+        },
+        {
+          "bvid": "BV1B2eQ6aEke",
+          "title": "YunX-Desktop（云析桌面版）",
+          "likes": 102,
+          "verdict": "淘汰：47 秒纯展示片，操作步骤不全，点赞低于选用视频"
+        },
+        {
+          "bvid": "BV1Gb1FzpExK",
+          "title": "网盘界最高的山，复制粘贴，直接解析，这是Github上的开源项目！yunx-desktop使用方法、云析桌面版安装教程来啦!",
+          "likes": 6,
+          "verdict": "淘汰：39 秒竖屏短视频，点赞仅 6、播放 197，信息量不足"
+        }
+      ],
+      "notes": "云析在 B 站多为几十秒的软推荐/演示短片，缺少系统安装教程；选用视频偏功能展示。安装包未做代码签名（NotSigned），官方仓库说明其为 2026-10-02 起接管的官方桌面端。 当前教程视频偏功能介绍（194 赞、9685 播放），不是逐步操作教程；已检索同关键词下 40+ 条视频，标题含「使用教程」的匹配视频点赞均不超过 10，故保留点赞最高的一条并在页面标注为「演示/介绍」。",
+      "tutorialKind": "demo"
+    },
+    {
+      "slug": "cc-switch",
+      "fileName": "CC-Switch-v4.0.42-Windows.msi",
+      "name": "CC Switch",
+      "identity": "farion1231 开发的 CC Switch：一款在 Claude Code、Claude Desktop、Codex、Gemini CLI 等 AI 编程工具之间一键切换 API 供应商的桌面工具，Tauri 2 + MIT 协议，官方发布页提供 Windows MSI 资产。",
+      "officialUrl": "https://github.com/farion1231/cc-switch",
+      "officialSources": [
+        {
+          "url": "https://github.com/farion1231/cc-switch",
+          "title": "CC Switch · GitHub",
+          "note": "官方仓库：一键切换 Claude Code/Claude Desktop/Codex/Gemini CLI 等工具的 API 供应商，管理 MCP、Skills 与 Prompts，Tauri 2 构建，作者 farion1231。"
+        },
+        {
+          "url": "https://ccswitch.io",
+          "title": "CC Switch",
+          "note": "项目官网（README 声明的唯一官网），当前版本 4.0.44，要求 Windows 10+，功能含本地路由、故障转移与用量统计。"
+        },
+        {
+          "url": "https://github.com/farion1231/cc-switch/releases/tag/v4.0.42",
+          "title": "CC Switch v4.0.42 · Release",
+          "note": "2026-11-25 发布的版本，资产含 Windows MSI，与本地文件名对应；更新内容涉及 Copilot Auto 模型选择与 Antigravity 卡片修复。"
+        }
+      ],
+      "summary": "给 Claude Code、Codex、Gemini CLI 等工具做「供应商开关」：预先存好各家 API Key 与端点，一键切换当前使用的模型服务商，还能集中管理 MCP、Skills 与提示词，省去手改配置文件。适合同时用多家模型的开发者；需自备密钥，切换后要重启对应 CLI。",
+      "steps": [
+        "安装 MSI 后启动 CC Switch。",
+        "在对应工具页添加供应商：填写名称、API 端点与密钥。",
+        "选中一个配置点击「切换」，程序会写入该工具的配置文件。",
+        "重启 Claude Code / Codex 等终端，确认请求已走新供应商。"
+      ],
+      "version": "4.0.42",
+      "categorySlug": "development",
+      "tags": [
+        "API 切换",
+        "Claude Code",
+        "Codex",
+        "开源"
+      ],
+      "tutorial": {
+        "bvid": "BV1ENXDBqE4N",
+        "url": "https://www.bilibili.com/video/BV1ENXDBqE4N",
+        "title": "【基础篇】claude code-安装|cc switch安装",
+        "author": "IT小舟",
+        "likes": 439,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1ENXDBqE4N（stat.like）",
+        "checkedAt": "2026-11-29T15:29:45+08:00",
+        "reason": "10 分钟基础篇，前半装 Claude Code、后半装并配置 CC Switch，播放 4.6 万、点赞 439，是 cc-switch 相关视频中点赞与完整性较好的一条。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1ENXDBqE4N",
+          "title": "【基础篇】claude code-安装|cc switch安装",
+          "likes": 439,
+          "verdict": "选用：含 CC Switch 安装与配置，点赞较高"
+        },
+        {
+          "bvid": "BV1rfrVByEAe",
+          "title": "【效率神器】Claude Code 模型快速切换工具 cc-switch 使用教程",
+          "likes": 51,
+          "verdict": "淘汰：内容对口（含 MSI 安装与切换演示），但点赞仅 51，热度明显偏低"
+        }
+      ],
+      "notes": "B 站 cc-switch 教程整体偏少、点赞普遍不高；MSI 未做代码签名（NotSigned），安装前建议核对官方 Release 的哈希。"
+    }
+  ]
+}

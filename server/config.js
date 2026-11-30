@@ -1,0 +1,52 @@
+'use strict';
+
+const path = require('node:path');
+
+const ROOT = path.resolve(__dirname, '..');
+
+function envInt(name, fallback) {
+  const raw = process.env[name];
+  if (raw === undefined || raw === '') return fallback;
+  const n = Number.parseInt(raw, 10);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function envBool(name, fallback = false) {
+  const raw = process.env[name];
+  if (raw === undefined || raw === '') return fallback;
+  return raw === '1' || raw.toLowerCase() === 'true';
+}
+
+const config = {
+  root: ROOT,
+  publicDir: path.join(ROOT, 'public'),
+  host: process.env.HOST || '127.0.0.1',
+  port: envInt('PORT', 4173),
+  production: process.env.NODE_ENV === 'production',
+  dataDir: path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data')),
+  uploadsDir: path.resolve(process.env.UPLOADS_DIR || path.join(ROOT, 'uploads')),
+  maxUploadBytes: envInt('MAX_UPLOAD_MB', 200) * 1024 * 1024,
+  maxJsonBytes: envInt('MAX_JSON_KB', 256) * 1024,
+  sessionTtlMs: envInt('SESSION_TTL_MINUTES', 720) * 60 * 1000,
+  cookieSecure: envBool('COOKIE_SECURE', false),
+  trustProxy: envBool('TRUST_PROXY', false),
+  loginMaxFailures: envInt('LOGIN_MAX_FAILURES', 5),
+  loginWindowMs: envInt('LOGIN_WINDOW_MINUTES', 15) * 60 * 1000,
+  loginBlockMs: envInt('LOGIN_BLOCK_MINUTES', 15) * 60 * 1000,
+  // 投稿：私有附件目录、单文件上限、待审总配额、投稿限速
+  privateUploadsDir: path.resolve(
+    process.env.SUBMISSION_DIR || path.join(process.env.DATA_DIR || path.join(ROOT, 'data'), 'private-submissions')
+  ),
+  submitMaxBytes: envInt('SUBMIT_MAX_MB', 50) * 1024 * 1024,
+  submitQuotaBytes: envInt('SUBMIT_QUOTA_MB', 1024) * 1024 * 1024,
+  submitRateMax: envInt('SUBMIT_RATE_MAX', 5),
+  submitRateWindowMs: envInt('SUBMIT_RATE_WINDOW_MINUTES', 60) * 60 * 1000,
+  submitConcurrency: envInt('SUBMIT_CONCURRENCY', 2),
+  submitMaxFields: envInt('SUBMIT_MAX_FIELDS', 30),
+  submitMaxParts: envInt('SUBMIT_MAX_PARTS', 40),
+  logRequests: envBool('LOG_REQUESTS', false),
+};
+
+config.dbPath = path.join(config.dataDir, 'shiyong.db');
+
+module.exports = config;

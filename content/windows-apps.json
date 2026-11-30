@@ -1,0 +1,1350 @@
+{
+  "generatedAt": "2026-11-29T08:16:57.640Z",
+  "sourceDir": "D:\\个人网站开发\\exe安装包",
+  "totalBytes": 3568728395,
+  "count": 19,
+  "apps": [
+    {
+      "slug": "drivergenius",
+      "fileName": "驱动总裁-setup.exe",
+      "name": "驱动总裁",
+      "identity": "系统总裁（SysCeo）出品的 Windows 驱动安装与更新工具，官网 sysceo.com；官方软件页标注本安装器为「驱动总裁在线版本」，安装与使用过程需联网下载驱动。",
+      "officialUrl": "https://www.sysceo.com/",
+      "officialSources": [
+        {
+          "url": "https://www.sysceo.com/software-softwarei-id-258.html",
+          "title": "驱动总裁在线版本",
+          "note": "确认官方软件页信息：版本 2.21.0.0、26.48 MB、2026-09-15 更新、MD5 值；并说明「任意版本只要联网运行则支持全平台系列驱动，联网后无区别」，即在用版本本身不决定驱动覆盖范围。"
+        },
+        {
+          "url": "https://www.sysceo.com/",
+          "title": "系统总裁官网",
+          "note": "确认出品方为系统总裁（SysCeo），官网提供驱动总裁、系统封装等产品线入口。"
+        }
+      ],
+      "summary": "驱动总裁是系统总裁推出的 Windows 驱动工具，能自动识别主板、显卡、网卡、声卡等硬件并匹配安装驱动，也提供离线驱动包与 PE 环境下的安装方式。适合重装系统后一次性补齐驱动，或某个设备一直缺驱动的用户。本安装器是在线版，本身不含驱动，安装和使用都要联网，下载量与耗时取决于网络状况。",
+      "steps": [
+        "运行在线版安装器完成安装，全程保持联网（离线环境请改用官方离线版或 PE 版）。",
+        "打开软件先做硬件扫描，查看列出的缺失驱动与可更新驱动。",
+        "只勾选确实需要安装或更新的驱动项，执行安装期间不要断电或强制关机。",
+        "安装完成后重启，再回到软件复查是否还有未识别的设备。",
+        "更新显卡等关键驱动前建议先用系统还原点或备份，出问题可回退。"
+      ],
+      "version": "2.0.0.1141",
+      "versionSource": "源安装包 VersionInfo（FileVersion / ProductVersion 均为 2, 0, 0, 1141）",
+      "staticVersionInfo": {
+        "fileVersion": "2, 0, 0, 1141",
+        "productVersion": "2, 0, 0, 1141"
+      },
+      "categorySlug": "system",
+      "tags": [
+        "驱动安装",
+        "Windows",
+        "系统维护"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV19XzCBVENg",
+        "url": "https://www.bilibili.com/video/BV19XzCBVENg",
+        "title": "下载驱动总裁安装驱动",
+        "author": "电脑售后视频号",
+        "likes": 255,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV19XzCBVENg（stat.like）",
+        "checkedAt": "2026-11-29T15:36:00+08:00",
+        "reason": "操作演示类短视频，直接演示下载并使用驱动总裁装驱动，与安装包用途一致；本主题教程整体点赞偏低（多为几百），255 已是候选中最贴合的一条。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV19XzCBVENg",
+          "title": "下载驱动总裁安装驱动",
+          "likes": 255,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1XK4y1x7tk",
+          "title": "史上最纯净的驱动软件——驱动总裁，软件介绍第16期",
+          "likes": 587,
+          "verdict": "淘汰：偏软件介绍与评价，不含安装使用步骤，且为 2020 年内容"
+        },
+        {
+          "bvid": "BV1Pj421Q7bT",
+          "title": "如何下载驱动总裁更新驱动，驱动总裁显卡驱动更新步骤",
+          "likes": 7,
+          "verdict": "淘汰：点赞过低（7），热度与参考价值不足"
+        }
+      ],
+      "notes": "文件名不含版本号，版本 2.21.0.0 取自官方软件页「驱动总裁在线版本」。文件名中的「在线版」意味着安装包不含驱动库，必须联网下载驱动，这点与官方页面说明一致。 这里的 2.0.0.1141 是安装引导器自身版本；驱动总裁组件的实际版本未在本机核验，官网当前 2.21.x 不代表此源包。安装引导需联网下载驱动。 这里的 2.0.0.1141 是安装引导器自身版本；驱动总裁组件的实际版本未在本机核验，官网当前 2.21.x 不代表此源包。安装引导需联网下载驱动。"
+    },
+    {
+      "slug": "tbtool",
+      "fileName": "图吧工具箱202608安装包.exe",
+      "name": "图吧工具箱",
+      "identity": "国内 DIY 社区维护的开源硬件检测工具合集「图吧工具箱」，官网 tbtool.cn，把 CPU-Z、GPU-Z、AIDA64、CrystalDiskInfo 等常用检测与烤机工具打包在一起。",
+      "officialUrl": "https://www.tbtool.cn/",
+      "officialSources": [
+        {
+          "url": "https://www.tbtool.cn/",
+          "title": "图吧工具箱 - DIY爱好者的必备工具合集",
+          "note": "确认官网与定位：开源、免费、绿色的硬件检测工具合集，始于 2014 年并持续更新，无捆绑、不写注册表；首页提供下载页入口，页面链接文案为提供「安装版、绿色版」直链下载。"
+        }
+      ],
+      "summary": "图吧工具箱把 CPU-Z、GPU-Z、AIDA64、CrystalDiskInfo、MemTest、屏幕检测等几十款硬件检测与烤机工具打包成一个合集，方便装机验机、看配置、查硬盘通电时间与跑压力测试。适合自己装机或帮人验机的用户。它本质是工具合集而非单一软件，界面朴素，部分工具为英文，个别杀毒软件可能对其中工具误报。",
+      "steps": [
+        "运行安装包选择安装目录，或改用官方绿色版解压即用、免安装。",
+        "打开后按分类（CPU、显卡、硬盘、内存、屏幕、烤机等）挑选需要的工具。",
+        "验机时先看整机配置，再查硬盘通电时间与写入量、跑屏幕坏点检测。",
+        "需要稳定性验证时用烤机工具短时运行，同时盯住温度与频率是否正常。",
+        "把常用工具固定或直接到安装目录里单独启动，避免每次翻分类。"
+      ],
+      "version": "2026.08",
+      "versionSource": "源安装包 VersionInfo（ProductVersion 2026.08）",
+      "staticVersionInfo": {
+        "fileVersion": "",
+        "productVersion": "2026.08"
+      },
+      "categorySlug": "system",
+      "tags": [
+        "硬件检测",
+        "验机",
+        "工具合集"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV16FvrBTEna",
+        "url": "https://www.bilibili.com/video/BV16FvrBTEna",
+        "title": "《图吧工具箱》使用教程详解，从入门到进阶！小白必看！",
+        "author": "大魏电脑测评",
+        "likes": 12680,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV16FvrBTEna（stat.like）",
+        "checkedAt": "2026-11-29T15:35:00+08:00",
+        "reason": "专门讲图吧工具箱的中文教程，约 18 分钟，从各分类工具讲到验机与进阶用法，点赞 1.2 万，相关性和完整度都最好。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV16FvrBTEna",
+          "title": "《图吧工具箱》使用教程详解，从入门到进阶！小白必看！",
+          "likes": 12680,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1Ga411g7BA",
+          "title": "【简易】图吧工具箱验机流程+烤机，买新电脑必看",
+          "likes": 84607,
+          "verdict": "淘汰：点赞虽高但为 2022 年内容，界面版本旧且只覆盖验机烤机一个场景"
+        },
+        {
+          "bvid": "BV1cLYAz1E6i",
+          "title": "如何免费下载图吧工具箱",
+          "likes": 4059,
+          "verdict": "淘汰：仅讲下载，无使用内容"
+        }
+      ],
+      "notes": "版本号取自文件名 202608（对应 2026 年 8 月版），官方可读页面未直接标注该版本号，未能交叉确认。核查官网首页时页面出现人机验证（CHALLENGE），按规则未反复重试，官网身份与「安装版/绿色版」下载方式以已读取的首页文案为准。 版本取自源安装包的 ProductVersion，与文件名中的 202608 为同一版本的两种写法。 版本取自源安装包的 ProductVersion，与文件名中的 202608 为同一版本的两种写法。"
+    },
+    {
+      "slug": "blender",
+      "fileName": "blender-5.2.1-windows-x64.msi",
+      "name": "Blender",
+      "identity": "免费开源的 3D 创作套件，由 Blender Foundation 主导；官方代码镜像 github.com/blender/blender 的仓库简介为「Official mirror of Blender」，该仓库存在 v5.2.1 标签，与安装包版本对应。",
+      "officialUrl": "https://www.blender.org",
+      "officialSources": [
+        {
+          "url": "https://github.com/blender/blender",
+          "title": "GitHub - blender/blender: Official mirror of Blender",
+          "note": "确认是 Blender 官方代码镜像、GPL 开源，README 写明它覆盖建模/绑定/动画/模拟/渲染/合成/运动跟踪/视频剪辑的完整 3D 管线；仓库标签含 v5.2.1，对应安装包版本。"
+        }
+      ],
+      "summary": "Blender 是免费开源的 3D 创作套件，建模、绑定、动画、模拟、渲染、合成、运动跟踪和视频剪辑都能在同一个软件里完成。适合想学建模动画的学生、独立创作者和需要自写工具的小团队。它靠快捷键操作，思维和界面跟传统商业三维软件差别很大，入门要花时间，渲染大场景也吃显卡和内存。",
+      "steps": [
+        "双击 MSI 按向导安装，可以改安装目录；首次启动在启动页选择 General 新建通用场景。",
+        "用鼠标中键旋转视图、Shift+中键平移，G/R/S 分别移动、旋转、缩放选中物体。",
+        "在物体模式里加基本体练手，Tab 进编辑模式改点线面，右侧属性面板调整材质与灯光。",
+        "渲染前在「渲染属性」里选引擎（EEVEE 快、Cycles 真实），设置输出分辨率与帧率。",
+        "用「文件 > 另存为」保存 .blend 工程，渲染结果用 F12 出图后另存为 PNG。"
+      ],
+      "version": "5.2.1",
+      "versionSource": "文件名（MSI 无 VersionInfo）",
+      "staticVersionInfo": {
+        "fileVersion": "",
+        "productVersion": ""
+      },
+      "categorySlug": "design",
+      "tags": [
+        "3D建模",
+        "动画",
+        "开源"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV14u41147YH",
+        "url": "https://www.bilibili.com/video/BV14u41147YH",
+        "title": "【Kurt】Blender零基础入门教程 | Blender中文区新手必刷教程(已完结)",
+        "author": "KurTips",
+        "likes": 606286,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV14u41147YH（stat.like）",
+        "checkedAt": "2026-11-29T15:40:00+08:00",
+        "reason": "Blender 中文区公认的零基础入门系列，体系完整且已完结，点赞 60.6 万远高于其他候选，适合作为安装后的第一套教程。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV14u41147YH",
+          "title": "【Kurt】Blender零基础入门教程 | Blender中文区新手必刷教程(已完结)",
+          "likes": 606286,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1kX4y1m7G5",
+          "title": "【Blender】爆肝两个月！拜托三连了！这绝对是全B站最用心的（没有之一）Blender 3D建模零基础入门公开教程，耗时千余小时开发！",
+          "likes": 84143,
+          "verdict": "淘汰：同为超长入门公开课，点赞次之，更新节奏较慢"
+        },
+        {
+          "bvid": "BV1DFuE6tEqU",
+          "title": "【blender】零基础救命！从0到1全流程入门指南（附工程文件）/持续更新案例",
+          "likes": 16960,
+          "verdict": "淘汰：还在持续更新，体系完整度不如选用条目"
+        },
+        {
+          "bvid": "BV1BZGy6sEwk",
+          "title": "Blender5.0建模入门教程_超细节100集课程",
+          "likes": 5100,
+          "verdict": "淘汰：面向 5.0 的百集课，点赞较低"
+        }
+      ],
+      "notes": "blender.org 与 download.blender.org 在本次检索中被 Cloudflare 人机校验拦截（返回 403 Just a moment），无法直接引用官网页面，故以官方 GitHub 镜像作为已读官方来源；软件官网为 https://www.blender.org。 （取自文件名 blender-5.2.1-windows-x64.msi）"
+    },
+    {
+      "slug": "cc-switch",
+      "fileName": "CC-Switch-v4.0.42-Windows.msi",
+      "name": "CC Switch",
+      "identity": "farion1231 开发的 CC Switch：一款在 Claude Code、Claude Desktop、Codex、Gemini CLI 等 AI 编程工具之间一键切换 API 供应商的桌面工具，Tauri 2 + MIT 协议，官方发布页提供 Windows MSI 资产。",
+      "officialUrl": "https://github.com/farion1231/cc-switch",
+      "officialSources": [
+        {
+          "url": "https://github.com/farion1231/cc-switch",
+          "title": "CC Switch · GitHub",
+          "note": "官方仓库：一键切换 Claude Code/Claude Desktop/Codex/Gemini CLI 等工具的 API 供应商，管理 MCP、Skills 与 Prompts，Tauri 2 构建，作者 farion1231。"
+        },
+        {
+          "url": "https://ccswitch.io",
+          "title": "CC Switch",
+          "note": "项目官网（README 声明的唯一官网），当前版本 4.0.44，要求 Windows 10+，功能含本地路由、故障转移与用量统计。"
+        },
+        {
+          "url": "https://github.com/farion1231/cc-switch/releases/tag/v4.0.42",
+          "title": "CC Switch v4.0.42 · Release",
+          "note": "2026-11-25 发布的版本，资产含 Windows MSI，与本地文件名对应；更新内容涉及 Copilot Auto 模型选择与 Antigravity 卡片修复。"
+        }
+      ],
+      "summary": "给 Claude Code、Codex、Gemini CLI 等工具做「供应商开关」：预先存好各家 API Key 与端点，一键切换当前使用的模型服务商，还能集中管理 MCP、Skills 与提示词，省去手改配置文件。适合同时用多家模型的开发者；需自备密钥，切换后要重启对应 CLI。",
+      "steps": [
+        "安装 MSI 后启动 CC Switch。",
+        "在对应工具页添加供应商：填写名称、API 端点与密钥。",
+        "选中一个配置点击「切换」，程序会写入该工具的配置文件。",
+        "重启 Claude Code / Codex 等终端，确认请求已走新供应商。"
+      ],
+      "version": "4.0.42",
+      "versionSource": "文件名（MSI 无 VersionInfo）",
+      "staticVersionInfo": {
+        "fileVersion": "",
+        "productVersion": ""
+      },
+      "categorySlug": "development",
+      "tags": [
+        "API 切换",
+        "Claude Code",
+        "Codex",
+        "开源"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV1ENXDBqE4N",
+        "url": "https://www.bilibili.com/video/BV1ENXDBqE4N",
+        "title": "【基础篇】claude code-安装|cc switch安装",
+        "author": "IT小舟",
+        "likes": 439,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1ENXDBqE4N（stat.like）",
+        "checkedAt": "2026-11-29T15:29:45+08:00",
+        "reason": "10 分钟基础篇，前半装 Claude Code、后半装并配置 CC Switch，播放 4.6 万、点赞 439，是 cc-switch 相关视频中点赞与完整性较好的一条。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1ENXDBqE4N",
+          "title": "【基础篇】claude code-安装|cc switch安装",
+          "likes": 439,
+          "verdict": "选用：含 CC Switch 安装与配置，点赞较高"
+        },
+        {
+          "bvid": "BV1rfrVByEAe",
+          "title": "【效率神器】Claude Code 模型快速切换工具 cc-switch 使用教程",
+          "likes": 51,
+          "verdict": "淘汰：内容对口（含 MSI 安装与切换演示），但点赞仅 51，热度明显偏低"
+        }
+      ],
+      "notes": "B 站 cc-switch 教程整体偏少、点赞普遍不高；MSI 未做代码签名（NotSigned），安装前建议核对官方 Release 的哈希。"
+    },
+    {
+      "slug": "chatgpt",
+      "fileName": "ChatGPT-Installer.exe",
+      "name": "ChatGPT（Windows 桌面版）",
+      "identity": "1.05MB 的微软商店引导安装器：文件属性 Product=Store Installer、Company=Microsoft Corporation，数字签名有效（Microsoft），运行后从 Microsoft Store 拉取并安装 OpenAI 发行的 ChatGPT Windows 桌面版。",
+      "officialUrl": "https://openai.com/chatgpt/download/",
+      "officialSources": [
+        {
+          "url": "https://openai.com/chatgpt/download/",
+          "title": "Download ChatGPT for desktop",
+          "note": "OpenAI 官方桌面端下载页，说明桌面版包含 ChatGPT Work 与 Codex，可在应用内使用截图、文件与屏幕上下文。"
+        },
+        {
+          "url": "https://help.openai.com/en/articles/9982051-using-the-chatgpt-windows-app",
+          "title": "Using the ChatGPT Windows app",
+          "note": "官方帮助中心原文写明「Because ChatGPT is distributed on the Microsoft Store…」，并给出 Alt+Space 伴随窗口、系统要求 Windows 10 x64/arm64 17763+、winget 安装方式，确认 Windows 版经 Microsoft Store 分发，与 1.1MB 引导器一致。"
+        },
+        {
+          "url": "https://apps.microsoft.com/detail/9plm9xgg6vks",
+          "title": "ChatGPT - Free download and install on Windows",
+          "note": "Microsoft Store 应用页，发行者为 OpenAI；本网络未能抓取页面正文，仅确认商店条目存在。"
+        }
+      ],
+      "summary": "微软商店版 ChatGPT 桌面端的引导安装器，双击后由商店安装正式客户端；装好后可用 Alt+Space 唤出伴随窗口，把截图、文件、屏幕内容直接交给模型。适合已在 Windows 10/11 上用 ChatGPT 的人；需要 Microsoft 账户并能访问商店与 OpenAI 服务。",
+      "steps": [
+        "双击 ChatGPT-Installer.exe，允许 Microsoft Store 打开并下载安装。",
+        "安装完成后从开始菜单启动 ChatGPT，登录自己的 OpenAI 账户。",
+        "按 Alt+Space 唤出伴随窗口，拖入截图或文件直接提问。",
+        "在 Settings > App 中按需修改伴随窗口快捷键与开机启动。"
+      ],
+      "version": "22504.418.1.0",
+      "versionSource": "安装器 VersionInfo（Microsoft Store Installer 22504.418.1.0）；ChatGPT 应用版本由商店决定，未确认",
+      "staticVersionInfo": {
+        "fileVersion": "22504.418.1.0",
+        "productVersion": "22504.0418.01.0+88d4431a5e7625ea51830218ca1a0e0aa192321d"
+      },
+      "categorySlug": "productivity",
+      "tags": [
+        "AI 助手",
+        "桌面客户端",
+        "Microsoft Store"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV1SZCZYhE96",
+        "url": "https://www.bilibili.com/video/BV1SZCZYhE96",
+        "title": "一步到位！ChatGPT Windows桌面版下载与安装全指南！",
+        "author": "圣-阿呆",
+        "likes": 21330,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1SZCZYhE96（stat.like）",
+        "checkedAt": "2026-11-29T15:28:00+08:00",
+        "reason": "标题与简介直接对应 Windows 桌面版下载安装，2 分 16 秒短教程、播放 46.7 万、点赞 21330，是同类中互动最高的入门视频。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1SZCZYhE96",
+          "title": "一步到位！ChatGPT Windows桌面版下载与安装全指南！",
+          "likes": 21330,
+          "verdict": "选用：下载+安装全流程，点赞最高"
+        },
+        {
+          "bvid": "BV1ZByLzqE5f",
+          "title": "ChatGPT桌面版/Codex从安装到使用保姆级教程",
+          "likes": 31,
+          "verdict": "淘汰：18 分 P 的系列课，桌面版安装只占其中一节（P3），点赞过低"
+        }
+      ],
+      "notes": "version 取自安装器文件版本 22504.418.1.0，并非 ChatGPT 应用版本；引导器本身不含应用代码，实际安装需要联网访问 Microsoft Store。 这是微软 Store 安装器的版本号，不是 ChatGPT 桌面应用版本；实际应用版本在安装后由 Microsoft Store 决定。 这是微软 Store 安装器的版本号，不是 ChatGPT 桌面应用版本；实际应用版本在安装后由 Microsoft Store 决定。"
+    },
+    {
+      "slug": "clash-verge",
+      "fileName": "Clash.Verge_2.5.10_x64-setup.exe",
+      "name": "Clash Verge Rev",
+      "identity": "clash-verge-rev 团队基于 Tauri 2 + mihomo（Clash Meta）内核开发的开源代理客户端 GUI；安装包 FileVersion 2.5.10、文件描述 Clash Verge Rev，与官方 Release v2.5.10 的资产名完全对应。",
+      "officialUrl": "https://github.com/clash-verge-rev/clash-verge-rev",
+      "officialSources": [
+        {
+          "url": "https://github.com/clash-verge-rev/clash-verge-rev",
+          "title": "Clash Verge Rev · GitHub",
+          "note": "仓库说明：基于 Tauri 2 与 Rust 的 Clash Meta(mihomo) 图形客户端，GPL-3.0，支持 Windows/macOS/Linux。"
+        },
+        {
+          "url": "https://github.com/clash-verge-rev/clash-verge-rev/releases/tag/v2.5.10",
+          "title": "Clash Verge Rev v2.5.10 · Release",
+          "note": "2026-11-03 发布的正式版，资产列表含 Clash.Verge_2.5.10_x64-setup.exe，与本地文件名一致；更新内容涉及策略组、SSH 私钥、GEO 数据库与 DNS 覆写修复。"
+        },
+        {
+          "url": "https://clash-verge-rev.github.io/",
+          "title": "Clash Verge Rev 文档",
+          "note": "官方文档站，含安装、订阅导入、代理模式与 TUN 模式说明。"
+        }
+      ],
+      "summary": "把 mihomo（Clash Meta）内核包进图形界面：导入订阅、切换节点、看延迟与流量都在一个窗口里完成，支持 Windows、macOS、Linux。适合需要按规则分流的上网场景；要自备订阅链接，配置项偏多，首次使用需要理解代理模式、规则与 TUN 的区别。",
+      "steps": [
+        "安装后打开 Clash Verge，进入「订阅」页粘贴订阅链接并导入。",
+        "在「代理」页选择节点或策略组，观察延迟后启用。",
+        "到「设置」确认系统代理或 TUN（虚拟网卡）模式按需开启。",
+        "用浏览器访问常用站点，验证分流规则是否符合预期，再按需微调。"
+      ],
+      "version": "2.5.10",
+      "versionSource": "源安装包 VersionInfo（2.5.10）",
+      "staticVersionInfo": {
+        "fileVersion": "2.5.10",
+        "productVersion": "2.5.10"
+      },
+      "categorySlug": "system",
+      "tags": [
+        "代理",
+        "Clash",
+        "mihomo",
+        "开源"
+      ],
+      "featured": false,
+      "tutorial": null,
+      "candidates": [],
+      "notes": "未找到合适教程：先后用「Clash Verge 教程」「Clash Verge」「clash verge 保姆级教程」「Clash Verge 使用教程」「Clash Verge Rev 使用教程」「clash verge 订阅 导入」在 B 站搜索，结果几乎全是高危 RCE 漏洞新闻（如 BV1DyjezMECM）、无法使用/订阅失败吐槽、透明皮肤分享与 SSL VPN 等无关内容，没有可用的中文入门安装/使用教程，故 tutorial 置 null；不拿漏洞新闻冒充教程。安装包未签名（NotSigned），建议只从官方 Release 下载并核对哈希。 B 站公开搜索 7 组关键词（Clash Verge 教程 / Rev 使用教程 / 配置 / 保姆级 / 使用 / 安装教程 / 小白安装）均未找到专门的配置或使用教程，结果只有 RCE 漏洞新闻、透明皮肤与故障求助；按缺项处理，不凑数。 B 站公开搜索 7 组关键词（Clash Verge 教程 / Rev 使用教程 / 配置 / 保姆级 / 使用 / 安装教程 / 小白安装）均未找到专门的配置或使用教程，结果只有 RCE 漏洞新闻、透明皮肤与故障求助；按缺项处理，不凑数。"
+    },
+    {
+      "slug": "claude",
+      "fileName": "ClaudeSetup.exe",
+      "name": "Claude Desktop",
+      "identity": "Anthropic 官方的 Claude 桌面端在线安装器：7.24MB，文件属性 Product=Claude、Company=Anthropic, PBC，数字签名有效（Anthropic, PBC），运行后联网下载完整客户端并安装。",
+      "officialUrl": "https://claude.ai/download",
+      "officialSources": [
+        {
+          "url": "https://support.claude.com/en/articles/10065433-install-claude-desktop",
+          "title": "Install Claude Desktop",
+          "note": "官方帮助中心：Claude 桌面端支持 macOS 13+、Windows 10+ 与 Linux beta；Windows 从 claude.ai/download 下载后运行安装程序，从开始菜单启动并登录，可安装桌面扩展。"
+        },
+        {
+          "url": "https://claude.ai/download",
+          "title": "Download Claude",
+          "note": "官方下载入口（本网络访问时页面提示 App unavailable，存在地区限制）。"
+        }
+      ],
+      "summary": "Anthropic 官方 Claude 桌面端的在线安装器，约 7MB，运行后联网拉取完整客户端；装好可在桌面直接对话、读取本地文件与截图，并挂载桌面扩展。适合日常写作、读文档、跑 Claude Code 的用户；需要 Anthropic 账号，部分网络环境访问受限。",
+      "steps": [
+        "运行 ClaudeSetup.exe，等待其联网下载并完成安装。",
+        "从开始菜单启动 Claude，用 Anthropic 账户登录。",
+        "在对话中拖入文件或截图，让 Claude 直接读取内容。",
+        "按需在设置里启用桌面扩展（Extensions）并授权可访问的目录。"
+      ],
+      "version": "1.0.0.0",
+      "versionSource": "在线安装器 VersionInfo（1.0.0.0，Anthropic）；应用版本在安装时下载，未确认",
+      "staticVersionInfo": {
+        "fileVersion": "1.0.0.0",
+        "productVersion": "1.0.0.0"
+      },
+      "categorySlug": "productivity",
+      "tags": [
+        "AI 助手",
+        "桌面客户端",
+        "Anthropic"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV1anhG6KEYc",
+        "url": "https://www.bilibili.com/video/BV1anhG6KEYc",
+        "title": "3分钟搞定Claude桌面版安装+汉化+自由接入大模型",
+        "author": "大海资源",
+        "likes": 905,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1anhG6KEYc（stat.like）",
+        "checkedAt": "2026-11-29T15:29:00+08:00",
+        "reason": "标题即「Claude 桌面版安装」，6 分 40 秒覆盖安装、界面汉化与接入第三方模型，播放 7.9 万、点赞 905，在明确针对 Claude Desktop 的教程中点赞最高。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1anhG6KEYc",
+          "title": "3分钟搞定Claude桌面版安装+汉化+自由接入大模型",
+          "likes": 905,
+          "verdict": "选用：直接讲 Claude 桌面版安装与上手"
+        },
+        {
+          "bvid": "BV1h3W76wEem",
+          "title": "Claude(Code)桌面APP，保姆级全攻略，一期视频精通，顶级Agent软件长什么样？",
+          "likes": 14602,
+          "verdict": "淘汰：讲的是 Claude Code 桌面应用，不是 Claude Desktop，点赞虽高但对象不符"
+        },
+        {
+          "bvid": "BV17x4t6VEJK",
+          "title": "Claude安装与使用教程｜没有账号也能用上桌面端",
+          "likes": 180,
+          "verdict": "淘汰：点赞明显低于选用视频，且偏「无账号使用」而非标准安装流程"
+        }
+      ],
+      "notes": "文件名不含应用版本，version 只能取安装器自身文件版本 1.0.0.0；claude.ai/download 在本网络被地区限制，无法直接核对官方当前版本号，安装包签名与 Anthropic 官方一致。 这是 Anthropic 在线安装器（stub）的版本号，不是 Claude 应用版本；应用本体在安装过程中联网下载。 这是 Anthropic 在线安装器（stub）的版本号，不是 Claude 应用版本；应用本体在安装过程中联网下载。"
+    },
+    {
+      "slug": "crossdesk",
+      "fileName": "CrossDesk-Setup-v1.7.7.exe",
+      "name": "CrossDesk",
+      "identity": "国产免费开源的跨平台远程桌面软件，由 JUNKUN DI（GitHub 账号 kunkundi）开发；官网 crossdesk.cn 标题为「CrossDesk - 免费开源的跨平台远程桌面」，GitHub 仓库 kunkundi/crossdesk 简介为「A lightweight, cross-platform remote desktop software with support for Web Client access」。注意与同类同名的其他远控产品区分。",
+      "officialUrl": "https://www.crossdesk.cn/",
+      "officialSources": [
+        {
+          "url": "https://www.crossdesk.cn/",
+          "title": "CrossDesk - 免费开源的跨平台远程桌面",
+          "note": "确认官网与产品定位：免费开源、跨平台远程桌面，支持电脑/手机/浏览器访问、多设备管理、自托管部署，并可通过 MCP 用自然语言让 AI 操作远程设备；页面提供下载与 Web 客户端入口。"
+        },
+        {
+          "url": "https://github.com/kunkundi/crossdesk",
+          "title": "GitHub - kunkundi/crossdesk: A lightweight, cross-platform remote desktop software with support for Web Client access",
+          "note": "确认仓库归属 kunkundi、约 9100 stars，简介与官网一致（轻量、跨平台、支持 Web 客户端），可核对版本与发布包。"
+        }
+      ],
+      "summary": "CrossDesk 是国产免费开源的跨平台远程桌面工具，Windows、macOS、Linux、手机可互连：既能用 ID 跨网络连接，也能在同一局域网直接填 IP，还提供网页客户端和文件传输。适合临时远程协助、在外取家里电脑的文件；两端都要装好并在线，画质延迟看网络。",
+      "steps": [
+        "在两台设备上分别安装 CrossDesk 并启动，按提示注册/登录同一账号。",
+        "被控端保持在线，在主界面查看它的设备 ID；主控端输入该 ID 发起连接。",
+        "在同一局域网时改用 IP 直连，填被控端内网地址即可，延迟通常更低。",
+        "连接建立后在会话工具栏里切换画质、开关声音与文件传输。",
+        "临时借用别人的电脑时可直接用浏览器打开 Web 客户端登录操作，无需安装。"
+      ],
+      "version": "1.7.7",
+      "versionSource": "源安装包 VersionInfo（v1.7.7-20261124）",
+      "staticVersionInfo": {
+        "fileVersion": "v1.7.7-20261124",
+        "productVersion": "v1.7.7-20261124"
+      },
+      "categorySlug": "productivity",
+      "tags": [
+        "远程桌面",
+        "开源",
+        "跨平台"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV1Ss1Nz8E2Q",
+        "url": "https://www.bilibili.com/video/BV1Ss1Nz8E2Q",
+        "title": "GitHub届又传来新动静！开源远控工具 CrossDesk 来了，还能在浏览器里直接使用，UU远程收费前先备个免费方案！",
+        "author": "忙忙软件社",
+        "likes": 4661,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1Ss1Nz8E2Q（stat.like）",
+        "checkedAt": "2026-11-29",
+        "reason": "近期发布、专门介绍 CrossDesk 的开源远控视频，讲清安装与浏览器端使用，点赞 4439，是同类 CrossDesk 视频里明显最高的一条。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1Ss1Nz8E2Q",
+          "title": "GitHub届又传来新动静！开源远控工具 CrossDesk 来了，还能在浏览器里直接使用，UU远程收费前先备个免费方案！",
+          "likes": 4439,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1JQ1EzJEoN",
+          "title": "真的夯！GitHub免费开源神器！8.2k星标，crossdesk远程控制软件，支持手机控制电脑、支持区域网直连IP、ID终端控制、还支持日常操作等控制操作！",
+          "likes": 28,
+          "verdict": "淘汰：内容对口但点赞过低（28）"
+        },
+        {
+          "bvid": "BV13VySzXEUd",
+          "title": "远控界最高的山来了！CrossDesk 开源远程桌面，网页也能操控电脑，手把手带你连上家里的电脑！",
+          "likes": 21,
+          "verdict": "淘汰：点赞过低（21），参考价值不足"
+        }
+      ],
+      "notes": "「CrossDesk」这个名字在远控领域有多个同名/近名产品，本条仅对应 GitHub kunkundi/crossdesk 与 crossdesk.cn；B 站搜索「CrossDesk 远程桌面」时结果混有大量通用 RDP/远控教程，已全部剔除。示例视频中提到的 8.2k 星标为发布时数据，当前约 9.1k。 （取自文件名 CrossDesk-Setup-v1.7.7.exe）"
+    },
+    {
+      "slug": "deepseek-harness",
+      "fileName": "deepseek-harness-0.2.2-rc.5-win-x64.exe",
+      "name": "DeepSeek Harness",
+      "identity": "DeepSeek 官方开源的 agent harness 桌面客户端（Electron 外壳 + 内置 dsh 运行时与外部插件），文件属性 Product=DeepSeek Harness、Company=Hangzhou DeepSeek Artificial Intelligence Co., Ltd.，签名有效，版本 0.2.2-rc.5，属 developer preview。",
+      "officialUrl": "https://github.com/deepseek-ai/deepseek-harness",
+      "officialSources": [
+        {
+          "url": "https://github.com/deepseek-ai/deepseek-harness",
+          "title": "DeepSeek Harness · GitHub",
+          "note": "官方仓库：DeepSeek AI 开源的 agent harness（dsh），插件化架构（everything-is-a-plugin，Cordis），MIT 协议，标注为 developer preview、版本间可能有破坏性变更。"
+        },
+        {
+          "url": "https://www.deepseek.com/en/harness/",
+          "title": "DeepSeek Harness",
+          "note": "DeepSeek 官方产品页，介绍 Harness 定位，并提供桌面版下载入口 deepseek.com/en/download/。"
+        },
+        {
+          "url": "https://deepseek-harness.github.io/deepseek-harness/",
+          "title": "DeepSeek Harness 文档",
+          "note": "官方文档站，含安装、插件开发与配置说明。"
+        }
+      ],
+      "summary": "DeepSeek 开源的 agent harness 桌面客户端：把 dsh 运行时、插件市场与多模型对话打包成 Electron 应用，可本地执行命令、接 MCP 与自定义插件。适合想折腾 AI 编程代理的开发者；仍是 developer preview，版本间可能有破坏性变更。",
+      "steps": [
+        "运行 deepseek-harness-0.2.2-rc.5-win-x64.exe 安装并启动。",
+        "用 DeepSeek 账户登录，选择模型与工作目录。",
+        "在插件市场安装所需插件，或接入自有 MCP 服务。",
+        "新建会话下达任务，查看工具调用过程与文件改动。"
+      ],
+      "version": "0.2.2-rc.5",
+      "versionSource": "源安装包 VersionInfo（0.2.2-rc.5）",
+      "staticVersionInfo": {
+        "fileVersion": "0.2.2-rc.5",
+        "productVersion": "0.2.2-rc.5"
+      },
+      "categorySlug": "development",
+      "tags": [
+        "AI 编程",
+        "Agent",
+        "开源",
+        "DeepSeek"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV1Amap6HEs9",
+        "url": "https://www.bilibili.com/video/BV1Amap6HEs9",
+        "title": "DeepSeek Harness 桌面端来了！从安装到亲手开发插件，全程实录",
+        "author": "程序员阿江-Relakkes",
+        "likes": 3878,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1Amap6HEs9（stat.like）",
+        "checkedAt": "2026-11-29T15:29:30+08:00",
+        "reason": "针对桌面端的安装+插件开发实录，11 分钟，播放 18 万、点赞 3878，与 win-x64 桌面安装包直接对应，相关性和热度都优于其它候选。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1Amap6HEs9",
+          "title": "DeepSeek Harness 桌面端来了！从安装到亲手开发插件，全程实录",
+          "likes": 3878,
+          "verdict": "选用：桌面端安装+插件开发，点赞最高"
+        },
+        {
+          "bvid": "BV189yszEEDV",
+          "title": "零基础DeepSeek Harness「大肥鱼」终极教程！从零到给公司定制智能体！",
+          "likes": 449,
+          "verdict": "淘汰：50 分钟系列课第 7 集，安装只占开头，点赞与针对性弱于选用视频"
+        }
+      ],
+      "notes": "官方标注 developer preview，0.2.2-rc.5 为预发布版本；教程基于较早版本，界面与插件 API 可能已变化。"
+    },
+    {
+      "slug": "folia",
+      "fileName": "Folia-Setup-0.7.26.exe",
+      "name": "Folia",
+      "identity": "chthollyphile 开发的开源桌面音乐播放器（Electron），主打全屏沉浸式歌词；安装包元数据 Product=Folia、Company=chthollyphile、描述 Lyrics Reimagine，与 GitHub 仓库 folia-major 及官网 foliapro.cn 相互印证。",
+      "officialUrl": "https://foliapro.cn",
+      "officialSources": [
+        {
+          "url": "https://github.com/chthollyphile/folia-major",
+          "title": "Folia · GitHub",
+          "note": "README 说明：以全屏沉浸式歌词播放为核心的音乐播放器，支持网易云、酷狗、QQ 音乐、Navidrome 与本地曲库，桌面端另支持波点音乐、YouTube Music、Spotify、汽水音乐；安装包发布在 Releases。"
+        },
+        {
+          "url": "https://foliapro.cn",
+          "title": "FOLIA // OFFICIAL SITE",
+          "note": "官网首页，当前版本 0.7.27，下载页为 foliapro.cn/download.html，页面提示「认准浏览器地址栏中的 foliapro.cn」，确认该域名为官方站点。"
+        },
+        {
+          "url": "https://folia-site.cielaniska.top/guide/",
+          "title": "Folia 使用指南",
+          "note": "官方文档站，包含安装与歌词/音源设置步骤说明。"
+        }
+      ],
+      "summary": "把本地或在线的音乐库变成一块全屏歌词画布：自动匹配歌词、随封面生成配色，支持网易云、QQ 音乐、Navidrome 等来源，桌面端还能接波点、YouTube Music。适合喜欢边听边看歌词的人；需要自备音源或登录相应平台账号，安装包约 240MB。",
+      "steps": [
+        "运行 Folia-Setup-0.7.26.exe 完成安装并从开始菜单启动。",
+        "在设置中添加音源：登录网易云/QQ 音乐，或填写 Navidrome 地址、选择本地音乐目录。",
+        "播放任意歌曲进入全屏歌词页，按需调整歌词样式与配色主题。",
+        "在设置中开启桌面歌词、窗口置顶等选项，适配自己的听歌习惯。"
+      ],
+      "version": "0.7.26",
+      "versionSource": "源安装包 VersionInfo（0.7.26）",
+      "staticVersionInfo": {
+        "fileVersion": "0.7.26",
+        "productVersion": "0.7.26"
+      },
+      "categorySlug": "media",
+      "tags": [
+        "音乐播放器",
+        "歌词",
+        "开源",
+        "Electron"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV1gVTZ6NEko",
+        "url": "https://www.bilibili.com/video/BV1gVTZ6NEko",
+        "title": "最夯的音乐播放器！Mineradio&Folia&音理音理详细使用教程！",
+        "author": "子宸的技术教学",
+        "likes": 3270,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1gVTZ6NEko（stat.like）",
+        "checkedAt": "2026-11-29",
+        "reason": "中文入门教程，逐项演示电脑端与手机端的安装、音源配置和使用，播放 10.6 万、点赞 3175，相关性与口碑都优于其它候选。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1gVTZ6NEko",
+          "title": "最夯的音乐播放器！Mineradio&Folia&音理音理详细使用教程！",
+          "likes": 3175,
+          "verdict": "选用：安装+音源+使用全套演示，点赞高"
+        },
+        {
+          "bvid": "BV1Hbbx6nE3T",
+          "title": "【Folia播放器 v0.7.4】音乐，平面，以及想象力的边界",
+          "likes": 8304,
+          "verdict": "淘汰：属于效果展示/宣传向，不含安装与设置教学"
+        },
+        {
+          "bvid": "BV1ZB4L61EXS",
+          "title": "最强音乐播放器Folia最新详细教程分享！",
+          "likes": 372,
+          "verdict": "淘汰：同为子宸的技术教学，但点赞与播放明显低于选用视频"
+        }
+      ],
+      "notes": "官网当前版本已到 0.7.27，本安装包为 0.7.26；安装包未做代码签名（NotSigned），下载时需核对来源域名。"
+    },
+    {
+      "slug": "hibit-uninstaller",
+      "fileName": "HiBitUninstaller-setup-4.0.10.exe",
+      "name": "HiBit Uninstaller",
+      "identity": "HiBitSoft 出品的 Windows 卸载与系统清理工具 HiBit Uninstaller，官网 hibitsoft.ir，官方页面标注 Latest version 4.0.10 与文件名一致。",
+      "officialUrl": "https://www.hibitsoft.ir/Uninstaller.html",
+      "officialSources": [
+        {
+          "url": "https://www.hibitsoft.ir/Uninstaller.html",
+          "title": "HiBit Uninstaller",
+          "note": "确认出品方、版本（4.0.10）、安装包体积 4.32 MB、支持 Windows Vista/7/8/10/11 32/64 位，以及功能清单：卸载后清理残留、强制卸载、批量卸载、安装监控、卸载商店应用、移除浏览器扩展、粉碎文件、注册表与垃圾清理、启动项/服务/还原点管理、自动更新。"
+        }
+      ],
+      "summary": "HiBit Uninstaller 是 Windows 上的卸载增强工具：卸载程序后还能扫描残留文件与注册表、强制卸载卸不掉的顽固软件、批量卸载，并附带安装监控、启动项/服务管理与垃圾清理。适合想彻底清掉软件残留或处理卸载失败的用户。免费版已够日常使用，但注册表清理项建议逐条看清再删，误删可能影响系统或其他软件。",
+      "steps": [
+        "安装后打开软件，在程序列表里选中要卸载的条目点「卸载」。",
+        "卸载完成后按提示扫描残留的注册表项与文件夹，确认后清理。",
+        "遇到卸载失败或没有卸载程序的软件，用「强制卸载」并指定其安装目录。",
+        "想追踪新装软件写了哪些内容，先开启「安装监控」再安装目标软件。",
+        "定期用启动项/服务管理和垃圾清理做维护，删除前先看清对应条目。"
+      ],
+      "version": "4.0.10.100",
+      "versionSource": "源安装包 VersionInfo（FileVersion 4.0.10.100）",
+      "staticVersionInfo": {
+        "fileVersion": "4.0.10.100",
+        "productVersion": "4.0.10.100"
+      },
+      "categorySlug": "system",
+      "tags": [
+        "卸载工具",
+        "系统清理",
+        "Windows"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV1bbyvBxED3",
+        "url": "https://www.bilibili.com/video/BV1bbyvBxED3",
+        "title": "【Hibit Uninstaller】卸载工具",
+        "author": "清风鳴蟬",
+        "likes": 1500,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1bbyvBxED3（stat.like）",
+        "checkedAt": "2026-11-29T15:37:00+08:00",
+        "reason": "直接演示 HiBit Uninstaller 的卸载与残留清理流程，约 5 分钟、短而聚焦，点赞 1500，适合快速上手。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1bbyvBxED3",
+          "title": "【Hibit Uninstaller】卸载工具",
+          "likes": 1500,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1dij16AEVd",
+          "title": "卸载一个软件竟留下285个残留文件？HiBit Uninstaller深度评测，看看它到底能不能清干净",
+          "likes": 2428,
+          "verdict": "淘汰：评测对比向，讲解工具原理多于操作步骤，入门效率不如选用视频"
+        },
+        {
+          "bvid": "BV11N4y1b7xm",
+          "title": "卸载流氓软件和顽固软件的神器——HiBit Uninstaller",
+          "likes": 1786,
+          "verdict": "淘汰：更偏工具推荐与场景演示，步骤不完整"
+        }
+      ],
+      "notes": "官方页面标注 Latest version 4.0.10，与文件名一致。免费版与 Pro 版的功能差异未逐条核对。 文件名只写到 4.0.10，完整静态版本为 4.0.10.100。 文件名只写到 4.0.10，完整静态版本为 4.0.10.100。"
+    },
+    {
+      "slug": "obs-studio",
+      "fileName": "OBS-Studio-33.0.1-Windows-x64-Installer.exe",
+      "name": "OBS Studio",
+      "identity": "免费开源的录屏与直播推流软件，由 OBS Project 维护；官方下载页 obsproject.com/download 标题为「Download | OBS」，GitHub 仓库 obsproject/obs-studio 简介为「OBS Studio - Free and open source software for live streaming and screen recording」。",
+      "officialUrl": "https://obsproject.com/download",
+      "officialSources": [
+        {
+          "url": "https://obsproject.com/download",
+          "title": "Download | OBS",
+          "note": "确认官方下载页，提供 Windows/macOS/Linux 安装包；页面当前显示版本 33.0.3，说明文件名中的 33.0.1 是略早的小版本。"
+        },
+        {
+          "url": "https://github.com/obsproject/obs-studio",
+          "title": "GitHub - obsproject/obs-studio: OBS Studio - Free and open source software for live streaming and screen recording",
+          "note": "确认开源项目归属 obsproject、GPL-2.0、约 8 万 stars，官网字段指向 obsproject.com。"
+        }
+      ],
+      "summary": "OBS Studio 是免费开源的录屏与直播推流软件，可以采集屏幕、窗口、摄像头、麦克风和游戏画面，再编码推流到 B 站、斗鱼、YouTube 等平台，也能直接录制成本地视频文件。适合录课、游戏实况和日常直播。功能全但参数多，码率、编码器、音轨都要自己调，新手最好先照一套成熟配置抄。",
+      "steps": [
+        "安装后首次启动走自动配置向导，用途选「仅录制」或「为直播优化」，分辨率按屏幕实际填写。",
+        "在「来源」里添加显示器采集或窗口采集，需要出镜再加视频采集设备（摄像头）。",
+        "在「音频混音器」里确认桌面音频与麦克风有跳动，必要时给麦克风加降噪滤镜。",
+        "输出设置里先选录像路径与格式（如 mp4/mkv），直播则在「推流」中填平台推流地址与串流密钥。",
+        "点「开始录制」或「开始推流」，结束后在文件菜单里打开录像所在文件夹确认成片。"
+      ],
+      "version": "33.0.1",
+      "versionSource": "源安装包 VersionInfo（33.0.1）",
+      "staticVersionInfo": {
+        "fileVersion": "33.0.1",
+        "productVersion": ""
+      },
+      "categorySlug": "media",
+      "tags": [
+        "录屏",
+        "直播推流",
+        "开源"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV1cS8gzRE7R",
+        "url": "https://www.bilibili.com/video/BV1cS8gzRE7R",
+        "title": "最强的录屏和直播软件：OBS全面教学！",
+        "author": "HuskyBleh",
+        "likes": 77106,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1cS8gzRE7R（stat.like）",
+        "checkedAt": "2026-11-29T15:40:00+08:00",
+        "reason": "面向新手的 OBS 全面教学，同时覆盖录制与直播的基础设置，点赞 77106 远高于其他候选，与安装包用途直接对应。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1cS8gzRE7R",
+          "title": "最强的录屏和直播软件：OBS全面教学！",
+          "likes": 77106,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1c1KG6XEuu",
+          "title": "OBS录制设置保姆级教程 无脑照抄即可 不讲原理【十年UP主游戏实况录制经验分享】",
+          "likes": 2091,
+          "verdict": "淘汰：只聚焦录制参数，不是整体入门"
+        },
+        {
+          "bvid": "BV1B4uezNEK1",
+          "title": "最强OBS快速录屏教程，小学生都能学会！",
+          "likes": 1644,
+          "verdict": "淘汰：时长很短，只讲快速录屏，内容偏浅"
+        },
+        {
+          "bvid": "BV1oZ8J6FETn",
+          "title": "2026全网最细OBS教程！录制、直播、编码器设置、原理全都告诉你！",
+          "likes": 804,
+          "verdict": "淘汰：偏原理与疑难排查，点赞偏低"
+        }
+      ],
+      "notes": "文件名版本 33.0.1 早于检索时官网的 33.0.3，安装后可能提示更新；插件兼容性通常跟着 OBS 大版本走。 （取自文件名；官网下载页当前为 33.0.3）"
+    },
+    {
+      "slug": "pycharm",
+      "fileName": "PyCharm-2026.2.3.exe",
+      "name": "PyCharm",
+      "identity": "JetBrains 出品的 Python 集成开发环境；自 2025.1 起 Community 与 Professional 已合并为统一版 PyCharm，核心功能与 Jupyter 免费，高级功能需 Pro 订阅（依据 JetBrains 官方帮助页「统一版 PyCharm 概述」）。",
+      "officialUrl": "https://www.jetbrains.com/pycharm/",
+      "officialSources": [
+        {
+          "url": "https://www.jetbrains.com/zh-cn/help/pycharm/unified-pycharm.html",
+          "title": "统一版 PyCharm 概述",
+          "note": "确认 Community 与 Professional 已合并为统一版：核心功能与 Jupyter 免费使用，安装后自动开始 30 天 Pro 试用，到期后可订阅 Pro 或继续使用免费核心功能；Community 2025.2 是最后一个独立版本。"
+        },
+        {
+          "url": "https://www.jetbrains.com/pycharm/download/",
+          "title": "Download PyCharm: The Python IDE for data science and web development",
+          "note": "确认官方下载入口与当前版本/构建号（读取时为 2026.3.0.2），据此判断安装包 2026.2.3 属 2026.2 维护版本。"
+        },
+        {
+          "url": "https://blog.jetbrains.com/zh-hans/pycharm/2026/07/what-s-new-in-pycharm-2026-2/",
+          "title": "PyCharm 2026.2 最新变化",
+          "note": "确认 2026.2 版本及其主要变化：debugpy 成为默认调试器、uvx 外部工具设置、编辑器迷你图、Pyrefly 类型引擎、AI 项目生成。"
+        }
+      ],
+      "summary": "PyCharm 是面向 Python 的集成开发环境，提供智能补全、重构、调试、单元测试、虚拟环境与 Jupyter 支持，从入门学习到 Web、数据、机器学习项目都能覆盖。安装包体积大、占用数 GB 磁盘并建议 SSD；统一版首次启动自带 30 天 Pro 试用，试用结束后核心功能仍可免费用，高级框架支持需订阅。",
+      "steps": [
+        "运行安装包，按向导选择安装目录（建议放非系统盘）并决定是否创建桌面快捷方式与关联 .py 文件。",
+        "首次启动选择界面主题，在设置里指定 Python 解释器，或为项目新建虚拟环境。",
+        "用「打开」载入已有项目文件夹，或在欢迎页新建项目并选择解释器与项目类型。",
+        "在编辑器中右键运行脚本，用调试按钮和断点排查问题，结果在底部运行窗口查看。",
+        "按需在插件市场安装插件、配置 Git 版本控制与代码格式化工具。"
+      ],
+      "version": "2026.2.3",
+      "versionSource": "源安装包 VersionInfo（2026.2.3）",
+      "staticVersionInfo": {
+        "fileVersion": "262.10968.92",
+        "productVersion": "2026.2.3"
+      },
+      "categorySlug": "development",
+      "tags": [
+        "Python",
+        "IDE",
+        "JetBrains"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV1v1rhB7E2U",
+        "url": "https://www.bilibili.com/video/BV1v1rhB7E2U",
+        "title": "【Pycharm使用教程】2026最新Pycharm基本使用教程，保姆级教学，Pycharm新手使用教程",
+        "author": "举个栗子吃一下a",
+        "likes": 1921,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1v1rhB7E2U（stat.like）",
+        "checkedAt": "2026-11-29T15:32:00+08:00",
+        "reason": "中文入门向保姆级教程，覆盖新建项目、界面、运行调试等基础操作，时长 18 分钟适合新手；点赞 1921 高于同类入门视频，故选用。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1v1rhB7E2U",
+          "title": "【Pycharm使用教程】2026最新Pycharm基本使用教程，保姆级教学，Pycharm新手使用教程",
+          "likes": 1921,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1nt411H7eJ",
+          "title": "Pycharm debug 怎样使用Pycharm调试代码",
+          "likes": 3813,
+          "verdict": "淘汰：只讲调试单点，不覆盖安装与基本使用，不适合当入门教程"
+        },
+        {
+          "bvid": "BV192kNByEng",
+          "title": "【2026最新版】超详细Python安装教程+PyCharm安装激活教程，永久使用，附激活码",
+          "likes": 74297,
+          "verdict": "淘汰：内容是安装加破解激活导向，不适合作为正规使用教程"
+        }
+      ],
+      "notes": "版本号取自文件名 2026.2.3；官方下载页当前已是 2026.3.x，因此该安装包属较旧的 2026.2 维护版本。授权与免费范围以官方「统一版 PyCharm 概述」页说明为准。"
+    },
+    {
+      "slug": "watt-toolkit",
+      "fileName": "Steam++_v3.3.0_win_x64.exe",
+      "name": "Watt Toolkit（瓦特工具箱，原名 Steam++）",
+      "identity": "开源跨平台多功能游戏工具箱，由 BeyondDimension 团队开发维护；GitHub 仓库 BeyondDimension/SteamTools 的仓库简介写明「🛠「Watt Toolkit」是一个开源跨平台的多功能 Steam 工具箱」，安装包文件名 Steam++ 是它更名前的旧名。",
+      "officialUrl": "https://steampp.net",
+      "officialSources": [
+        {
+          "url": "https://github.com/BeyondDimension/SteamTools",
+          "title": "GitHub - BeyondDimension/SteamTools: 🛠「Watt Toolkit」是一个开源跨平台的多功能 Steam 工具箱。",
+          "note": "确认项目归属 BeyondDimension、GPL-3.0 开源、仓库主页字段指向 steampp.net，并确认 Steam++ 已更名为 Watt Toolkit（约 2.78 万 stars）。"
+        },
+        {
+          "url": "https://steampp.net",
+          "title": "Watt Toolkit",
+          "note": "GitHub 仓库登记的项目官网，打开后站点标题即 Watt Toolkit，与仓库信息互相印证。"
+        }
+      ],
+      "summary": "Watt Toolkit（原名 Steam++）是开源跨平台的游戏辅助工具箱，主要靠本地反向代理给 Steam 社区、GitHub、Epic 等平台的访问提速，另带账号切换、库存管理和本地令牌。适合校园网或访问不畅时使用。首次运行要安装本地证书，用前也需自行确认符合所在平台的使用条款。",
+      "steps": [
+        "从官方 GitHub Releases 或 steampp.net 下载 x64 安装包，安装时保持默认目录即可。",
+        "首次启动按提示安装本地证书，否则部分平台的加速功能无法生效。",
+        "进入「网络加速」，勾选需要加速的平台（如 Steam 社区、GitHub），点「一键加速」并等待代理启动。",
+        "需要多个 Steam 账号切换时用「账号切换」，令牌相关功能在「本地令牌」里管理。",
+        "用完后在客户端里关闭加速，避免与公司或校园网的代理设置冲突。"
+      ],
+      "version": "3.3.0",
+      "versionSource": "源安装包 VersionInfo（3.3.0.0）",
+      "staticVersionInfo": {
+        "fileVersion": "3.3.0.0",
+        "productVersion": "3.3.0.0"
+      },
+      "categorySlug": "system",
+      "tags": [
+        "游戏工具",
+        "网络加速",
+        "开源"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV1v94y1x7hy",
+        "url": "https://www.bilibili.com/video/BV1v94y1x7hy",
+        "title": "【Watt-Toolkit】实用工具，免费加速器，下载以及介绍使用，原名Steam++",
+        "author": "-不曾遗忘-",
+        "likes": 9621,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1v94y1x7hy（stat.like）",
+        "checkedAt": "2026-11-29T15:40:00+08:00",
+        "reason": "中文入门向，讲下载、安装与加速使用，点赞 9621 为同批候选中最高，标题即对应 Watt Toolkit（原名 Steam++），与安装包一致。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1v94y1x7hy",
+          "title": "【Watt-Toolkit】实用工具，免费加速器，下载以及介绍使用，原名Steam++",
+          "likes": 9621,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV16U4y1279G",
+          "title": "【教程】Steam等平台玩家必备工具!Watt Toolkit(Steam++)保姆级教程",
+          "likes": 4902,
+          "verdict": "淘汰：同为中文保姆级教程，点赞低于选用条目"
+        },
+        {
+          "bvid": "BV16ETJz4Ez3",
+          "title": "免费加速器！Watt Toolkit瓦特工具箱下载安装与使用介绍",
+          "likes": 2904,
+          "verdict": "淘汰：偏下载安装介绍，功能讲解较少，点赞较低"
+        },
+        {
+          "bvid": "BV1PvgNzcE6s",
+          "title": "Watt Toolkit（steam++）安装教程",
+          "likes": 2858,
+          "verdict": "淘汰：只讲安装，覆盖面窄"
+        }
+      ],
+      "notes": "加速类工具的实际效果依赖网络环境，安装包版本 3.3.0 为用户手上的具体文件版本，官网/Release 可能已有更新版本。 （取自文件名 Steam++_v3.3.0_win_x64.exe）"
+    },
+    {
+      "slug": "vscode",
+      "fileName": "VSCode-Setup-1.148.0.exe",
+      "name": "Visual Studio Code",
+      "identity": "微软出品的免费、开源、跨平台代码编辑器 Visual Studio Code，官网与版本更新说明均在 code.visualstudio.com。",
+      "officialUrl": "https://code.visualstudio.com/",
+      "officialSources": [
+        {
+          "url": "https://code.visualstudio.com/",
+          "title": "Visual Studio Code - Code Editing. Redefined",
+          "note": "确认官方主页、免费开源定位与 Windows / macOS / Linux 下载入口。"
+        },
+        {
+          "url": "https://code.visualstudio.com/updates/v1_148",
+          "title": "Visual Studio Code 1.148",
+          "note": "确认 1.148 为 2026 年 11 月 25 日发布的 Stable 版本，列出 Windows x64 用户级安装包下载，以及本版主要改进（智能体保持唤醒、worktree 清理、sandbox profiles 等）。"
+        }
+      ],
+      "summary": "Visual Studio Code 是微软推出的免费代码编辑器，通过扩展支持几乎所有编程语言，内置 Git、调试、集成终端和 AI 编程助手，适合前端、脚本、多语言开发与日常文本编辑。Windows 安装包分用户级与系统级，多数人用用户级即可；开箱只是编辑器，真正能力靠扩展，需要自己挑插件并做基本配置。",
+      "steps": [
+        "运行安装包，选择「用户安装」或「系统安装」，并决定是否加入右键菜单与 PATH。",
+        "首次启动在扩展市场安装中文语言包，以及所用语言对应的语言插件。",
+        "用「打开文件夹」载入项目，Ctrl+` 打开集成终端执行命令。",
+        "用 Ctrl+Shift+P 命令面板执行格式化、运行任务、切换解释器等操作。",
+        "登录 GitHub/微软账号同步设置与扩展，或导出配置文件在多台机器复用。"
+      ],
+      "version": "1.148.0",
+      "versionSource": "源安装包 VersionInfo（1.148.0）",
+      "staticVersionInfo": {
+        "fileVersion": "1.148.0",
+        "productVersion": "1.148.0"
+      },
+      "categorySlug": "development",
+      "tags": [
+        "编辑器",
+        "微软",
+        "前端"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV1mh9NYvEwH",
+        "url": "https://www.bilibili.com/video/BV1mh9NYvEwH",
+        "title": "VSCODE使用入门2025版",
+        "author": "浦大宏",
+        "likes": 2124,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1mh9NYvEwH（stat.like）",
+        "checkedAt": "2026-11-29T15:33:00+08:00",
+        "reason": "系统性的中文入门课，时长约 30 分钟，讲界面、插件、终端与调试等基础操作，点赞 2124，适合新手按顺序看完。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1mh9NYvEwH",
+          "title": "VSCODE使用入门2025版",
+          "likes": 2124,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1tyAtetEd1",
+          "title": "vscode使用教程【2026最新】从下载安装到写代码，一小时精通vscode",
+          "likes": 65560,
+          "verdict": "淘汰：标题堆关键词、内容偏引流式安装演示，系统性不如选用视频"
+        },
+        {
+          "bvid": "BV1bK411P767",
+          "title": "『教程』VsCode五分钟上手教程 无一句废话",
+          "likes": 14283,
+          "verdict": "淘汰：时长仅 5 分钟且为 2020 年内容，界面与用法已偏旧，只能当速览"
+        }
+      ],
+      "notes": "版本按文件名取 1.148.0，与官方 1.148 更新页一致（Stable，2026-11-25 发布）。安装包为 Windows x64 版本，未核实具体是用户级还是系统级安装器。"
+    },
+    {
+      "slug": "winstep-nexus",
+      "fileName": "Winstep-Nexus-Setup.exe",
+      "name": "Winstep Nexus",
+      "identity": "Windows 桌面 Dock 栏软件，由 Winstep Software Technologies 开发；官网 winstep.net/nexus.asp 页面标题为「Winstep Nexus Dock and Nexus Ultimate - The Advanced Docking System for Windows」，页面标注当前版本 26.11，与 Nexus Mod Manager 等同名工具无关。",
+      "officialUrl": "https://www.winstep.net/nexus.asp",
+      "officialSources": [
+        {
+          "url": "https://www.winstep.net/nexus.asp",
+          "title": "Winstep Nexus Dock and Nexus Ultimate - The Advanced Docking System for Windows",
+          "note": "确认产品归属 Winstep Software Technologies、定位为 Windows 桌面 Dock，页面出现版本号 26.11 与 Ultimate 授权价格 29.95 美元，并列出免费版与 Ultimate 的功能差异。"
+        }
+      ],
+      "summary": "Winstep Nexus 给 Windows 加一条 Dock 栏：常用程序、文件夹和运行中的窗口都能收进可自定义外观的图标栏，还自带时钟、天气、CPU/内存监控、回收站等模块，支持多显示器与高 DPI。适合桌面美化。免费版受限，多 Dock、子 Dock 要买 Ultimate，商用需许可。",
+      "steps": [
+        "安装后首次启动进入设置，先在 Dock 属性里挑一个主题并调整图标大小、位置与自动隐藏。",
+        "把桌面快捷方式或开始菜单里的程序直接拖到 Dock 上添加图标，右键图标可改组内项目。",
+        "在「模块」里添加时钟、天气、CPU/RAM 监控、回收站等桌面小模块。",
+        "需要多条 Dock 或子 Dock、Shelf 时再考虑购买 Ultimate 授权，免费版只能用单条 Dock 的基础功能。",
+        "折腾前在设置里导出/备份自己的主题配置，换机器可以直接导入。"
+      ],
+      "version": "26.9",
+      "versionSource": "源安装包 VersionInfo（FileVersion / ProductVersion 均为 26.9）",
+      "staticVersionInfo": {
+        "fileVersion": "26.9",
+        "productVersion": "26.9"
+      },
+      "categorySlug": "system",
+      "tags": [
+        "桌面美化",
+        "Dock",
+        "Windows"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV1meksBsE8e",
+        "url": "https://www.bilibili.com/video/BV1meksBsE8e",
+        "title": "超详细电脑桌面美化教程 最新版nexus教程",
+        "author": "RE_十年",
+        "likes": 29999,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1meksBsE8e（stat.like）",
+        "checkedAt": "2026-11-29T15:40:00+08:00",
+        "reason": "面向新版 Nexus 的详细桌面美化教程，覆盖安装与常用设置，点赞 3 万为 Winstep Nexus 相关视频中最高，且发布时间较新。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1meksBsE8e",
+          "title": "超详细电脑桌面美化教程 最新版nexus教程",
+          "likes": 29999,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1yy421h7gW",
+          "title": "nexus桌面美化插件保姆级安装教程！",
+          "likes": 19482,
+          "verdict": "淘汰：偏安装步骤，功能与设置讲得较少，点赞次之"
+        },
+        {
+          "bvid": "BV1XmFUzyESU",
+          "title": "Nexus实用功能设置及常见问题解答",
+          "likes": 982,
+          "verdict": "淘汰：同 UP 的补充问答视频，适合进阶排查，不适合当入门教程"
+        }
+      ],
+      "notes": "安装包文件名不含版本号，version 取自官网页面标注的 26.11；软件界面只有英文，部分设置项需要查词；个人使用免费，商业环境使用需遵守其授权条款。 文件名不带版本号；官网当前版本 26.11 与此源包不同，以源包 26.9 为准。 文件名不带版本号；官网当前版本 26.11 与此源包不同，以源包 26.9 为准。"
+    },
+    {
+      "slug": "workbuddy",
+      "fileName": "WorkBuddy-Setup-5.12.1.exe",
+      "name": "WorkBuddy",
+      "identity": "腾讯出品的桌面 AI 办公智能体 WorkBuddy，官网 workbuddy.cn，官方文档站为 workbuddy.ai/docs。",
+      "officialUrl": "https://www.workbuddy.cn/",
+      "officialSources": [
+        {
+          "url": "https://www.workbuddy.cn/",
+          "title": "WorkBuddy - AI Agent 办公新范式",
+          "note": "确认出品方为腾讯、产品形态为桌面 AI 办公智能体：用自然语言提需求后自主规划、调用工具、生成文件，可连接腾讯会议、腾讯文档、微信/企业微信等，并说明传输加密与权限管控。"
+        },
+        {
+          "url": "https://www.workbuddy.ai/docs/zh/workbuddy/Changelog",
+          "title": "更新日志 | WorkBuddy - AI Agent 办公新范式",
+          "note": "确认官方文档站的版本更新记录（页内最高条目为 5.11.4，含定时任务、连接器、Office 产物等修复项）；未找到 5.12.1 条目。"
+        }
+      ],
+      "summary": "WorkBuddy 是腾讯推出的桌面 AI 办公助手：用一句话描述需求，它会自主拆解步骤、调用工具并直接产出文档、表格、PPT 等文件，还能连接腾讯会议、腾讯文档、微信等办公应用。适合想用 AI 处理周报、会议纪要、资料整理等日常事务的职场用户。需要登录账号并联网，部分能力和连接器受账号权限或企业策略限制。",
+      "steps": [
+        "运行安装包完成安装，启动后用微信/账号登录。",
+        "在主输入框用一句话描述任务（例如把会议纪要整理成 PPT），确认它给出的计划后开始执行。",
+        "在产物区查看、修改生成的文件，确认无误后导出到本地。",
+        "按需在设置/连接器里绑定腾讯文档、腾讯会议等应用，让它能读写你的资料。",
+        "把周期性工作设成定时任务，让它在指定时间自动执行。"
+      ],
+      "version": "5.12.1",
+      "versionSource": "源安装包 VersionInfo（5.12.1）",
+      "staticVersionInfo": {
+        "fileVersion": "5.12.1",
+        "productVersion": "5.12.1"
+      },
+      "categorySlug": "productivity",
+      "tags": [
+        "AI办公",
+        "腾讯",
+        "效率"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV1ABu96JEAR",
+        "url": "https://www.bilibili.com/video/BV1ABu96JEAR",
+        "title": "【保姆级教程】WorkBuddy彻底玩明白！只看这一期就够了！10节付费课内容全公开，完整工作流+实战技巧全揭秘，零基础一小时从入门到精通【附完整资料】",
+        "author": "workbuddy应用实战",
+        "likes": 35705,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1ABu96JEAR（stat.like）",
+        "checkedAt": "2026-11-29",
+        "reason": "零基础到进阶的完整实战教程，约 50 分钟，覆盖任务拆解、产物生成等核心流程，点赞 3.5 万，是该主题下数据最好的系统教程。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1ABu96JEAR",
+          "title": "【保姆级教程】WorkBuddy彻底玩明白！只看这一期就够了！零基础一小时从入门到精通【附完整资料】",
+          "likes": 35688,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1oPxR6EEda",
+          "title": "【2026最新版】目前B站最全最细的WorkBuddy零基础全套教程，从入门到精通，全程干货无废话",
+          "likes": 5529,
+          "verdict": "淘汰：超长合集（约 2.4 小时），UP 主名称自称官方但无法核实，入门效率不如选用视频"
+        }
+      ],
+      "notes": "版本号取自文件名 5.12.1；官方更新日志页当前最高只列到 5.11.4，未见 5.12.1 条目，故版本以安装包文件名为准，未从官方页面得到交叉确认。 官网更新日志此前最高只到 5.11.4，与源包 VersionInfo 5.12.1 不一致；以源包为准，官网日志可能滞后。 官网更新日志此前最高只到 5.11.4，与源包 VersionInfo 5.12.1 不一致；以源包为准，官网日志可能滞后。"
+    },
+    {
+      "slug": "yunx",
+      "fileName": "YunX-Desktop-setup-1.3.4.exe",
+      "name": "云析 YunX Desktop",
+      "identity": "tidain 开发的云析桌面版（YunX-Desktop）Windows 客户端，用于解析网盘/视频分享链接并下载；安装包 Product=云析、Company=tidain、描述「云析 - 网盘分享链接解析与高速下载器」，与官方仓库 tidain/YunX-Desktop 一致。",
+      "officialUrl": "https://github.com/tidain/YunX-Desktop",
+      "officialSources": [
+        {
+          "url": "https://github.com/tidain/YunX-Desktop",
+          "title": "云析桌面版 · YunX-Desktop · GitHub",
+          "note": "官方仓库：粘贴网盘/视频分享链接即可浏览、在线预览与高速下载，支持夸克、UC、迅雷、百度、139、123、115、蓝奏云等网盘，B 站/小红书/抖音等视频解析，以及磁力/BT/ed2k；AGPL-3.0，与安卓版 CYQawa/YunX 同属云析项目。"
+        }
+      ],
+      "summary": "把夸克、百度、迅雷、123 等网盘的分享链接粘进去，自动解析成直链并多线程下载，也能处理 B 站、抖音视频与磁力链接，界面偏工具化、上手快。适合经常转存、下载网盘资源的人；解析依赖各平台规则，稳定性会随官方改动波动，使用时需自行判断版权与合规风险。",
+      "steps": [
+        "安装后打开云析桌面版，复制网盘或视频的分享链接。",
+        "粘贴到输入框，等待解析出文件列表或直链。",
+        "勾选需要的文件、选择保存目录，开始多线程下载。",
+        "磁力/BT 链接走对应任务页；在设置中调整并发数与默认下载目录。"
+      ],
+      "version": "1.3.4",
+      "versionSource": "源安装包 VersionInfo（1.3.4）",
+      "staticVersionInfo": {
+        "fileVersion": "1.3.4",
+        "productVersion": "1.3.4"
+      },
+      "categorySlug": "system",
+      "tags": [
+        "网盘下载",
+        "链接解析",
+        "开源",
+        "下载工具"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV1Vpx46YESn",
+        "url": "https://www.bilibili.com/video/BV1Vpx46YESn",
+        "title": "云析（YunX）一个开源免费的网盘解析软件",
+        "author": "by-yibai",
+        "likes": 194,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1Vpx46YESn（stat.like）",
+        "checkedAt": "2026-11-29T15:30:00+08:00",
+        "reason": "1 分 28 秒的云析专项演示，展示界面与解析下载流程，播放 9682、点赞 194，是云析相关视频里互动最好且内容对口的一条。",
+        "kind": "demo"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1Vpx46YESn",
+          "title": "云析（YunX）一个开源免费的网盘解析软件",
+          "likes": 194,
+          "verdict": "选用：云析专项介绍+解析演示，点赞最高"
+        },
+        {
+          "bvid": "BV1B2eQ6aEke",
+          "title": "YunX-Desktop（云析桌面版）",
+          "likes": 102,
+          "verdict": "淘汰：47 秒纯展示片，操作步骤不全，点赞低于选用视频"
+        },
+        {
+          "bvid": "BV1Gb1FzpExK",
+          "title": "网盘界最高的山，复制粘贴，直接解析，这是Github上的开源项目！yunx-desktop使用方法、云析桌面版安装教程来啦!",
+          "likes": 6,
+          "verdict": "淘汰：39 秒竖屏短视频，点赞仅 6、播放 197，信息量不足"
+        }
+      ],
+      "notes": "云析在 B 站多为几十秒的软推荐/演示短片，缺少系统安装教程；选用视频偏功能展示。安装包未做代码签名（NotSigned），官方仓库说明其为 2026-10-02 起接管的官方桌面端。 当前教程视频偏功能介绍（194 赞、9685 播放），不是逐步操作教程；已检索同关键词下 40+ 条视频，标题含「使用教程」的匹配视频点赞均不超过 10，故保留点赞最高的一条并在页面标注为「演示/介绍」。 当前教程视频偏功能介绍（194 赞、9685 播放），不是逐步操作教程；已检索同关键词下 40+ 条视频，标题含「使用教程」的匹配视频点赞均不超过 10，故保留点赞最高的一条并在页面标注为「演示/介绍」。"
+    },
+    {
+      "slug": "zotero",
+      "fileName": "Zotero-10.0.8_x64_setup.exe",
+      "name": "Zotero",
+      "identity": "免费开源的文献管理与引用工具，是 Corporation for Digital Scholarship 的项目（官网 about 页写明「Zotero is a project of the Corporation for Digital Scholarship」）；官网下载页标题为「Zotero | Your personal research assistant」，页面提供「Zotero 10 for Windows」64 位安装包。",
+      "officialUrl": "https://www.zotero.org/download/",
+      "officialSources": [
+        {
+          "url": "https://www.zotero.org/download/",
+          "title": "Zotero | Your personal research assistant",
+          "note": "确认官方下载页，提供 Windows 64 位安装包（对应文件名 10.0.8）、ARM/32 位与 macOS/Linux 版本，以及浏览器扩展 Zotero Connector。"
+        },
+        {
+          "url": "https://www.zotero.org/about/",
+          "title": "Zotero | About",
+          "note": "确认 Zotero 由非营利组织 Corporation for Digital Scholarship 开发运营，并说明其收集、整理、引用、共享研究资料的定位。"
+        }
+      ],
+      "summary": "Zotero 是免费开源的文献管理工具，装上浏览器插件后能一键抓取网页上的论文、书籍信息，把 PDF 和元数据归档进自己的库，写论文时直接插入引文、自动生成参考文献表。适合研究生、教师和需要长期攒资料的写作者。多人同步、网盘挂载和插件配置有点学习门槛，中文文献的抓取偶尔要手动补字段。",
+      "steps": [
+        "安装后先注册或登录 Zotero 账号，用于多设备同步（云端空间有限，附件可另配网盘）。",
+        "在浏览器装 Zotero Connector 插件，打开知网、期刊或出版社页面点插件图标抓取条目与 PDF。",
+        "在左侧分类里建收藏夹、给条目打标签，PDF 阅读时用批注工具做高亮和笔记。",
+        "写 Word/WPS 时用 Zotero 插件插入引文，文末选一种引用样式自动生成参考文献表。",
+        "需要换电脑时用同步功能拉回文献库，插件（如翻译、笔记类）按需在首选项里安装。"
+      ],
+      "version": "10.0.8",
+      "versionSource": "文件名标注 10.0.8；安装器内置 VersionInfo 为 7.0；应用实际版本未确认",
+      "staticVersionInfo": {
+        "fileVersion": "7.0",
+        "productVersion": "7.0"
+      },
+      "categorySlug": "learning",
+      "tags": [
+        "文献管理",
+        "论文写作",
+        "开源"
+      ],
+      "featured": false,
+      "tutorial": {
+        "bvid": "BV1tqTe6hEWw",
+        "url": "https://www.bilibili.com/video/BV1tqTe6hEWw",
+        "title": "【20分钟速成Zotero】Zotero8/9/10零基础保姆级教程，一个视频学会Zotero软件及插件安装、文献抓取及管理、引文插入与参考文献生成！",
+        "author": "智研学术",
+        "likes": 15841,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1tqTe6hEWw（stat.like）",
+        "checkedAt": "2026-11-29T15:40:00+08:00",
+        "reason": "明确覆盖 Zotero 8/9/10，与安装包 10.0.8 的界面一致；单集讲完安装、抓取、管理与引文生成，点赞 1.58 万，相关性和完成度都合适。",
+        "kind": "tutorial"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1tqTe6hEWw",
+          "title": "【20分钟速成Zotero】Zotero8/9/10零基础保姆级教程，一个视频学会Zotero软件及插件安装、文献抓取及管理、引文插入与参考文献生成！",
+          "likes": 15841,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV136dUYKEYU",
+          "title": "Zotero7保姆级教程｜科研党/研究生必备文献管理终极指南",
+          "likes": 63707,
+          "verdict": "淘汰：点赞最高，但面向 Zotero 7 旧版界面，与 10.0.8 的菜单差异较大"
+        },
+        {
+          "bvid": "BV1pxep6WEur",
+          "title": "2026 Zotero 10喂饭级系统教程：从安装到引用，一条视频彻底学会",
+          "likes": 374,
+          "verdict": "淘汰：版本对应但点赞过低，参考价值不如选用条目"
+        },
+        {
+          "bvid": "BV1BaYN6aE72",
+          "title": "【Zotero保姆级教程】20分钟从0学会Zotero！文献抓取、管理、引用、参考文献一套搞定",
+          "likes": 94,
+          "verdict": "淘汰：点赞过低"
+        }
+      ],
+      "notes": "Zotero 大版本更新后部分插件会短暂不兼容，安装 10.x 后如插件失效可先关闭自动更新等待适配。 文件名写 10.0.8，但安装器 VersionInfo 的 FileVersion / ProductVersion 都是 7.0，两者不一致；本条目只陈述这两个来源，不声称已确认应用版本。 文件名写 10.0.8，但安装器 VersionInfo 的 FileVersion / ProductVersion 都是 7.0，两者不一致；本条目只陈述这两个来源，不声称已确认应用版本。"
+    }
+  ]
+}

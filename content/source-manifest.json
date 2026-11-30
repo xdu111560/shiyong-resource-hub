@@ -1,0 +1,167 @@
+{
+  "sourceDir": "D:\\个人网站开发\\exe安装包",
+  "generatedAt": "2026-11-29T07:26:18.383Z",
+  "count": 19,
+  "totalBytes": 3568728395,
+  "files": [
+    {
+      "name": "驱动总裁-setup.exe",
+      "bytes": 1038472,
+      "ext": ".exe",
+      "mtime": "2026-11-29T06:15:06.170Z",
+      "sha256": "0fe1abbc7e54811754b072a177551ad257b4b65d67e0d40c61dce73660b50691",
+      "hashMs": 4
+    },
+    {
+      "name": "图吧工具箱202608安装包.exe",
+      "bytes": 216956279,
+      "ext": ".exe",
+      "mtime": "2026-11-29T06:03:46.826Z",
+      "sha256": "a7c707d8714791990613b2d20eb59c8e7854d5c0ae20fe616b583175b3436768",
+      "hashMs": 839
+    },
+    {
+      "name": "blender-5.2.1-windows-x64.msi",
+      "bytes": 365113344,
+      "ext": ".msi",
+      "mtime": "2026-11-29T06:46:11.836Z",
+      "sha256": "bebb90fc5bf7e3ec7ab4eb34f4c5a5b54e28e582a722152a47fd4ee66ec3c6fa",
+      "hashMs": 1307
+    },
+    {
+      "name": "CC-Switch-v4.0.42-Windows.msi",
+      "bytes": 21368832,
+      "ext": ".msi",
+      "mtime": "2026-11-29T06:03:40.467Z",
+      "sha256": "298a46dd05c8d3e4447c099df07c5b627012633488beb1e11000df892e341c48",
+      "hashMs": 97
+    },
+    {
+      "name": "ChatGPT-Installer.exe",
+      "bytes": 1104440,
+      "ext": ".exe",
+      "mtime": "2026-11-29T06:03:38.941Z",
+      "sha256": "43b0fcd00d51dd251316ad3bd4ee35d9aa3d21b9c258f11203b6d9e3514e9936",
+      "hashMs": 7
+    },
+    {
+      "name": "Clash.Verge_2.5.10_x64-setup.exe",
+      "bytes": 60045702,
+      "ext": ".exe",
+      "mtime": "2026-11-29T06:13:38.382Z",
+      "sha256": "929da9303b643b80ce309ab29f618e37a5562f515d1fa55ebf5b86c822504450",
+      "hashMs": 285
+    },
+    {
+      "name": "ClaudeSetup.exe",
+      "bytes": 7588512,
+      "ext": ".exe",
+      "mtime": "2026-11-29T06:03:39.056Z",
+      "sha256": "dec9ed25d2de24f7edcbc0bcd65091aae17bb2270c6ce6c4f1bd36f97ae69de7",
+      "hashMs": 42
+    },
+    {
+      "name": "CrossDesk-Setup-v1.7.7.exe",
+      "bytes": 19904008,
+      "ext": ".exe",
+      "mtime": "2026-11-29T07:06:34.219Z",
+      "sha256": "ab0caf80098b60decad517e05cbef8fa8ec0ae1f72539020692d36ee634b82ab",
+      "hashMs": 104
+    },
+    {
+      "name": "deepseek-harness-0.2.2-rc.5-win-x64.exe",
+      "bytes": 299594368,
+      "ext": ".exe",
+      "mtime": "2026-11-29T06:03:59.067Z",
+      "sha256": "6482e4cab56c389c9dfa643a8e1dbc8c051d8e73944c6fca4a649234de4a5a2d",
+      "hashMs": 1533
+    },
+    {
+      "name": "Folia-Setup-0.7.26.exe",
+      "bytes": 250883782,
+      "ext": ".exe",
+      "mtime": "2026-11-29T06:03:38.830Z",
+      "sha256": "5b5c46d36e1b5b93f917e4a4cf61953b1bcd9f62ef3ce20ee308f83c026f8295",
+      "hashMs": 977
+    },
+    {
+      "name": "HiBitUninstaller-setup-4.0.10.exe",
+      "bytes": 4533003,
+      "ext": ".exe",
+      "mtime": "2026-11-29T06:15:05.539Z",
+      "sha256": "ef4f82968d2ab81e574d8cddd433c66190947ba5d28ca83bec8034d124a007dc",
+      "hashMs": 16
+    },
+    {
+      "name": "OBS-Studio-33.0.1-Windows-x64-Installer.exe",
+      "bytes": 186662440,
+      "ext": ".exe",
+      "mtime": "2026-11-29T06:30:09.126Z",
+      "sha256": "37ecde4d9a28e8aeeb07623c8469b5d558eb264e02ccf435bb859891c401758b",
+      "hashMs": 607
+    },
+    {
+      "name": "PyCharm-2026.2.3.exe",
+      "bytes": 962363888,
+      "ext": ".exe",
+      "mtime": "2026-11-29T06:09:17.601Z",
+      "sha256": "f47b0e48ce06a903b94245bbe8a312f2196205a12264ee47b0cf1595a1443362",
+      "hashMs": 3814
+    },
+    {
+      "name": "Steam++_v3.3.0_win_x64.exe",
+      "bytes": 45543888,
+      "ext": ".exe",
+      "mtime": "2026-11-29T06:16:49.555Z",
+      "sha256": "4907c9cd6596456c4bad01269375bfd2b65d09195b39af637a3545b3c5e780fc",
+      "hashMs": 167
+    },
+    {
+      "name": "VSCode-Setup-1.148.0.exe",
+      "bytes": 288557936,
+      "ext": ".exe",
+      "mtime": "2026-11-29T06:03:42.581Z",
+      "sha256": "45eaa6c8e032d0899ae0df14f65803287f682db3c306e0d9e8f66663a5d549b6",
+      "hashMs": 1189
+    },
+    {
+      "name": "Winstep-Nexus-Setup.exe",
+      "bytes": 43379658,
+      "ext": ".exe",
+      "mtime": "2026-11-29T07:06:34.498Z",
+      "sha256": "43d68322a5a0eae4414950001229ca24a7c5a2e4b01d7052f330bef71521694d",
+      "hashMs": 187
+    },
+    {
+      "name": "WorkBuddy-Setup-5.12.1.exe",
+      "bytes": 469113712,
+      "ext": ".exe",
+      "mtime": "2026-11-29T06:03:45.213Z",
+      "sha256": "97d613c63cbb052f0b96509c3019b9698fd678cba87e5373fd121bb651b6a484",
+      "hashMs": 1839
+    },
+    {
+      "name": "YunX-Desktop-setup-1.3.4.exe",
+      "bytes": 215429651,
+      "ext": ".exe",
+      "mtime": "2026-11-29T06:03:40.225Z",
+      "sha256": "905670552ae14183173bd5ba064bef3e181c564d5301c26ccf539843aaedde18",
+      "hashMs": 825
+    },
+    {
+      "name": "Zotero-10.0.8_x64_setup.exe",
+      "bytes": 109546480,
+      "ext": ".exe",
+      "mtime": "2026-11-29T07:02:57.832Z",
+      "sha256": "1ba5d091fd24b50db1159c71650f55303d99c82e66494dc09eddab76a4179d73",
+      "hashMs": 335
+    }
+  ],
+  "skipped": [
+    {
+      "name": "安装清单.txt",
+      "bytes": 3496,
+      "reason": "非安装包扩展名"
+    }
+  ]
+}

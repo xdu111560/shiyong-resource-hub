@@ -1,0 +1,361 @@
+'use strict';
+
+const fs = require('node:fs');
+const express = require('express');
+const config = require('../config');
+const { q, getSettings, setSettings, DEFAULT_SETTINGS } = require('../db');
+const {
+  hashPassword,
+  verifyPassword,
+  passwordProblems,
+  randomToken,
+  parseCookies,
+  serializeCookie,
+  createSession,
+  getSession,
+  destroySession,
+  destroyAllSessions,
+  purgeExpiredSessions,
+  safeEqual,
+  checkLoginRate,
+  recordLoginFailure,
+  clearLoginFailures,
+} = require('../security');
+const { httpError, notFound } = require('../errors');
+const {
+  listResources,
+  getAdminResource,
+  createResource,
+  updateResource,
+  deleteResource,
+  stats,
+} = require('../resources');
+const { saveUpload, publicFileMeta, diskPathFor } = require('../files');
+const {
+  listSubmissions,
+  getSubmissionById,
+  adminSubmission,
+  updateSubmissionContent,
+  approveSubmission,
+  rejectSubmission,
+  deleteRejectedSubmission,
+  privatePathFor,
+  countSubmissions,
+} = require('../submissions');
+const { cleanText, intId, normalizeSlug, normalizeSettings, LIMITS } = require('../validate');
+
+const SESSION_COOKIE = 'sid';
+const CSRF_COOKIE = 'csrf';
+
+const router = express.Router();
+
+function sessionCookie(value, maxAge) {
+  return serializeCookie(SESSION_COOKIE, value, {
+    httpOnly: true,
+    sameSite: 'Strict',
+    secure: config.cookieSecure,
+    path: '/',
+    maxAge,
+  });
+}
+
+function csrfCookie(value, maxAge) {
+  return serializeCookie(CSRF_COOKIE, value, {
+    httpOnly: false,
+    sameSite: 'Strict',
+    secure: config.cookieSecure,
+    path: '/',
+    maxAge,
+  });
+}
+
+function requireAdmin(req, res, next) {
+  const session = getSession(req);
+  if (!session) {
+    next(httpError(401, 'UNAUTHENTICATED', '请先登录管理后台'));
+    return;
+  }
+  req.admin = session;
+  next();
+}
+
+function requireCsrf(req, res, next) {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') {
+    next();
+    return;
+  }
+  const header = String(req.get('x-csrf-token') || '');
+  const expected = req.admin ? req.admin.csrf : parseCookies(req.headers.cookie)[CSRF_COOKIE] || '';
+  if (!header || !expected || !safeEqual(header, expected)) {
+    next(httpError(403, 'CSRF_FAILED', 'CSRF 校验失败，请刷新页面后重试'));
+    return;
+  }
+  next();
+}
+
+router.use(express.json({ limit: config.maxJsonBytes }));
+
+router.get('/session', (req, res) => {
+  const session = getSession(req);
+  if (session) {
+    res.setHeader('Set-Cookie', csrfCookie(session.csrf, config.sessionTtlMs));
+    res.json({ authenticated: true, username: session.username, csrfToken: session.csrf });
+    return;
+  }
+  const anonymous = `anon-${randomToken(18)}`;
+  res.setHeader('Set-Cookie', csrfCookie(anonymous, 60 * 60 * 1000));
+  res.json({ authenticated: false, csrfToken: null });
+});
+
+router.post('/login', (req, res, next) => {
+  try {
+    const cookieToken = parseCookies(req.headers.cookie)[CSRF_COOKIE] || '';
+    const headerToken = String(req.get('x-csrf-token') || '');
+    if (!cookieToken || !headerToken || !safeEqual(cookieToken, headerToken)) {
+      throw httpError(403, 'CSRF_FAILED', 'CSRF 校验失败，请刷新页面后重试');
+    }
+    const body = req.body || {};
+    const username = cleanText(body.username, { max: 40, field: 'username', required: true });
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (!password || password.length > 200) throw httpError(401, 'INVALID_CREDENTIALS', '用户名或密码不正确');
+
+    const rate = checkLoginRate(req, username);
+    if (rate.blocked) {
+      res.setHeader('Retry-After', String(Math.ceil((rate.retryAfterMs || 0) / 1000)));
+      throw httpError(429, 'TOO_MANY_ATTEMPTS', '登录失败次数过多，请稍后再试');
+    }
+
+    const admin = q.get('SELECT * FROM admins WHERE username = ?', username);
+    if (!admin || !verifyPassword(password, admin.password_hash)) {
+      recordLoginFailure(req, username);
+      throw httpError(401, 'INVALID_CREDENTIALS', '用户名或密码不正确');
+    }
+    clearLoginFailures(req, username);
+    purgeExpiredSessions();
+    const session = createSession(admin.id);
+    res.setHeader('Set-Cookie', [
+      sessionCookie(session.id, config.sessionTtlMs),
+      csrfCookie(session.csrf, config.sessionTtlMs),
+    ]);
+    res.json({ ok: true, username: admin.username, csrfToken: session.csrf });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/logout', requireAdmin, requireCsrf, (req, res) => {
+  destroySession(req.admin.id);
+  res.setHeader('Set-Cookie', [sessionCookie('', 0), csrfCookie('', 0)]);
+  res.json({ ok: true });
+});
+
+router.post('/password', requireAdmin, requireCsrf, (req, res, next) => {
+  try {
+    const body = req.body || {};
+    const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+    const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+    const admin = q.get('SELECT * FROM admins WHERE id = ?', req.admin.adminId);
+    if (!admin || !verifyPassword(currentPassword, admin.password_hash)) {
+      throw httpError(401, 'INVALID_CREDENTIALS', '当前密码不正确');
+    }
+    const problems = passwordProblems(newPassword);
+    if (problems.length) throw httpError(400, 'WEAK_PASSWORD', '新密码不符合要求', problems);
+    q.run(
+      'UPDATE admins SET password_hash = ?, updated_at = ? WHERE id = ?',
+      hashPassword(newPassword),
+      new Date().toISOString(),
+      admin.id
+    );
+    destroyAllSessions(admin.id);
+    res.setHeader('Set-Cookie', [sessionCookie('', 0), csrfCookie('', 0)]);
+    res.json({ ok: true, relogin: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.use(requireAdmin, requireCsrf);
+
+router.get('/stats', (req, res) => {
+  res.json({ stats: stats() });
+});
+
+// ----- resources -----
+router.get('/resources', (req, res) => {
+  res.json(listResources({ ...req.query, status: req.query.status || 'all' }, { admin: true }));
+});
+
+router.get('/resources/:id', (req, res) => {
+  res.json({ resource: getAdminResource(req.params.id) });
+});
+
+router.post('/resources', (req, res) => {
+  res.status(201).json({ resource: createResource(req.body) });
+});
+
+router.put('/resources/:id', (req, res) => {
+  res.json({ resource: updateResource(req.params.id, req.body) });
+});
+
+router.patch('/resources/:id', (req, res) => {
+  res.json({ resource: updateResource(req.params.id, req.body) });
+});
+
+router.delete('/resources/:id', (req, res) => {
+  res.json(deleteResource(req.params.id));
+});
+
+// ----- categories -----
+router.get('/categories', (req, res) => {
+  const rows = q.all('SELECT id, name, slug, sort_order AS sortOrder FROM categories ORDER BY sort_order ASC, id ASC');
+  const counts = new Map(
+    q.all('SELECT category_id, COUNT(*) AS n FROM resources GROUP BY category_id').map((r) => [r.category_id, r.n])
+  );
+  res.json({ items: rows.map((row) => ({ ...row, count: counts.get(row.id) || 0 })) });
+});
+
+function categoryPayload(body, existing) {
+  const merged = { ...(existing || {}), ...(body || {}) };
+  const name = cleanText(merged.name, { max: LIMITS.categoryName, field: 'name', required: true });
+  const slug = normalizeSlug(merged.slug || name);
+  const sortOrder =
+    merged.sortOrder === undefined || merged.sortOrder === '' ? 0 : Number.parseInt(String(merged.sortOrder), 10);
+  if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 9999) {
+    throw httpError(400, 'VALIDATION_ERROR', 'sortOrder 需为 0–9999 的整数', { field: 'sortOrder' });
+  }
+  return { name, slug, sortOrder };
+}
+
+router.post('/categories', (req, res) => {
+  const data = categoryPayload(req.body, null);
+  if (q.get('SELECT id FROM categories WHERE slug = ?', data.slug)) {
+    throw httpError(409, 'SLUG_TAKEN', '该 slug 已被使用');
+  }
+  const result = q.run(
+    'INSERT INTO categories (name, slug, sort_order, created_at) VALUES (?, ?, ?, ?)',
+    data.name,
+    data.slug,
+    data.sortOrder,
+    new Date().toISOString()
+  );
+  res.status(201).json({ category: { id: Number(result.lastInsertRowid), ...data } });
+});
+
+router.put('/categories/:id', (req, res) => {
+  const id = intId(req.params.id);
+  const existing = q.get('SELECT id, name, slug, sort_order AS sortOrder FROM categories WHERE id = ?', id);
+  if (!existing) throw notFound('分类不存在');
+  const data = categoryPayload(req.body, existing);
+  if (q.get('SELECT id FROM categories WHERE slug = ? AND id <> ?', data.slug, id)) {
+    throw httpError(409, 'SLUG_TAKEN', '该 slug 已被使用');
+  }
+  q.run('UPDATE categories SET name = ?, slug = ?, sort_order = ? WHERE id = ?', data.name, data.slug, data.sortOrder, id);
+  res.json({ category: { id, ...data } });
+});
+
+router.delete('/categories/:id', (req, res) => {
+  const id = intId(req.params.id);
+  if (!q.get('SELECT id FROM categories WHERE id = ?', id)) throw notFound('分类不存在');
+  const used = q.get('SELECT COUNT(*) AS n FROM resources WHERE category_id = ?', id).n;
+  if (used > 0) throw httpError(409, 'CATEGORY_IN_USE', `该分类下还有 ${used} 条资源，无法删除`);
+  q.run('DELETE FROM categories WHERE id = ?', id);
+  res.json({ id, deleted: true });
+});
+
+// ----- files（O5：已停用，不再接收或服务安装包） -----
+const filesRetired = (req, res) => {
+  res.status(410).json({
+    error: {
+      code: 'UPLOAD_RETIRED',
+      message: '本站已不再接收安装包：软件条目改为填写官方下载地址。',
+    },
+  });
+};
+router.get('/files', filesRetired);
+router.post('/files', filesRetired);
+router.delete('/files/:id', filesRetired);
+
+// ----- settings -----
+router.get('/settings', (req, res) => {
+  res.json({ settings: getSettings(), defaults: DEFAULT_SETTINGS });
+});
+
+router.put('/settings', (req, res) => {
+  const patch = normalizeSettings(req.body || {});
+  res.json({ settings: setSettings(patch) });
+});
+
+// ----- submissions（个人投稿审核） -----
+router.get('/submissions', (req, res) => {
+  res.json(listSubmissions({ status: req.query.status, page: req.query.page, pageSize: req.query.pageSize }));
+});
+
+router.get('/submissions/counts', (req, res) => {
+  res.json({ counts: countSubmissions() });
+});
+
+router.get('/submissions/:id', (req, res) => {
+  res.json({ submission: adminSubmission(getSubmissionById(req.params.id)) });
+});
+
+router.get('/submissions/:id/file', (req, res) => {
+  const row = getSubmissionById(req.params.id);
+  const full = privatePathFor(row);
+  if (!full || !row.file_path || !fs.existsSync(full)) throw notFound('投稿附件不存在');
+  const fallback = 'submission' + (row.file_ext || '');
+  const asciiSafe = String(row.file_name || fallback).replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
+  res.setHeader('Content-Type', 'application/octet-stream');
+  res.setHeader('Content-Length', String(row.file_size));
+  res.setHeader(
+    'Content-Disposition',
+    `attachment; filename="${asciiSafe}"; filename*=UTF-8''${encodeURIComponent(row.file_name || fallback)}`
+  );
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Download-SHA256', row.file_sha256 || '');
+  fs.createReadStream(full).pipe(res);
+});
+
+router.patch('/submissions/:id', (req, res) => {
+  res.json({ submission: updateSubmissionContent(req.params.id, req.body || {}) });
+});
+
+router.post('/submissions/:id/approve', async (req, res, next) => {
+  try {
+    const body = req.body || {};
+    const overrides = {};
+    for (const key of ['name', 'summary', 'description', 'url', 'platform', 'version', 'categorySlug', 'tags', 'reviewNote']) {
+      if (body[key] !== undefined) overrides[key] = body[key];
+    }
+    const result = await approveSubmission(req.params.id, {
+      reviewer: req.admin ? req.admin.username : 'admin',
+      overrides,
+    });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/submissions/:id/reject', async (req, res, next) => {
+  try {
+    const note = (req.body || {}).note;
+    const submission = await rejectSubmission(req.params.id, {
+      reviewer: req.admin ? req.admin.username : 'admin',
+      note,
+    });
+    res.json({ submission });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/submissions/:id', async (req, res, next) => {
+  try {
+    res.json(await deleteRejectedSubmission(req.params.id));
+  } catch (err) {
+    next(err);
+  }
+});
+
+module.exports = { router, SESSION_COOKIE, CSRF_COOKIE };

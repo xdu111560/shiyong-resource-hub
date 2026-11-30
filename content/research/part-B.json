@@ -1,0 +1,387 @@
+{
+  "apps": [
+    {
+      "slug": "pycharm",
+      "fileName": "PyCharm-2026.2.3.exe",
+      "name": "PyCharm",
+      "identity": "JetBrains 出品的 Python 集成开发环境；自 2025.1 起 Community 与 Professional 已合并为统一版 PyCharm，核心功能与 Jupyter 免费，高级功能需 Pro 订阅（依据 JetBrains 官方帮助页「统一版 PyCharm 概述」）。",
+      "officialUrl": "https://www.jetbrains.com/pycharm/",
+      "officialSources": [
+        {
+          "url": "https://www.jetbrains.com/zh-cn/help/pycharm/unified-pycharm.html",
+          "title": "统一版 PyCharm 概述",
+          "note": "确认 Community 与 Professional 已合并为统一版：核心功能与 Jupyter 免费使用，安装后自动开始 30 天 Pro 试用，到期后可订阅 Pro 或继续使用免费核心功能；Community 2025.2 是最后一个独立版本。"
+        },
+        {
+          "url": "https://www.jetbrains.com/pycharm/download/",
+          "title": "Download PyCharm: The Python IDE for data science and web development",
+          "note": "确认官方下载入口与当前版本/构建号（读取时为 2026.3.0.2），据此判断安装包 2026.2.3 属 2026.2 维护版本。"
+        },
+        {
+          "url": "https://blog.jetbrains.com/zh-hans/pycharm/2026/07/what-s-new-in-pycharm-2026-2/",
+          "title": "PyCharm 2026.2 最新变化",
+          "note": "确认 2026.2 版本及其主要变化：debugpy 成为默认调试器、uvx 外部工具设置、编辑器迷你图、Pyrefly 类型引擎、AI 项目生成。"
+        }
+      ],
+      "summary": "PyCharm 是面向 Python 的集成开发环境，提供智能补全、重构、调试、单元测试、虚拟环境与 Jupyter 支持，从入门学习到 Web、数据、机器学习项目都能覆盖。安装包体积大、占用数 GB 磁盘并建议 SSD；统一版首次启动自带 30 天 Pro 试用，试用结束后核心功能仍可免费用，高级框架支持需订阅。",
+      "steps": [
+        "运行安装包，按向导选择安装目录（建议放非系统盘）并决定是否创建桌面快捷方式与关联 .py 文件。",
+        "首次启动选择界面主题，在设置里指定 Python 解释器，或为项目新建虚拟环境。",
+        "用「打开」载入已有项目文件夹，或在欢迎页新建项目并选择解释器与项目类型。",
+        "在编辑器中右键运行脚本，用调试按钮和断点排查问题，结果在底部运行窗口查看。",
+        "按需在插件市场安装插件、配置 Git 版本控制与代码格式化工具。"
+      ],
+      "version": "2026.2.3",
+      "categorySlug": "development",
+      "tags": [
+        "Python",
+        "IDE",
+        "JetBrains"
+      ],
+      "tutorial": {
+        "bvid": "BV1v1rhB7E2U",
+        "url": "https://www.bilibili.com/video/BV1v1rhB7E2U",
+        "title": "【Pycharm使用教程】2026最新Pycharm基本使用教程，保姆级教学，Pycharm新手使用教程",
+        "author": "举个栗子吃一下a",
+        "likes": 1921,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1v1rhB7E2U（stat.like）",
+        "checkedAt": "2026-11-29T15:32:00+08:00",
+        "reason": "中文入门向保姆级教程，覆盖新建项目、界面、运行调试等基础操作，时长 18 分钟适合新手；点赞 1921 高于同类入门视频，故选用。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1v1rhB7E2U",
+          "title": "【Pycharm使用教程】2026最新Pycharm基本使用教程，保姆级教学，Pycharm新手使用教程",
+          "likes": 1921,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1nt411H7eJ",
+          "title": "Pycharm debug 怎样使用Pycharm调试代码",
+          "likes": 3813,
+          "verdict": "淘汰：只讲调试单点，不覆盖安装与基本使用，不适合当入门教程"
+        },
+        {
+          "bvid": "BV192kNByEng",
+          "title": "【2026最新版】超详细Python安装教程+PyCharm安装激活教程，永久使用，附激活码",
+          "likes": 74297,
+          "verdict": "淘汰：内容是安装加破解激活导向，不适合作为正规使用教程"
+        }
+      ],
+      "notes": "版本号取自文件名 2026.2.3；官方下载页当前已是 2026.3.x，因此该安装包属较旧的 2026.2 维护版本。授权与免费范围以官方「统一版 PyCharm 概述」页说明为准。"
+    },
+    {
+      "slug": "vscode",
+      "fileName": "VSCode-Setup-1.148.0.exe",
+      "name": "Visual Studio Code",
+      "identity": "微软出品的免费、开源、跨平台代码编辑器 Visual Studio Code，官网与版本更新说明均在 code.visualstudio.com。",
+      "officialUrl": "https://code.visualstudio.com/",
+      "officialSources": [
+        {
+          "url": "https://code.visualstudio.com/",
+          "title": "Visual Studio Code - Code Editing. Redefined",
+          "note": "确认官方主页、免费开源定位与 Windows / macOS / Linux 下载入口。"
+        },
+        {
+          "url": "https://code.visualstudio.com/updates/v1_148",
+          "title": "Visual Studio Code 1.148",
+          "note": "确认 1.148 为 2026 年 11 月 25 日发布的 Stable 版本，列出 Windows x64 用户级安装包下载，以及本版主要改进（智能体保持唤醒、worktree 清理、sandbox profiles 等）。"
+        }
+      ],
+      "summary": "Visual Studio Code 是微软推出的免费代码编辑器，通过扩展支持几乎所有编程语言，内置 Git、调试、集成终端和 AI 编程助手，适合前端、脚本、多语言开发与日常文本编辑。Windows 安装包分用户级与系统级，多数人用用户级即可；开箱只是编辑器，真正能力靠扩展，需要自己挑插件并做基本配置。",
+      "steps": [
+        "运行安装包，选择「用户安装」或「系统安装」，并决定是否加入右键菜单与 PATH。",
+        "首次启动在扩展市场安装中文语言包，以及所用语言对应的语言插件。",
+        "用「打开文件夹」载入项目，Ctrl+` 打开集成终端执行命令。",
+        "用 Ctrl+Shift+P 命令面板执行格式化、运行任务、切换解释器等操作。",
+        "登录 GitHub/微软账号同步设置与扩展，或导出配置文件在多台机器复用。"
+      ],
+      "version": "1.148.0",
+      "categorySlug": "development",
+      "tags": [
+        "编辑器",
+        "微软",
+        "前端"
+      ],
+      "tutorial": {
+        "bvid": "BV1mh9NYvEwH",
+        "url": "https://www.bilibili.com/video/BV1mh9NYvEwH",
+        "title": "VSCODE使用入门2025版",
+        "author": "浦大宏",
+        "likes": 2124,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1mh9NYvEwH（stat.like）",
+        "checkedAt": "2026-11-29T15:33:00+08:00",
+        "reason": "系统性的中文入门课，时长约 30 分钟，讲界面、插件、终端与调试等基础操作，点赞 2124，适合新手按顺序看完。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1mh9NYvEwH",
+          "title": "VSCODE使用入门2025版",
+          "likes": 2124,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1tyAtetEd1",
+          "title": "vscode使用教程【2026最新】从下载安装到写代码，一小时精通vscode",
+          "likes": 65560,
+          "verdict": "淘汰：标题堆关键词、内容偏引流式安装演示，系统性不如选用视频"
+        },
+        {
+          "bvid": "BV1bK411P767",
+          "title": "『教程』VsCode五分钟上手教程 无一句废话",
+          "likes": 14283,
+          "verdict": "淘汰：时长仅 5 分钟且为 2020 年内容，界面与用法已偏旧，只能当速览"
+        }
+      ],
+      "notes": "版本按文件名取 1.148.0，与官方 1.148 更新页一致（Stable，2026-11-25 发布）。安装包为 Windows x64 版本，未核实具体是用户级还是系统级安装器。"
+    },
+    {
+      "slug": "workbuddy",
+      "fileName": "WorkBuddy-Setup-5.12.1.exe",
+      "name": "WorkBuddy",
+      "identity": "腾讯出品的桌面 AI 办公智能体 WorkBuddy，官网 workbuddy.cn，官方文档站为 workbuddy.ai/docs。",
+      "officialUrl": "https://www.workbuddy.cn/",
+      "officialSources": [
+        {
+          "url": "https://www.workbuddy.cn/",
+          "title": "WorkBuddy - AI Agent 办公新范式",
+          "note": "确认出品方为腾讯、产品形态为桌面 AI 办公智能体：用自然语言提需求后自主规划、调用工具、生成文件，可连接腾讯会议、腾讯文档、微信/企业微信等，并说明传输加密与权限管控。"
+        },
+        {
+          "url": "https://www.workbuddy.ai/docs/zh/workbuddy/Changelog",
+          "title": "更新日志 | WorkBuddy - AI Agent 办公新范式",
+          "note": "确认官方文档站的版本更新记录（页内最高条目为 5.11.4，含定时任务、连接器、Office 产物等修复项）；未找到 5.12.1 条目。"
+        }
+      ],
+      "summary": "WorkBuddy 是腾讯推出的桌面 AI 办公助手：用一句话描述需求，它会自主拆解步骤、调用工具并直接产出文档、表格、PPT 等文件，还能连接腾讯会议、腾讯文档、微信等办公应用。适合想用 AI 处理周报、会议纪要、资料整理等日常事务的职场用户。需要登录账号并联网，部分能力和连接器受账号权限或企业策略限制。",
+      "steps": [
+        "运行安装包完成安装，启动后用微信/账号登录。",
+        "在主输入框用一句话描述任务（例如把会议纪要整理成 PPT），确认它给出的计划后开始执行。",
+        "在产物区查看、修改生成的文件，确认无误后导出到本地。",
+        "按需在设置/连接器里绑定腾讯文档、腾讯会议等应用，让它能读写你的资料。",
+        "把周期性工作设成定时任务，让它在指定时间自动执行。"
+      ],
+      "version": "5.12.1",
+      "categorySlug": "productivity",
+      "tags": [
+        "AI办公",
+        "腾讯",
+        "效率"
+      ],
+      "tutorial": {
+        "bvid": "BV1ABu96JEAR",
+        "url": "https://www.bilibili.com/video/BV1ABu96JEAR",
+        "title": "【保姆级教程】WorkBuddy彻底玩明白！只看这一期就够了！10节付费课内容全公开，完整工作流+实战技巧全揭秘，零基础一小时从入门到精通【附完整资料】",
+        "author": "workbuddy应用实战",
+        "likes": 35705,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1ABu96JEAR（stat.like）",
+        "checkedAt": "2026-11-29",
+        "reason": "零基础到进阶的完整实战教程，约 50 分钟，覆盖任务拆解、产物生成等核心流程，点赞 3.5 万，是该主题下数据最好的系统教程。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1ABu96JEAR",
+          "title": "【保姆级教程】WorkBuddy彻底玩明白！只看这一期就够了！零基础一小时从入门到精通【附完整资料】",
+          "likes": 35688,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1oPxR6EEda",
+          "title": "【2026最新版】目前B站最全最细的WorkBuddy零基础全套教程，从入门到精通，全程干货无废话",
+          "likes": 5529,
+          "verdict": "淘汰：超长合集（约 2.4 小时），UP 主名称自称官方但无法核实，入门效率不如选用视频"
+        }
+      ],
+      "notes": "版本号取自文件名 5.12.1；官方更新日志页当前最高只列到 5.11.4，未见 5.12.1 条目，故版本以安装包文件名为准，未从官方页面得到交叉确认。 官网更新日志此前最高只到 5.11.4，与源包 VersionInfo 5.12.1 不一致；以源包为准，官网日志可能滞后。",
+      "versionSource": "源安装包 VersionInfo（5.12.1）"
+    },
+    {
+      "slug": "tbtool",
+      "fileName": "图吧工具箱202608安装包.exe",
+      "name": "图吧工具箱",
+      "identity": "国内 DIY 社区维护的开源硬件检测工具合集「图吧工具箱」，官网 tbtool.cn，把 CPU-Z、GPU-Z、AIDA64、CrystalDiskInfo 等常用检测与烤机工具打包在一起。",
+      "officialUrl": "https://www.tbtool.cn/",
+      "officialSources": [
+        {
+          "url": "https://www.tbtool.cn/",
+          "title": "图吧工具箱 - DIY爱好者的必备工具合集",
+          "note": "确认官网与定位：开源、免费、绿色的硬件检测工具合集，始于 2014 年并持续更新，无捆绑、不写注册表；首页提供下载页入口，页面链接文案为提供「安装版、绿色版」直链下载。"
+        }
+      ],
+      "summary": "图吧工具箱把 CPU-Z、GPU-Z、AIDA64、CrystalDiskInfo、MemTest、屏幕检测等几十款硬件检测与烤机工具打包成一个合集，方便装机验机、看配置、查硬盘通电时间与跑压力测试。适合自己装机或帮人验机的用户。它本质是工具合集而非单一软件，界面朴素，部分工具为英文，个别杀毒软件可能对其中工具误报。",
+      "steps": [
+        "运行安装包选择安装目录，或改用官方绿色版解压即用、免安装。",
+        "打开后按分类（CPU、显卡、硬盘、内存、屏幕、烤机等）挑选需要的工具。",
+        "验机时先看整机配置，再查硬盘通电时间与写入量、跑屏幕坏点检测。",
+        "需要稳定性验证时用烤机工具短时运行，同时盯住温度与频率是否正常。",
+        "把常用工具固定或直接到安装目录里单独启动，避免每次翻分类。"
+      ],
+      "version": "2026.08",
+      "categorySlug": "system",
+      "tags": [
+        "硬件检测",
+        "验机",
+        "工具合集"
+      ],
+      "tutorial": {
+        "bvid": "BV16FvrBTEna",
+        "url": "https://www.bilibili.com/video/BV16FvrBTEna",
+        "title": "《图吧工具箱》使用教程详解，从入门到进阶！小白必看！",
+        "author": "大魏电脑测评",
+        "likes": 12680,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV16FvrBTEna（stat.like）",
+        "checkedAt": "2026-11-29T15:35:00+08:00",
+        "reason": "专门讲图吧工具箱的中文教程，约 18 分钟，从各分类工具讲到验机与进阶用法，点赞 1.2 万，相关性和完整度都最好。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV16FvrBTEna",
+          "title": "《图吧工具箱》使用教程详解，从入门到进阶！小白必看！",
+          "likes": 12680,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1Ga411g7BA",
+          "title": "【简易】图吧工具箱验机流程+烤机，买新电脑必看",
+          "likes": 84607,
+          "verdict": "淘汰：点赞虽高但为 2022 年内容，界面版本旧且只覆盖验机烤机一个场景"
+        },
+        {
+          "bvid": "BV1cLYAz1E6i",
+          "title": "如何免费下载图吧工具箱",
+          "likes": 4059,
+          "verdict": "淘汰：仅讲下载，无使用内容"
+        }
+      ],
+      "notes": "版本号取自文件名 202608（对应 2026 年 8 月版），官方可读页面未直接标注该版本号，未能交叉确认。核查官网首页时页面出现人机验证（CHALLENGE），按规则未反复重试，官网身份与「安装版/绿色版」下载方式以已读取的首页文案为准。 版本取自源安装包的 ProductVersion，与文件名中的 202608 为同一版本的两种写法。",
+      "versionSource": "源安装包 VersionInfo（ProductVersion 2026.08）"
+    },
+    {
+      "slug": "drivergenius",
+      "fileName": "驱动总裁-setup.exe",
+      "name": "驱动总裁",
+      "identity": "系统总裁（SysCeo）出品的 Windows 驱动安装与更新工具，官网 sysceo.com；官方软件页标注本安装器为「驱动总裁在线版本」，安装与使用过程需联网下载驱动。",
+      "officialUrl": "https://www.sysceo.com/",
+      "officialSources": [
+        {
+          "url": "https://www.sysceo.com/software-softwarei-id-258.html",
+          "title": "驱动总裁在线版本",
+          "note": "确认官方软件页信息：版本 2.21.0.0、26.48 MB、2026-09-15 更新、MD5 值；并说明「任意版本只要联网运行则支持全平台系列驱动，联网后无区别」，即在用版本本身不决定驱动覆盖范围。"
+        },
+        {
+          "url": "https://www.sysceo.com/",
+          "title": "系统总裁官网",
+          "note": "确认出品方为系统总裁（SysCeo），官网提供驱动总裁、系统封装等产品线入口。"
+        }
+      ],
+      "summary": "驱动总裁是系统总裁推出的 Windows 驱动工具，能自动识别主板、显卡、网卡、声卡等硬件并匹配安装驱动，也提供离线驱动包与 PE 环境下的安装方式。适合重装系统后一次性补齐驱动，或某个设备一直缺驱动的用户。本安装器是在线版，本身不含驱动，安装和使用都要联网，下载量与耗时取决于网络状况。",
+      "steps": [
+        "运行在线版安装器完成安装，全程保持联网（离线环境请改用官方离线版或 PE 版）。",
+        "打开软件先做硬件扫描，查看列出的缺失驱动与可更新驱动。",
+        "只勾选确实需要安装或更新的驱动项，执行安装期间不要断电或强制关机。",
+        "安装完成后重启，再回到软件复查是否还有未识别的设备。",
+        "更新显卡等关键驱动前建议先用系统还原点或备份，出问题可回退。"
+      ],
+      "version": "2.0.0.1141",
+      "categorySlug": "system",
+      "tags": [
+        "驱动安装",
+        "Windows",
+        "系统维护"
+      ],
+      "tutorial": {
+        "bvid": "BV19XzCBVENg",
+        "url": "https://www.bilibili.com/video/BV19XzCBVENg",
+        "title": "下载驱动总裁安装驱动",
+        "author": "电脑售后视频号",
+        "likes": 255,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV19XzCBVENg（stat.like）",
+        "checkedAt": "2026-11-29T15:36:00+08:00",
+        "reason": "操作演示类短视频，直接演示下载并使用驱动总裁装驱动，与安装包用途一致；本主题教程整体点赞偏低（多为几百），255 已是候选中最贴合的一条。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV19XzCBVENg",
+          "title": "下载驱动总裁安装驱动",
+          "likes": 255,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1XK4y1x7tk",
+          "title": "史上最纯净的驱动软件——驱动总裁，软件介绍第16期",
+          "likes": 587,
+          "verdict": "淘汰：偏软件介绍与评价，不含安装使用步骤，且为 2020 年内容"
+        },
+        {
+          "bvid": "BV1Pj421Q7bT",
+          "title": "如何下载驱动总裁更新驱动，驱动总裁显卡驱动更新步骤",
+          "likes": 7,
+          "verdict": "淘汰：点赞过低（7），热度与参考价值不足"
+        }
+      ],
+      "notes": "文件名不含版本号，版本 2.21.0.0 取自官方软件页「驱动总裁在线版本」。文件名中的「在线版」意味着安装包不含驱动库，必须联网下载驱动，这点与官方页面说明一致。 这里的 2.0.0.1141 是安装引导器自身版本；驱动总裁组件的实际版本未在本机核验，官网当前 2.21.x 不代表此源包。安装引导需联网下载驱动。",
+      "versionSource": "源安装包 VersionInfo（FileVersion / ProductVersion 均为 2, 0, 0, 1141）"
+    },
+    {
+      "slug": "hibit-uninstaller",
+      "fileName": "HiBitUninstaller-setup-4.0.10.exe",
+      "name": "HiBit Uninstaller",
+      "identity": "HiBitSoft 出品的 Windows 卸载与系统清理工具 HiBit Uninstaller，官网 hibitsoft.ir，官方页面标注 Latest version 4.0.10 与文件名一致。",
+      "officialUrl": "https://www.hibitsoft.ir/Uninstaller.html",
+      "officialSources": [
+        {
+          "url": "https://www.hibitsoft.ir/Uninstaller.html",
+          "title": "HiBit Uninstaller",
+          "note": "确认出品方、版本（4.0.10）、安装包体积 4.32 MB、支持 Windows Vista/7/8/10/11 32/64 位，以及功能清单：卸载后清理残留、强制卸载、批量卸载、安装监控、卸载商店应用、移除浏览器扩展、粉碎文件、注册表与垃圾清理、启动项/服务/还原点管理、自动更新。"
+        }
+      ],
+      "summary": "HiBit Uninstaller 是 Windows 上的卸载增强工具：卸载程序后还能扫描残留文件与注册表、强制卸载卸不掉的顽固软件、批量卸载，并附带安装监控、启动项/服务管理与垃圾清理。适合想彻底清掉软件残留或处理卸载失败的用户。免费版已够日常使用，但注册表清理项建议逐条看清再删，误删可能影响系统或其他软件。",
+      "steps": [
+        "安装后打开软件，在程序列表里选中要卸载的条目点「卸载」。",
+        "卸载完成后按提示扫描残留的注册表项与文件夹，确认后清理。",
+        "遇到卸载失败或没有卸载程序的软件，用「强制卸载」并指定其安装目录。",
+        "想追踪新装软件写了哪些内容，先开启「安装监控」再安装目标软件。",
+        "定期用启动项/服务管理和垃圾清理做维护，删除前先看清对应条目。"
+      ],
+      "version": "4.0.10.100",
+      "categorySlug": "system",
+      "tags": [
+        "卸载工具",
+        "系统清理",
+        "Windows"
+      ],
+      "tutorial": {
+        "bvid": "BV1bbyvBxED3",
+        "url": "https://www.bilibili.com/video/BV1bbyvBxED3",
+        "title": "【Hibit Uninstaller】卸载工具",
+        "author": "清风鳴蟬",
+        "likes": 1500,
+        "likesSource": "https://api.bilibili.com/x/web-interface/view?bvid=BV1bbyvBxED3（stat.like）",
+        "checkedAt": "2026-11-29T15:37:00+08:00",
+        "reason": "直接演示 HiBit Uninstaller 的卸载与残留清理流程，约 5 分钟、短而聚焦，点赞 1500，适合快速上手。"
+      },
+      "candidates": [
+        {
+          "bvid": "BV1bbyvBxED3",
+          "title": "【Hibit Uninstaller】卸载工具",
+          "likes": 1500,
+          "verdict": "选用"
+        },
+        {
+          "bvid": "BV1dij16AEVd",
+          "title": "卸载一个软件竟留下285个残留文件？HiBit Uninstaller深度评测，看看它到底能不能清干净",
+          "likes": 2428,
+          "verdict": "淘汰：评测对比向，讲解工具原理多于操作步骤，入门效率不如选用视频"
+        },
+        {
+          "bvid": "BV11N4y1b7xm",
+          "title": "卸载流氓软件和顽固软件的神器——HiBit Uninstaller",
+          "likes": 1786,
+          "verdict": "淘汰：更偏工具推荐与场景演示，步骤不完整"
+        }
+      ],
+      "notes": "官方页面标注 Latest version 4.0.10，与文件名一致。免费版与 Pro 版的功能差异未逐条核对。 文件名只写到 4.0.10，完整静态版本为 4.0.10.100。",
+      "versionSource": "源安装包 VersionInfo（FileVersion 4.0.10.100）"
+    }
+  ]
+}

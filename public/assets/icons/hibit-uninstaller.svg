@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="hibit-uninstaller">
+  <defs>
+    <linearGradient id="bg-hibituninstaller" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffa8c6" />
+      <stop offset="1" stop-color="#9b4d6e" />
+    </linearGradient>
+    <linearGradient id="gl-hibituninstaller" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".92" />
+      <stop offset="1" stop-color="#fff" stop-opacity=".62" />
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="96" height="96" rx="26" fill="url(#bg-hibituninstaller)" />
+  <rect x="1" y="1" width="94" height="94" rx="25.5" fill="none" stroke="#fff" stroke-opacity=".28" />
+  <path d="M0 26c14 10 30 15 48 15s34-5 48-15V26a26 26 0 00-26-26H26A26 26 0 000 26z" fill="#fff" fill-opacity=".16" />
+  <g transform="translate(16 18) scale(1)" stroke="url(#gl-hibituninstaller)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" color="#fff">
+    <path d="M20 24h24l-2.5 24a5 5 0 01-5 4.6H27.5a5 5 0 01-5-4.6z" />
+    <path d="M17 24h30M27 18h10" />
+    <path d="M42 16l3 3M45 19l-3 3" opacity=".7" />
+  </g>
+  <rect x="14" y="80" width="68" height="1.6" rx=".8" fill="#fff" fill-opacity=".18" />
+</svg>

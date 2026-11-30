@@ -1,0 +1,418 @@
+'use strict';
+
+const { q } = require('./db');
+const { httpError, notFound } = require('./errors');
+const { publicFileMeta } = require('./files');
+const {
+  cleanText,
+  intId,
+  normalizeTags,
+  normalizeUrl,
+  normalizeBoolean,
+  normalizeStatus,
+  positiveInt,
+  normalizeOfficialUrl,
+  normalizeTutorialUrl,
+  normalizeTutorialLikes,
+  normalizeTutorialCheckedAt,
+  normalizeVersionSource,
+  normalizeTutorialKind,
+  fail,
+} = require('./validate');
+
+const SELECT_BASE = `
+	SELECT r.*, c.name AS category_name, c.slug AS category_slug,
+	       f.original_name AS file_name, f.size AS file_size, f.sha256 AS file_sha256, f.ext AS file_ext
+	FROM resources r
+	LEFT JOIN categories c ON c.id = r.category_id
+	LEFT JOIN files f ON f.id = r.file_id
+`;
+
+const SORTS = {
+  updated: 'r.updated_at DESC, r.id DESC',
+  created: 'r.created_at DESC, r.id DESC',
+  name: 'r.name COLLATE NOCASE ASC, r.id ASC',
+};
+
+function escapeLike(value) {
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
+function mapResource(row, { detail = false, admin = false } = {}) {
+  if (!row) return null;
+  const base = {
+    id: row.id,
+    type: row.type,
+    name: row.name,
+    summary: row.summary,
+    url: row.url,
+    platform: row.platform,
+    version: row.version,
+    category: row.category_id
+      ? { id: row.category_id, name: row.category_name, slug: row.category_slug }
+      : null,
+    tags: safeTags(row.tags),
+    featured: row.featured === 1,
+    officialUrl: row.official_url || '',
+    versionSource: row.version_source || '',
+    tutorial: row.tutorial_url
+      ? {
+          url: row.tutorial_url,
+          title: row.tutorial_title || '',
+          author: row.tutorial_author || '',
+          likes: row.tutorial_likes === null || row.tutorial_likes === undefined ? null : row.tutorial_likes,
+          checkedAt: row.tutorial_checked_at || '',
+          kind: row.tutorial_kind || 'tutorial',
+        }
+      : null,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+  if (detail) base.description = row.description;
+  if (admin) {
+    base.status = row.status;
+    base.categoryId = row.category_id;
+    base.fileId = row.file_id;
+    base.tutorialUrl = row.tutorial_url || '';
+    base.tutorialTitle = row.tutorial_title || '';
+    base.tutorialAuthor = row.tutorial_author || '';
+    base.tutorialLikes = row.tutorial_likes === undefined ? null : row.tutorial_likes;
+    base.tutorialCheckedAt = row.tutorial_checked_at || '';
+    base.versionSource = row.version_source || '';
+    base.tutorialKind = row.tutorial_kind || '';
+    /* O4：本站不再托管安装包，后台也不再暴露附件元数据。 */
+    base.fileId = null;
+  }
+  return base;
+}
+
+function safeTags(raw) {
+  try {
+    const parsed = JSON.parse(raw || '[]');
+    return Array.isArray(parsed) ? parsed.filter((t) => typeof t === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function listResources(params = {}, { admin = false } = {}) {
+  const where = [];
+  const args = [];
+  if (!admin) {
+    where.push("r.status = 'published'");
+  } else if (params.status && params.status !== 'all') {
+    if (params.status !== 'draft' && params.status !== 'published') throw fail('状态筛选无效', 'status');
+    where.push('r.status = ?');
+    args.push(params.status);
+  }
+  if (params.type) {
+    if (params.type !== 'website' && params.type !== 'software') throw fail('type 只能是 website 或 software', 'type');
+    where.push('r.type = ?');
+    args.push(params.type);
+  }
+  if (params.platform) {
+    if (params.platform !== 'android' && params.platform !== 'windows') {
+      throw fail('platform 只能是 android 或 windows', 'platform');
+    }
+    where.push('r.platform = ?');
+    args.push(params.platform);
+  }
+  if (params.category !== undefined && params.category !== null && params.category !== '') {
+    if (/^[0-9]+$/.test(String(params.category))) {
+      where.push('r.category_id = ?');
+      args.push(Number(params.category));
+    } else {
+      where.push('c.slug = ?');
+      args.push(String(params.category).slice(0, 60));
+    }
+  }
+  if (params.featured === '1' || params.featured === 'true' || params.featured === true) {
+    where.push('r.featured = 1');
+  }
+  const keyword = cleanText(params.q, { max: 80, field: 'q' });
+  if (keyword) {
+    const like = `%${escapeLike(keyword)}%`;
+    where.push("(r.name LIKE ? ESCAPE '\\' OR r.summary LIKE ? ESCAPE '\\' OR r.description LIKE ? ESCAPE '\\' OR r.tags LIKE ? ESCAPE '\\')");
+    args.push(like, like, like, like);
+  }
+  if (params.sort !== undefined && params.sort !== '' && !SORTS[params.sort]) {
+    throw fail('排序参数只能是 updated、created 或 name', 'sort');
+  }
+  if (params.pageSize !== undefined && params.pageSize !== '') {
+    const size = Number(params.pageSize);
+    if (!Number.isInteger(size) || size < 1 || size > 50) throw fail('每页数量必须是 1 到 50 之间的整数', 'pageSize');
+  }
+  if (params.page !== undefined && params.page !== '') {
+    const pageNumber = Number(params.page);
+    if (!Number.isInteger(pageNumber) || pageNumber < 1) throw fail('页码必须是从 1 开始的整数', 'page');
+  }
+  const sortKey = params.sort && SORTS[params.sort] ? params.sort : 'updated';
+  const pageSize = Math.min(50, Math.max(1, Number.parseInt(String(params.pageSize || '12'), 10) || 12));
+  const page = Math.max(1, Number.parseInt(String(params.page || '1'), 10) || 1);
+  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+  const total = q.get(`SELECT COUNT(*) AS n FROM resources r LEFT JOIN categories c ON c.id = r.category_id ${whereSql}`, ...args).n;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const rows = q.all(
+    `${SELECT_BASE} ${whereSql} ORDER BY ${SORTS[sortKey]} LIMIT ? OFFSET ?`,
+    ...args,
+    pageSize,
+    (page - 1) * pageSize
+  );
+  return {
+    items: rows.map((row) => mapResource(row, { detail: false, admin })),
+    total,
+    page,
+    pageSize,
+    totalPages,
+    sort: sortKey,
+  };
+}
+
+function getResourceRow(id) {
+  return q.get(`${SELECT_BASE} WHERE r.id = ?`, id);
+}
+
+function getPublicResource(rawId) {
+  const id = intId(rawId);
+  const row = getResourceRow(id);
+  if (!row || row.status !== 'published') throw notFound('资源不存在或尚未发布');
+  return mapResource(row, { detail: true });
+}
+
+function getAdminResource(rawId) {
+  const id = intId(rawId);
+  const row = getResourceRow(id);
+  if (!row) throw notFound('资源不存在');
+  return mapResource(row, { detail: true, admin: true });
+}
+
+function validateResourcePayload(payload, { partial = false, existing = null } = {}) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw fail('请求体必须是 JSON 对象');
+  }
+  const out = {};
+  const has = (key) => Object.prototype.hasOwnProperty.call(payload, key);
+  const merged = existing ? { ...existing } : {};
+
+  const type = has('type') ? payload.type : merged.type;
+  if (type !== 'website' && type !== 'software') throw fail('type 只能是 website 或 software', 'type');
+  out.type = type;
+
+  out.name = has('name') || !partial ? cleanText(payload.name, { max: 80, field: 'name', required: true }) : undefined;
+  out.summary = has('summary') || !partial ? cleanText(payload.summary, { max: 200, field: 'summary', required: true }) : undefined;
+  out.description = has('description') || !partial
+    ? cleanText(payload.description, { max: 20000, field: 'description', multiline: true })
+    : undefined;
+
+  const urlRequired = type === 'website';
+  out.url = has('url') || !partial
+    ? normalizeUrl(payload.url, { required: urlRequired, field: 'url' })
+    : undefined;
+
+  if (type === 'software') {
+    const platform = has('platform') ? payload.platform : merged.platform;
+    if (platform !== 'android' && platform !== 'windows') {
+      throw fail('软件必须选择平台 android 或 windows', 'platform');
+    }
+    out.platform = platform;
+    out.version = has('version') || !partial ? cleanText(payload.version, { max: 40, field: 'version' }) : undefined;
+  } else {
+    out.platform = null;
+    out.version = has('version') || !partial ? cleanText(payload.version, { max: 40, field: 'version' }) : undefined;
+  }
+
+  if (has('categoryId') || !partial) {
+    const raw = payload.categoryId;
+    if (raw === undefined || raw === null || raw === '' || raw === 'null') {
+      out.categoryId = null;
+    } else {
+      const id = Number.parseInt(String(raw), 10);
+      if (!Number.isInteger(id) || id <= 0) throw fail('categoryId 无效', 'categoryId');
+      const cat = q.get('SELECT id FROM categories WHERE id = ?', id);
+      if (!cat) throw fail('分类不存在', 'categoryId');
+      out.categoryId = id;
+    }
+  }
+
+  if (has('officialUrl') || !partial) out.officialUrl = normalizeOfficialUrl(payload.officialUrl);
+  if (has('tutorialUrl') || !partial) {
+    out.tutorialUrl = normalizeTutorialUrl(payload.tutorialUrl);
+    if (out.tutorialUrl === '') {
+      // 教程链接清空时，标题/作者/点赞/核查时间一并清空，避免留下孤立字段。
+      out.tutorialTitle = '';
+      out.tutorialAuthor = '';
+      out.tutorialLikes = null;
+      out.tutorialCheckedAt = '';
+      out.tutorialKind = '';
+    }
+  }
+  if (has('versionSource') || !partial) out.versionSource = normalizeVersionSource(payload.versionSource);
+  if (has('tutorialTitle') || !partial) {
+    out.tutorialTitle = cleanText(payload.tutorialTitle, { max: 120, field: 'tutorialTitle' });
+  }
+  if (has('tutorialAuthor') || !partial) {
+    out.tutorialAuthor = cleanText(payload.tutorialAuthor, { max: 80, field: 'tutorialAuthor' });
+  }
+  if (has('tutorialLikes') || !partial) out.tutorialLikes = normalizeTutorialLikes(payload.tutorialLikes);
+  if (has('tutorialCheckedAt') || !partial) {
+    out.tutorialCheckedAt = normalizeTutorialCheckedAt(payload.tutorialCheckedAt);
+  }
+  if (has('tutorialKind') || !partial) {
+    out.tutorialKind = normalizeTutorialKind(payload.tutorialKind);
+  }
+
+  if (has('tags') || !partial) out.tags = normalizeTags(payload.tags);
+  if (has('featured') || !partial) out.featured = normalizeBoolean(payload.featured, 'featured');
+  if (has('status') || !partial) out.status = normalizeStatus(payload.status, existing ? existing.status : 'draft');
+
+  if (out.type === 'website' && out.fileExt) throw fail('网站资源不能绑定安装包', 'fileId');
+
+  if (out.status === 'published') {
+    if (out.type === 'website' && !(out.url || merged.url)) throw fail('发布网站资源前需要填写网址', 'url');
+    if (out.type === 'software' && !(out.officialUrl || merged.officialUrl)) {
+      throw fail('发布软件资源前需要填写官方下载地址', 'officialUrl');
+    }
+  }
+  return out;
+}
+
+function createResource(payload) {
+  const data = validateResourcePayload(payload, { partial: false });
+  const now = new Date().toISOString();
+  const result = q.run(
+    `INSERT INTO resources (type, name, summary, description, url, platform, version, category_id, tags, featured, status, file_id,
+		                         official_url, tutorial_url, tutorial_title, tutorial_author, tutorial_likes, tutorial_checked_at, version_source, tutorial_kind,
+		                         created_at, updated_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    data.type,
+    data.name,
+    data.summary,
+    data.description,
+    data.url,
+    data.platform,
+    data.version || '',
+    data.categoryId,
+    JSON.stringify(data.tags || []),
+    data.featured ? 1 : 0,
+    data.status,
+    null,
+    data.officialUrl || '',
+    data.tutorialUrl || '',
+    data.tutorialUrl ? data.tutorialTitle || '' : '',
+    data.tutorialUrl ? data.tutorialAuthor || '' : '',
+    data.tutorialUrl ? data.tutorialLikes ?? null : null,
+    data.tutorialUrl ? data.tutorialCheckedAt || '' : '',
+    data.versionSource || '',
+    data.tutorialUrl ? data.tutorialKind || 'tutorial' : '',
+    now,
+    now
+  );
+  return getAdminResource(result.lastInsertRowid);
+}
+
+function updateResource(rawId, payload) {
+  const id = intId(rawId);
+  const existing = getResourceRow(id);
+  if (!existing) throw notFound('资源不存在');
+  const adminExisting = mapResource(existing, { admin: true });
+  const data = validateResourcePayload(payload, { partial: true, existing: adminExisting });
+  const fields = [];
+  const args = [];
+  const mapping = {
+    type: 'type',
+    name: 'name',
+    summary: 'summary',
+    description: 'description',
+    url: 'url',
+    platform: 'platform',
+    version: 'version',
+    categoryId: 'category_id',
+    featured: 'featured',
+    status: 'status',
+    officialUrl: 'official_url',
+    tutorialUrl: 'tutorial_url',
+    tutorialTitle: 'tutorial_title',
+    tutorialAuthor: 'tutorial_author',
+    tutorialLikes: 'tutorial_likes',
+    tutorialCheckedAt: 'tutorial_checked_at',
+    versionSource: 'version_source',
+    tutorialKind: 'tutorial_kind',
+  };
+  for (const [key, column] of Object.entries(mapping)) {
+    if (data[key] !== undefined) {
+      fields.push(`${column} = ?`);
+      if (key === 'featured') args.push(data[key] ? 1 : 0);
+      else args.push(data[key]);
+    }
+  }
+  if (data.tags !== undefined) {
+    fields.push('tags = ?');
+    args.push(JSON.stringify(data.tags));
+  }
+  if (fields.length === 0) return getAdminResource(id);
+  fields.push('updated_at = ?');
+  args.push(new Date().toISOString());
+  args.push(id);
+  q.run(`UPDATE resources SET ${fields.join(', ')} WHERE id = ?`, ...args);
+  return getAdminResource(id);
+}
+
+function deleteResource(rawId) {
+  const id = intId(rawId);
+  const row = getResourceRow(id);
+  if (!row) throw notFound('资源不存在');
+  q.run('DELETE FROM resources WHERE id = ?', id);
+  return { id, deleted: true };
+}
+
+function listCategories({ withCounts = false } = {}) {
+  const rows = q.all('SELECT id, name, slug, sort_order, created_at FROM categories ORDER BY sort_order ASC, id ASC');
+  const counts = withCounts
+    ? new Map(
+        q
+          .all("SELECT category_id, COUNT(*) AS n FROM resources WHERE status = 'published' GROUP BY category_id")
+          .map((row) => [row.category_id, row.n])
+      )
+    : null;
+  return rows.map((row) => {
+    const item = { id: row.id, name: row.name, slug: row.slug, sortOrder: row.sort_order };
+    if (counts) item.count = counts.get(row.id) || 0;
+    return item;
+  });
+}
+
+function stats() {
+  const byStatus = q.all('SELECT status, COUNT(*) AS n FROM resources GROUP BY status');
+  const byType = q.all('SELECT type, COUNT(*) AS n FROM resources GROUP BY type');
+  const map = (rows, key) => Object.fromEntries(rows.map((r) => [r[key], r.n]));
+  return {
+    resources: {
+      total: q.get('SELECT COUNT(*) AS n FROM resources').n,
+      published: map(byStatus, 'status').published || 0,
+      draft: map(byStatus, 'status').draft || 0,
+      websites: map(byType, 'type').website || 0,
+      software: map(byType, 'type').software || 0,
+      featured: q.get("SELECT COUNT(*) AS n FROM resources WHERE featured = 1 AND status = 'published'").n,
+    },
+    categories: q.get('SELECT COUNT(*) AS n FROM categories').n,
+    files: q.get('SELECT COUNT(*) AS n FROM files').n,
+    storageBytes: q.get('SELECT COALESCE(SUM(size),0) AS n FROM files').n,
+  };
+}
+
+module.exports = {
+  SORTS,
+  mapResource,
+  listResources,
+  getResourceRow,
+  getPublicResource,
+  getAdminResource,
+  validateResourcePayload,
+  createResource,
+  updateResource,
+  deleteResource,
+  listCategories,
+  stats,
+  safeTags,
+  escapeLike,
+};

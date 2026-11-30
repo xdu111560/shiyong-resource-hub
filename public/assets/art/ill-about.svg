@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="520" viewBox="0 0 720 520" role="img" aria-label="关于场景：收集、整理、发布的编辑台">
+  <defs>
+    <linearGradient id="ab-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fdf3e3"/>
+      <stop offset=".55" stop-color="#f7f1f8"/>
+      <stop offset="1" stop-color="#eef3ff"/>
+    </linearGradient>
+    <linearGradient id="ab-teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2fe0d0"/>
+      <stop offset="1" stop-color="#12897f"/>
+    </linearGradient>
+    <linearGradient id="ab-amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffcf8a"/>
+      <stop offset="1" stop-color="#d98a3f"/>
+    </linearGradient>
+    <linearGradient id="ab-violet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c7a8ff"/>
+      <stop offset="1" stop-color="#7d5bc8"/>
+    </linearGradient>
+    <linearGradient id="ab-paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#fdf8f1"/>
+    </linearGradient>
+    <radialGradient id="ab-warm" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd9a0" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="ab-sh" x="-30%" y="-30%" width="170%" height="190%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#8a5a2a" flood-opacity=".18"/>
+    </filter>
+    <filter id="ab-sh-sm" x="-40%" y="-40%" width="190%" height="210%">
+      <feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#8a5a2a" flood-opacity=".16"/>
+    </filter>
+  </defs>
+
+  <rect width="720" height="520" fill="url(#ab-bg)"/>
+  <ellipse cx="180" cy="120" rx="280" ry="200" fill="url(#ab-warm)"/>
+  <ellipse cx="620" cy="470" rx="230" ry="170" fill="url(#ab-warm)" opacity=".5"/>
+
+  <!-- 纸纹与装订线 -->
+  <g stroke="#c8a06a" stroke-opacity=".1" stroke-width="1">
+    <path d="M0 72h720M0 448h720"/>
+    <path d="M64 0v520" stroke-dasharray="2 8"/>
+  </g>
+  <g stroke="#d8b184" stroke-opacity=".22" stroke-width="1">
+  </g>
+
+  <!-- 左侧：三张来源卡，散落 -->
+  <g filter="url(#ab-sh-sm)">
+    <g transform="rotate(-8 150 190)">
+      <rect x="80" y="120" width="132" height="104" rx="12" fill="url(#ab-paper)" stroke="#eddcc6"/>
+      <rect x="92" y="132" width="34" height="22" rx="6" fill="url(#ab-teal)"/>
+      <rect x="134" y="136" width="58" height="8" rx="4" fill="#c9a273"/>
+      <rect x="92" y="166" width="104" height="7" rx="3.5" fill="#d9c3a6"/>
+      <rect x="92" y="182" width="84" height="7" rx="3.5" fill="#e6d6c1"/>
+      <rect x="92" y="200" width="52" height="12" rx="6" fill="#f6ece0"/>
+    </g>
+  </g>
+  <g filter="url(#ab-sh-sm)">
+    <g transform="rotate(6 186 306)">
+      <rect x="112" y="262" width="148" height="92" rx="12" fill="url(#ab-paper)" stroke="#eddcc6"/>
+      <rect x="124" y="274" width="34" height="22" rx="6" fill="url(#ab-amber)"/>
+      <rect x="166" y="278" width="60" height="8" rx="4" fill="#c9a273"/>
+      <rect x="124" y="308" width="112" height="7" rx="3.5" fill="#d9c3a6"/>
+      <rect x="124" y="324" width="86" height="7" rx="3.5" fill="#e6d6c1"/>
+    </g>
+  </g>
+  <g filter="url(#ab-sh-sm)" opacity=".92">
+    <g transform="rotate(-4 120 396)">
+      <rect x="56" y="360" width="120" height="72" rx="12" fill="url(#ab-paper)" stroke="#eddcc6"/>
+      <rect x="68" y="372" width="30" height="20" rx="6" fill="url(#ab-violet)"/>
+      <rect x="104" y="376" width="50" height="8" rx="4" fill="#c9a273"/>
+      <rect x="68" y="402" width="88" height="7" rx="3.5" fill="#d9c3a6"/>
+    </g>
+  </g>
+
+  <!-- 中部：整理轨道（三条汇入） -->
+  <g fill="none" stroke="#b98a55" stroke-opacity=".5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="7 8">
+    <path d="M226 200c40 26 48 44 62 56"/>
+    <path d="M274 300c24 10 30 22 34 30"/>
+    <path d="M188 400c40-10 58-30 74-44"/>
+  </g>
+  <g filter="url(#ab-sh)">
+    <rect x="292" y="248" width="116" height="96" rx="16" fill="#ffffff"/>
+  </g>
+  <rect x="292" y="248" width="116" height="96" rx="16" fill="none" stroke="#e7d3b6"/>
+  <g fill="#e8d3b7">
+    <rect x="308" y="266" width="84" height="8" rx="4"/>
+    <rect x="308" y="282" width="64" height="8" rx="4"/>
+  </g>
+  <path d="M322 306h56M350 292v28" stroke="#12897f" stroke-width="3" stroke-opacity=".8" stroke-linecap="round"/>
+  <path d="M330 314l12 12 22-24" stroke="#12897f" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="308" y="288" width="84" height="46" rx="10" fill="#f4fbf9" opacity=".9"/>
+  <path d="M330 314l12 12 22-24" stroke="#12897f" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 右侧：装订成册的发布页 -->
+  <g filter="url(#ab-sh)">
+    <rect x="418" y="96" width="252" height="336" rx="18" fill="url(#ab-paper)"/>
+    <rect x="418" y="96" width="252" height="336" rx="18" fill="none" stroke="#ecdcc6"/>
+  </g>
+  <rect x="418" y="96" width="252" height="64" rx="18" fill="#f7ead8"/>
+  <rect x="418" y="150" width="252" height="10" fill="#f7ead8"/>
+  <rect x="438" y="118" width="72" height="14" rx="7" fill="#b98a55" fill-opacity=".55"/>
+  <rect x="438" y="140" width="122" height="8" rx="4" fill="#d5b48c"/>
+
+  <g>
+    <rect x="438" y="184" width="132" height="14" rx="7" fill="#4a3a28" fill-opacity=".55"/>
+    <rect x="438" y="206" width="196" height="8" rx="4" fill="#cbb79c"/>
+    <rect x="438" y="220" width="176" height="8" rx="4" fill="#dcccb5"/>
+    <rect x="438" y="234" width="188" height="8" rx="4" fill="#dcccb5"/>
+  </g>
+
+  <g>
+    <rect x="438" y="262" width="88" height="62" rx="10" fill="#f2fbf8"/>
+    <rect x="450" y="274" width="24" height="20" rx="6" fill="url(#ab-teal)" opacity=".85"/>
+    <rect x="450" y="300" width="56" height="6" rx="3" fill="#c9ded9"/>
+    <rect x="450" y="310" width="40" height="6" rx="3" fill="#dbe9e6"/>
+  </g>
+  <g>
+    <rect x="536" y="262" width="98" height="62" rx="10" fill="#fdf6ec"/>
+    <rect x="548" y="274" width="24" height="20" rx="6" fill="url(#ab-amber)" opacity=".85"/>
+    <rect x="548" y="300" width="62" height="6" rx="3" fill="#e3d3bc"/>
+    <rect x="548" y="310" width="44" height="6" rx="3" fill="#ece0cf"/>
+  </g>
+
+  <g>
+    <rect x="438" y="338" width="196" height="8" rx="4" fill="#cbb79c"/>
+    <rect x="438" y="352" width="168" height="8" rx="4" fill="#dcccb5"/>
+    <rect x="438" y="366" width="150" height="8" rx="4" fill="#dcccb5"/>
+  </g>
+
+  <!-- 发布印章 -->
+  <g transform="rotate(-12 620 388)">
+    <circle cx="620" cy="388" r="34" fill="none" stroke="#12897f" stroke-opacity=".55" stroke-width="3"/>
+    <circle cx="620" cy="388" r="26" fill="#eafaf6"/>
+    <path d="M608 388l9 9 16-18" stroke="#12897f" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- 底部：尺子 -->
+  <g filter="url(#ab-sh-sm)">
+    <rect x="292" y="420" width="356" height="26" rx="8" fill="#ffffff" fill-opacity=".92"/>
+  </g>
+  <g stroke="#b98a55" stroke-opacity=".45" stroke-width="1.6">
+    <path d="M308 420v10M332 420v14M356 420v10M380 420v14M404 420v10M428 420v14M452 420v10M476 420v14M500 420v10M524 420v14M548 420v10M572 420v14M596 420v10M620 420v14"/>
+  </g>
+
+  <g fill="#b98a55" fill-opacity=".4">
+    <circle cx="676" cy="150" r="4"/>
+    <circle cx="60" cy="86" r="3.4" fill-opacity=".3"/>
+    <circle cx="392" cy="392" r="3.6" fill-opacity=".35"/>
+    <circle cx="256" cy="120" r="3" fill-opacity=".3"/>
+  </g>
+</svg>

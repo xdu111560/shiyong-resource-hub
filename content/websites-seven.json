@@ -1,0 +1,165 @@
+{
+  "generatedAt": "2026-11-29T16:40:00+08:00",
+  "note": "SPEC「七站收录与科技立体界面」V1/V2：7 条网站导航条目。url 为用户指定的精确链接，不做协议或参数改写。wymp3.com 三种方式均无法读取内容，按要求标注「访问受限 · 用途待核实」；pixabay 与 skillsmp 的主页面内容由浏览器工具读取第一方文本核对，本机命令行/无头浏览器遇 Cloudflare 挑战属方法级限制，已在 evidence/website-research.json 分开记录。",
+  "sites": [
+    {
+      "slug": "wymp3",
+      "name": "wymp3.com",
+      "url": "https://www.wymp3.com/",
+      "summary": "该站点当前无法核实页面内容：HTTPS 连接直接被服务器中断，HTTP 返回空白页。这里只记录域名与访问限制，用途待确认，不替用户猜测服务内容。",
+      "steps": [
+        "在浏览器打开 https://www.wymp3.com/，若出现协议错误或空白页，说明当前不可访问。",
+        "用途与简介等站点恢复后由管理员在后台补充，在此之前不要按域名推断功能。"
+      ],
+      "categorySlug": null,
+      "tags": [
+        "待核实",
+        "访问受限"
+      ],
+      "status": "published",
+      "research": {
+        "state": "unreachable",
+        "label": "访问受限 · 用途待核实",
+        "note": "HTTPS：ERR_HTTP2_PROTOCOL_ERROR / schannel server closed abruptly（直连与代理均失败）；HTTP：200 但页面空白无文本。未获取到任何页面文案，因此不写用途描述。"
+      }
+    },
+    {
+      "slug": "xiazaitu",
+      "name": "下载兔工具",
+      "url": "http://xiazaitu.com/",
+      "summary": "在线短视频解析下载工具，按页面标题支持抖音、B 站、小红书等平台的视频链接解析与保存，自称去水印免费；实际可用性与下载授权需自行判断。",
+      "steps": [
+        "复制短视频的分享链接或视频地址。",
+        "粘贴到站内输入框，按提示解析出直链。",
+        "确认来源与授权后，再下载解析出的文件。"
+      ],
+      "categorySlug": "media",
+      "tags": [
+        "视频解析",
+        "去水印",
+        "在线工具"
+      ],
+      "status": "published",
+      "research": {
+        "state": "ok",
+        "label": "已核实",
+        "note": "HTTP 200，40911 字节，标题「免费短视频去水印下载_在线抖音、B站、小红书视频解析下载 - 下载兔工具」。保留 http 协议，未验证 https 可用。"
+      }
+    },
+    {
+      "slug": "motionsites",
+      "name": "MotionSites",
+      "url": "https://motionsites.ai/?prompt=halden-port-hero",
+      "summary": "面向 AI 建站与 3D 模板的提示词案例库，可用 prompt 参数直达示例；收录的这一条是站点首屏提示词案例，适合参考版式结构与视觉语气。",
+      "steps": [
+        "打开带 prompt 参数的链接，直接看到对应案例。",
+        "浏览提示词与 3D 模板的组织方式。",
+        "把提示词复制到你自己的建站工具里试用。"
+      ],
+      "categorySlug": "design",
+      "tags": [
+        "AI建站",
+        "提示词",
+        "3D模板"
+      ],
+      "status": "published",
+      "research": {
+        "state": "ok",
+        "label": "已核实",
+        "note": "HTTP 200，36740 字节，标题「MotionSites: Premium AI Website Prompts & 3D Templates」。prompt 参数原样保留。"
+      }
+    },
+    {
+      "slug": "reactbits",
+      "name": "React Bits",
+      "url": "https://reactbits.dev/get-started/index",
+      "summary": "开源 React 动画与交互组件库，按组件分类浏览示例与源码；本站资源卡的光照跟随与首页分类卡的轻微倾斜即改编自其中组件，许可为 MIT + Commons Clause。",
+      "steps": [
+        "从 Get Started 进入组件目录。",
+        "按分类挑选组件，先看示例再看源码。",
+        "把组件代码放进自己的 React 项目，按项目风格改样式。"
+      ],
+      "categorySlug": "development",
+      "tags": [
+        "React",
+        "组件库",
+        "动画"
+      ],
+      "status": "published",
+      "research": {
+        "state": "ok",
+        "label": "已核实",
+        "note": "HTTP 200，48332 字节，标题「Browse Free React Components | React Bits」；许可证文件 https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md 为 MIT + Commons Clause。"
+      }
+    },
+    {
+      "slug": "uiverse",
+      "name": "Uiverse",
+      "url": "https://uiverse.io/",
+      "summary": "社区共享的纯 CSS 与 Tailwind UI 元素库，按钮、加载器、输入框都能直接取码；每个元素标注作者与许可，适合快速找小控件灵感。",
+      "steps": [
+        "用顶部搜索或左侧分类浏览元素。",
+        "打开元素详情，点 Get code 复制 HTML 与 CSS。",
+        "粘贴到项目里，替换颜色、尺寸与文案。"
+      ],
+      "categorySlug": "design",
+      "tags": [
+        "UI元素",
+        "CSS",
+        "开源"
+      ],
+      "status": "published",
+      "research": {
+        "state": "ok",
+        "label": "已核实",
+        "note": "浏览器打开成功，标题「Uiverse | The Largest Library of Open-Source UI elements」，页面含搜索框与 Get code 入口；命令行直接请求返回 403 Cloudflare。"
+      }
+    },
+    {
+      "slug": "pixabay-videos",
+      "name": "Pixabay 视频",
+      "url": "https://pixabay.com/videos/",
+      "summary": "免费视频素材库，主页面提供关键词搜索与 Content License 说明，可按主题找短片素材用于剪辑背景；商用前请按许可逐条确认授权范围。",
+      "steps": [
+        "在页面顶部的搜索框输入关键词，筛选视频素材。",
+        "打开素材详情，确认分辨率与下载选项。",
+        "按页面上的 Content License 说明核对授权范围后再使用。"
+      ],
+      "categorySlug": "media",
+      "tags": [
+        "视频素材",
+        "免费素材",
+        "许可"
+      ],
+      "status": "published",
+      "research": {
+        "state": "ok",
+        "label": "已核实",
+        "note": "主页面第一方内容：标题「Free Stock Video Footage & Video Clips」，页面提供关键词视频搜索与 Content License 链接（由浏览器工具读取）。本机命令行与无头浏览器访问该域名时遇到 Cloudflare 挑战，属本机方法限制，未绕过；不把该限制当作页面功能缺失的证据。"
+      }
+    },
+    {
+      "slug": "skillsmp-community",
+      "name": "SkillsMP Skill 社区",
+      "url": "https://skillsmp.com/zh/community",
+      "summary": "从已核对的 X（Twitter）帖子出发，浏览 Skill 实践分享、分享者，以及帖子提到的项目；页面按用途分类，并提供原帖与项目仓库链接，是分享与实践案例社区。",
+      "steps": [
+        "按页面上的用途分类浏览分享条目。",
+        "打开案例，查看分享者、原帖与帖子提到的项目。",
+        "顺着原帖或项目仓库链接，去看完整的实践记录。"
+      ],
+      "categorySlug": "development",
+      "tags": [
+        "AI技能",
+        "社区",
+        "Agent"
+      ],
+      "status": "published",
+      "research": {
+        "state": "ok",
+        "label": "已核实",
+        "note": "主页面第一方内容：标题「Skill社区」，正文说明「从已核对的 X 帖子出发，查看 Skill 实践分享、分享者及帖子提到的项目」，页面有用途分类、原帖与项目仓库链接（由浏览器工具读取）。它是分享/实践案例社区，不是安装技能本身的页面。本机命令行与无头浏览器访问该域名时遇到 Cloudflare 挑战，属本机方法限制，未绕过。"
+      }
+    }
+  ]
+}

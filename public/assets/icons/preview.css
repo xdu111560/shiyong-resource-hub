@@ -1,0 +1,5 @@
+body{margin:0;padding:28px;background:#f5f8fd;font:12px/1.5 "Segoe UI",sans-serif;color:#0b1d3a}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:22px 16px;max-width:1160px}
+figure{margin:0;text-align:center}
+img{display:block;margin:0 auto 6px;border-radius:20px}
+figcaption{color:#5c6f8c}

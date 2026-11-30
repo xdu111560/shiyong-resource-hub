@@ -1,0 +1,311 @@
+# 拾用 · 中文资源导航
+
+拾用（SHIYONG）是一个中文资源导航站：按用途寻找实用网站，按平台选择 Android 与 Windows 软件。
+它把这个仓库根目录的番茄钟应用看作独立产物，自身是完全独立的 Node.js 服务，代码、数据与测试都放在 `resource-hub/` 内。
+
+- 首页 / 网站 / 软件 / 详情 / 关于 / 管理后台六个页面，服务端渲染壳 + 原生 JS 渐进增强
+- Express 4 + `node:sqlite`（Node 内置 SQLite，无 ORM、无原生扩展）
+- 真实可用的管理后台：资源增删改查、分类管理、站点设置、改密与登录限速
+- 每条软件可带「官网」与「B 站教程」：外链只接受 https 与 bilibili 视频地址，教程显示标题、UP 主、点赞数与核查日期
+- 只收录介绍与官方链接，不托管安装包；旧上传/下载接口统一返回 `410`
+- 正式资源库出厂为空，不内置任何演示数据
+
+## 快速开始
+
+```powershell
+cd resource-hub
+npm install                     # 只有 express 一个运行时依赖
+node scripts/init-admin.js      # 生成管理员账号与随机强密码（只在终端显示一次）
+npm start                       # 默认 http://127.0.0.1:4173
+```
+
+交付时正式库处于**未初始化**状态：`data/shiyong.db` 里没有管理员账号，`/admin` 登录会返回
+`401 INVALID_CREDENTIALS`。第一次部署请自己执行上面第二条命令，密码只打印在终端里，
+不要重定向到文件。
+
+管理员密码不会写进代码或日志文件：`init-admin.js` 只在终端打印一次。
+如需指定账号或重置密码：
+
+```powershell
+node scripts/init-admin.js --username admin
+node scripts/init-admin.js --username admin --reset
+node scripts/init-admin.js --help
+node scripts/reset-admin.js     # 把正式库恢复成“未初始化管理员”状态（清空账号与会话）
+```
+
+密码也可以由环境变量 `SHIYONG_ADMIN_PASSWORD` 提供（适合自动化部署），但仍建议首次登录后在后台「修改密码」里换成自己的密码。
+
+## 环境变量
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `PORT` | `4173` | 监听端口 |
+| `HOST` | `127.0.0.1` | 监听地址；默认只在本机回环，不对外网开放 |
+| `DATA_DIR` | `resource-hub/data` | SQLite 数据库所在目录 |
+| `UPLOADS_DIR` | `resource-hub/uploads` | 历史附件目录；安装包上传已下线，不再写入 |
+| `MAX_UPLOAD_MB` | `200` | 历史安装包上限，仅保留兼容旧配置 |
+| `MAX_JSON_KB` | `256` | 接口 JSON 请求体上限 |
+| `SESSION_TTL_MINUTES` | `720` | 管理会话有效期（分钟） |
+| `SUBMISSION_DIR` | `data/private-submissions` | 待审核投稿附件的私有目录（不对外提供静态访问） |
+| `SUBMIT_MAX_MB` | `50` | 单次投稿附件上限（MiB） |
+| `SUBMIT_QUOTA_MB` | `1024` | 待审核附件总配额（MiB），超出返回 `413` |
+| `SUBMIT_RATE_MAX` | `5` | 同一 IP 每窗口最多投稿次数，超出返回 `429` |
+| `SUBMIT_RATE_WINDOW_MINUTES` | `60` | 投稿限速窗口（分钟） |
+| `SUBMIT_CONCURRENCY` | `2` | 同时进行的投稿上传数上限 |
+| `SUBMIT_MAX_FIELDS` | `30` | 单次投稿允许的表单字段数（超出返回 400 TOO_MANY_FIELDS） |
+| `SUBMIT_MAX_PARTS` | `40` | 单次 multipart 的分段上限（超出返回 400 TOO_MANY_PARTS） |
+| `COOKIE_SECURE` | 关闭 | 部署在 HTTPS 反向代理后面时设为 `1` |
+| `TRUST_PROXY` | 关闭 | 位于反向代理后面且需要按真实 IP 限速时设为 `1` |
+| `LOG_REQUESTS` | 开启 | 设为 `0` 关闭访问日志 |
+
+参考 `.env.example`，本项目不自动读取 `.env`，请用运行环境或启动命令注入。
+
+## 目录结构
+
+```
+resource-hub/
+  server/            后端：app.js 组装、config 配置、db 建表、security 口令与会话、
+                     validate 输入校验、files 上传落盘、resources 查询组装、routes/*
+  public/            静态页面与脚本（index/websites/software/resource/about/admin/404）
+    assets/          app.css、site.js（导航/逐字揭示/首页光晕）、home/list/detail/admin.js、logo 与 favicon
+  scripts/           init-admin.js 初始化管理员、reset-admin.js 恢复未初始化、visual-check.js 多视口自检、
+                     submission-check.js 投稿验收、import-local-installers.js 本地安装包导入
+  tests/             run-tests.js 隔离库端到端测试
+  evidence/          测试与视觉自检的输出、截图
+  data/              SQLite 数据库（git 忽略）
+  uploads/           安装包文件（git 忽略）
+  content/           导入资料：源清单、研究结果、导入映射与导入报告
+  backups/           每次 --apply 前的数据库与上传目录清单（git 忽略）
+```
+
+## 个人投稿与审核
+
+任何访客都可以在 `/submit` 投递网站或软件的**官方下载页**，不需要注册：
+
+1. 访客填写条目信息：网站填 `http(s)` 地址；软件填官方下载地址、平台与版本，勾选授权后提交，
+   只拿到一个回执编号，投稿内容不会出现在任何公开页面。
+2. 本站不再接收任何安装包：投稿入口没有文件控件，任何 multipart 请求在解析前就被 `410 UPLOAD_RETIRED` 拒绝，
+   也不会写临时文件。
+3. 管理员在后台「投稿审核」里查看队列（按状态筛选、分页），可补充内容，然后批准发布或填写理由拒绝。
+4. 批准会在事务里创建**一个** `published` 资源并记录 `resource_id`：网站进入「网站导航」，
+   软件进入 Android / Windows，并按投稿里的官方地址生成「访问官网」入口。
+5. 已批准的投稿不能删除；已拒绝的投稿可以删除记录，不影响已发布条目。
+
+投稿接口的防护：专用 `submit_token` 双提交 Cookie、同源 `Origin`/`Referer` 校验、
+每 IP 5 次/小时限速（`Retry-After`）、honeypot 字段、纯文本存储、
+投稿不能写入 `status`、`featured`、`fileId`、`resourceId`、`reviewer` 等管理字段，
+也没有任何公开的投稿查询接口。
+
+## 官方链接目录（O1–O8）
+
+迁移后的自查命令：
+
+```powershell
+node scripts/audit-official-migration.js   # 只读：包残留盘点 + 元数据前后对照 + integrity_check
+node tmp/verify-official-links.js           # 官方链接可达性复核（会重写 content/official-links.json）
+```
+
+19 款软件图标一律使用产品自身标志（安装器静态提取或官方站点），来源逐条记录在 `ASSETS.md` 与 `content/official-icon-sources.json`；带名字的联系表见 `evidence/icons-contact-sheet.png`。
+
+本站现在只做「介绍 + 官方下载入口」，不再托管或转存安装包：
+
+- `uploads/` 已清空，`files` 表为 0，旧接口全部下线：
+  `GET /api/downloads/:id` → `410 DOWNLOAD_RETIRED`，`/uploads/*` → `404`，
+  `/api/admin/files`（GET/POST/DELETE）→ `410 UPLOAD_RETIRED`。
+- 19 条软件条目的 `file_id` 全部置空，公开 JSON 不再包含 `file` / `downloadUrl`；
+  软件条目必须填写 `officialUrl`，否则创建/发布返回 `400`。
+- 19 款官方入口核对结果记录在 `content/official-links.json`：17 款可达、2 款受限
+  （Blender 官网 Cloudflare 挑战、HiBit 官网连接被关闭），受限条目标注「访问受限」，不伪造直链。
+- 资源图标改为从本地安装器静态提取（不运行安装器），来源与尺寸见 `ASSETS.md`。
+
+## 已下线的本地导入流程
+
+O1–O8 之前，19 个安装包曾被复制进 `uploads/` 并由本站分发。现在这些副本已全部删除
+（19 个文件 / 3 568 728 395 字节，见 `evidence/purge-and-links.log`），
+`scripts/import-local-installers.js` 仅作为历史工具保留，不再参与线上业务；
+原始安装器一直留在 `D:\个人网站开发\exe安装包`，未做任何改动。
+
+## 七站收录（网站导航的 7 条真实条目）
+
+```powershell
+node scripts/import-websites-seven.js --dry-run   # 只校验：URL 规范化、分类、字段长度、与库里已有条目比对
+node scripts/import-websites-seven.js --apply     # 备份后新增/同步这 7 条，可重复执行
+```
+
+- 资料在 `content/websites-seven.json`（名称、40–90 字简介、2–3 步使用说明、分类、标签、核对状态）；
+  研究记录在 `evidence/website-research.json`（每个站点的访问方式、状态码、标题、失败原因）；
+- 幂等键是**规范化后的完整 URL**（协议与主机小写，路径与查询参数原样保留）；
+- 只处理这 7 条：已存在就只同步字段，不会重名新建，也不会碰 19 条 Windows 软件、管理员与投稿；
+- `--apply` 前把数据库备份到 `backups/<时间戳>-websites/`；
+- `wymp3.com` 三种访问方式（浏览器 / PowerShell / curl 直连与代理）都读不到内容，按 SPEC 标「访问受限 · 用途待核实」；
+- `pixabay.com/videos` 与 `skillsmp.com/zh/community` 的主页面内容由浏览器工具读取第一方文本核对
+  （标题、关键词搜索、Content License、Skill 实践分享与项目链接等）；本机命令行与无头浏览器遇到 Cloudflare 挑战，
+  作为**方法级限制**记录在 `evidence/website-research.json`，不据此推断页面功能缺失。
+
+## 界面交互与第三方素材
+
+公开界面的交互改编自开源组件，全部用原生 CSS/JS 本地实现，运行时没有加载 React、Three 或任何远程脚本：
+
+| 组件 | 落地位置 | 说明 |
+| --- | --- | --- |
+| Spotlight Card（React Bits） | `.grid-res .res` 的 `.spot-light` / `.spot-edge` | 低强度青蓝光照跟随指针，静止时卡片有偏移柔和阴影 |
+| Tilted Card（React Bits） | 首页 `.hero-cats .cat` | ≤3° 倾斜、抬升 4px；列表卡片不旋转 |
+| Uiverse 描边按钮 | `.btn.ghost` / `.btn-line` | 悬停横向扫光，不破坏焦点轮廓 |
+| Uiverse 立方加载器 + 浮动标签输入框 | `#list-status`、投稿状态行、`.search-float` | 真实慢请求（>260ms）才出现加载器；搜索框标签聚焦上移 |
+| React Bits Split Text / Scroll Reveal（仅效果逻辑） | 首页 `#stmt`、`#split-h2` | 短标题进入视口时逐字绘制一次，之后不再跟随滚动；减少动效时直接显示 |
+| Uiverse Cards / Patterns（卡片层次与背景肌理） | `.scene-row` 悬停/按压、`.statement` 网格纸、`.split` 点阵 | 真实资源行才使用悬停材质；不使用伪数据或装饰卡堆叠 |
+
+- 指针动效只在 `hover: hover` 且 `pointer: fine` 时绑定；触屏、无悬停、`prefers-reduced-motion` 自动降级；
+- 所有动画由事件唤醒，静止后立即停 rAF，页面隐藏时停止；
+- 许可与作者：`THIRD_PARTY_NOTICES.md`（React Bits 为 **MIT + Commons Clause**，Uiverse 三份为 MIT），
+  每个组件的源 URL、作者、许可、选择器与改动说明见 `UI-SOURCES.md`。
+
+## 视觉丰富度（主题插图 / 资源图标 / 科技感控件）
+
+公开界面这一轮不再是「同一个线框换颜色」，而是四张各自构图的页头插图、首页两幕编辑设计 + 每个资源自己的图标 + 一套统一的控件语言：
+
+| 位置 | 视觉处理 |
+| --- | --- |
+| 网站导航页头 | 青蓝 → 淡紫陈列墙：倾斜展板、浏览器展台、悬浮搜索控制台（`ill-website.svg`） |
+| 软件下载页头 | 深夜蓝舞台：光柱、网格地平线、显示器与手机上的应用网格、下载浮卡（`ill-software.svg`），整段页头自带深蓝底 |
+| 投稿页头 | 薄荷色上传通道：同心圆托盘、飞行文稿、三步流程条、回执卡（`ill-submit.svg`） |
+| 关于页头 | 暖砂编辑台：散落来源卡 → 整理托盘 → 装订成册的发布页（`ill-about.svg`，桌面端右侧跟随滚动） |
+| 首页声明幕 | 浅纸色网格：短句标题 + 阅读顺序卡，只讲「介绍与官方链接」，CTA 到真实最新收录 |
+| 首页索引幕 | 深蓝索引：右侧三条真实资源行（名称/图标/类别/平台/版本/官网域名），数据来自 `/api/resources`，点击进详情；空库与读取失败都有完整状态 |
+| 资源卡 | 每张卡左侧 56px 图标舱，按资源加载本地图标（40 个原创 SVG，含分类兜底），坏图自动回落 `fallback.svg` |
+| 检索区 | `.console-filter` 检索控制台：标题点、提示行、内高光与选中态，搜索/分类/平台/排序收在同一个面板里 |
+| 详情页 | 图标 + 类型徽标的标题区，显示平台、版本与官方入口；本站不托管安装包，也不提供本地下载按钮 |
+| 投稿表单 | 资源信息表单（名称、链接、平台、版本与说明），提交后进入审核 |
+
+这些资产全部本地自托管：插图与图标合计约 90 KB，另有首页标题用的猫啃珠圆体子集（3.1 KB，仅 13 个字符，
+SIL OFL 1.1，失败时回退系统中文字体栈）；无外部字体、无 React/Three/WebGL、无远程运行时。
+许可、来源、体积与降级说明见 `ASSETS.md`，逐组件改编说明见 `UI-SOURCES.md` 与 `THIRD_PARTY_NOTICES.md`。
+
+> 管理与审核入口不再出现在任何公开页面（导航、手机菜单、页脚、404 都没有）。`/admin` 仍然可用，
+> 但只能直接输入地址访问，且所有 `/api/admin/*` 接口依旧要求服务端会话与 CSRF。
+
+## 测试
+
+```powershell
+cd resource-hub
+npm test                          # 依次跑 R/I/O 回归 65 条 + 投稿审核 28 条（合计 93 条断言）
+node tests/run-tests.js          # 原 R1–R18 回归改为链接目录语义（隔离库，65 条断言）
+node tests/submission-tests.js   # 投稿与审核（隔离库 + 独立端口，覆盖限速/迁移/链接投稿/旧端点 410）
+npm run check:f1-f3               # F1–F3 只读验收：7 页 × 390/320 页脚声明与邮箱、4 个密码框眼睛的鼠标/键盘/复位/不提交
+                                  # 需先 npm run dev（默认检查 127.0.0.1:4173），自启无头 Chrome/Edge，不写库
+npm run check:home                # D1–D7 首页两幕验收：真实 API 对账、空状态、hover/press/键盘、
+                                  # 字体与 OFL、五档 320–1440 截图与溢出，输出 evidence/home-redesign/
+npm run check:copy                # T1–T5 公开文案验收：七页定稿文案/SEO/导航/页脚、站点设置与投稿字段，
+                                  # 输出 1440 与真实 390 截图到 evidence/copy-2026-11-29/
+node scripts/submission-check.js  # 真浏览器投稿验收，自建隔离实例并截图到 evidence/
+node scripts/visual-check.js --base http://127.0.0.1:4173 --detail-check
+node scripts/visual-richness-check.js             # W 任务视觉验收：自建隔离实例 + 无头浏览器，检查主题插图、图标舱、控制台、下载面板、拖放区、五宽度与资产体积
+node scripts/visual-richness-check.js --base http://127.0.0.1:4173
+                                  # 只读验收正在运行的实例（不写库、不起新实例），截图存 evidence/w-formal-*.png
+node scripts/interaction-check.js # 科技立体界面验收：自建隔离实例 + 无头浏览器，覆盖指针光照、分类倾斜 ≤3°、键盘焦点、慢请求加载器、减少动效、粗指针（触屏）、五个宽度不溢出
+                                 # 公开页多视口 / 三幕截图 / reduced-motion / 键盘可达性 / 详情页 1440·390·320
+node scripts/visual-check.js --base http://127.0.0.1:4199 `
+  --admin-user <账号> --admin-pass <密码> --log-name visual-check-admin.log `
+  --settings-check --crud-check --list-check
+                                 # 追加：后台手机视口、真实键盘登录、真实上传、
+                                 # 资源 CRUD、设置前台生效、分页与请求竞态
+```
+
+`run-tests.js` 会自己挑一个空闲端口、在 `tests/.tmp/` 下建一套全新的 data 与 uploads、
+把上传上限调成 1 MiB，然后跑完整个流程（含重启持久化），不会读写正式库。
+`submission-tests.js` 同样自建隔离目录（`tests/.tmp-sub/`），单独验证限速、配额、并发与
+添加式迁移，需要 `node:sqlite`；`submission-check.js` 会再起一个隔离实例和一台无头浏览器，
+用真实表单投稿、真实键盘登录后台、批准/拒绝，并把截图写进 `evidence/submit-*.png`。
+`visual-check.js` 用本机已安装的 Chrome/Edge 无头模式打开正在运行的站点，在
+1440 / 1024 / 768 / 390 / 320 五个宽度下逐个页面断言「无横向溢出」，并把截图写进 `evidence/`；
+带 `--admin-*` 时会额外登录后台做手机视口与键盘操作，这些流程会写入目标实例，
+因此**只对隔离实例使用**（正式库保持未初始化、0 条资源）。
+
+整卡点击（C1–C5）单独验收：
+
+```bash
+node scripts/card-navigation-check.js                              # 隔离实例
+node scripts/card-navigation-check.js --base http://127.0.0.1:4173  # 正式实例只读
+```
+
+
+## 生产部署（阿里云）
+
+当前线上入口：`https://8-130-147-68.sslip.io`（临时动态 DNS，正式域名备案后替换 `server_name` 即可）。
+
+- 主机：Ubuntu 24.04，Node 22 位于 `/opt/node22`，应用目录 `/srv/shiyong/app`
+- 运行用户：`shiyong`；systemd 单元 `shiyong.service`；监听 `127.0.0.1:4173`
+- 持久化：`/var/lib/shiyong/data`（SQLite）、`/var/lib/shiyong/uploads`
+- 环境文件：`/etc/shiyong.env`（`600 root`，生产参数见 `.env.example`）
+- Nginx：`/etc/nginx/conf.d/shiyong.conf`，HTTP 301 到 HTTPS，反代覆盖 `X-Forwarded-For`
+- 证书：`/etc/letsencrypt/live/8-130-147-68.sslip.io/`，certbot 自动续期
+
+更新应用（在仓库根目录执行）：
+
+```bash
+rsync -az --delete public server scripts package.json package-lock.json \
+  aliyun-remote:/srv/shiyong/app/
+ssh aliyun-remote 'cd /srv/shiyong/app && npm ci --omit=dev && systemctl restart shiyong && systemctl is-active shiyong'
+curl -fsS http://127.0.0.1:4173/ >/dev/null
+```
+
+部署前先留应用回滚包：
+
+```bash
+ssh aliyun-remote 'tar czf /var/backups/shiyong/app-$(date +%Y%m%d-%H%M%S).tgz -C /srv/shiyong app'
+```
+
+回滚：停服务，解压上一个 `app-*.tgz` 覆盖 `/srv/shiyong/app`，`npm ci --omit=dev`，重启并做健康检查。
+数据库不要用应用回滚包覆盖；数据库回滚使用下一节的每日备份。
+
+管理员口令不在仓库或日志中。忘记口令时，在自己的交互式 SSH 终端执行以下命令，
+新口令只打印一次到终端，请立即存入密码管理器，不要粘贴到聊天或工单：
+
+```bash
+sudo -u shiyong env DATA_DIR=/var/lib/shiyong/data \
+  /opt/node22/bin/node /srv/shiyong/app/scripts/init-admin.js --reset --username admin
+```
+
+## 数据与备份
+
+- 数据库：`data/shiyong.db`（WAL 模式，另有两个 `-wal` / `-shm` 旁文件）
+- 本站不托管安装包；旧 `uploads/` 仅保留历史文件，公开下载接口已下线
+- 服务器每日 03:17 由 `/usr/local/sbin/shiyong-backup` 执行 `VACUUM INTO`、`integrity_check`、gzip，
+  保存在 `/var/backups/shiyong/`，保留 14 份
+
+恢复演练（在临时文件上验证，不覆盖生产库）：
+
+```bash
+gzip -dc /var/backups/shiyong/<backup>.db.gz > /tmp/restore.db
+/opt/node22/bin/node -e "const {DatabaseSync}=require('node:sqlite');const db=new DatabaseSync('/tmp/restore.db');console.log(db.prepare('PRAGMA integrity_check').get());console.log(db.prepare('SELECT COUNT(*) n FROM resources').get())"
+```
+
+确认无误后停服务、备份当前库、替换 `/var/lib/shiyong/data/shiyong.db`、修正属主为 `shiyong:shiyong`、
+启动服务并检查首页与后台登录。恢复后建议清理 `sessions` 与 `login_attempts`。
+
+## 安全设计
+
+- 口令：`scrypt`（N=16384, r=8, p=1, keylen=64）+ 每账号随机盐，`timingSafeEqual` 比对；不存明文
+- 会话：服务端表存随机 session id，Cookie `HttpOnly` + `SameSite=Strict`，可配置 `Secure`；
+  退出、改密都会让旧会话立即失效
+- CSRF：双提交 Cookie（`csrf` cookie + `x-csrf-token` 头），所有非 GET 管理接口强制校验
+- 登录限速：同一 IP + 用户名连续 5 次失败后封禁 15 分钟，返回 `429` 与 `Retry-After`
+- 输入：统一 `normalizeUrl` 只接受 `http/https`，纯文本字段去掉控制字符并按长度校验，SQL 全部参数化
+- 输出：公开接口不返回磁盘路径、口令哈希等字段；前端只用 `textContent`/`createElement` 组装 DOM，
+  不使用 `innerHTML`，配合严格 CSP（`default-src 'self'`）阻断内联脚本
+- 上传/下载：本站已下线安装包托管，旧 `POST /api/admin/files`、`POST /api/submissions`（multipart）
+  与 `GET /api/downloads/:id` 统一返回 `410`，入口不再落盘
+- 投稿：只接受同源 JSON 与官方链接，需要 `submit_token` Cookie 与 `x-submit-token` 双提交，按 IP 限速；
+  服务端不抓取用户提交的 URL
+
+## 已知限制
+
+- 默认只监听 `127.0.0.1`，没有内置 HTTPS、反向代理与进程守护；对外提供服务前需要自己加一层
+- 本站不托管安装包，只提供介绍与官方链接；旧上传/下载接口保留为 `410`，不会重新启用
+- 搜索是 SQLite `LIKE` 匹配名称/简介/正文/标签，没有分词与相关性排序
+- 单实例部署：SQLite + 本地磁盘，未做多副本或多进程共享存储
+- 无头浏览器自检依赖本机安装的 Chrome 或 Edge，CI 环境需要自行准备
+
+## 验收对照
+
+每条需求、实现位置与验证命令见 `evidence/README.md`。

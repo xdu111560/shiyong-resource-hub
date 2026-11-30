@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="520" viewBox="0 0 720 520" role="img" aria-label="投稿场景：文件进入审核通道，进度与回执">
+  <defs>
+    <linearGradient id="ub-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8fbf6"/>
+      <stop offset=".5" stop-color="#eefaf5"/>
+      <stop offset="1" stop-color="#f2f6ff"/>
+    </linearGradient>
+    <linearGradient id="ub-paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f6fbf9"/>
+    </linearGradient>
+    <linearGradient id="ub-mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2fe0d0"/>
+      <stop offset="1" stop-color="#12897f"/>
+    </linearGradient>
+    <linearGradient id="ub-blue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8fd5f1"/>
+      <stop offset="1" stop-color="#5b7cf0"/>
+    </linearGradient>
+    <linearGradient id="ub-amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd9a0"/>
+      <stop offset="1" stop-color="#e0a15a"/>
+    </linearGradient>
+    <radialGradient id="ub-glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#2fe0d0" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#2fe0d0" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="ub-sh" x="-30%" y="-30%" width="170%" height="190%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#1d6b62" flood-opacity=".18"/>
+    </filter>
+    <filter id="ub-sh-sm" x="-40%" y="-40%" width="190%" height="210%">
+      <feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#1d6b62" flood-opacity=".16"/>
+    </filter>
+  </defs>
+
+  <rect width="720" height="520" fill="url(#ub-bg)"/>
+  <ellipse cx="300" cy="210" rx="300" ry="230" fill="url(#ub-glow)"/>
+
+  <!-- 斜向底纹：流程纸带 -->
+  <g stroke="#2fe0d0" stroke-opacity=".16" stroke-width="1.6">
+    <path d="M-40 460L280 140M-40 500L320 140M0 520L360 160M240 520L560 200M480 520L720 280"/>
+  </g>
+
+  <!-- 上传通道：同心圆环 + 虚线弧 -->
+  <g filter="url(#ub-sh)">
+    <circle cx="300" cy="248" r="132" fill="#ffffff" fill-opacity=".9"/>
+  </g>
+  <circle cx="300" cy="248" r="132" fill="none" stroke="#bdeee6" stroke-width="2"/>
+  <circle cx="300" cy="248" r="104" fill="none" stroke="#8adfd3" stroke-width="2" stroke-dasharray="10 9"/>
+  <circle cx="300" cy="248" r="78" fill="url(#ub-mint)" fill-opacity=".12"/>
+  <circle cx="300" cy="248" r="78" fill="none" stroke="#2fe0d0" stroke-width="3" stroke-opacity=".5"/>
+
+  <!-- 通道内的托盘与箭头 -->
+  <g>
+    <rect x="266" y="252" width="68" height="46" rx="12" fill="#ffffff" stroke="#12897f" stroke-width="3" stroke-opacity=".55"/>
+    <path d="M300 210v34M288 232l12 12 12-12" stroke="#12897f" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M278 268h44" stroke="#8adfd3" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- 飞入的文稿：两张不同角度 -->
+  <g filter="url(#ub-sh-sm)">
+    <g transform="rotate(-12 138 196)">
+      <rect x="96" y="150" width="96" height="120" rx="12" fill="url(#ub-paper)" stroke="#cdeee7"/>
+      <rect x="110" y="166" width="40" height="8" rx="4" fill="#9fd8cd"/>
+      <rect x="110" y="182" width="66" height="6" rx="3" fill="#cfe4e0"/>
+      <rect x="110" y="196" width="58" height="6" rx="3" fill="#dcebe8"/>
+      <rect x="110" y="222" width="30" height="22" rx="7" fill="url(#ub-amber)" opacity=".85"/>
+      <rect x="146" y="228" width="30" height="10" rx="5" fill="#cfe4e0"/>
+    </g>
+  </g>
+  <g filter="url(#ub-sh-sm)" opacity=".95">
+    <g transform="rotate(9 566 170)">
+      <rect x="516" y="122" width="100" height="118" rx="12" fill="url(#ub-paper)" stroke="#cdeee7"/>
+      <rect x="530" y="138" width="48" height="8" rx="4" fill="#9fd8cd"/>
+      <rect x="530" y="154" width="70" height="6" rx="3" fill="#cfe4e0"/>
+      <rect x="530" y="168" width="60" height="6" rx="3" fill="#dcebe8"/>
+      <rect x="530" y="192" width="26" height="20" rx="6" fill="url(#ub-blue)" opacity=".8"/>
+      <rect x="562" y="196" width="34" height="10" rx="5" fill="#cfe4e0"/>
+    </g>
+  </g>
+
+  <!-- 虚线引导轨迹 -->
+  <g fill="none" stroke="#12897f" stroke-opacity=".35" stroke-width="2.2" stroke-dasharray="7 8" stroke-linecap="round">
+    <path d="M196 218c34 8 46 18 60 26"/>
+    <path d="M508 196c-38 12-52 26-66 40"/>
+  </g>
+
+  <!-- 流程步骤条 -->
+  <g filter="url(#ub-sh-sm)">
+    <rect x="132" y="404" width="392" height="72" rx="20" fill="#ffffff"/>
+  </g>
+  <g>
+    <circle cx="196" cy="440" r="16" fill="url(#ub-mint)"/>
+    <path d="M189 440l5 5 9-10" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="222" y="428" width="58" height="9" rx="4.5" fill="#41618f" fill-opacity=".55"/>
+    <rect x="222" y="444" width="74" height="7" rx="3.5" fill="#b9cfd8"/>
+
+    <path d="M286 440h44" stroke="#cfe4e0" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="356" cy="440" r="16" fill="#e7f7f3"/>
+    <circle cx="356" cy="440" r="6" fill="#2fe0d0"/>
+    <rect x="382" y="428" width="58" height="9" rx="4.5" fill="#41618f" fill-opacity=".55"/>
+    <rect x="382" y="444" width="74" height="7" rx="3.5" fill="#b9cfd8"/>
+
+    <path d="M446 440h36" stroke="#cfe4e0" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="512" cy="440" r="16" fill="#eef2ff"/>
+    <circle cx="512" cy="440" r="6" fill="#5b7cf0" fill-opacity=".8"/>
+    <rect x="474" y="470" width="96" height="6" rx="3" fill="#dbe7f5"/>
+  </g>
+  <rect x="132" y="404" width="392" height="72" rx="20" fill="none" stroke="#cdeee7"/>
+
+  <!-- 右侧回执卡 -->
+  <g filter="url(#ub-sh)">
+    <rect x="552" y="292" width="146" height="126" rx="16" fill="#ffffff"/>
+  </g>
+  <path d="M552 310a16 16 0 0116-16h114a16 16 0 0116 16v10H552z" fill="#e6faf6"/>
+  <circle cx="574" cy="307" r="7" fill="#2fe0d0"/>
+  <rect x="590" y="302" width="60" height="9" rx="4.5" fill="#7fbdb4"/>
+  <rect x="552" y="342" width="96" height="10" rx="5" fill="#41618f" fill-opacity=".55"/>
+  <rect x="552" y="360" width="74" height="7" rx="3.5" fill="#b9cfd8"/>
+  <rect x="552" y="380" width="118" height="24" rx="12" fill="#eaf7f4"/>
+  <rect x="566" y="388" width="60" height="8" rx="4" fill="#8adfd3"/>
+
+  <!-- 左侧文件类型标签 -->
+  <g filter="url(#ub-sh-sm)">
+    <rect x="58" y="330" width="120" height="44" rx="14" fill="#ffffff"/>
+    <rect x="72" y="344" width="26" height="16" rx="5" fill="url(#ub-blue)" opacity=".8"/>
+    <rect x="106" y="346" width="40" height="7" rx="3.5" fill="#8fb0d8"/>
+    <rect x="106" y="358" width="26" height="6" rx="3" fill="#c7d8ea"/>
+  </g>
+  <g filter="url(#ub-sh-sm)">
+    <rect x="58" y="386" width="102" height="40" rx="14" fill="#ffffff"/>
+    <rect x="72" y="398" width="24" height="15" rx="5" fill="url(#ub-amber)" opacity=".85"/>
+    <rect x="104" y="400" width="34" height="7" rx="3.5" fill="#a9b8cc"/>
+    <rect x="104" y="412" width="22" height="5" rx="2.5" fill="#d5e0ec"/>
+  </g>
+
+  <g fill="#12897f" fill-opacity=".35">
+    <circle cx="646" cy="112" r="4"/>
+    <circle cx="676" cy="150" r="3"/>
+    <circle cx="92" cy="126" r="3.6" fill-opacity=".28"/>
+    <circle cx="664" cy="464" r="4.4" fill-opacity=".24"/>
+    <circle cx="140" cy="470" r="3" fill-opacity=".3"/>
+  </g>
+</svg>

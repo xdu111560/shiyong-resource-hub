@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>管理后台 · 拾用</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <script src="/assets/site.js" defer></script>
+    <script src="/assets/admin.js" defer></script>
+  </head>
+  <body class="admin-body" data-page="admin" data-page-title="管理后台">
+    <a class="skip-link" href="#admin-main">跳到主要内容</a>
+
+    <!-- 登录 -->
+    <div class="login-shell" id="login-view" hidden>
+      <div class="login-card">
+        <a class="brand" href="/">
+          <img src="/assets/logo.svg" alt="" width="26" height="26" />
+          <span data-site-name>拾用</span>
+          <span class="brand-en">SHIYONG</span>
+        </a>
+        <h1>管理后台</h1>
+        <p class="sub">用部署时初始化的管理员账号登录。忘记密码可在服务器上执行 init-admin 脚本重置。</p>
+        <form id="login-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="login-username">用户名</label>
+              <input class="input" id="login-username" name="username" type="text" autocomplete="username" required maxlength="40" />
+            </div>
+            <div class="field">
+              <label for="login-password">密码</label>
+              <div class="password-wrap">
+                <input class="input" id="login-password" name="password" type="password" autocomplete="current-password" required minlength="10" />
+                <button type="button" class="pw-toggle" data-pw-toggle="login-password" data-pw-label="登录密码" aria-controls="login-password" aria-label="显示登录密码" aria-pressed="false" title="显示登录密码">
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M2.2 12S5.8 5.5 12 5.5 21.8 12 21.8 12 18.2 18.5 12 18.5 2.2 12 2.2 12Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path class="pw-slash" d="M4 20 20 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+                </button>
+              </div>
+              <span class="hint">连续 5 次失败会临时锁定 15 分钟。</span>
+            </div>
+            <p class="form-error" id="login-error" role="alert" hidden></p>
+            <div class="form-actions">
+              <button class="btn-solid" type="submit" id="login-submit">登录</button>
+              <a class="btn-line" href="/">返回站点</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 后台 -->
+    <div class="admin-shell" id="admin-view" hidden>
+      <aside class="admin-side">
+        <a class="brand" href="/" target="_blank" rel="noopener">
+          <img src="/assets/logo.svg" alt="" width="26" height="26" />
+          <span data-site-name>拾用</span>
+        </a>
+        <nav class="admin-tabs" aria-label="后台分区" id="admin-tabs">
+          <button type="button" data-tab="dashboard" aria-selected="true">概览</button>
+          <button type="button" data-tab="resources" aria-selected="false">资源</button>
+          <button type="button" data-tab="categories" aria-selected="false">分类</button>
+          <button type="button" data-tab="submissions" aria-selected="false">投稿审核 <span class="tab-badge" id="pending-count" hidden>0</span></button>
+          <button type="button" data-tab="settings" aria-selected="false">站点设置</button>
+        </nav>
+        <div class="side-foot">
+          <span id="side-who">未登录</span>
+          <button type="button" class="mini" id="btn-password">修改密码</button>
+          <button type="button" class="mini" id="btn-logout">退出登录</button>
+          <a class="mini" href="/" target="_blank" rel="noopener">查看站点</a>
+        </div>
+      </aside>
+
+      <main class="admin-main" id="admin-main">
+        <div class="admin-top">
+          <h1 id="admin-title">概览</h1>
+          <span class="who" id="admin-who"></span>
+        </div>
+
+        <section data-panel="dashboard" aria-label="概览">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>资源状态</h2>
+              <button type="button" class="mini" id="btn-refresh-stats">刷新</button>
+            </div>
+            <div class="stat-grid" id="stat-grid"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>最近更新</h2>
+              <a class="mini" href="/websites" target="_blank" rel="noopener">打开网站页</a>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr><th>名称</th><th>类型</th><th>状态</th><th>更新时间</th></tr>
+                </thead>
+                <tbody id="recent-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section data-panel="resources" aria-label="资源管理" class="hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>资源列表</h2>
+              <div class="upload-row">
+                <label class="sr-only" for="filter-status">状态筛选</label>
+                <select class="select select-compact" id="filter-status">
+                  <option value="all">全部状态</option>
+                  <option value="published">已发布</option>
+                  <option value="draft">草稿</option>
+                </select>
+                <label class="sr-only" for="filter-type">类型筛选</label>
+                <select class="select select-compact" id="filter-type">
+                  <option value="">全部类型</option>
+                  <option value="website">网站</option>
+                  <option value="software">软件</option>
+                </select>
+                <button type="button" class="btn-solid" id="btn-new-resource">新建资源</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table table-resources">
+                <thead>
+                  <tr><th>名称</th><th>类型 / 平台</th><th>分类</th><th>状态</th><th>更新时间</th><th>操作</th></tr>
+                </thead>
+                <tbody id="resources-body"></tbody>
+              </table>
+            </div>
+            <p class="muted small" id="resources-note"></p>
+          </div>
+        </section>
+
+        <section data-panel="categories" aria-label="分类管理" class="hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>分类</h2>
+              <button type="button" class="btn-solid" id="btn-new-category">新建分类</button>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr><th>名称</th><th>slug</th><th>排序</th><th>资源数</th><th>操作</th></tr>
+                </thead>
+                <tbody id="categories-body"></tbody>
+              </table>
+            </div>
+            <p class="muted small">被资源引用的分类无法删除（接口返回 409）。排序值越小越靠前。</p>
+          </div>
+        </section>
+
+        <section data-panel="submissions" aria-label="投稿审核" class="hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>投稿审核队列</h2>
+              <div class="upload-row">
+                <label class="sr-only" for="submission-status">按状态筛选</label>
+                <select id="submission-status" class="select select-compact">
+                  <option value="pending">待审核</option>
+                  <option value="approved">已通过</option>
+                  <option value="rejected">已拒绝</option>
+                  <option value="all">全部</option>
+                </select>
+                <button type="button" class="mini" id="btn-refresh-submissions">刷新</button>
+              </div>
+            </div>
+            <p class="muted small" id="submission-note">访客投稿先进入私有队列：未审核内容只有登录管理员可查看核对。</p>
+            <div class="table-wrap mt-14">
+              <table class="table">
+                <thead>
+                  <tr><th>回执编号</th><th>名称</th><th>类型</th><th>建议分类</th><th>提交时间</th><th>状态</th><th>操作</th></tr>
+                </thead>
+                <tbody id="submissions-body"></tbody>
+              </table>
+            </div>
+            <div class="cta-row mt-14">
+              <button type="button" class="mini" id="submissions-prev">上一页</button>
+              <span class="small muted" id="submissions-page">第 1 / 1 页</span>
+              <button type="button" class="mini" id="submissions-next">下一页</button>
+            </div>
+          </div>
+        </section>
+
+        <section data-panel="settings" aria-label="站点设置" class="hidden">
+          <div class="panel">
+            <div class="panel-head"><h2>站点信息</h2></div>
+            <form id="settings-form" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="set-siteName">站名</label>
+                  <input class="input" id="set-siteName" name="siteName" maxlength="40" required />
+                </div>
+                <div class="field">
+                  <label for="set-tagline">副标题</label>
+                  <input class="input" id="set-tagline" name="tagline" maxlength="80" />
+                </div>
+                <div class="field">
+                  <label for="set-description">站点介绍</label>
+                  <textarea class="textarea" id="set-description" name="description" rows="4" maxlength="300"></textarea>
+                </div>
+                <div class="field">
+                  <label for="set-announcement">公告（留空则不显示）</label>
+                  <textarea class="textarea" id="set-announcement" name="announcement" rows="2" maxlength="300"></textarea>
+                </div>
+                <p class="form-error" id="settings-error" role="alert" hidden></p>
+                <p class="form-ok" id="settings-ok" role="status" hidden></p>
+                <div class="form-actions">
+                  <button class="btn-solid" type="submit">保存设置</button>
+                  <button class="btn-line" type="button" id="btn-reset-settings">填入默认文案</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- 投稿审核 -->
+    <dialog class="modal" id="submission-modal" aria-labelledby="submission-modal-title">
+      <div class="modal-head">
+        <h2 id="submission-modal-title">投稿详情</h2>
+        <button type="button" class="icon-btn" data-close aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="mono small muted" id="submission-code">—</p>
+        <div class="field">
+          <label class="label" for="sub-edit-name">名称</label>
+          <input class="input" id="sub-edit-name" maxlength="80" />
+        </div>
+        <div class="field">
+          <label class="label" for="sub-edit-summary">一句话简介</label>
+          <input class="input" id="sub-edit-summary" maxlength="200" />
+        </div>
+        <div class="field">
+          <label class="label" for="sub-edit-description">详细介绍</label>
+          <textarea class="textarea" id="sub-edit-description" rows="5" maxlength="4000"></textarea>
+        </div>
+        <div class="field-row" id="sub-edit-url-row">
+          <div class="field">
+            <label class="label" for="sub-edit-url">网址</label>
+            <input class="input" id="sub-edit-url" maxlength="500" />
+          </div>
+          <div class="field">
+            <label class="label" for="sub-edit-category">分类</label>
+            <select class="input" id="sub-edit-category"></select>
+          </div>
+        </div>
+        <div class="field-row" id="sub-edit-platform-row">
+          <div class="field">
+            <label class="label" for="sub-edit-platform">平台</label>
+            <select class="input" id="sub-edit-platform">
+              <option value="android">Android</option>
+              <option value="windows">Windows</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="sub-edit-version">版本</label>
+            <input class="input" id="sub-edit-version" maxlength="40" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="sub-edit-tags">标签</label>
+          <input class="input" id="sub-edit-tags" maxlength="120" />
+        </div>
+        <div class="file-chip" id="submission-file">没有附件</div>
+        <p class="small muted" id="submission-contact">联系方式：未填写</p>
+        <p class="small muted" id="submission-review">审核记录：—</p>
+        <div class="field">
+          <label class="label" for="sub-edit-note">审核备注 / 拒绝理由</label>
+          <textarea class="textarea" id="sub-edit-note" rows="3" maxlength="500" placeholder="拒绝时必填，会记录在审核记录里。"></textarea>
+        </div>
+        <div class="form-error" id="submission-error" role="alert" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-line" data-close>关闭</button>
+        <button type="button" class="btn-line danger" id="submission-reject">拒绝</button>
+        <button type="button" class="btn-solid" id="submission-approve">批准发布</button>
+      </div>
+    </dialog>
+
+    <!-- 资源编辑 -->
+    <dialog class="modal" id="resource-modal" aria-labelledby="resource-modal-title">
+      <form method="dialog" id="resource-form" novalidate>
+        <div class="modal-head">
+          <h2 id="resource-modal-title">新建资源</h2>
+          <button type="button" class="icon-btn" data-close aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="res-type">类型</label>
+              <select id="res-type" name="type">
+                <option value="website">网站</option>
+                <option value="software">软件</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="res-name">名称</label>
+              <input class="input" id="res-name" name="name" maxlength="80" required />
+            </div>
+            <div class="field">
+              <label for="res-summary">一句话简介</label>
+              <input class="input" id="res-summary" name="summary" maxlength="200" required />
+            </div>
+            <div class="field">
+              <label for="res-description">详细介绍（纯文本）</label>
+              <textarea class="textarea" id="res-description" name="description" rows="6" maxlength="20000"></textarea>
+              <span class="hint">按纯文本保存，页面不会把其中的标签当 HTML 解析。</span>
+            </div>
+            <div class="field" id="field-url">
+              <label for="res-url">网址（http / https）</label>
+              <input class="input" id="res-url" name="url" type="url" maxlength="2000" placeholder="https://example.com" />
+            </div>
+            <div class="field-row" id="field-software">
+              <div class="field">
+                <label for="res-platform">平台</label>
+                <select id="res-platform" name="platform">
+                  <option value="android">Android（.apk）</option>
+                  <option value="windows">Windows（.exe / .msi）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="res-version">版本</label>
+                <input class="input" id="res-version" name="version" maxlength="40" placeholder="例如 1.2.0" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="res-version-source">版本来源（写清版本号从哪来）</label>
+              <input
+                class="input"
+                id="res-version-source"
+                name="versionSource"
+                maxlength="120"
+                placeholder="例如 源安装包 VersionInfo（1.2.0.0）或文件名"
+              />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="res-category">分类</label>
+                <select id="res-category" name="categoryId">
+                  <option value="">未分类</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="res-status">发布状态</label>
+                <select id="res-status" name="status">
+                  <option value="draft">草稿（不公开）</option>
+                  <option value="published">已发布</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="res-tags">标签（逗号分隔，最多 10 个）</label>
+              <input class="input" id="res-tags" name="tags" placeholder="免费, 无需注册" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="res-official">官方下载地址（http / https）</label>
+                <input class="input" id="res-official" name="officialUrl" maxlength="2000" placeholder="https://example.com/" />
+              </div>
+              <div class="field">
+                <label for="res-tutorial-checked">教程核查日期（YYYY-MM-DD）</label>
+                <input class="input" id="res-tutorial-checked" name="tutorialCheckedAt" maxlength="10" placeholder="2026-11-29" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="res-tutorial">B 站教程链接（bilibili.com 视频页，可留空）</label>
+              <input class="input" id="res-tutorial" name="tutorialUrl" maxlength="2000" placeholder="https://www.bilibili.com/video/BV..." />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="res-tutorial-title">教程标题</label>
+                <input class="input" id="res-tutorial-title" name="tutorialTitle" maxlength="120" />
+              </div>
+              <div class="field">
+                <label for="res-tutorial-author">UP 主</label>
+                <input class="input" id="res-tutorial-author" name="tutorialAuthor" maxlength="80" />
+              </div>
+              <div class="field">
+                <label for="res-tutorial-likes">点赞数</label>
+                <input class="input" id="res-tutorial-likes" name="tutorialLikes" inputmode="numeric" placeholder="留空表示未知" />
+              </div>
+              <div class="field">
+                <label for="res-tutorial-kind">资料性质</label>
+                <select id="res-tutorial-kind" name="tutorialKind">
+                  <option value="tutorial">操作教程</option>
+                  <option value="demo">演示 / 介绍</option>
+                </select>
+              </div>
+            </div>
+            <label class="checkbox"><input type="checkbox" id="res-featured" name="featured" /> 在首页优先展示</label>
+            <p class="form-error" id="resource-error" role="alert" hidden></p>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-line" data-close>取消</button>
+          <button type="submit" class="btn-solid" id="resource-submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- 分类编辑 -->
+    <dialog class="modal" id="category-modal" aria-labelledby="category-modal-title">
+      <form method="dialog" id="category-form" novalidate>
+        <div class="modal-head">
+          <h2 id="category-modal-title">新建分类</h2>
+          <button type="button" class="icon-btn" data-close aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="cat-name">名称</label>
+              <input class="input" id="cat-name" name="name" maxlength="30" required />
+            </div>
+            <div class="field">
+              <label for="cat-slug">slug（小写字母、数字、连字符）</label>
+              <input class="input" id="cat-slug" name="slug" maxlength="40" placeholder="例如 productivity" />
+            </div>
+            <div class="field">
+              <label for="cat-sort">排序值</label>
+              <input class="input" id="cat-sort" name="sortOrder" type="number" min="0" max="9999" value="0" />
+            </div>
+            <p class="form-error" id="category-error" role="alert" hidden></p>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-line" data-close>取消</button>
+          <button type="submit" class="btn-solid" id="category-submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- 修改密码 -->
+    <dialog class="modal" id="password-modal" aria-labelledby="password-modal-title">
+      <form method="dialog" id="password-form" novalidate>
+        <div class="modal-head">
+          <h2 id="password-modal-title">修改密码</h2>
+          <button type="button" class="icon-btn" data-close aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="pw-current">当前密码</label>
+              <div class="password-wrap">
+                <input class="input" id="pw-current" type="password" autocomplete="current-password" required />
+                <button type="button" class="pw-toggle" data-pw-toggle="pw-current" data-pw-label="当前密码" aria-controls="pw-current" aria-label="显示当前密码" aria-pressed="false" title="显示当前密码">
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M2.2 12S5.8 5.5 12 5.5 21.8 12 21.8 12 18.2 18.5 12 18.5 2.2 12 2.2 12Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path class="pw-slash" d="M4 20 20 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="pw-new">新密码</label>
+              <div class="password-wrap">
+                <input class="input" id="pw-new" type="password" autocomplete="new-password" minlength="10" required />
+                <button type="button" class="pw-toggle" data-pw-toggle="pw-new" data-pw-label="新密码" aria-controls="pw-new" aria-label="显示新密码" aria-pressed="false" title="显示新密码">
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M2.2 12S5.8 5.5 12 5.5 21.8 12 21.8 12 18.2 18.5 12 18.5 2.2 12 2.2 12Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path class="pw-slash" d="M4 20 20 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+                </button>
+              </div>
+              <span class="hint">至少 10 位，包含字母和数字。修改成功后所有已登录会话都会失效。</span>
+            </div>
+            <div class="field">
+              <label for="pw-confirm">再输入一次新密码</label>
+              <div class="password-wrap">
+                <input class="input" id="pw-confirm" type="password" autocomplete="new-password" required />
+                <button type="button" class="pw-toggle" data-pw-toggle="pw-confirm" data-pw-label="确认密码" aria-controls="pw-confirm" aria-label="显示确认密码" aria-pressed="false" title="显示确认密码">
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M2.2 12S5.8 5.5 12 5.5 21.8 12 21.8 12 18.2 18.5 12 18.5 2.2 12 2.2 12Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path class="pw-slash" d="M4 20 20 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+                </button>
+              </div>
+            </div>
+            <p class="form-error" id="password-error" role="alert" hidden></p>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-line" data-close>取消</button>
+          <button type="submit" class="btn-solid">更新密码</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast-host" id="toast-host" aria-live="polite" aria-atomic="false"></div>
+  </body>
+</html>
