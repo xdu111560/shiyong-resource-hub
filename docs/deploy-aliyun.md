@@ -21,7 +21,7 @@ ssh -o BatchMode=yes <ssh-host> 'whoami; hostname'
 - 首次连接前先核对主机指纹，确认后写入 `known_hosts`；之后用 `StrictHostKeyChecking=yes`。
 - 不要开启密码登录，不要放开 `0.0.0.0/0` 的 22 端口，不要在仓库或脚本里保存私钥。
 - 部署使用专用非 root 账号（例如 `deploy`）：该账号属于应用用户组、可写应用目录，并只被授予 `systemctl restart/is-active <service>` 的最小 sudo 权限；日常部署命令写成 `ssh -o User=deploy <ssh-host> ...`。
-- root 的密钥登录只作为应急通道保留，不用于日常部署；如需彻底关闭，先确认能通过云控制台 VNC 进入，再设置 `PermitRootLogin no`。
+- root 密钥登录默认关闭（`PermitRootLogin no`）：先确认能通过云控制台 VNC 进入，再修改 sshd 并 `sshd -t` + reload；应急只走 VNC，不重新开放 root SSH。本项目生产已于 2026-11-30 按此关闭，`ssh <alias>` 以 root 连接会返回 `Permission denied`。
 
 ## 2. 部署前
 
