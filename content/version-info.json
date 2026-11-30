@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-11-29T08:15:21.528Z",
-  "sourceDir": "D:\\个人网站开发\\exe安装包",
+  "sourceDir": "<本地安装包目录>",
   "note": "静态 VersionInfo（只读），不执行安装包；MSI 无 VersionInfo 时字段为空，版本以文件名或研究结果为准。",
   "files": [
     {

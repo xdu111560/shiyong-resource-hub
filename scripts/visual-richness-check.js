@@ -612,7 +612,7 @@ async function main() {
           cards: cards.length,
           icons: imgs.filter(Boolean).length,
           broken: imgs.filter((img) => !img || !img.naturalWidth).length,
-          known: imgs.filter((img) => img && img.src.includes('/assets/icons/real/tbtool.png')).length,
+          known: imgs.filter((img) => img && img.src.includes('/assets/icons/tbtool.svg')).length,
           fallback: imgs.filter((img) => img && img.src.includes('fallback.svg')).length,
           lazy: imgs.filter((img) => img && img.getAttribute('loading') === 'lazy').length,
         };

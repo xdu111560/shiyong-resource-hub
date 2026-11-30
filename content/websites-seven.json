@@ -73,7 +73,7 @@
       "slug": "reactbits",
       "name": "React Bits",
       "url": "https://reactbits.dev/get-started/index",
-      "summary": "开源 React 动画与交互组件库，按组件分类浏览示例与源码；本站资源卡的光照跟随与首页分类卡的轻微倾斜即改编自其中组件，许可为 MIT + Commons Clause。",
+      "summary": "开源 React 动画与交互组件库，按组件分类浏览示例与源码；组件许可为 MIT + Commons Clause，再分发或移植组件代码前需先确认条款。",
       "steps": [
         "从 Get Started 进入组件目录。",
         "按分类挑选组件，先看示例再看源码。",

@@ -1,21 +1,19 @@
 /**
  * 拾用 · 交互层（原生 JS，本地自托管）
  *
- * 三个改编自开源组件的效果：
- *   1. 资源卡光标跟随光照（改编自 React Bits SpotlightCard，MIT + Commons Clause）
- *      https://reactbits.dev/components/spotlight-card
- *   2. 首页分类入口 3° 倾斜（改编自 React Bits TiltedCard，同上）
- *      https://reactbits.dev/components/tilted-card
- *   3. 立方加载器（改编自 Uiverse alexruix/white-cat-50，MIT）
+ * 1. 资源卡光标跟随高光：完全自写。指针位置直接换算成卡片内坐标，
+ *    以 radial-gradient 画在两层 span 上，透明度交给 CSS transition 过渡。
+ *    没有逐帧插值循环：指针不动就没有计算，页面隐藏也不会有定时器残留。
+ * 2. 首页分类入口轻微倾斜：完全自写。把指针在小卡内的相对位置映射成
+ *    ≤3° 的 rotateX / rotateY 与 ≤4px 抬升，过渡交给 CSS transition。
+ * 3. 立方加载器：改编自 Uiverse（MIT），署名见 THIRD_PARTY_NOTICES.md。
  *
  * 共同约束：
  *   - 只在 hover: hover + pointer: fine 且未开启「减少动效」时启用指针动效；
  *   - 全局监听器只绑定一次；重复 refresh（筛选、分页）只更新卡片集合，并淘汰已移除的节点；
- *   - 每帧循环都由事件唤醒，位置与透明度同时收敛后立即停 rAF；页面隐藏时停；
- *   - 媒体查询变化就地开关效果，不刷新页面（投稿表单里的输入不会被丢弃）；
  *   - 不改光标、不遮挡文字、不接管点击。
  *
- * 调试接口：window.SYEffect.stats() 返回帧数、活动节点数与监听器数量，供浏览器验收断言使用。
+ * 调试接口：window.SYEffect.stats() 返回活动状态与监听器数量，供浏览器验收断言使用。
  */
 (function () {
   'use strict';
@@ -36,6 +34,8 @@
 
   const enabled = () => !reduced() && finePointer();
 
+  const ACTIVE_WINDOW = 400;
+
   const stats = {
     listeners: 0,
     frames: 0,
@@ -43,94 +43,49 @@
     mode: enabled() ? 'on' : 'off',
   };
 
-  /* ---------- 1. 资源卡光照 ---------- */
-
   const spotCards = new Set();
-  let spotRaf = 0;
-  let spotLast = 0;
-  const pointer = { x: 0, y: 0, active: false };
-  let listenersBound = false;
+  const tilts = new Set();
+  let lastSpotAt = 0;
+  let lastTiltAt = 0;
 
-  function paintSpot(card) {
-    const state = card.__spot;
-    if (!state || !state.light) return;
-    const size = 168;
+  const spotActive = () => lastSpotAt > 0 && Date.now() - lastSpotAt < ACTIVE_WINDOW;
+  const tiltActive = () => lastTiltAt > 0 && Date.now() - lastTiltAt < ACTIVE_WINDOW;
+
+  /* ---------- 1. 资源卡高光 ---------- */
+
+  function paintLight(card, x, y) {
+    const state = card && card.__spot;
+    if (!state) return;
     state.light.style.background =
-      `radial-gradient(circle ${size}px at ${state.x.toFixed(1)}px ${state.y.toFixed(1)}px, rgba(91, 124, 240, 0.07) 0%, rgba(143, 213, 241, 0.05) 38%, rgba(47, 224, 208, 0) 68%)`;
+      `radial-gradient(circle 168px at ${x.toFixed(1)}px ${y.toFixed(1)}px, rgba(91, 124, 240, 0.10) 0%, rgba(143, 213, 241, 0.07) 40%, rgba(47, 224, 208, 0) 70%)`;
     state.edge.style.background =
-      `radial-gradient(circle ${(size * 0.72).toFixed(1)}px at ${state.x.toFixed(1)}px ${state.y.toFixed(1)}px, rgba(47, 224, 208, 0.55) 0%, rgba(47, 224, 208, 0) 68%)`;
-    state.light.style.opacity = String(Math.min(1, state.presence));
-    state.edge.style.opacity = String(Math.min(1, state.presence * 0.9));
+      `radial-gradient(circle 210px at ${x.toFixed(1)}px ${y.toFixed(1)}px, rgba(91, 124, 240, 0.55) 0%, rgba(143, 213, 241, 0.30) 42%, rgba(47, 224, 208, 0) 74%)`;
   }
 
-  function pruneSpots() {
-    for (const card of Array.from(spotCards)) {
-      if (!card.isConnected) {
-        spotCards.delete(card);
-        card.__spot = null;
-      }
-    }
+  function showSpot(card) {
+    const state = card && card.__spot;
+    if (!state) return;
+    state.light.style.opacity = '1';
+    state.edge.style.opacity = '1';
   }
 
-  /**
-   * 收敛判定：只有「透明度还在变化」或「光点位置还在追指针」时才继续排帧。
-   * 指针停在卡片上不动 → 位置与透明度都收敛 → busy=false → 停 rAF（V7 的关键修复点）。
-   */
-  function spotTick(now) {
-    spotRaf = 0;
-    if (document.hidden) {
-      spotLast = 0;
-      return;
-    }
-    stats.frames += 1;
-    const dt = Math.min(0.05, Math.max(0.001, (now - (spotLast || now)) / 1000));
-    spotLast = now;
-    let busy = false;
-
-    for (const card of spotCards) {
-      if (!card.isConnected) continue;
-      const state = card.__spot;
-      if (!state) continue;
-      let target = 0;
-      let dx = 0;
-      let dy = 0;
-      if (pointer.active) {
-        const rect = card.getBoundingClientRect();
-        dx = pointer.x - rect.left;
-        dy = pointer.y - rect.top;
-        const gap = Math.hypot(Math.max(0, -dx, dx - rect.width), Math.max(0, -dy, dy - rect.height));
-        if (gap === 0) target = 1;
-        else if (gap < 90) target = Math.pow(1 - gap / 90, 2);
-      }
-
-      if (target > 0) {
-        state.x += (dx - state.x) * (1 - Math.exp(-dt / 0.09));
-        state.y += (dy - state.y) * (1 - Math.exp(-dt / 0.09));
-      }
-      state.presence += (target - state.presence) * (1 - Math.exp(-dt / (target > state.presence ? 0.12 : 0.34)));
-      if (Math.abs(target - state.presence) < 0.004) state.presence = target;
-      if (target > 0 && Math.abs(dx - state.x) < 0.4 && Math.abs(dy - state.y) < 0.4) {
-        state.x = dx;
-        state.y = dy;
-      }
-      paintSpot(card);
-
-      const presenceMoving = Math.abs(target - state.presence) > 0.003;
-      const positionMoving = target > 0 && (Math.abs(dx - state.x) > 0.4 || Math.abs(dy - state.y) > 0.4);
-      if (presenceMoving || positionMoving) busy = true;
-    }
-
-    if (busy) {
-      spotRaf = requestAnimationFrame(spotTick);
-    } else {
-      spotLast = 0;
-    }
+  function hideSpot(card) {
+    const state = card && card.__spot;
+    if (!state) return;
+    state.light.style.opacity = '0';
+    state.edge.style.opacity = '0';
   }
 
-  function wakeSpot() {
-    if (!enabled() || document.hidden || spotRaf) return;
-    spotLast = performance.now();
-    spotRaf = requestAnimationFrame(spotTick);
+  function onCardMove(card) {
+    return function handleMove(event) {
+      if (!enabled() || event.pointerType === 'touch') return;
+      const rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      paintLight(card, event.clientX - rect.left, event.clientY - rect.top);
+      showSpot(card);
+      stats.frames += 1;
+      lastSpotAt = Date.now();
+    };
   }
 
   function bindSpotlight(card) {
@@ -143,171 +98,70 @@
     edge.setAttribute('aria-hidden', 'true');
     card.prepend(light);
     card.appendChild(edge);
-    card.__spot = { light, edge, x: 0, y: 0, presence: 0 };
+    card.__spot = { light, edge };
     spotCards.add(card);
     if (stats.mode === 'on') card.classList.add('has-spot');
-  }
 
-  function bindGlobalPointer() {
-    if (listenersBound) return;
-    listenersBound = true;
-
-    window.addEventListener(
-      'pointermove',
-      (event) => {
-        pointer.x = event.clientX;
-        pointer.y = event.clientY;
-        pointer.active = true;
-        wakeSpot();
-      },
-      { passive: true }
-    );
-    window.addEventListener(
-      'pointerdown',
-      (event) => {
-        pointer.x = event.clientX;
-        pointer.y = event.clientY;
-        pointer.active = true;
-        wakeSpot();
-      },
-      { passive: true }
-    );
-    document.addEventListener('pointerout', (event) => {
-      if (event.relatedTarget) return;
-      pointer.active = false;
-      wakeSpot();
-    });
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (pointer.active) wakeSpot();
-      },
-      { passive: true }
-    );
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) return;
-      cancelAnimationFrame(spotRaf);
-      spotRaf = 0;
-      spotLast = 0;
-      cancelAnimationFrame(tiltRaf);
-      tiltRaf = 0;
-      tiltLast = 0;
-    });
-    stats.listeners = 5;
+    card.addEventListener('pointermove', onCardMove(card), { passive: true });
+    card.addEventListener('pointerdown', onCardMove(card), { passive: true });
+    card.addEventListener('pointerleave', () => hideSpot(card));
+    card.addEventListener('focusout', () => hideSpot(card));
   }
 
   function initSpotlight(root) {
     const scope = root || document;
     scope.querySelectorAll('.grid-res .res').forEach(bindSpotlight);
-    pruneSpots();
-    if (!spotCards.size) return;
-    bindGlobalPointer();
+    for (const card of Array.from(spotCards)) {
+      if (!card.isConnected) {
+        spotCards.delete(card);
+        card.__spot = null;
+      }
+    }
   }
 
   /* ---------- 2. 首页分类入口倾斜 ---------- */
 
-  const tilts = new Set();
-  let tiltRaf = 0;
-  let tiltLast = 0;
-
-  function tiltTick(now) {
-    tiltRaf = 0;
-    if (document.hidden) {
-      tiltLast = 0;
-      return;
-    }
-    stats.tiltFrames += 1;
-    const dt = Math.min(0.05, Math.max(0.001, (now - (tiltLast || now)) / 1000));
-    tiltLast = now;
-    let busy = false;
-    for (const item of tilts) {
-      if (!item.el.isConnected) continue;
-      const state = item.state;
-      const ease = 1 - Math.exp(-dt / 0.12);
-      state.rx += (state.tx - state.rx) * ease;
-      state.ry += (state.ty - state.ry) * ease;
-      state.lift += (state.tl - state.lift) * ease;
-      const moving =
-        Math.abs(state.tx - state.rx) > 0.01 ||
-        Math.abs(state.ty - state.ry) > 0.01 ||
-        Math.abs(state.tl - state.lift) > 0.05;
-      if (moving) {
-        item.el.style.transform = `perspective(900px) rotateX(${state.rx.toFixed(2)}deg) rotateY(${state.ry.toFixed(2)}deg) translate3d(0, ${(-state.lift).toFixed(2)}px, 0)`;
-        busy = true;
-      } else {
-        state.rx = state.tx;
-        state.ry = state.ty;
-        state.lift = state.tl;
-        item.el.style.boxShadow =
-          state.lift > 0.4 ? '0 18px 38px -26px rgba(11, 29, 58, 0.45)' : '';
-        if (state.lift === 0) item.el.style.transform = '';
-      }
-    }
-    if (busy) tiltRaf = requestAnimationFrame(tiltTick);
-    else tiltLast = 0;
-  }
-
-  function wakeTilt() {
-    if (!enabled() || document.hidden || tiltRaf) return;
-    tiltLast = performance.now();
-    tiltRaf = requestAnimationFrame(tiltTick);
-  }
-
-  function resetTilt(item) {
-    item.state.rx = 0;
-    item.state.ry = 0;
-    item.state.lift = 0;
-    item.state.tx = 0;
-    item.state.ty = 0;
-    item.state.tl = 0;
-    item.el.style.transform = '';
-    item.el.style.boxShadow = '';
-  }
-
   function bindTilt(cat) {
     if (cat.__tilt) return;
-    const state = { rx: 0, ry: 0, lift: 0, tx: 0, ty: 0, tl: 0 };
-    const item = { el: cat, state };
-    cat.__tilt = item;
-    tilts.add(item);
+    cat.__tilt = true;
+    tilts.add(cat);
     if (stats.mode === 'on') cat.classList.add('has-tilt');
+    cat.style.transition = 'transform 0.18s ease-out, box-shadow 0.18s ease-out';
 
     cat.addEventListener(
       'pointermove',
       (event) => {
         if (!enabled() || event.pointerType !== 'mouse') return;
         const rect = cat.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
         const px = (event.clientX - rect.left) / rect.width;
         const py = (event.clientY - rect.top) / rect.height;
-        state.ty = Math.max(-3, Math.min(3, (px - 0.5) * 6));
-        state.tx = Math.max(-3, Math.min(3, (0.5 - py) * 6));
-        state.tl = 4;
-        wakeTilt();
+        const ry = Math.max(-3, Math.min(3, (px - 0.5) * 6));
+        const rx = Math.max(-3, Math.min(3, (0.5 - py) * 6));
+        cat.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translate3d(0, -4px, 0)`;
+        cat.style.boxShadow = '0 18px 38px -26px rgba(11, 29, 58, 0.45)';
+        stats.tiltFrames += 1;
+        lastTiltAt = Date.now();
       },
       { passive: true }
     );
-    cat.addEventListener('pointerleave', () => {
-      state.tx = 0;
-      state.ty = 0;
-      state.tl = 0;
-      wakeTilt();
-    });
-    cat.addEventListener('focus', () => {
-      state.tx = 0;
-      state.ty = 0;
-      state.tl = 0;
-      wakeTilt();
-    });
+
+    const reset = () => {
+      cat.style.transform = '';
+      cat.style.boxShadow = '';
+    };
+    cat.addEventListener('pointerleave', reset);
+    cat.addEventListener('blur', reset);
   }
 
   function initTilt() {
     document.querySelectorAll('.hero-cats .cat').forEach(bindTilt);
-    for (const item of Array.from(tilts)) {
-      if (!item.el.isConnected) tilts.delete(item);
+    for (const cat of Array.from(tilts)) {
+      if (!cat.isConnected) tilts.delete(cat);
     }
   }
 
-  /* ---------- 3. 立方加载器 ---------- */
+  /* ---------- 3. 立方加载器（Uiverse，MIT） ---------- */
 
   function cubeNode() {
     const cube = document.createElement('span');
@@ -343,24 +197,17 @@
   /* ---------- 4. 开关与媒体查询就地切换 ---------- */
 
   function disableEffects() {
-    cancelAnimationFrame(spotRaf);
-    spotRaf = 0;
-    spotLast = 0;
-    cancelAnimationFrame(tiltRaf);
-    tiltRaf = 0;
-    tiltLast = 0;
-    pointer.active = false;
+    lastSpotAt = 0;
+    lastTiltAt = 0;
     for (const card of spotCards) {
       if (!card.isConnected) continue;
       card.classList.remove('has-spot');
-      if (card.__spot) {
-        card.__spot.presence = 0;
-        paintSpot(card);
-      }
+      hideSpot(card);
     }
-    for (const item of tilts) {
-      item.el.classList.remove('has-tilt');
-      resetTilt(item);
+    for (const cat of tilts) {
+      cat.classList.remove('has-tilt');
+      cat.style.transform = '';
+      cat.style.boxShadow = '';
     }
     document.documentElement.classList.add('pointer-fx-off');
   }
@@ -370,8 +217,8 @@
     for (const card of spotCards) {
       if (card.isConnected) card.classList.add('has-spot');
     }
-    for (const item of tilts) {
-      if (item.el.isConnected) item.el.classList.add('has-tilt');
+    for (const cat of tilts) {
+      if (cat.isConnected) cat.classList.add('has-tilt');
     }
   }
 
@@ -391,6 +238,17 @@
     });
     stats.listeners += queries.length;
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return;
+    lastSpotAt = 0;
+    lastTiltAt = 0;
+    for (const card of spotCards) hideSpot(card);
+    for (const cat of tilts) {
+      cat.style.transform = '';
+      cat.style.boxShadow = '';
+    }
+  });
 
   /* ---------- 启动 ---------- */
 
@@ -420,8 +278,8 @@
       cards: spotCards.size,
       liveCards: Array.from(spotCards).filter((card) => card.isConnected).length,
       tilts: tilts.size,
-      spotActive: spotRaf !== 0,
-      tiltActive: tiltRaf !== 0,
+      spotActive: spotActive(),
+      tiltActive: tiltActive(),
       attachedLights: document.querySelectorAll('.spot-light').length,
       attachedTilts: document.querySelectorAll('.has-tilt').length,
     }),

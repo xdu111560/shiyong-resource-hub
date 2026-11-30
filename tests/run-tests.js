@@ -408,6 +408,86 @@ async function main() {
     assertEqual(json.username, ADMIN_USER);
   });
 
+  // ---------- R6 公开 HTTP 没有管理员创建/初始化/重置入口 ----------
+  await check('R6 匿名 POST 管理员创建/初始化/重置类端点全部不是 200', async () => {
+    const probes = [
+      '/api/admin/init',
+      '/api/admin/initialize',
+      '/api/admin/setup',
+      '/api/admin/register',
+      '/api/admin/signup',
+      '/api/admin/users',
+      '/api/admin/admins',
+      '/api/admin/reset',
+      '/api/admin/reset-password',
+      '/api/admin/password/reset',
+    ];
+    for (const endpoint of probes) {
+      const { status, json } = await anon.post(endpoint, { username: 'attacker', password: 'Attacker-2026' });
+      assert(status !== 200 && status !== 201, `${endpoint} 返回了 ${status}`);
+      assert(!json || (!json.token && !json.sessionId), `${endpoint} 下发了凭据`);
+    }
+  });
+
+  await check('R6 已登录管理员也无法通过 HTTP 创建/重置管理员（404）', async () => {
+    const probes = ['/api/admin/init', '/api/admin/register', '/api/admin/users', '/api/admin/admins', '/api/admin/reset'];
+    for (const endpoint of probes) {
+      const { status } = await admin.post(
+        endpoint,
+        { username: 'second-admin', password: 'Second-Admin-2026' },
+        { headers: { 'x-csrf-token': csrf } }
+      );
+      assertEqual(status, 404, `${endpoint} 不是 404（实际 ${status}）`);
+    }
+  });
+
+  await check('R6 服务器内部文件不经静态服务暴露（全部 404）', async () => {
+    const probes = [
+      '/scripts/init-admin.js',
+      '/scripts/',
+      '/server/config.js',
+      '/server/index.js',
+      '/data/shiyong.db',
+      '/.env',
+      '/package.json',
+    ];
+    for (const endpoint of probes) {
+      const { status } = await anon.get(endpoint);
+      assertEqual(status, 404, `${endpoint} 返回 ${status}，不应被静态服务暴露`);
+    }
+  });
+
+  await check('R6 未初始化实例：默认/测试口令无法登录，且不会创建管理员', async () => {
+    const emptyDir = path.join(TMP, 'empty-data');
+    const emptyUploads = path.join(TMP, 'empty-uploads');
+    await fsp.mkdir(emptyDir, { recursive: true });
+    await fsp.mkdir(emptyUploads, { recursive: true });
+    const emptyPort = await freePort();
+    const emptyBase = `http://127.0.0.1:${emptyPort}`;
+    const emptyServer = startServer(emptyPort, { DATA_DIR: emptyDir, UPLOADS_DIR: emptyUploads });
+    try {
+      assert(await waitForServer(emptyBase), '空实例未就绪');
+      const guest = new Client(emptyBase);
+      for (const password of ['admin', 'Test-Admin-2026', 'shiyong', 'password']) {
+        await guest.get('/api/admin/session');
+        const csrfCookie = guest.cookies.get('csrf');
+        const { status } = await guest.post(
+          '/api/admin/login',
+          { username: 'admin', password },
+          { headers: csrfCookie ? { 'x-csrf-token': csrfCookie } : {} }
+        );
+        assertEqual(status, 401, `空实例用默认口令「${password}」登录返回 ${status}`);
+      }
+      const { DatabaseSync } = require('node:sqlite');
+      const db = new DatabaseSync(path.join(emptyDir, 'shiyong.db'));
+      const row = db.prepare('SELECT COUNT(*) AS n FROM admins').get();
+      db.close();
+      assertEqual(row.n, 0, '空实例的登录尝试创建了管理员账号');
+    } finally {
+      await stopServer(emptyServer);
+    }
+  });
+
   // ---------- R10 资源 CRUD ----------
   const createdIds = [];
   const makeResource = async (payload) => {

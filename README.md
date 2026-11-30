@@ -9,6 +9,7 @@
 - 每条软件可带「官网」与「B 站教程」：外链只接受 https 与 bilibili 视频地址，教程显示标题、UP 主、点赞数与核查日期
 - 只收录介绍与官方链接，不托管安装包；旧上传/下载接口统一返回 `410`
 - 正式资源库出厂为空，不内置任何演示数据
+- 项目代码以 MIT 许可开源（见 `LICENSE`）；字体与 Uiverse 组件各自遵循原许可（见 `THIRD_PARTY_NOTICES.md`）
 
 ## 快速开始
 
@@ -105,7 +106,7 @@ node scripts/audit-official-migration.js   # 只读：包残留盘点 + 元数�
 node tmp/verify-official-links.js           # 官方链接可达性复核（会重写 content/official-links.json）
 ```
 
-19 款软件图标一律使用产品自身标志（安装器静态提取或官方站点），来源逐条记录在 `ASSETS.md` 与 `content/official-icon-sources.json`；带名字的联系表见 `evidence/icons-contact-sheet.png`。
+19 款软件图标使用站内自制的抽象 SVG（不含任何厂商商标），生成方式与授权说明见 `ASSETS.md`。
 
 本站现在只做「介绍 + 官方下载入口」，不再托管或转存安装包：
 
@@ -116,14 +117,14 @@ node tmp/verify-official-links.js           # 官方链接可达性复核（会�
   软件条目必须填写 `officialUrl`，否则创建/发布返回 `400`。
 - 19 款官方入口核对结果记录在 `content/official-links.json`：17 款可达、2 款受限
   （Blender 官网 Cloudflare 挑战、HiBit 官网连接被关闭），受限条目标注「访问受限」，不伪造直链。
-- 资源图标改为从本地安装器静态提取（不运行安装器），来源与尺寸见 `ASSETS.md`。
+- 资源图标为站内自制的抽象 SVG，不使用第三方产品标志（见 `ASSETS.md` 的说明）。
 
 ## 已下线的本地导入流程
 
 O1–O8 之前，19 个安装包曾被复制进 `uploads/` 并由本站分发。现在这些副本已全部删除
 （19 个文件 / 3 568 728 395 字节，见 `evidence/purge-and-links.log`），
 `scripts/import-local-installers.js` 仅作为历史工具保留，不再参与线上业务；
-原始安装器一直留在 `D:\个人网站开发\exe安装包`，未做任何改动。
+原始安装器一直留在本地安装包目录（不在仓库内），未做任何改动。
 
 ## 七站收录（网站导航的 7 条真实条目）
 
@@ -144,20 +145,20 @@ node scripts/import-websites-seven.js --apply     # 备份后新增/同步这 7 
 
 ## 界面交互与第三方素材
 
-公开界面的交互改编自开源组件，全部用原生 CSS/JS 本地实现，运行时没有加载 React、Three 或任何远程脚本：
+公开界面的交互全部用原生 CSS/JS 本地实现，运行时没有加载 React、Three 或任何远程脚本：
 
 | 组件 | 落地位置 | 说明 |
 | --- | --- | --- |
-| Spotlight Card（React Bits） | `.grid-res .res` 的 `.spot-light` / `.spot-edge` | 低强度青蓝光照跟随指针，静止时卡片有偏移柔和阴影 |
-| Tilted Card（React Bits） | 首页 `.hero-cats .cat` | ≤3° 倾斜、抬升 4px；列表卡片不旋转 |
+| 资源卡光标高光（本站自写） | `.grid-res .res` 的 `.spot-light` / `.spot-edge` | 低强度青蓝高光跟随指针，透明度交给 CSS transition |
+| 首页分类入口倾斜（本站自写） | 首页 `.hero-cats .cat` | ≤3° 倾斜、抬升 4px；列表卡片不旋转 |
+| 首页标题逐字入场（本站自写） | 首页 `#stmt`、`#split-h2` | 按滚动进度逐字绘制一次，减少动效时直接显示 |
 | Uiverse 描边按钮 | `.btn.ghost` / `.btn-line` | 悬停横向扫光，不破坏焦点轮廓 |
 | Uiverse 立方加载器 + 浮动标签输入框 | `#list-status`、投稿状态行、`.search-float` | 真实慢请求（>260ms）才出现加载器；搜索框标签聚焦上移 |
-| React Bits Split Text / Scroll Reveal（仅效果逻辑） | 首页 `#stmt`、`#split-h2` | 短标题进入视口时逐字绘制一次，之后不再跟随滚动；减少动效时直接显示 |
-| Uiverse Cards / Patterns（卡片层次与背景肌理） | `.scene-row` 悬停/按压、`.statement` 网格纸、`.split` 点阵 | 真实资源行才使用悬停材质；不使用伪数据或装饰卡堆叠 |
+| Uiverse Cards / Patterns（视觉原则参考） | `.scene-row` 悬停/按压、`.statement` 网格纸、`.split` 点阵 | 真实资源行才使用悬停材质；不使用伪数据或装饰卡堆叠 |
 
 - 指针动效只在 `hover: hover` 且 `pointer: fine` 时绑定；触屏、无悬停、`prefers-reduced-motion` 自动降级；
-- 所有动画由事件唤醒，静止后立即停 rAF，页面隐藏时停止；
-- 许可与作者：`THIRD_PARTY_NOTICES.md`（React Bits 为 **MIT + Commons Clause**，Uiverse 三份为 MIT），
+- 指针不动就不做计算，页面隐藏时清除活动状态；
+- 许可与作者：`THIRD_PARTY_NOTICES.md`（Uiverse 三份为 MIT，字体为 SIL OFL 1.1），
   每个组件的源 URL、作者、许可、选择器与改动说明见 `UI-SOURCES.md`。
 
 ## 视觉丰富度（主题插图 / 资源图标 / 科技感控件）
@@ -229,6 +230,17 @@ node scripts/card-navigation-check.js --base http://127.0.0.1:4173  # 正式实�
 ```
 
 
+## 许可
+
+- 项目代码：MIT，全文见 [`LICENSE`](LICENSE)。
+- 字体「猫啃珠圆体」子集：SIL Open Font License 1.1，许可见
+  `public/assets/fonts/OFL-MaokenZhuyuanTi.txt`。
+- Uiverse 三个交互组件：MIT，版权与来源见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
+- 图标与插画：本项目自制，随代码按 MIT 发布；不含第三方产品标志。
+- 收录的第三方网站：名称、链接与介绍文字由各站方保留权利，本站仅作导航与介绍。
+
+再分发时请保留上述许可与署名；若要换用其它开源许可，需要同时更新 `LICENSE` 与本节。
+
 ## 版本管理（GitHub）
 
 源码仓库（私有）：`https://github.com/xdu111560/shiyong-resource-hub`，默认分支 `main`。
@@ -247,59 +259,76 @@ git push                   # 推送到 origin/main
 （`node_modules/`）和本地环境文件（`.env*`，仅保留 `.env.example`），这些内容不要强行加入提交。
 提交前可先 `git status --short` 确认改动范围，再 `npm test` 确认 93 条断言仍通过。
 
-## 生产部署（阿里云）
+## 生产部署（通用示例）
 
-当前线上入口：`https://8-130-147-68.sslip.io`（临时动态 DNS，正式域名备案后替换 `server_name` 即可）。
+下面是单机部署的通用做法，具体域名、主机、目录、服务名请替换成自己的值。本站不附带任何线上环境信息。
 
-- 主机：Ubuntu 24.04，Node 22 位于 `/opt/node22`，应用目录 `/srv/shiyong/app`
-- 运行用户：`shiyong`；systemd 单元 `shiyong.service`；监听 `127.0.0.1:4173`
-- 持久化：`/var/lib/shiyong/data`（SQLite）、`/var/lib/shiyong/uploads`
-- 环境文件：`/etc/shiyong.env`（`600 root`，生产参数见 `.env.example`）
-- Nginx：`/etc/nginx/conf.d/shiyong.conf`，HTTP 301 到 HTTPS，反代覆盖 `X-Forwarded-For`
-- 证书：`/etc/letsencrypt/live/8-130-147-68.sslip.io/`，certbot 自动续期
+- 主机：任意 Linux；Node 22 及以上（`node:sqlite` 需要 22.5+）
+- 应用目录：`/srv/<app>`；运行用户：`<app-user>`
+- systemd 单元：`<app>.service`；仅监听 `127.0.0.1:4173`
+- 持久化：`/var/lib/<app>/data`（SQLite）与 `/var/lib/<app>/uploads`
+- 环境文件：`/etc/<app>.env`（`chmod 600`、`chown root:root`），字段见 `.env.example`
+- 反向代理：Nginx/Caddy 终止 TLS，反代时覆盖 `X-Forwarded-For`，并设置 `trustProxy` 只信任自己的代理
+- 证书：由反向代理或 certbot 管理，与仓库无关
 
 更新应用（在仓库根目录执行）：
 
 ```bash
 rsync -az --delete public server scripts package.json package-lock.json \
-  aliyun-remote:/srv/shiyong/app/
-ssh aliyun-remote 'cd /srv/shiyong/app && npm ci --omit=dev && systemctl restart shiyong && systemctl is-active shiyong'
+  <ssh-host>:/srv/<app>/
+ssh <ssh-host> 'cd /srv/<app> && npm ci --omit=dev && systemctl restart <app> && systemctl is-active <app>'
 curl -fsS http://127.0.0.1:4173/ >/dev/null
 ```
 
 部署前先留应用回滚包：
 
 ```bash
-ssh aliyun-remote 'tar czf /var/backups/shiyong/app-$(date +%Y%m%d-%H%M%S).tgz -C /srv/shiyong app'
+ssh <ssh-host> 'tar czf /var/backups/<app>/app-$(date +%Y%m%d-%H%M%S).tgz -C /srv <app>'
 ```
 
-回滚：停服务，解压上一个 `app-*.tgz` 覆盖 `/srv/shiyong/app`，`npm ci --omit=dev`，重启并做健康检查。
+回滚：停服务，解压上一个 `app-*.tgz` 覆盖应用目录，`npm ci --omit=dev`，重启并做健康检查。
 数据库不要用应用回滚包覆盖；数据库回滚使用下一节的每日备份。
 
-管理员口令不在仓库或日志中。忘记口令时，在自己的交互式 SSH 终端执行以下命令，
-新口令只打印一次到终端，请立即存入密码管理器，不要粘贴到聊天或工单：
+### 管理员账号只能由服务器本机创建
+
+**公开源码不等于公开的后台入口。** 任何人都可以克隆本项目并在自己的机器上部署，但那套部署里的管理员只属于他自己；
+本站生产环境的管理员只存在于生产数据库，只能通过**拥有生产服务器 shell 权限**的人执行本机命令创建或重置：
 
 ```bash
-sudo -u shiyong env DATA_DIR=/var/lib/shiyong/data \
-  /opt/node22/bin/node /srv/shiyong/app/scripts/init-admin.js --reset --username admin
+sudo -u <app-user> env DATA_DIR=/var/lib/<app>/data \
+  node /srv/<app>/scripts/init-admin.js --reset --username <name>
 ```
+
+- `scripts/init-admin.js` 是本地 CLI，参数 `--data-dir` 指定要写入的数据库文件；它**不提供任何 HTTP 路由**，
+  也没有被静态服务暴露（Web 只服务 `public/`，`scripts/` 不在其中）。
+- 新口令由脚本随机生成并只打印一次，立即存入密码管理器；不要把口令粘贴到聊天、工单或提交进仓库。
+- 数据库文件权限、目录权限与备份文件同样要限制为运行用户可读，避免被同机其它账号读取。
+- 生产管理员不可通过公开 HTTP 注册、初始化或重置；`/admin` 只是登录页，隐藏它不能替代鉴权。
+
+### 服务器账号与权限检查清单
+
+1. SSH：只允许密钥登录，禁用密码与 root 直登；每个运维人员独立账号，不共享私钥。
+2. 文件权限：应用目录属主为运行用户，`/etc/<app>.env` 为 `600 root`，备份目录仅 root 与运行用户可读。
+3. 数据库：只允许运行用户与管理员读取；不要放进 Web 根目录，不要提交进仓库。
+4. 最小权限：部署账号只需写入应用目录与重启服务，不需要无密码 sudo 全权。
+5. 公开仓库不含生产地址、口令、私钥、数据库或备份；部署参数放在服务器环境文件里。
 
 ## 数据与备份
 
-- 数据库：`data/shiyong.db`（WAL 模式，另有两个 `-wal` / `-shm` 旁文件）
+- 数据库：`data/shiyong.db`（WAL 模式，另有两个 `-wal` / `-shm` 旁文件），已在 `.gitignore` 中排除
 - 本站不托管安装包；旧 `uploads/` 仅保留历史文件，公开下载接口已下线
-- 服务器每日 03:17 由 `/usr/local/sbin/shiyong-backup` 执行 `VACUUM INTO`、`integrity_check`、gzip，
-  保存在 `/var/backups/shiyong/`，保留 14 份
+- 服务器每日 03:17 由 `/usr/local/sbin/<app>-backup` 执行 `VACUUM INTO`、`integrity_check`、gzip，
+  保存在 `/var/backups/<app>/`，保留 14 份
 
 恢复演练（在临时文件上验证，不覆盖生产库）：
 
 ```bash
-gzip -dc /var/backups/shiyong/<backup>.db.gz > /tmp/restore.db
-/opt/node22/bin/node -e "const {DatabaseSync}=require('node:sqlite');const db=new DatabaseSync('/tmp/restore.db');console.log(db.prepare('PRAGMA integrity_check').get());console.log(db.prepare('SELECT COUNT(*) n FROM resources').get())"
+gzip -dc /var/backups/<app>/<backup>.db.gz > /tmp/restore.db
+node -e "const {DatabaseSync}=require('node:sqlite');const db=new DatabaseSync('/tmp/restore.db');console.log(db.prepare('PRAGMA integrity_check').get());console.log(db.prepare('SELECT COUNT(*) n FROM resources').get())"
 ```
 
-确认无误后停服务、备份当前库、替换 `/var/lib/shiyong/data/shiyong.db`、修正属主为 `shiyong:shiyong`、
-启动服务并检查首页与后台登录。恢复后建议清理 `sessions` 与 `login_attempts`。
+确认无误后停服务、备份当前库、替换 `/var/lib/<app>/data/shiyong.db`、修正属主、启动服务并检查首页与后台登录。
+恢复后建议清理 `sessions` 与 `login_attempts`。
 
 ## 安全设计
 
