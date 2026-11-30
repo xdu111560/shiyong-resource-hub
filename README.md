@@ -127,7 +127,7 @@ O1–O8 之前，19 个安装包曾被复制进 `uploads/` 并由本站分发。
 `scripts/import-local-installers.js` 仅作为历史工具保留，不再参与线上业务；
 原始安装器一直留在本地安装包目录（不在仓库内），未做任何改动。
 
-## 七站收录（网站导航的 7 条真实条目）
+## 六站收录（网站导航的 6 条在册站点，另含已下线记录）
 
 ```powershell
 node scripts/import-websites.js --dry-run   # 只校验：URL 规范化、分类、字段长度、与库里已有条目比对

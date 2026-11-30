@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-30T06:07:56.921Z",
-  "mode": "apply",
+  "generatedAt": "2026-11-30T06:16:16.917Z",
+  "mode": "dry-run",
   "source": "content\\websites.json",
   "before": {
-    "total": 6,
+    "total": 30,
     "websites": 6,
-    "software": 0,
-    "admins": 0,
+    "software": 24,
+    "admins": 1,
     "submissions": 0
   },
   "plans": [
@@ -65,10 +65,10 @@
   },
   "backup": null,
   "after": {
-    "total": 6,
+    "total": 30,
     "websites": 6,
-    "software": 0,
-    "admins": 0,
+    "software": 24,
+    "admins": 1,
     "submissions": 0
   },
   "softwareUnchanged": true

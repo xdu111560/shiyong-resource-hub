@@ -11,6 +11,7 @@
 | `windows-apps.json` | `node scripts/build-app-mapping.js` | 把源清单、版本信息、修正表与三份研究按文件名对齐后的最终映射，导入脚本只读这一份 |
 | `websites.json` | 人工维护 + 逐站核查 | 6 条在册网站的准确 URL、40–90 字简介、2–3 步使用说明、分类标签与 `research` 核对状态（pixabay/skillsmp 需人工过人机验证）；`removed[]` 记录已下线条目（wymp3.com），导入脚本按 URL 精确清理且拒绝重新收录 |
 | `import-report.json` | `node scripts/import-local-installers.js` | 最近一次 dry-run / apply 的逐条状态、`metadataUpdated`、资源与文件总数、管理员与投稿计数、问题列表 |
+| `website-import-report.json` | `node scripts/import-websites.js`（dry-run / apply） | 最近一次网站收录同步的计划、备份路径、新增/更新/删除计数、删除前后总数与软件未变化校验；测试通过 `WEBSITE_IMPORT_REPORT` 写入隔离目录，不会改动此文件 |
 
 约定：
 

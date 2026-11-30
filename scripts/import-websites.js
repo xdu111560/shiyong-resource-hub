@@ -28,7 +28,9 @@ process.env.UPLOADS_DIR = process.env.UPLOADS_DIR || path.join(__dirname, '..', 
 const ROOT = path.join(__dirname, '..');
 const CONTENT_DIR = path.join(ROOT, 'content');
 const SOURCE_FILE = path.join(CONTENT_DIR, 'websites.json');
-const REPORT_FILE = path.join(CONTENT_DIR, 'website-import-report.json');
+const REPORT_FILE = path.resolve(
+  process.env.WEBSITE_IMPORT_REPORT || path.join(CONTENT_DIR, 'website-import-report.json')
+);
 const BACKUP_ROOT = path.join(ROOT, 'backups');
 const EXPECTED_SITES = 6;
 const BLOCKED_HOSTS = new Set(['wymp3.com', 'www.wymp3.com']);
