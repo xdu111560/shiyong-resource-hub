@@ -138,7 +138,6 @@ const items = [
   ['zotero', 'book', '#a03c3c', '#ff9c9c'],
   ['crossdesk', 'screens', '#2f7f8f', '#84d8e6'],
   ['winstep-nexus', 'dock', '#2f4f8f', '#8fb0ff'],
-  ['wymp3', 'globe', '#6b7280', '#a9b4c6'],
   ['xiazaitu', 'download', '#1f7fb8', '#6fd0ff'],
   ['motionsites', 'prompt', '#c0567f', '#ffb0c8'],
   ['reactbits', 'blocks', '#2f7fd0', '#8fd5f1'],

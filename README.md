@@ -130,16 +130,18 @@ O1–O8 之前，19 个安装包曾被复制进 `uploads/` 并由本站分发。
 ## 七站收录（网站导航的 7 条真实条目）
 
 ```powershell
-node scripts/import-websites-seven.js --dry-run   # 只校验：URL 规范化、分类、字段长度、与库里已有条目比对
-node scripts/import-websites-seven.js --apply     # 备份后新增/同步这 7 条，可重复执行
+node scripts/import-websites.js --dry-run   # 只校验：URL 规范化、分类、字段长度、与库里已有条目比对
+node scripts/import-websites.js --apply     # 备份后新增/同步在册站点，并按 removed[] 精确清理已下线记录
 ```
 
-- 资料在 `content/websites-seven.json`（名称、40–90 字简介、2–3 步使用说明、分类、标签、核对状态）；
+- 资料在 `content/websites.json`（名称、40–90 字简介、2–3 步使用说明、分类、标签、核对状态）；
   研究记录在 `evidence/website-research.json`（每个站点的访问方式、状态码、标题、失败原因）；
 - 幂等键是**规范化后的完整 URL**（协议与主机小写，路径与查询参数原样保留）；
-- 只处理这 7 条：已存在就只同步字段，不会重名新建，也不会碰 19 条 Windows 软件、管理员与投稿；
+- 只处理在册的 6 条与 `removed[]`：已存在就只同步字段，不会重名新建，也不会碰 Windows/Android 软件、管理员与投稿；
 - `--apply` 前把数据库备份到 `backups/<时间戳>-websites/`；
-- `wymp3.com` 三种访问方式（浏览器 / PowerShell / curl 直连与代理）都读不到内容，按 SPEC 标「访问受限 · 用途待核实」；
+- `removed[]` 中每个 URL 只删除**类型为 website 且规范化 URL 完全相等**的一条记录，先记录 ID，再核对类型与 URL 后才删；
+- `wymp3.com` 因内容无法核实、详情页抓取结果与实际不符，已于 2026-11-30 从收录源删除并记入 `removed[]`；
+  导入脚本会拒绝它再次出现在 `sites[]`，并在 `--apply` 时清掉数据库中的同 URL 旧记录；
 - `pixabay.com/videos` 与 `skillsmp.com/zh/community` 的主页面内容由浏览器工具读取第一方文本核对
   （标题、关键词搜索、Content License、Skill 实践分享与项目链接等）；本机命令行与无头浏览器遇到 Cloudflare 挑战，
   作为**方法级限制**记录在 `evidence/website-research.json`，不据此推断页面功能缺失。
@@ -153,6 +155,7 @@ node scripts/import-websites-seven.js --apply     # 备份后新增/同步这 7 
 | 资源卡光标高光（本站自写） | `.grid-res .res` 的 `.spot-light` / `.spot-edge` | 低强度青蓝高光跟随指针，透明度交给 CSS transition |
 | 首页分类入口倾斜（本站自写） | 首页 `.hero-cats .cat` | ≤3° 倾斜、抬升 4px；列表卡片不旋转 |
 | 首页标题逐字入场（本站自写） | 首页 `#stmt`、`#split-h2` | 按滚动进度逐字绘制一次，减少动效时直接显示 |
+| 页头工作台指针光（本站自写） | 软件页/网站页 `.stage-lab` | 指针位置写入 CSS 坐标，由 `radial-gradient` 呈现局部光；无 hover 或低动效时保持静态 |
 | Uiverse 描边按钮 | `.btn.ghost` / `.btn-line` | 悬停横向扫光，不破坏焦点轮廓 |
 | Uiverse 立方加载器 + 浮动标签输入框 | `#list-status`、投稿状态行、`.search-float` | 真实慢请求（>260ms）才出现加载器；搜索框标签聚焦上移 |
 | Uiverse Cards / Patterns（视觉原则参考） | `.scene-row` 悬停/按压、`.statement` 网格纸、`.split` 点阵 | 真实资源行才使用悬停材质；不使用伪数据或装饰卡堆叠 |
@@ -161,15 +164,16 @@ node scripts/import-websites-seven.js --apply     # 备份后新增/同步这 7 
 - 指针不动就不做计算，页面隐藏时清除活动状态；
 - 许可与作者：`THIRD_PARTY_NOTICES.md`（Uiverse 三份为 MIT，字体为 SIL OFL 1.1），
   每个组件的源 URL、作者、许可、选择器与改动说明见 `UI-SOURCES.md`。
+  页头工作台与指针光没有引入第三方代码，构图参考的是本站既有页面的纵深与网格语言，不需要额外署名。
 
 ## 视觉丰富度（主题插图 / 资源图标 / 科技感控件）
 
-公开界面这一轮不再是「同一个线框换颜色」，而是四张各自构图的页头插图、首页两幕编辑设计 + 每个资源自己的图标 + 一套统一的控件语言：
+公开界面这一轮不再是「同一个线框换颜色」，而是两个 DOM 工作台页头 + 两张主题插图、首页两幕编辑设计 + 每个资源自己的图标 + 一套统一的控件语言：
 
 | 位置 | 视觉处理 |
 | --- | --- |
-| 网站导航页头 | 青蓝 → 淡紫陈列墙：倾斜展板、浏览器展台、悬浮搜索控制台（`ill-website.svg`） |
-| 软件下载页头 | 深夜蓝舞台：光柱、网格地平线、显示器与手机上的应用网格、下载浮卡（`ill-software.svg`），整段页头自带深蓝底 |
+| 网站导航页头 | 青蓝渐变工作台：浏览器窗口 + 分类页签 + 6 条在册站点真实直链，细线网格与跟随指针的局部光 |
+| 软件下载页头 | 深夜蓝工作台：ANDROID 5 款半透明背板 + WINDOWS 19 款前景条目（真实版本与官网域名），整段页头自带深蓝底 |
 | 投稿页头 | 薄荷色上传通道：同心圆托盘、飞行文稿、三步流程条、回执卡（`ill-submit.svg`） |
 | 关于页头 | 暖砂编辑台：散落来源卡 → 整理托盘 → 装订成册的发布页（`ill-about.svg`，桌面端右侧跟随滚动） |
 | 首页声明幕 | 浅纸色网格：短句标题 + 阅读顺序卡，只讲「介绍与官方链接」，CTA 到真实最新收录 |
@@ -190,9 +194,10 @@ SIL OFL 1.1，失败时回退系统中文字体栈）；无外部字体、无 Re
 
 ```powershell
 cd resource-hub
-npm test                          # 依次跑 R/I/O 与安全回归 72 条 + 投稿审核 28 条（合计 100 条断言）
+npm test                          # 依次跑 R/I/O 与安全回归 72 条 + 投稿审核 28 条 + 收录源删除 6 条（合计 106 条断言）
 node tests/run-tests.js          # 原 R1–R18 回归改为链接目录语义（隔离库，72 条断言）
 node tests/submission-tests.js   # 投稿与审核（隔离库 + 独立端口，覆盖限速/迁移/链接投稿/旧端点 410）
+node tests/website-source-test.js # wymp3.com 下线：源清单、图标映射、精确删除与幂等（6 条断言）
 npm run check:f1-f3               # F1–F3 只读验收：7 页 × 390/320 页脚声明与邮箱、4 个密码框眼睛的鼠标/键盘/复位/不提交
                                   # 需先 npm run dev（默认检查 127.0.0.1:4173），自启无头 Chrome/Edge，不写库
 npm run check:home                # D1–D7 首页两幕验收：真实 API 对账、空状态、hover/press/键盘、
@@ -258,7 +263,7 @@ git push                   # 推送到 origin/main
 `.gitignore` 已排除数据库（`data/`）、上传附件（`uploads/`）、备份（`backups/`）、
 测试临时产物与浏览器缓存（`tests/.tmp*/`、`evidence/`、`.playwright-cli/`）、依赖
 （`node_modules/`）和本地环境文件（`.env*`，仅保留 `.env.example`），这些内容不要强行加入提交。
-提交前可先 `git status --short` 确认改动范围，再 `npm test` 确认 100 条断言仍通过。
+提交前可先 `git status --short` 确认改动范围，再 `npm test` 确认 106 条断言仍通过。
 
 ## 生产部署（通用示例）
 

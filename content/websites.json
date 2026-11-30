@@ -1,28 +1,7 @@
 {
-  "generatedAt": "2026-11-29T16:40:00+08:00",
-  "note": "SPEC「七站收录与科技立体界面」V1/V2：7 条网站导航条目。url 为用户指定的精确链接，不做协议或参数改写。wymp3.com 三种方式均无法读取内容，按要求标注「访问受限 · 用途待核实」；pixabay 与 skillsmp 的主页面内容由浏览器工具读取第一方文本核对，本机命令行/无头浏览器遇 Cloudflare 挑战属方法级限制，已在 evidence/website-research.json 分开记录。",
+  "generatedAt": "2026-11-30T13:45:00+08:00",
+  "note": "6 条网站导航条目。url 为用户指定的精确链接，不做协议或参数改写。原 wymp3.com 因无法核实内容且抓取结果与页面实际不符，已从收录源删除，导入脚本会按 removed[].url 精确清理旧记录，不再重新导入。pixabay 与 skillsmp 的主页面内容由浏览器工具读取第一方文本核对。",
   "sites": [
-    {
-      "slug": "wymp3",
-      "name": "wymp3.com",
-      "url": "https://www.wymp3.com/",
-      "summary": "该站点当前无法核实页面内容：HTTPS 连接直接被服务器中断，HTTP 返回空白页。这里只记录域名与访问限制，用途待确认，不替用户猜测服务内容。",
-      "steps": [
-        "在浏览器打开 https://www.wymp3.com/，若出现协议错误或空白页，说明当前不可访问。",
-        "用途与简介等站点恢复后由管理员在后台补充，在此之前不要按域名推断功能。"
-      ],
-      "categorySlug": null,
-      "tags": [
-        "待核实",
-        "访问受限"
-      ],
-      "status": "published",
-      "research": {
-        "state": "unreachable",
-        "label": "访问受限 · 用途待核实",
-        "note": "HTTPS：ERR_HTTP2_PROTOCOL_ERROR / schannel server closed abruptly（直连与代理均失败）；HTTP：200 但页面空白无文本。未获取到任何页面文案，因此不写用途描述。"
-      }
-    },
     {
       "slug": "xiazaitu",
       "name": "下载兔工具",
@@ -160,6 +139,14 @@
         "label": "已核实",
         "note": "主页面第一方内容：标题「Skill社区」，正文说明「从已核对的 X 帖子出发，查看 Skill 实践分享、分享者及帖子提到的项目」，页面有用途分类、原帖与项目仓库链接（由浏览器工具读取）。它是分享/实践案例社区，不是安装技能本身的页面。本机命令行与无头浏览器访问该域名时遇到 Cloudflare 挑战，属本机方法限制，未绕过。"
       }
+    }
+  ],
+  "removed": [
+    {
+      "url": "https://www.wymp3.com/",
+      "slug": "wymp3",
+      "name": "wymp3.com",
+      "reason": "无法核实内容、详情页抓取结果错误；2026-11-30 按任务要求删除，不再收录。"
     }
   ]
 }

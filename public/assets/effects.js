@@ -10,7 +10,7 @@
  *
  * 共同约束：
  *   - 只在 hover: hover + pointer: fine 且未开启「减少动效」时启用指针动效；
- *   - 全局监听器只绑定一次；重复 refresh（筛选、分页）只更新卡片集合，并淘汰已移除的节点；
+ *   - 指针高光只在 document 上绑定一个监听器；重复 refresh（筛选、分页）只更新卡片集合，并淘汰已移除的节点；
  *   - 不改光标、不遮挡文字、不接管点击。
  *
  * 调试接口：window.SYEffect.stats() 返回活动状态与监听器数量，供浏览器验收断言使用。
@@ -76,20 +76,45 @@
     state.edge.style.opacity = '0';
   }
 
-  function onCardMove(card) {
-    return function handleMove(event) {
-      if (!enabled() || event.pointerType === 'touch') return;
-      const rect = card.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      paintLight(card, event.clientX - rect.left, event.clientY - rect.top);
-      showSpot(card);
-      stats.frames += 1;
-      lastSpotAt = Date.now();
-    };
+  let litCard = null;
+
+  function onDocMove(event) {
+    if (!enabled() || event.pointerType === 'touch') return;
+    const target = event.target;
+    const card = target && target.closest ? target.closest('.grid-res .res') : null;
+    if (!card) {
+      if (litCard) hideSpot(litCard);
+      litCard = null;
+      return;
+    }
+    if (!card.__spot) bindSpotlight(card);
+    const rect = card.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    paintLight(card, event.clientX - rect.left, event.clientY - rect.top);
+    showSpot(card);
+    litCard = card;
+    stats.frames += 1;
+    lastSpotAt = Date.now();
   }
 
   function bindSpotlight(card) {
-    if (!card || card.__spot) return;
+    if (!card) return;
+    if (card.__spot) {
+      // 节点仍在：不重复绑定监听。
+      if (card.__spot.light.isConnected && card.__spot.edge.isConnected) return;
+      // 节点被外部移除（调试或重渲染）：只重建两层装饰，复用已有监听。
+      const light = document.createElement('span');
+      light.className = 'spot-light';
+      light.setAttribute('aria-hidden', 'true');
+      const edge = document.createElement('span');
+      edge.className = 'spot-edge';
+      edge.setAttribute('aria-hidden', 'true');
+      card.prepend(light);
+      card.appendChild(edge);
+      card.__spot = { light, edge };
+      if (stats.mode === 'on') card.classList.add('has-spot');
+      return;
+    }
     const light = document.createElement('span');
     light.className = 'spot-light';
     light.setAttribute('aria-hidden', 'true');
@@ -102,8 +127,6 @@
     spotCards.add(card);
     if (stats.mode === 'on') card.classList.add('has-spot');
 
-    card.addEventListener('pointermove', onCardMove(card), { passive: true });
-    card.addEventListener('pointerdown', onCardMove(card), { passive: true });
     card.addEventListener('pointerleave', () => hideSpot(card));
     card.addEventListener('focusout', () => hideSpot(card));
   }
@@ -258,6 +281,7 @@
   }
 
   function boot() {
+    document.addEventListener('pointermove', onDocMove, { passive: true });
     initTilt();
     refresh(document);
     if (stats.mode === 'off') disableEffects();

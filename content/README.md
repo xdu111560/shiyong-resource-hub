@@ -9,7 +9,7 @@
 | `metadata-fixes.json` | 人工维护（首轮导入审查 `REVIEW-import.md` 后新增） | 按 slug 记录需要覆盖的 `version`、`versionSource`、`notesAppend`、`tutorialKind`；`build-app-mapping.js` 每次都会重新应用，重跑不会退回错误版本 |
 | `research/part-A.json`、`part-B.json`、`part-C.json` | 三个并行研究子任务产出 | 每款的 slug、元数据、官方来源、简介、使用步骤、分类标签、B 站教程候选与淘汰理由 |
 | `windows-apps.json` | `node scripts/build-app-mapping.js` | 把源清单、版本信息、修正表与三份研究按文件名对齐后的最终映射，导入脚本只读这一份 |
-| `websites-seven.json` | 人工维护 + 逐站核查 | 7 条网站的准确 URL、40–90 字简介、2–3 步使用说明、分类标签与 `research` 核对状态（wymp3 不可达、pixabay/skillsmp 需人工过人机验证） |
+| `websites.json` | 人工维护 + 逐站核查 | 6 条在册网站的准确 URL、40–90 字简介、2–3 步使用说明、分类标签与 `research` 核对状态（pixabay/skillsmp 需人工过人机验证）；`removed[]` 记录已下线条目（wymp3.com），导入脚本按 URL 精确清理且拒绝重新收录 |
 | `import-report.json` | `node scripts/import-local-installers.js` | 最近一次 dry-run / apply 的逐条状态、`metadataUpdated`、资源与文件总数、管理员与投稿计数、问题列表 |
 
 约定：

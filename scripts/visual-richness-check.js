@@ -44,8 +44,9 @@ const PAGES = [
   ['submit', '/submit'],
 ];
 const STAGE_PAGES = [
-  ['websites', '/websites', '/assets/art/ill-website.svg'],
-  ['software', '/software', '/assets/art/ill-software.svg'],
+  // 第四项为插图路径；以 . 开头时表示改用 DOM 工作台（无插图文件），检查选择器即可。
+  ['websites', '/websites', '.stage-art--site .lab-browser'],
+  ['software', '/software', '.stage-art--software .lab-layer--front'],
   ['submit', '/submit', '/assets/art/ill-submit.svg'],
   ['about', '/about', '/assets/art/ill-about.svg'],
 ];
@@ -185,7 +186,6 @@ async function seed() {
     ['Pixabay 视频', 'media', '免费视频素材库，用来验证多类型条目的图标。'],
     ['图吧工具箱', 'system', '硬件检测合集，用来验证软件卡片的图标。'],
     ['Zotero', 'learning', '文献管理工具，用来验证长标题卡片的重排。'],
-    ['wymp3.com', 'system', '访问受限的站点条目，用来验证待核实标注不影响排版。'],
     ['未登记示例条目', 'productivity', '没有图标映射的条目，用来验证兜底图标与降级。'],
   ];
   for (const [name, slug, summary] of seeds) {
@@ -258,7 +258,7 @@ async function main() {
   );
 
   const manifest = JSON.parse(await fsp.readFile(path.join(iconDir, 'manifest.json'), 'utf8'));
-  check('W4 图标清单覆盖 26 条资源', Object.keys(manifest.icons).length === 26, `实际 ${Object.keys(manifest.icons).length}`);
+  check('W4 图标清单覆盖在册资源（30 条）', Object.keys(manifest.icons).length === 30, `实际 ${Object.keys(manifest.icons).length}`);
   check('W4 兜底图标存在', fs.existsSync(path.join(iconDir, 'fallback.svg')));
 
   /* ---------- W1 静态扫描：公开 HTML 不含管理入口 ---------- */
@@ -444,10 +444,23 @@ async function main() {
     const adminHasLogin = await cdp.evaluate("Boolean(document.querySelector('#login-form'))");
     check('W1 /admin 仍是登录页（未登录不暴露内容）', adminHasLogin, '未找到登录表单');
 
-    /* ---------- W2 四张主题插图各自加载且互不相同 ---------- */
+    /* ---------- W2 四个页头：两张主题插图 + 两个 DOM 工作台，各自成型 ---------- */
     const artSrcs = [];
     for (const [name, pathname, expected] of STAGE_PAGES) {
       await go(base + pathname);
+      if (expected.startsWith('.')) {
+        const lab = await cdp.evaluate(`(() => {
+          const node = document.querySelector(${JSON.stringify(expected)});
+          if (!node) return null;
+          const r = node.getBoundingClientRect();
+          return { boxW: Math.round(r.width), boxH: Math.round(r.height), links: node.querySelectorAll('a').length };
+        })()`);
+        check(`W2 ${name} 页头工作台已渲染`, Boolean(lab && lab.boxH > 100), lab ? `${lab.boxW}x${lab.boxH}` : '未找到工作台');
+        check(`W2 ${name} 页头工作台可见（宽 > 200px）`, Boolean(lab && lab.boxW > 200), lab ? `${lab.boxW}px` : '');
+        check(`W2 ${name} 页头保留真实外链`, Boolean(lab && lab.links >= 1), lab ? `${lab.links} 个链接` : '');
+        artSrcs.push(expected);
+        continue;
+      }
       const info = await cdp.evaluate(`(() => {
         const img = document.querySelector('.stage-art img');
         if (!img) return null;
@@ -461,7 +474,7 @@ async function main() {
         artSrcs.push(info.src);
       }
     }
-    check('W2 四张舞台插图互不相同', new Set(artSrcs).size === 4, artSrcs.join('、'));
+    check('W2 四个页头形态互不相同', new Set(artSrcs).size === 4, artSrcs.join('、'));
 
     await go(base + '/');
     await cdp.evaluate("window.scrollTo({ top: Math.round(document.querySelector('.split').offsetTop - 80), behavior: 'instant' }); true");
@@ -622,11 +635,15 @@ async function main() {
     check('W4 图标全部加载成功', iconReport.broken === 0, `坏图 ${iconReport.broken}`);
     check('W4 图标声明 lazy 加载', iconReport.lazy === iconReport.icons, `${iconReport.lazy}/${iconReport.icons}`);
 
+    // 正式实例若配置了私有真实图标包，卡片 src 会指向 /assets/icons/real/*（由服务端清单合并），
+    // 这些条目同样来自清单，只是图标文件在仓库外的私有目录。
+    const allowPrivate = Boolean(EXTERNAL_BASE);
     const iconSet = await cdp.evaluate(
       "(() => { const known = new Set(" +
         JSON.stringify(Object.values(manifest.icons)) +
-        "); const imgs = Array.from(document.querySelectorAll('.grid-res .res .res-icon-img'));" +
-        " const outside = imgs.map((img) => img.getAttribute('src')).filter((src) => src && !known.has(src) && !src.includes('fallback.svg'));" +
+        "); const allowPrivate = " + JSON.stringify(allowPrivate) + ";" +
+        " const imgs = Array.from(document.querySelectorAll('.grid-res .res .res-icon-img'));" +
+        " const outside = imgs.map((img) => img.getAttribute('src')).filter((src) => src && !known.has(src) && !src.includes('fallback.svg') && !(allowPrivate && src.includes('/assets/icons/real/')));" +
         " return { total: imgs.length, outside }; })()"
     );
     check('W4 卡片图标都来自图标清单或兜底', iconSet.outside.length === 0, iconSet.outside.join('、'));

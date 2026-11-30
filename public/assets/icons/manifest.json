@@ -2,7 +2,7 @@
   "generatedFrom": [
     "content/windows-apps.json",
     "content/android-apps.json",
-    "content/websites-seven.json",
+    "content/websites.json",
     "public/assets/icons"
   ],
   "note": "全部为站内自制 SVG，不含第三方产品标志；名称仅用于条目索引。",
@@ -26,7 +26,6 @@
     "WorkBuddy": "/assets/icons/workbuddy.svg",
     "云析 YunX Desktop": "/assets/icons/yunx.svg",
     "Zotero": "/assets/icons/zotero.svg",
-    "wymp3.com": "/assets/icons/wymp3.svg",
     "下载兔工具": "/assets/icons/xiazaitu.svg",
     "MotionSites": "/assets/icons/motionsites.svg",
     "React Bits": "/assets/icons/reactbits.svg",

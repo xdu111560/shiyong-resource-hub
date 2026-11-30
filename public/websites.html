@@ -7,8 +7,10 @@
     <meta name="description" content="按用途浏览网站，按平台筛选｜效率、学习、设计与开发资源，支持关键词、分类与排序筛选" />
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/assets/stage.css" />
     <script src="/assets/site.js" defer></script>
     <script src="/assets/effects.js" defer></script>
+    <script src="/assets/stage.js" defer></script>
     <script src="/assets/list.js" defer></script>
   </head>
   <body data-list-type="website" data-page="websites" data-page-title="找网站">
@@ -54,8 +56,63 @@
             <h1>按用途，找到合适的网站</h1>
             <p class="lede">效率、学习、设计与开发资源按用途整理｜搜索名称或选择分类，直达介绍与原站</p>
           </div>
-          <figure class="stage-art stage-art--site">
-            <img src="/assets/art/ill-website.svg" alt="网站目录场景：层叠的浏览页面、资源卡片与搜索条" width="720" height="520" loading="eager" decoding="async" />
+          <figure class="stage-art stage-art--site stage-lab" data-lab="websites" aria-label="目录快照：6 个在册网站，下列链接前往网站原站">
+            <div class="lab-grid" aria-hidden="true"></div>
+            <div class="lab-glow" aria-hidden="true"></div>
+            <div class="lab-caption">
+              <span class="lab-kicker">在册站点</span>
+              <span>6 条 · 按用途整理</span>
+            </div>
+            <div class="lab-browser">
+              <div class="lab-chrome">
+                <span class="lab-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="lab-url">shiyong / 找网站</span>
+                <span class="lab-chip">6 条</span>
+              </div>
+              <div class="lab-tabs" aria-hidden="true">
+                <span class="lab-tab lab-tab--on">全部</span>
+                <span class="lab-tab">效率</span>
+                <span class="lab-tab">设计</span>
+                <span class="lab-tab">开发</span>
+                <span class="lab-tab">媒体</span>
+              </div>
+              <ul class="lab-sites">
+                <li>
+                  <b>Uiverse</b>
+                  <span>uiverse.io</span>
+                  <a class="lab-link" href="https://uiverse.io/" target="_blank" rel="noopener noreferrer">访问<span aria-hidden="true">↗</span><span class="sr-only">（在新标签页打开 Uiverse）</span></a>
+                </li>
+                <li>
+                  <b>React Bits</b>
+                  <span>reactbits.dev</span>
+                  <a class="lab-link" href="https://reactbits.dev/get-started/index" target="_blank" rel="noopener noreferrer">访问<span aria-hidden="true">↗</span><span class="sr-only">（在新标签页打开 React Bits）</span></a>
+                </li>
+                <li>
+                  <b>MotionSites</b>
+                  <span>motionsites.ai</span>
+                  <a class="lab-link" href="https://motionsites.ai/?prompt=halden-port-hero" target="_blank" rel="noopener noreferrer">访问<span aria-hidden="true">↗</span><span class="sr-only">（在新标签页打开 MotionSites）</span></a>
+                </li>
+                <li>
+                  <b>SkillsMP 社区</b>
+                  <span>skillsmp.com</span>
+                  <a class="lab-link" href="https://skillsmp.com/zh/community" target="_blank" rel="noopener noreferrer">访问<span aria-hidden="true">↗</span><span class="sr-only">（在新标签页打开 SkillsMP 社区）</span></a>
+                </li>
+                <li>
+                  <b>Pixabay 视频</b>
+                  <span>pixabay.com</span>
+                  <a class="lab-link" href="https://pixabay.com/videos/" target="_blank" rel="noopener noreferrer">访问<span aria-hidden="true">↗</span><span class="sr-only">（在新标签页打开 Pixabay 视频）</span></a>
+                </li>
+                <li>
+                  <b>下载兔工具</b>
+                  <span>xiazaitu.com</span>
+                  <a class="lab-link" href="http://xiazaitu.com/" target="_blank" rel="noopener noreferrer">访问<span aria-hidden="true">↗</span><span class="sr-only">（在新标签页打开下载兔工具）</span></a>
+                </li>
+              </ul>
+              <div class="lab-foot">
+                <span>条目均可在下方列表筛选</span>
+                <span>原站直链</span>
+              </div>
+            </div>
           </figure>
         </div>
       </section>

@@ -1,0 +1,432 @@
+/* ==========================================================================
+   页头工作台（software / websites）
+   真实条目 + 细线网格 + 指针局部光。两个页头构图不同，色系沿用站点主色。
+   交互降级：无 hover / 触屏 / prefers-reduced-motion 时保持静态。
+   ========================================================================== */
+
+.stage-lab {
+  background:
+    radial-gradient(360px 220px at 78% 12%, rgba(143, 230, 244, 0.16), rgba(143, 230, 244, 0) 70%),
+    linear-gradient(158deg, #0a1b36 0%, #0f2748 52%, #143459 100%);
+  border-color: rgba(143, 213, 241, 0.26);
+  isolation: isolate;
+}
+
+.stage-art--site.stage-lab {
+  background:
+    radial-gradient(340px 220px at 20% 8%, rgba(91, 124, 240, 0.14), rgba(91, 124, 240, 0) 72%),
+    linear-gradient(160deg, #ffffff 0%, #f2f6ff 58%, #e9f0ff 100%);
+  border-color: rgba(11, 29, 58, 0.1);
+}
+
+.lab-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(143, 213, 241, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(143, 213, 241, 0.14) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: radial-gradient(120% 90% at 62% 26%, #000 30%, transparent 82%);
+  -webkit-mask-image: radial-gradient(120% 90% at 62% 26%, #000 30%, transparent 82%);
+}
+
+.stage-art--site .lab-grid {
+  background-image:
+    linear-gradient(rgba(91, 124, 240, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(91, 124, 240, 0.16) 1px, transparent 1px);
+}
+
+.lab-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms var(--ease);
+  background: radial-gradient(
+    240px circle at var(--lab-x, 62%) var(--lab-y, 30%),
+    rgba(143, 230, 244, 0.22),
+    rgba(143, 230, 244, 0) 68%
+  );
+}
+
+.stage-art--site .lab-glow {
+  background: radial-gradient(
+    230px circle at var(--lab-x, 30%) var(--lab-y, 26%),
+    rgba(91, 124, 240, 0.18),
+    rgba(91, 124, 240, 0) 70%
+  );
+}
+
+.stage-lab.is-lit .lab-glow {
+  opacity: 1;
+}
+
+.lab-caption {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px 0;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(190, 224, 245, 0.72);
+}
+
+.stage-art--site .lab-caption {
+  color: var(--muted);
+}
+
+.lab-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #2fe0d0;
+  box-shadow: 0 0 0 3px rgba(47, 224, 208, 0.16);
+  vertical-align: 1px;
+}
+
+.stage-art--site .lab-kicker::before {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(91, 124, 240, 0.14);
+}
+
+.lab-board {
+  position: relative;
+  z-index: 2;
+  padding: 12px 18px 20px;
+  min-height: 300px;
+}
+
+/* ---- 软件页：三层纵深目录板 ---- */
+.lab-layer {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid rgba(143, 213, 241, 0.2);
+  background: rgba(9, 26, 50, 0.72);
+}
+
+.lab-layer--back {
+  margin: 0 26px;
+  padding: 12px 14px 30px;
+  transform: translateY(6px) scale(0.965);
+  opacity: 0.62;
+  display: grid;
+  gap: 8px;
+}
+
+.lab-layer--back > span {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #8fe6f4;
+}
+
+.lab-mini {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  color: rgba(226, 240, 255, 0.72);
+  border-top: 1px dashed rgba(143, 213, 241, 0.18);
+  padding-top: 6px;
+}
+
+.lab-mini i {
+  font-style: normal;
+  color: rgba(143, 230, 244, 0.8);
+}
+
+.lab-layer--front {
+  margin-top: -6px;
+  padding: 14px 16px 16px;
+  background:
+    linear-gradient(180deg, rgba(20, 48, 86, 0.94), rgba(10, 28, 54, 0.96));
+  box-shadow: 0 22px 44px -30px rgba(2, 12, 26, 0.9), inset 0 1px 0 rgba(143, 230, 244, 0.18);
+}
+
+.lab-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: rgba(190, 224, 245, 0.82);
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(143, 213, 241, 0.16);
+}
+
+.lab-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2fe0d0;
+}
+
+.lab-chip {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(143, 230, 244, 0.28);
+  color: #b7ecf7;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.stage-art--site .lab-chip {
+  border-color: rgba(91, 124, 240, 0.28);
+  color: var(--accent);
+}
+
+.lab-list,
+.lab-sites {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lab-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px dashed rgba(143, 213, 241, 0.14);
+  font-size: 13px;
+  color: #eaf3ff;
+}
+
+.lab-list li:last-child {
+  border-bottom: 0;
+}
+
+.lab-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lab-ver {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: rgba(190, 224, 245, 0.66);
+}
+
+.lab-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: #8fe6f4;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 160ms var(--ease), color 160ms var(--ease);
+}
+
+.lab-link:hover {
+  color: #d6fbff;
+  border-bottom-color: currentColor;
+}
+
+.lab-link:focus-visible {
+  outline: 2px solid #8fe6f4;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* ---- 网站页：浏览器窗口 + 分类页签 ---- */
+.lab-browser {
+  position: relative;
+  z-index: 2;
+  margin: 10px 18px 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(11, 29, 58, 0.1);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 24px 46px -34px rgba(11, 29, 58, 0.5), inset 0 1px 0 #ffffff;
+  overflow: hidden;
+}
+
+.lab-chrome {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: linear-gradient(180deg, #f7faff, #eef3fc);
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.lab-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.lab-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d8e1f0;
+}
+
+.lab-dots i:first-child {
+  background: #f0b4a8;
+}
+
+.lab-dots i:nth-child(2) {
+  background: #f2d39a;
+}
+
+.lab-dots i:nth-child(3) {
+  background: #a6d8bd;
+}
+
+.lab-url {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+
+.lab-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px 6px;
+  flex-wrap: wrap;
+}
+
+.lab-tab {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--soft);
+  border: 1px solid transparent;
+}
+
+.lab-tab--on {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: rgba(91, 124, 240, 0.22);
+}
+
+.lab-sites {
+  padding: 4px 12px 14px;
+}
+
+.lab-sites li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.lab-sites li:last-child {
+  border-bottom: 0;
+}
+
+.lab-sites b {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lab-sites span {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lab-sites .lab-link {
+  color: var(--accent);
+}
+
+.lab-sites .lab-link:hover {
+  color: #3554c9;
+}
+
+.lab-sites .lab-link:focus-visible {
+  outline-color: var(--accent);
+}
+
+.lab-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px 12px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* ---- 窄屏：面板单列，字号回退，链接仍可点 ---- */
+@media (max-width: 900px) {
+  .stage-lab {
+    max-width: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .lab-board {
+    padding: 8px 12px 16px;
+    min-height: 0;
+  }
+
+  .lab-layer--back {
+    margin: 0 14px;
+    padding-bottom: 22px;
+  }
+
+  .lab-layer--front {
+    padding: 12px 12px 14px;
+  }
+
+  .lab-browser {
+    margin: 8px 12px 16px;
+  }
+
+  .lab-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+
+  .lab-ver {
+    display: none;
+  }
+
+  .lab-sites li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .lab-sites span {
+    display: none;
+  }
+}
+
+/* 触屏与低动效偏好：不跟随指针，保持静态层次 */
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .lab-glow {
+    opacity: 0 !important;
+  }
+
+  .lab-link {
+    transition: none;
+  }
+}

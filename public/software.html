@@ -7,8 +7,10 @@
     <meta name="description" content="Android 与 Windows 软件目录｜标注平台、版本与官方页面，支持平台、分类、关键词与排序筛选" />
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/assets/stage.css" />
     <script src="/assets/site.js" defer></script>
     <script src="/assets/effects.js" defer></script>
+    <script src="/assets/stage.js" defer></script>
     <script src="/assets/list.js" defer></script>
   </head>
   <body data-list-type="software" data-page="software" data-page-title="找软件">
@@ -54,8 +56,50 @@
             <h1>软件信息清晰，下载回到官方</h1>
             <p class="lede">按 Android 或 Windows 查找软件｜先看用途、平台与版本，再前往官网获取</p>
           </div>
-          <figure class="stage-art stage-art--software">
-            <img src="/assets/art/ill-software.svg" alt="软件目录场景：深夜蓝桌面上的显示器与手机应用网格" width="720" height="520" loading="eager" decoding="async" />
+          <figure class="stage-art stage-art--software stage-lab" data-lab="software" aria-label="目录快照：Windows 19 款与 Android 5 款，下列链接前往软件官网">
+            <div class="lab-grid" aria-hidden="true"></div>
+            <div class="lab-glow" aria-hidden="true"></div>
+            <div class="lab-caption">
+              <span class="lab-kicker">目录快照</span>
+              <span>官方页面 · 版本标注</span>
+            </div>
+            <div class="lab-board">
+              <div class="lab-layer lab-layer--back" aria-hidden="true">
+                <span>ANDROID · 5 款</span>
+                <div class="lab-mini"><b>Termux</b><i>0.118.3</i></div>
+                <div class="lab-mini"><b>LocalSend（Android）</b><i>1.18.2</i></div>
+                <div class="lab-mini"><b>Ente Auth</b><i>4.4.27</i></div>
+              </div>
+              <div class="lab-layer lab-layer--front">
+                <div class="lab-head">
+                  <span class="lab-dot" aria-hidden="true"></span>
+                  <span>WINDOWS · 19 款</span>
+                  <span class="lab-chip">官网直达</span>
+                </div>
+                <ul class="lab-list">
+                  <li>
+                    <span class="lab-name">Zotero</span>
+                    <span class="lab-ver">10.0.8</span>
+                    <a class="lab-link" href="https://www.zotero.org/download/" target="_blank" rel="noopener noreferrer">zotero.org<span aria-hidden="true">↗</span><span class="sr-only">（在新标签页打开 Zotero 官网）</span></a>
+                  </li>
+                  <li>
+                    <span class="lab-name">Blender</span>
+                    <span class="lab-ver">5.2.1</span>
+                    <a class="lab-link" href="https://www.blender.org" target="_blank" rel="noopener noreferrer">blender.org<span aria-hidden="true">↗</span><span class="sr-only">（在新标签页打开 Blender 官网）</span></a>
+                  </li>
+                  <li>
+                    <span class="lab-name">Visual Studio Code</span>
+                    <span class="lab-ver">1.148.0</span>
+                    <a class="lab-link" href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer">code.visualstudio.com<span aria-hidden="true">↗</span><span class="sr-only">（在新标签页打开 Visual Studio Code 官网）</span></a>
+                  </li>
+                  <li>
+                    <span class="lab-name">OBS Studio</span>
+                    <span class="lab-ver">33.0.1</span>
+                    <a class="lab-link" href="https://obsproject.com/download" target="_blank" rel="noopener noreferrer">obsproject.com<span aria-hidden="true">↗</span><span class="sr-only">（在新标签页打开 OBS Studio 官网）</span></a>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </figure>
         </div>
       </section>

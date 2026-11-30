@@ -10,7 +10,7 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 const apps = JSON.parse(fs.readFileSync(path.join(root, 'content', 'windows-apps.json'), 'utf8')).apps;
-const sitesJson = JSON.parse(fs.readFileSync(path.join(root, 'content', 'websites-seven.json'), 'utf8'));
+const sitesJson = JSON.parse(fs.readFileSync(path.join(root, 'content', 'websites.json'), 'utf8'));
 const sites = sitesJson.sites || sitesJson;
 const androidApps = JSON.parse(fs.readFileSync(path.join(root, 'content', 'android-apps.json'), 'utf8')).apps;
 
@@ -27,7 +27,6 @@ const aliases = {
   'Uiverse': 'uiverse',
   'Pixabay 视频': 'pixabay',
   'SkillsMP Skill 社区': 'skillsmp',
-  'wymp3.com': 'wymp3',
 };
 
 const iconDir = path.join(root, 'public', 'assets', 'icons');
@@ -60,7 +59,7 @@ fs.writeFileSync(
   path.join(iconDir, 'manifest.json'),
   `${JSON.stringify(
     {
-      generatedFrom: ['content/windows-apps.json', 'content/android-apps.json', 'content/websites-seven.json', 'public/assets/icons'],
+      generatedFrom: ['content/windows-apps.json', 'content/android-apps.json', 'content/websites.json', 'public/assets/icons'],
       note: '全部为站内自制 SVG，不含第三方产品标志；名称仅用于条目索引。',
       icons: map,
     },

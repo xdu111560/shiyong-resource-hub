@@ -330,6 +330,7 @@ async function main() {
     const cardBox = await cdp.evaluate(`(() => {
       const card = document.querySelector('.grid-res .res');
       if (!card) return null;
+      card.scrollIntoView({ block: 'center', behavior: 'instant' });
       const r = card.getBoundingClientRect();
       return { x: r.left + r.width * 0.4, y: r.top + r.height * 0.45, hasSpot: card.classList.contains('has-spot') };
     })()`);
@@ -348,7 +349,17 @@ async function main() {
     await shot('v-after-websites.png');
 
     if (cardBox) {
-      await pointer('mouseMoved', cardBox.x, cardBox.y);
+      // 重新加载后页面回到顶部，卡片可能落在视口下方：先把目标卡滚到中间再取坐标。
+      const liveBox = await cdp.evaluate(`(() => {
+        const card = document.querySelector('.grid-res .res');
+        if (!card) return null;
+        card.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const r = card.getBoundingClientRect();
+        return { x: r.left + r.width * 0.4, y: r.top + r.height * 0.45 };
+      })()`);
+      if (liveBox) {
+        await pointer('mouseMoved', liveBox.x, liveBox.y);
+      }
       const lit = await (async () => {
         for (let i = 0; i < 20; i += 1) {
           const value = await cdp.evaluate(

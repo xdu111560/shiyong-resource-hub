@@ -40,3 +40,11 @@
 
 `tmp/` 是本地工作目录（已在 `.gitignore` 中忽略）。组件页可能随版本更新，若重读发现结构变化，
 以本站源码与 `THIRD_PARTY_NOTICES.md` 的声明为准。
+
+## 10. 页头工作台与指针光（本站自写）
+
+- 位置：`public/software.html`、`public/websites.html` 的 `.stage-lab`，样式 `public/assets/stage.css`，脚本 `public/assets/stage.js`。
+- 来源：没有复制第三方组件代码。构图沿用本站既有的「细线网格 + 纵深面板 + 局部光」语言；
+  条目、版本与域名取自 `content/` 的正式收录数据，链接直达官网。
+- 许可：随本站代码以 MIT 发布；无第三方署名义务。
+- 降级：`hover: none`、`pointer: coarse`、`prefers-reduced-motion: reduce` 下不绑定指针光，面板保持静态层次。
