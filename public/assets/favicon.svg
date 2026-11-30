@@ -1,6 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#0B1D3A"/>
-  <path d="M7.6 12.4h16.8v3.1c0 4.7-3.8 8.5-8.4 8.5s-8.4-3.8-8.4-8.5v-3.1Z" fill="#5B7CF0"/>
-  <circle cx="21.4" cy="8.4" r="2.5" fill="#2FE0D0"/>
-  <path d="M11 16.6h5.4" stroke="#ffffff" stroke-opacity=".65" stroke-width="1.5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <clipPath id="f">
+      <path d="M158 58 H104 C78 58 60 72 60 90 C60 108 76 114 100 116 L136 120 C158 123 168 133 168 148 C168 158 160 162 146 162 H66" fill="none" stroke="#fff" stroke-width="42" stroke-linecap="round"/>
+    </clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#122A52"/>
+      <stop offset="1" stop-color="#081428"/>
+    </linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8AA6FF"/>
+      <stop offset="1" stop-color="#4A69E6"/>
+    </linearGradient>
+    <linearGradient id="m" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#66F3DC"/>
+      <stop offset="1" stop-color="#22C9B1"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="44" fill="url(#bg)"/>
+  <g clip-path="url(#f)" transform="translate(-6 -6) scale(1.06)">
+    <rect width="200" height="200" fill="#F7FAFF"/>
+    <path d="M60 94 C62 108 82 114 102 116 L138 120 C156 122 166 131 168 141" fill="none" stroke="url(#b)" stroke-width="30"/>
+  </g>
+  <g transform="translate(-6 -6) scale(1.06)"><path d="M138 42 L158 46 L146 66 Z" fill="url(#m)"/></g>
+  <g transform="translate(-6 -6) scale(1.06)"><path d="M146 66 L158 46 L154 58 Z" fill="#1AA995"/></g>
 </svg>

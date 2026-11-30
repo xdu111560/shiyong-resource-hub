@@ -7,12 +7,88 @@
     <meta name="description" content="按用途找网站，按平台找软件｜先了解，再前往官方页面" />
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/assets/home-intro.css" />
     <script src="/assets/site.js" defer></script>
     <script src="/assets/effects.js" defer></script>
+    <script src="/assets/home-intro.js" defer></script>
     <script src="/assets/home.js" defer></script>
   </head>
   <body data-page="home">
     <a class="skip-link" href="#main">跳到主要内容</a>
+    <div class="intro" id="home-intro" hidden>
+      <div class="intro-stage" aria-hidden="true">
+        <svg class="intro-field" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" focusable="false">
+          <g class="intro-grid">
+            <path d="M600 430 L-240 -160 M600 430 L60 -160 M600 430 L360 -160 M600 430 L840 -160 M600 430 L1140 -160 M600 430 L1440 -160 M600 430 L-240 960 M600 430 L60 960 M600 430 L360 960 M600 430 L840 960 M600 430 L1140 960 M600 430 L1440 960"/>
+            <ellipse cx="600" cy="430" rx="270" ry="188"/>
+            <ellipse cx="600" cy="430" rx="500" ry="350"/>
+            <ellipse cx="600" cy="430" rx="790" ry="552"/>
+          </g>
+          <g class="intro-trails">
+            <path class="trail t1" d="M-160 780 L520 486"/>
+            <path class="trail t2" d="M1360 80 L706 372"/>
+            <path class="trail t3" d="M120 -120 L520 340"/>
+            <path class="trail t4" d="M1120 960 L690 500"/>
+          </g>
+          <g class="intro-spark">
+            <circle cx="600" cy="430" r="2.6"/>
+          </g>
+        </svg>
+        <span class="intro-glow"></span>
+        <div class="intro-move" data-intro-move>
+          <div class="intro-float" data-intro-float>
+            <svg class="intro-logo" viewBox="0 0 200 200" role="presentation" focusable="false">
+              <defs>
+                <clipPath id="introFold">
+                  <path d="M158 58 H104 C78 58 60 72 60 90 C60 108 76 114 100 116 L136 120 C158 123 168 133 168 148 C168 158 160 162 146 162 H66" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round"/>
+                </clipPath>
+                <linearGradient id="introNavy" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#17335F"/>
+                  <stop offset=".55" stop-color="#0C2148"/>
+                  <stop offset="1" stop-color="#081428"/>
+                </linearGradient>
+                <linearGradient id="introBlue" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#8AA6FF"/>
+                  <stop offset=".52" stop-color="#5F7DF0"/>
+                  <stop offset="1" stop-color="#4462DD"/>
+                </linearGradient>
+                <linearGradient id="introMint" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#66F3DC"/>
+                  <stop offset="1" stop-color="#22C9B1"/>
+                </linearGradient>
+                <linearGradient id="introSheenGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+                  <stop offset=".5" stop-color="#ffffff" stop-opacity=".55"/>
+                  <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <g clip-path="url(#introFold)">
+                <g class="ip ip-top">
+                  <path d="M156 58 H104 C78 58 60 72 60 90 C60 101 67 108 78 112" fill="none" stroke="url(#introNavy)" stroke-width="34" stroke-linecap="round"/>
+                </g>
+                <g class="ip ip-bottom">
+                  <path d="M84 162 H146 C160 162 168 157 168 148 C168 138 161 130 149 126" fill="none" stroke="url(#introNavy)" stroke-width="34" stroke-linecap="round"/>
+                </g>
+                <g class="ip ip-ribbon">
+                  <path d="M60 94 C62 108 82 114 102 116 L138 120 C156 122 166 131 168 141" fill="none" stroke="url(#introBlue)" stroke-width="46"/>
+                  <path d="M86 84 C96 97 110 100 124 102 L146 104" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+                  <path d="M94 135 C104 134 114 132 124 129" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+                </g>
+                <g class="intro-sheen">
+                  <rect class="ip-sheen" x="-70" y="-30" width="46" height="260" fill="url(#introSheenGrad)" transform="rotate(28)"/>
+                </g>
+              </g>
+              <g class="ip ip-mint">
+                <path d="M138 42 L158 46 L146 66 Z" fill="url(#introMint)"/>
+                <path d="M146 66 L158 46 L154 58 Z" fill="#1AA995"/>
+
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <button class="intro-skip" type="button" data-intro-skip>跳过</button>
+    </div>
     <div class="atmo" aria-hidden="true"><canvas id="hero-canvas" width="96" height="60"></canvas></div>
 
     <header class="nav" data-nav>

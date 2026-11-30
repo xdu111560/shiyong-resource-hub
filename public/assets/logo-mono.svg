@@ -1,5 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="拾用 SHIYONG">
-  <rect x="1" y="1" width="30" height="30" rx="9.5" fill="none" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="1.6"/>
-  <path d="M7.6 12.4h16.8v3.1c0 4.7-3.8 8.5-8.4 8.5s-8.4-3.8-8.4-8.5v-3.1Z" fill="#FFFFFF" fill-opacity=".9"/>
-  <circle cx="21.4" cy="8.4" r="2.5" fill="#2FE0D0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 32 152 152" role="img" aria-label="拾用 SHIYONG">
+  <defs>
+    <clipPath id="mf">
+      <path d="M158 58 H104 C78 58 60 72 60 90 C60 108 76 114 100 116 L136 120 C158 123 168 133 168 148 C168 158 160 162 146 162 H66" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round"/>
+    </clipPath>
+    <linearGradient id="mb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9BB4FF"/>
+      <stop offset="1" stop-color="#5F7DF0"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#mf)">
+    <rect width="200" height="200" fill="#F7FAFF"/>
+    <path d="M60 94 C62 108 82 114 102 116 L138 120 C156 122 166 131 168 141" fill="none" stroke="url(#mb)" stroke-width="46"/>
+    <path d="M86 84 C96 97 110 100 124 102 L146 104" fill="none" stroke="#0e1f3d" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M94 135 C104 134 114 132 124 129" fill="none" stroke="#0e1f3d" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+  <path d="M138 42 L158 46 L146 66 Z" fill="#4FE8D2"/>
+  <path d="M154 68 L170 50 L164 60 Z" fill="#22C9B1"/>
 </svg>
