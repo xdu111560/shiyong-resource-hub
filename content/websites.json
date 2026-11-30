@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-30T13:45:00+08:00",
-  "note": "6 条网站导航条目。url 为用户指定的精确链接，不做协议或参数改写。原 wymp3.com 因无法核实内容且抓取结果与页面实际不符，已从收录源删除，导入脚本会按 removed[].url 精确清理旧记录，不再重新导入。pixabay 与 skillsmp 的主页面内容由浏览器工具读取第一方文本核对。",
+  "generatedAt": "2026-11-30T20:30:00+08:00",
+  "note": "8 条网站导航条目。url 为用户指定的精确链接，不做协议或参数改写。原 wymp3.com 因无法核实内容且抓取结果与页面实际不符，已从收录源删除，导入脚本会按 removed[].url 精确清理旧记录，不再重新导入。pixabay 与 skillsmp 的主页面内容由浏览器工具读取第一方文本核对。Excalidraw 与 diagrams.net 的功能、免费范围与使用步骤按官方说明核对（链接见各自 research.note）。",
   "sites": [
     {
       "slug": "xiazaitu",
@@ -138,6 +138,52 @@
         "state": "ok",
         "label": "已核实",
         "note": "主页面第一方内容：标题「Skill社区」，正文说明「从已核对的 X 帖子出发，查看 Skill 实践分享、分享者及帖子提到的项目」，页面有用途分类、原帖与项目仓库链接（由浏览器工具读取）。它是分享/实践案例社区，不是安装技能本身的页面。本机命令行与无头浏览器访问该域名时遇到 Cloudflare 挑战，属本机方法限制，未绕过。"
+      }
+    },
+    {
+      "slug": "excalidraw",
+      "name": "Excalidraw",
+      "url": "https://excalidraw.com/",
+      "summary": "免费在线白板，打开网页就能直接手绘或拖出图形，无需注册账号；适合画示意图、流程图与脑图，免费版支持实时协作，云端工作区 Excalidraw+ 另属付费服务。",
+      "steps": [
+        "打开 excalidraw.com，无需注册即可在画布上直接绘制。",
+        "用左侧工具栏或快捷键 R 画矩形、Enter 输入文字，也可从 Libraries 拖入现成素材。",
+        "点右上角 Share 导出图片或分享链接；需要云端工作区时再另开 Excalidraw+ 账号。"
+      ],
+      "categorySlug": "design",
+      "tags": [
+        "在线白板",
+        "手绘图表",
+        "实时协作"
+      ],
+      "status": "published",
+      "research": {
+        "state": "ok",
+        "label": "已核实",
+        "note": "官方说明 https://plus.excalidraw.com/how-to-start：Excalidraw 免费且无需账号，访问 excalidraw.com 即可开始绘制；免费版可邀请他人实时协作并分享，Excalidraw+ 是付费云工作区（14 天免费试用）。简介与步骤按官方第一方说明撰写，未把 Excalidraw+ 的收费能力写成免费功能。"
+      }
+    },
+    {
+      "slug": "diagramsnet",
+      "name": "diagrams.net（draw.io）",
+      "url": "https://app.diagrams.net/",
+      "summary": "免费在线绘图工具，内置流程图、UML、组织架构图、思维导图等模板与图形库；打开网页即可编辑，可保存到本地或 Google Drive、OneDrive 等云盘。",
+      "steps": [
+        "打开 app.diagrams.net，选择空白画布或从模板库挑一个模板。",
+        "从左侧图形库拖出节点和连线，画流程图、UML 或组织架构图。",
+        "用 File > Save as 选择保存位置，存到本地设备或 Google Drive、OneDrive 等云盘。"
+      ],
+      "categorySlug": "development",
+      "tags": [
+        "流程图",
+        "UML",
+        "在线绘图"
+      ],
+      "status": "published",
+      "research": {
+        "state": "ok",
+        "label": "已核实",
+        "note": "官方说明 https://www.drawio.com/docs/manual/new-diagram/：draw.io 是免费在线绘图工具，支持流程图、UML、组织架构图、思维导图等图形库；打开 app.diagrams.net 即可开始编辑，用 File > Save as 选择本地或云端保存位置。简介与步骤按官方第一方说明撰写；云盘授权与版本历史等附加能力取决于所选存储位置。"
       }
     }
   ],

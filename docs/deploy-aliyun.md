@@ -25,7 +25,7 @@ ssh -o BatchMode=yes <ssh-host> 'whoami; hostname'
 
 ## 2. 部署前
 
-1. 本地 `npm test` 全绿（72 + 28 + 6 条断言）。
+1. 本地 `npm test` 全绿（72 + 28 + 7 条断言）。
 2. 确认要部署的提交已在私有仓库 main 上，工作树干净。
 3. 在服务器上备份应用与数据：
 

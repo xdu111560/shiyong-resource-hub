@@ -8,7 +8,7 @@
  *   node scripts/import-websites.js --apply
  *
  * 行为：
- *   - 只处理 content/websites.json 里的 6 条在册站点，按「规范化完整 URL」去重；
+ *   - 只处理 content/websites.json 里的 8 条在册站点，按「规范化完整 URL」去重；
  *   - 已存在的同 URL 网站条目只做字段同步，不会新建第二条；
  *   - content/websites.json 的 removed[] 记录已下线条目：--apply 时只删除 URL 精确匹配的
  *     那一条网站记录（先备份、先记录 ID），不清库、不批量删除其他资源；
@@ -32,7 +32,7 @@ const REPORT_FILE = path.resolve(
   process.env.WEBSITE_IMPORT_REPORT || path.join(CONTENT_DIR, 'website-import-report.json')
 );
 const BACKUP_ROOT = path.join(ROOT, 'backups');
-const EXPECTED_SITES = 6;
+const EXPECTED_SITES = 8;
 const BLOCKED_HOSTS = new Set(['wymp3.com', 'www.wymp3.com']);
 
 const config = require('../server/config');

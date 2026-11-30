@@ -10,7 +10,7 @@
 | 文件 / 位置 | 主题 | 构图与材质 | 配色基调 | 体积 |
 | --- | --- | --- | --- | --- |
 | `software.html` + `assets/stage.css` | 软件下载 | 深夜蓝工作台 + 细线网格：ANDROID 5 款半透明背板（Termux / LocalSend / Ente Auth 版本号）叠 WINDOWS 19 款前景条目（Zotero / Blender / VS Code / OBS 版本与官网直链） | 深夜蓝 / 冰蓝 | CSS 约 8 KB |
-| `websites.html` + `assets/stage.css` | 网站导航 | 浅色浏览器窗口：地址栏、分类页签、6 条在册站点（名称 + 域名 + 原站直链）；细线网格与指针局部光 | 青蓝 / 靛蓝 | 复用同一份 CSS |
+| `websites.html` + `assets/stage.css` | 网站导航 | 浅色浏览器窗口：地址栏、分类页签、8 条在册站点（名称 + 域名 + 原站直链）；细线网格与指针局部光 | 青蓝 / 靛蓝 | 复用同一份 CSS |
 | `ill-submit.svg` | 投稿 | 同心圆上传通道（虚线弧、托盘、下载箭头）+ 两张飞行文稿 + 三步流程条 + 回执卡 + EXE/MSI 标签 | 薄荷 / 浅蓝 | 7 346 B |
 | `ill-about.svg` | 关于 | 暖砂纸面 + 装订线 + 左侧散落来源卡 + 中部整理托盘（勾选）+ 右侧装订成册发布页（印章）+ 底部尺子 | 暖砂 / 淡紫 | 7 561 B |
 

@@ -127,7 +127,7 @@ O1–O8 之前，19 个安装包曾被复制进 `uploads/` 并由本站分发。
 `scripts/import-local-installers.js` 仅作为历史工具保留，不再参与线上业务；
 原始安装器一直留在本地安装包目录（不在仓库内），未做任何改动。
 
-## 六站收录（网站导航的 6 条在册站点，另含已下线记录）
+## 八站收录（网站导航的 8 条在册站点，另含已下线记录）
 
 ```powershell
 node scripts/import-websites.js --dry-run   # 只校验：URL 规范化、分类、字段长度、与库里已有条目比对
@@ -137,14 +137,17 @@ node scripts/import-websites.js --apply     # 备份后新增/同步在册站点
 - 资料在 `content/websites.json`（名称、40–90 字简介、2–3 步使用说明、分类、标签、核对状态）；
   研究记录在 `evidence/website-research.json`（每个站点的访问方式、状态码、标题、失败原因）；
 - 幂等键是**规范化后的完整 URL**（协议与主机小写，路径与查询参数原样保留）；
-- 只处理在册的 6 条与 `removed[]`：已存在就只同步字段，不会重名新建，也不会碰 Windows/Android 软件、管理员与投稿；
+- 只处理在册的 8 条与 `removed[]`：已存在就只同步字段，不会重名新建，也不会碰 Windows/Android 软件、管理员与投稿；
 - `--apply` 前把数据库备份到 `backups/<时间戳>-websites/`；
 - `removed[]` 中每个 URL 只删除**类型为 website 且规范化 URL 完全相等**的一条记录，先记录 ID，再核对类型与 URL 后才删；
 - `wymp3.com` 因内容无法核实、详情页抓取结果与实际不符，已于 2026-11-30 从收录源删除并记入 `removed[]`；
   导入脚本会拒绝它再次出现在 `sites[]`，并在 `--apply` 时清掉数据库中的同 URL 旧记录；
 - `pixabay.com/videos` 与 `skillsmp.com/zh/community` 的主页面内容由浏览器工具读取第一方文本核对
   （标题、关键词搜索、Content License、Skill 实践分享与项目链接等）；本机命令行与无头浏览器遇到 Cloudflare 挑战，
-  作为**方法级限制**记录在 `evidence/website-research.json`，不据此推断页面功能缺失。
+  作为**方法级限制**记录在 `evidence/website-research.json`，不据此推断页面功能缺失；
+- `excalidraw.com` 与 `app.diagrams.net` 的简介和步骤按官方说明撰写（`plus.excalidraw.com/how-to-start`、
+  `www.drawio.com/docs/manual/new-diagram`）：两站都免费、打开网页即可用，Excalidraw+ 才是付费云工作区，
+  没有把收费能力写成免费；核对记录同样写入 `evidence/website-research.json`。
 
 ## 界面交互与第三方素材
 
@@ -172,7 +175,7 @@ node scripts/import-websites.js --apply     # 备份后新增/同步在册站点
 
 | 位置 | 视觉处理 |
 | --- | --- |
-| 网站导航页头 | 青蓝渐变工作台：浏览器窗口 + 分类页签 + 6 条在册站点真实直链，细线网格与跟随指针的局部光 |
+| 网站导航页头 | 青蓝渐变工作台：浏览器窗口 + 分类页签 + 8 条在册站点真实直链，细线网格与跟随指针的局部光 |
 | 软件下载页头 | 深夜蓝工作台：ANDROID 5 款半透明背板 + WINDOWS 19 款前景条目（真实版本与官网域名），整段页头自带深蓝底 |
 | 投稿页头 | 薄荷色上传通道：同心圆托盘、飞行文稿、三步流程条、回执卡（`ill-submit.svg`） |
 | 关于页头 | 暖砂编辑台：散落来源卡 → 整理托盘 → 装订成册的发布页（`ill-about.svg`，桌面端右侧跟随滚动） |
@@ -194,10 +197,10 @@ SIL OFL 1.1，失败时回退系统中文字体栈）；无外部字体、无 Re
 
 ```powershell
 cd resource-hub
-npm test                          # 依次跑 R/I/O 与安全回归 72 条 + 投稿审核 28 条 + 收录源删除 6 条（合计 106 条断言）
+npm test                          # 依次跑 R/I/O 与安全回归 72 条 + 投稿审核 28 条 + 收录源删除 7 条（合计 107 条断言）
 node tests/run-tests.js          # 原 R1–R18 回归改为链接目录语义（隔离库，72 条断言）
 node tests/submission-tests.js   # 投稿与审核（隔离库 + 独立端口，覆盖限速/迁移/链接投稿/旧端点 410）
-node tests/website-source-test.js # wymp3.com 下线：源清单、图标映射、精确删除与幂等（6 条断言）
+node tests/website-source-test.js # wymp3.com 下线 + 两条新站点：源清单、图标映射、字段与 URL、精确删除与幂等（7 条断言）
 npm run check:f1-f3               # F1–F3 只读验收：7 页 × 390/320 页脚声明与邮箱、4 个密码框眼睛的鼠标/键盘/复位/不提交
                                   # 需先 npm run dev（默认检查 127.0.0.1:4173），自启无头 Chrome/Edge，不写库
 npm run check:home                # D1–D7 首页两幕验收：真实 API 对账、空状态、hover/press/键盘、
@@ -263,7 +266,7 @@ git push                   # 推送到 origin/main
 `.gitignore` 已排除数据库（`data/`）、上传附件（`uploads/`）、备份（`backups/`）、
 测试临时产物与浏览器缓存（`tests/.tmp*/`、`evidence/`、`.playwright-cli/`）、依赖
 （`node_modules/`）和本地环境文件（`.env*`，仅保留 `.env.example`），这些内容不要强行加入提交。
-提交前可先 `git status --short` 确认改动范围，再 `npm test` 确认 106 条断言仍通过。
+提交前可先 `git status --short` 确认改动范围，再 `npm test` 确认 107 条断言仍通过。
 
 ## 生产部署（通用示例）
 
