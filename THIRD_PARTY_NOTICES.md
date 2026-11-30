@@ -39,8 +39,10 @@ WebGL 或任何远程脚本。
 ```
 MIT License
 
-Copyright (c) 2026 Adam Giebl（ugly-robin-41）
-Copyright (c) 2026 Alex Ruiz（white-cat-50、slippery-snail-18）
+Copyright (c) Adam Giebl（ugly-robin-41）
+Copyright (c) Alex Ruiz（white-cat-50、slippery-snail-18）
+
+（原页面未标注版权年份，此处不臆造年份；以 Uiverse 原页面记录为准。）
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

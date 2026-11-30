@@ -189,7 +189,7 @@ SIL OFL 1.1，失败时回退系统中文字体栈）；无外部字体、无 Re
 
 ```powershell
 cd resource-hub
-npm test                          # 依次跑 R/I/O 回归 65 条 + 投稿审核 28 条（合计 93 条断言）
+npm test                          # 依次跑 R/I/O 与安全回归 69 条 + 投稿审核 28 条（合计 97 条断言）
 node tests/run-tests.js          # 原 R1–R18 回归改为链接目录语义（隔离库，65 条断言）
 node tests/submission-tests.js   # 投稿与审核（隔离库 + 独立端口，覆盖限速/迁移/链接投稿/旧端点 410）
 npm run check:f1-f3               # F1–F3 只读验收：7 页 × 390/320 页脚声明与邮箱、4 个密码框眼睛的鼠标/键盘/复位/不提交
@@ -257,7 +257,7 @@ git push                   # 推送到 origin/main
 `.gitignore` 已排除数据库（`data/`）、上传附件（`uploads/`）、备份（`backups/`）、
 测试临时产物与浏览器缓存（`tests/.tmp*/`、`evidence/`、`.playwright-cli/`）、依赖
 （`node_modules/`）和本地环境文件（`.env*`，仅保留 `.env.example`），这些内容不要强行加入提交。
-提交前可先 `git status --short` 确认改动范围，再 `npm test` 确认 93 条断言仍通过。
+提交前可先 `git status --short` 确认改动范围，再 `npm test` 确认 97 条断言仍通过。
 
 ## 生产部署（通用示例）
 
@@ -317,7 +317,7 @@ sudo -u <app-user> env DATA_DIR=/var/lib/<app>/data \
 
 - 数据库：`data/shiyong.db`（WAL 模式，另有两个 `-wal` / `-shm` 旁文件），已在 `.gitignore` 中排除
 - 本站不托管安装包；旧 `uploads/` 仅保留历史文件，公开下载接口已下线
-- 服务器每日 03:17 由 `/usr/local/sbin/<app>-backup` 执行 `VACUUM INTO`、`integrity_check`、gzip，
+- 服务器每日定时由 `/usr/local/sbin/<app>-backup` 执行 `VACUUM INTO`、`integrity_check`、gzip，
   保存在 `/var/backups/<app>/`，保留 14 份
 
 恢复演练（在临时文件上验证，不覆盖生产库）：

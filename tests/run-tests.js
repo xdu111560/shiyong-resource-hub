@@ -371,7 +371,7 @@ async function main() {
 
   await check('R7 登录成功：下发 sid + csrf，并返回用户名', async () => {
     const token = anon.cookies.get('csrf');
-    const { status, json } = await anon.post(
+    const { status, json, headers } = await anon.post(
       '/api/admin/login',
       { username: ADMIN_USER, password: ADMIN_PASSWORD },
       { headers: { 'x-csrf-token': token } }
@@ -381,6 +381,10 @@ async function main() {
     assertEqual(json.username, ADMIN_USER);
     assert(json.csrfToken && json.csrfToken.length >= 32, 'csrfToken 缺失');
     assert(anon.cookies.get('sid'), '登录后没有 sid cookie');
+    const setCookies = headers.getSetCookie().join('\n');
+    assert(/sid=[^;]*;.*HttpOnly/i.test(setCookies), 'sid cookie 缺少 HttpOnly');
+    assert(/SameSite=Strict/i.test(setCookies), 'cookie 缺少 SameSite=Strict');
+    assert(/Path=\//i.test(setCookies), 'cookie 缺少 Path=/');
     // 把登录态搬到 admin 客户端
     for (const [name, value] of anon.cookies) admin.cookies.set(name, value);
     csrf = json.csrfToken;

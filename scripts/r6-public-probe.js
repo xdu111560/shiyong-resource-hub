@@ -1,4 +1,6 @@
-// 运行时探针：在隔离空库实例上验证公开 HTTP 没有管理员创建/重置入口。\n// 用法：在仓库根目录执行 node scripts/r6-public-probe.js（不需要生产数据）。
+// 运行时探针：在隔离空库实例上验证公开 HTTP 没有管理员创建/重置入口。
+// 用法：在仓库根目录执行 node scripts/r6-public-probe.js（不需要生产数据）。
+// 退出码：0 = 全部符合预期；1 = 有不符合预期的状态码或空库被创建了管理员。
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -6,6 +8,13 @@ const net = require('node:net');
 
 const ROOT = process.cwd();
 const TMP = path.join(ROOT, 'tests', '.tmp-r6-probe');
+const failures = [];
+
+function expect(label, actual, expected) {
+  const ok = actual === expected;
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${label} -> ${actual}${ok ? '' : `（期望 ${expected}）`}`);
+  if (!ok) failures.push(label);
+}
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -51,46 +60,52 @@ async function waitFor(base) {
     const session = await fetch(`${base}/api/admin/session`);
     const cookie = (session.headers.getSetCookie() || []).map((c) => c.split(';')[0]).join('; ');
     const csrf = /csrf=([^;]+)/.exec(cookie) || [];
+    const csrfHeader = csrf[1] ? decodeURIComponent(csrf[1]) : 'none';
     const probes = [
       ['POST', '/api/admin/init'],
       ['POST', '/api/admin/setup'],
       ['POST', '/api/admin/register'],
       ['POST', '/api/admin/reset-password'],
       ['POST', '/api/admin/users'],
-      ['GET', '/scripts/init-admin.js'],
-      ['GET', '/server/config.js'],
-      ['GET', '/data/shiyong.db'],
     ];
     for (const [method, endpoint] of probes) {
       const res = await fetch(`${base}${endpoint}`, {
         method,
-        headers: {
-          'content-type': 'application/json',
-          cookie,
-          'x-csrf-token': csrf[1] ? decodeURIComponent(csrf[1]) : 'none',
-        },
-        body: method === 'POST' ? JSON.stringify({ username: 'attacker', password: 'Attacker-2026' }) : undefined,
+        headers: { 'content-type': 'application/json', cookie, 'x-csrf-token': csrfHeader },
+        body: JSON.stringify({ username: 'attacker', password: 'Attacker-2026' }),
       });
-      console.log(`${method.padEnd(4)} ${endpoint.padEnd(30)} -> ${res.status}`);
+      expect(`${method} ${endpoint}`, res.status, 401);
+    }
+    for (const endpoint of ['/scripts/init-admin.js', '/server/config.js', '/data/shiyong.db']) {
+      const res = await fetch(`${base}${endpoint}`, { headers: { cookie } });
+      expect(`GET ${endpoint}`, res.status, 404);
     }
     for (const password of ['admin', 'Test-Admin-2026']) {
       const res = await fetch(`${base}/api/admin/login`, {
         method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          cookie,
-          'x-csrf-token': csrf[1] ? decodeURIComponent(csrf[1]) : 'none',
-        },
+        headers: { 'content-type': 'application/json', cookie, 'x-csrf-token': csrfHeader },
         body: JSON.stringify({ username: 'admin', password }),
       });
-      console.log(`POST /api/admin/login (默认口令 ${password}) -> ${res.status}`);
+      expect(`默认口令登录「${password}」`, res.status, 401);
     }
     const { DatabaseSync } = require('node:sqlite');
     const db = new DatabaseSync(path.join(TMP, 'data', 'shiyong.db'));
-    console.log('空库 admins 行数 ->', db.prepare('SELECT COUNT(*) n FROM admins').get().n);
+    expect('空库 admins 行数', db.prepare('SELECT COUNT(*) n FROM admins').get().n, 0);
     db.close();
   } finally {
     child.kill('SIGTERM');
+    await new Promise((resolve) => {
+      if (child.exitCode !== null) return resolve();
+      child.once('exit', resolve);
+      setTimeout(resolve, 3000).unref();
+    });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  }
+  if (failures.length) {
+    console.error(`\n${failures.length} 项不符合预期`);
+    process.exitCode = 1;
+  } else {
+    console.log('\n全部符合预期');
   }
 })();
-
