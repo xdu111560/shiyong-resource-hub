@@ -20,7 +20,8 @@ ssh -o BatchMode=yes <ssh-host> 'whoami; hostname'
 - 要求：`BatchMode=yes` 能直接成功，说明密钥已授权且无需交互。
 - 首次连接前先核对主机指纹，确认后写入 `known_hosts`；之后用 `StrictHostKeyChecking=yes`。
 - 不要开启密码登录，不要放开 `0.0.0.0/0` 的 22 端口，不要在仓库或脚本里保存私钥。
-- 如需专用部署账号：单独生成密钥、只把公钥装到服务器、私钥权限 `600`，并只授予应用目录写权限与 `systemctl restart <service>` 的最小 sudo 权限。
+- 部署使用专用非 root 账号（例如 `deploy`）：该账号属于应用用户组、可写应用目录，并只被授予 `systemctl restart/is-active <service>` 的最小 sudo 权限；日常部署命令写成 `ssh -o User=deploy <ssh-host> ...`。
+- root 的密钥登录只作为应急通道保留，不用于日常部署；如需彻底关闭，先确认能通过云控制台 VNC 进入，再设置 `PermitRootLogin no`。
 
 ## 2. 部署前
 
@@ -48,12 +49,11 @@ tar -czf - \
   --exclude=.git --exclude=node_modules --exclude=data --exclude=uploads \
   --exclude=backups --exclude=evidence --exclude=tmp --exclude=.playwright-cli \
   --exclude='tests/.tmp*' \
-  . | ssh <ssh-host> "tar -xzf - -C <app-dir> --no-same-owner"
+  . | ssh -o User=deploy <ssh-host> "tar -xzf - -C <app-dir> --no-same-owner"
 
-ssh <ssh-host> "chown -R <app-user>:<app-user> <app-dir> && \
-  find <app-dir> -type d -exec chmod 750 {} + && \
+ssh -o User=deploy <ssh-host> "find <app-dir> -type d -exec chmod 750 {} + && \
   find <app-dir> -type f -exec chmod 640 {} + && \
-  systemctl restart <service> && systemctl is-active <service>"
+  sudo -n systemctl restart <service> && sudo -n systemctl is-active <service>"
 ```
 
 - `data/`、`uploads/`、`backups/` 不在同步范围内；`private-icons` 位于 `<data-dir>` 下，天然不受覆盖。
@@ -85,7 +85,7 @@ tar -xzf /var/backups/<app>/predeploy-$stamp/data.tar.gz -C <data-dir>
 systemctl restart <service>
 ```
 
-数据回滚会覆盖部署后新增的投稿，回滚前先另存当前数据库。
+数据回滚会覆盖部署后新增的投稿，回滚前先另存当前数据库。`systemctl` 一行在部署账号下执行时写成 `sudo -n systemctl restart <service>`。
 
 ## 6. 域名与 HTTPS
 
