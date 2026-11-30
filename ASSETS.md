@@ -29,17 +29,24 @@
   显式宽高，`onerror` 自动降级到 `fallback.svg`。
 - `manifest.json` 中的名称只用于条目索引，不对应任何厂商资产。
 
-### 历史说明：为什么没有产品标志 PNG
+### 真实产品图标：私有图标包（不进仓库）
 
 公开仓库准备阶段，仓库里曾有 19 个 Windows 产品图标与 5 个 Android 应用图标：来源包括本地安装器静态提取、
 官网 favicon 与一个第三方信息站（其中 1 项来源本身标注「未证实」）。这些图片的**再分发授权不明确**
-（商标与产品图版权归厂商，且部分来自非官方站点），因此已整体删除：
+（商标与产品图版权归厂商，且部分来自非官方站点），因此不再进入 Git：
 
 - 删除 `public/assets/icons/real/`、`public/assets/icons/android/`、`real-icons-report.json`、`preview.html`、`preview.css`；
 - 删除机器可读的来源记录 `content/official-icon-sources.json`；
-- 改为站内自制 SVG，映射由 `scripts/build-icon-manifest.js` 重新生成。
+- 仓库内统一使用站内自制 SVG，映射由 `scripts/build-icon-manifest.js` 重新生成。
 
-这样公开仓库只包含可确认由本站创作的图形；代价是图标不再呈现具体产品外观，属于有意的合法降级。
+体验上仍保留「真实产品图标」：部署方可以把自备的真实图标放进仓库外的私有目录
+（默认 `<DATA_DIR>/private-icons`，或 `PRIVATE_ICONS_DIR`），由 `icons.json` 建立「资源名称 → 文件」映射。
+服务端 `/assets/icons/manifest.json` 会动态覆盖同名条目，`/assets/icons/real/<文件>` 只提供登记且存在的文件；
+私有目录缺失、文件缺失或映射非法时自动回退到仓库内 SVG。映射可用
+`node scripts/private-icons.js extract --from-git <旧提交>` 从历史清单恢复，或用 `import` 导入现成图标包，
+详见 README「私有真实图标包」一节与 `scripts/private-icons.js`。
+
+这样公开仓库只包含可确认由本站创作的图形，而运行环境仍可显示真实图标；私有图标不得提交进仓库。
 
 ## 3. 交互组件
 

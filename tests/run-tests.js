@@ -1284,6 +1284,86 @@ async function main() {
     assert(css.text.includes('overflow-wrap: anywhere'), '缺少邮箱换行防溢出样式');
   });
 
+  // ---------- R10 私有真实图标与回退 ----------
+  const PRIVATE_PNG = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64'
+  );
+
+  await check('R10 私有图标缺失时：清单全部使用仓库内自制 SVG，真实图标路径 404', async () => {
+    const emptyIconsDir = path.join(TMP, 'private-icons-empty');
+    await fsp.rm(emptyIconsDir, { recursive: true, force: true });
+    await fsp.mkdir(emptyIconsDir, { recursive: true });
+    const iconsPort = await freePort();
+    const iconsBase = `http://127.0.0.1:${iconsPort}`;
+    const iconsServer = startServer(iconsPort, { PRIVATE_ICONS_DIR: emptyIconsDir });
+    try {
+      assert(await waitForServer(iconsBase), '无私有图标实例未就绪');
+      const guest = new Client(iconsBase);
+      const manifest = await guest.get('/assets/icons/manifest.json');
+      assertEqual(manifest.status, 200);
+      assertEqual(manifest.json.privateIcons, 0);
+      assertEqual(manifest.json.icons.Blender, '/assets/icons/blender.svg');
+      const real = await guest.get('/assets/icons/real/blender.png');
+      assertEqual(real.status, 404, '私有图标缺失时仍能访问到真实图标文件');
+      const fallback = await guest.get('/assets/icons/blender.svg');
+      assertEqual(fallback.status, 200);
+      assertEqual(fallback.headers.get('content-type').split(';')[0], 'image/svg+xml');
+    } finally {
+      await stopServer(iconsServer);
+    }
+  });
+
+  await check('R10 私有图标存在时：清单覆盖为真实图标且文件可访问，缺失条目仍回退 SVG', async () => {
+    const iconsDir = path.join(TMP, 'private-icons-ready');
+    await fsp.rm(iconsDir, { recursive: true, force: true });
+    await fsp.mkdir(iconsDir, { recursive: true });
+    await fsp.writeFile(path.join(iconsDir, 'demo.png'), PRIVATE_PNG);
+    await fsp.writeFile(
+      path.join(iconsDir, 'icons.json'),
+      JSON.stringify({ schema: 1, icons: { Blender: 'demo.png', Zotero: 'missing.png' } })
+    );
+    const iconsPort = await freePort();
+    const iconsBase = `http://127.0.0.1:${iconsPort}`;
+    const iconsServer = startServer(iconsPort, { PRIVATE_ICONS_DIR: iconsDir });
+    try {
+      assert(await waitForServer(iconsBase), '私有图标实例未就绪');
+      const guest = new Client(iconsBase);
+      const manifest = await guest.get('/assets/icons/manifest.json');
+      assertEqual(manifest.status, 200);
+      assertEqual(manifest.json.privateIcons, 1, '只应统计真实存在且映射合法的图标');
+      assertEqual(manifest.json.icons.Blender, '/assets/icons/real/demo.png');
+      assertEqual(manifest.json.icons.Zotero, '/assets/icons/zotero.svg', '文件缺失的条目未回退 SVG');
+      assertEqual(manifest.json.icons['Visual Studio Code'], '/assets/icons/vscode.svg');
+      const real = await guest.get('/assets/icons/real/demo.png');
+      assertEqual(real.status, 200);
+      assertEqual(real.headers.get('content-type').split(';')[0], 'image/png');
+      assert(real.buffer.equals(PRIVATE_PNG), '返回的真实图标内容与私有文件不一致');
+      const notRegistered = await guest.get('/assets/icons/real/missing.png');
+      assertEqual(notRegistered.status, 404);
+      const mapping = await guest.get('/assets/icons/real/icons.json');
+      assertEqual(mapping.status, 404, '私有映射文件被静态服务暴露');
+    } finally {
+      await stopServer(iconsServer);
+    }
+  });
+
+  await check('R10 私有映射拒绝路径穿越与非图片扩展名', async () => {
+    const { loadPrivateIcons } = require(path.join(ROOT, 'server', 'private-icons.js'));
+    const badDir = path.join(TMP, 'private-icons-bad');
+    await fsp.rm(badDir, { recursive: true, force: true });
+    await fsp.mkdir(badDir, { recursive: true });
+    await fsp.writeFile(path.join(badDir, 'secret.txt'), 'not an image');
+    await fsp.writeFile(
+      path.join(badDir, 'icons.json'),
+      JSON.stringify({ schema: 1, icons: { Evil: '../secret.txt', Script: 'evil.svg', Absent: 'none.png' } })
+    );
+    const loaded = loadPrivateIcons(badDir);
+    assertEqual(Object.keys(loaded.icons).length, 0, '非法映射进入了图标清单');
+    assertEqual(loaded.missing.length, 3);
+    assert(loaded.missing.every((item) => item.reason), '缺失项缺少原因');
+  });
+
   // ---------- 汇总 ----------
   await stopServer(server);
 

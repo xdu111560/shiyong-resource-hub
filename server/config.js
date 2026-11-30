@@ -25,6 +25,10 @@ const config = {
   production: process.env.NODE_ENV === 'production',
   dataDir: path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data')),
   uploadsDir: path.resolve(process.env.UPLOADS_DIR || path.join(ROOT, 'uploads')),
+  // 真实产品图标属于不可再分发的私有资产，放在仓库外的数据目录，部署时不会被覆盖。
+  privateIconsDir: path.resolve(
+    process.env.PRIVATE_ICONS_DIR || path.join(process.env.DATA_DIR || path.join(ROOT, 'data'), 'private-icons')
+  ),
   maxUploadBytes: envInt('MAX_UPLOAD_MB', 200) * 1024 * 1024,
   maxJsonBytes: envInt('MAX_JSON_KB', 256) * 1024,
   sessionTtlMs: envInt('SESSION_TTL_MINUTES', 720) * 60 * 1000,

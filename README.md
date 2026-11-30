@@ -107,6 +107,7 @@ node tmp/verify-official-links.js           # 官方链接可达性复核（会�
 ```
 
 19 款软件图标使用站内自制的抽象 SVG（不含任何厂商商标），生成方式与授权说明见 `ASSETS.md`。
+若部署方自备了真实产品图标（再分发许可需自行确认），可通过仓库外的私有图标包覆盖显示，做法见下文「私有真实图标包」。
 
 本站现在只做「介绍 + 官方下载入口」，不再托管或转存安装包：
 
@@ -189,8 +190,8 @@ SIL OFL 1.1，失败时回退系统中文字体栈）；无外部字体、无 Re
 
 ```powershell
 cd resource-hub
-npm test                          # 依次跑 R/I/O 与安全回归 69 条 + 投稿审核 28 条（合计 97 条断言）
-node tests/run-tests.js          # 原 R1–R18 回归改为链接目录语义（隔离库，69 条断言）
+npm test                          # 依次跑 R/I/O 与安全回归 72 条 + 投稿审核 28 条（合计 100 条断言）
+node tests/run-tests.js          # 原 R1–R18 回归改为链接目录语义（隔离库，72 条断言）
 node tests/submission-tests.js   # 投稿与审核（隔离库 + 独立端口，覆盖限速/迁移/链接投稿/旧端点 410）
 npm run check:f1-f3               # F1–F3 只读验收：7 页 × 390/320 页脚声明与邮箱、4 个密码框眼睛的鼠标/键盘/复位/不提交
                                   # 需先 npm run dev（默认检查 127.0.0.1:4173），自启无头 Chrome/Edge，不写库
@@ -257,7 +258,7 @@ git push                   # 推送到 origin/main
 `.gitignore` 已排除数据库（`data/`）、上传附件（`uploads/`）、备份（`backups/`）、
 测试临时产物与浏览器缓存（`tests/.tmp*/`、`evidence/`、`.playwright-cli/`）、依赖
 （`node_modules/`）和本地环境文件（`.env*`，仅保留 `.env.example`），这些内容不要强行加入提交。
-提交前可先 `git status --short` 确认改动范围，再 `npm test` 确认 97 条断言仍通过。
+提交前可先 `git status --short` 确认改动范围，再 `npm test` 确认 100 条断言仍通过。
 
 ## 生产部署（通用示例）
 
@@ -288,6 +289,22 @@ ssh <ssh-host> 'tar czf /var/backups/<app>/app-$(date +%Y%m%d-%H%M%S).tgz -C /sr
 
 回滚：停服务，解压上一个 `app-*.tgz` 覆盖应用目录，`npm ci --omit=dev`，重启并做健康检查。
 数据库不要用应用回滚包覆盖；数据库回滚使用下一节的每日备份。
+
+### 私有真实图标包（不随仓库分发）
+
+真实产品图标的再分发许可无法确认，所以仓库里只有自制 SVG；真实图标放在**仓库外的私有目录**，运行时覆盖同名条目：
+
+- 默认目录：`<DATA_DIR>/private-icons`（本地即 `data/private-icons`），可用环境变量 `PRIVATE_ICONS_DIR` 指向别处；
+- 目录内容：`icons.json`（`{"schema":1,"icons":{"资源名称":"文件.png"}}`）+ 图标文件（png/webp/jpg/avif）；
+- 映射可复现：`node scripts/private-icons.js extract --from-git <旧提交>` 从历史图标清单恢复，或用
+  `node scripts/private-icons.js import --from <图标目录> --mapping <映射.json>` 导入现成图标包；
+  `status` 查看可用/缺失，`verify` 校验缺失项与图片文件头；
+- 服务端行为：`/assets/icons/manifest.json` 由服务端动态合并私有映射，`/assets/icons/real/<文件>` 只服务
+  `icons.json` 中登记且确实存在的文件（映射文件自身不可通过 HTTP 读取）；目录未配置、文件缺失或映射非法时，
+  自动回退到仓库内 SVG，不会报错或 500；
+- 部署安全：私有目录位于 `/var/lib/<app>/data`（或 `PRIVATE_ICONS_DIR` 指向的位置），上面的 `rsync` 只覆盖
+  `public/ server/ scripts/`，`--delete` 不会进入 `/var/lib`；`npm ci` 也不会删除它。应用更新后真实图标继续生效。
+  迁移服务器时单独 `tar` 拷贝这个目录，不要放进 Git、部署包或公开备份。
 
 ### 管理员账号只能由服务器本机创建
 

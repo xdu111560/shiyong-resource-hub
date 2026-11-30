@@ -9,6 +9,10 @@ tests/.tmp*/
 *.sqlite
 *.sqlite3
 
+# 私有真实图标包（不在仓库内分发，默认位于 data/private-icons）
+private-icons/
+private-assets/
+
 # 导入前的备份（含数据库快照与附件清单，不进版本库；文件保留在磁盘上）
 backups/
 

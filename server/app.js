@@ -9,6 +9,7 @@ const { getPublicResource } = require('./resources');
 const publicRoutes = require('./routes/public');
 const { mountSubmitRoutes } = require('./routes/submit');
 const { router: adminRoutes } = require('./routes/admin');
+const { createPrivateIconsCache } = require('./private-icons');
 
 const app = express();
 app.disable('x-powered-by');
@@ -74,6 +75,48 @@ app.get('/resources/:id', (req, res) => {
   sendPage(res, 'resource.html', status);
 });
 
+const PUBLIC_ICON_MANIFEST = path.join(config.publicDir, 'assets', 'icons', 'manifest.json');
+const getPrivateIcons = createPrivateIconsCache(config.privateIconsDir);
+
+/**
+ * 图标清单：仓库内 SVG 打底，私有真实图标覆盖同名条目。
+ * 私有目录不存在 / 文件缺失时自动退回 SVG，不报错。
+ */
+app.get('/assets/icons/manifest.json', (req, res) => {
+  let base = {};
+  try {
+    base = JSON.parse(fs.readFileSync(PUBLIC_ICON_MANIFEST, 'utf8'));
+  } catch {
+    base = {};
+  }
+  const privateIcons = getPrivateIcons();
+  const icons = Object.assign({}, base.icons, privateIcons.icons);
+  const body = Object.assign({}, base, {
+    icons,
+    privateIcons: privateIcons.present.length,
+    privateIconsConfigured: Boolean(privateIcons.dir),
+  });
+  if (!privateIcons.error && Object.keys(privateIcons.icons).length) {
+    body.note = `${base.note || ''} 其中 ${privateIcons.present.length} 项由服务器本地私有图标覆盖。`.trim();
+  }
+  res.setHeader('Cache-Control', 'no-cache');
+  res.json(body);
+});
+
+/** 只暴露 icons.json 中登记、且确实存在的文件；其他路径继续走 404。 */
+app.get('/assets/icons/real/:file', (req, res, next) => {
+  const privateIcons = getPrivateIcons();
+  const file = req.params.file;
+  const hit = privateIcons.present.find((item) => item.file === file);
+  if (!hit) {
+    next();
+    return;
+  }
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.sendFile(path.join(privateIcons.dir, hit.file));
+});
+
 app.use(
   express.static(config.publicDir, {
     index: false,
@@ -84,7 +127,6 @@ app.use(
     },
   })
 );
-
 app.use((req, res) => {
   if (req.path.startsWith('/api/')) {
     res.status(404).json({ error: { code: 'NOT_FOUND', message: '接口不存在' } });
