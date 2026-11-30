@@ -277,6 +277,8 @@ git push                   # 推送到 origin/main
 - 反向代理：Nginx/Caddy 终止 TLS，反代时覆盖 `X-Forwarded-For`，并设置 `trustProxy` 只信任自己的代理
 - 证书：由反向代理或 certbot 管理，与仓库无关
 
+完整的 SSH 通道、备份、部署、私有图标与回滚步骤见 [`docs/deploy-aliyun.md`](docs/deploy-aliyun.md)。
+
 更新应用（在仓库根目录执行）：
 
 ```bash
