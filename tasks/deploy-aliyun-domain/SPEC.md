@@ -21,4 +21,4 @@
 - [ ] R8 若 DNS/SSH/备案任一前置缺失或部署风险超出已授权范围，不伪称完成：保留安全检查与已完成备份，列出准确阻塞项及单步恢复/继续方法；不得更改无关 DNS、开放宽泛 SSH 来源或删除现有服务。
       验证：逐项结果表列为通过/未过/待用户操作，附命令证据，不含秘密原文。
 
-交给 DeepSeek Harness 去做。规格文件：`D:\Users\user\Documents\ChatGPT\dsh and codex\resource-hub\tasks\deploy-aliyun-domain\SPEC.md`。
+交给 DeepSeek Harness 去做。规格文件：`resource-hub/tasks/deploy-aliyun-domain/SPEC.md`。
