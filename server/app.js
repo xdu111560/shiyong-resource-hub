@@ -94,7 +94,7 @@ app.get('/assets/icons/manifest.json', (req, res) => {
   const body = Object.assign({}, base, {
     icons,
     privateIcons: privateIcons.present.length,
-    privateIconsConfigured: Boolean(privateIcons.dir),
+    privateIconsConfigured: Boolean(privateIcons.manifestFound),
   });
   if (!privateIcons.error && Object.keys(privateIcons.icons).length) {
     body.note = `${base.note || ''} 其中 ${privateIcons.present.length} 项由服务器本地私有图标覆盖。`.trim();

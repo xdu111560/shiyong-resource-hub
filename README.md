@@ -304,7 +304,7 @@ ssh <ssh-host> 'tar czf /var/backups/<app>/app-$(date +%Y%m%d-%H%M%S).tgz -C /sr
   自动回退到仓库内 SVG，不会报错或 500；
 - 部署安全：私有目录位于 `/var/lib/<app>/data`（或 `PRIVATE_ICONS_DIR` 指向的位置），上面的 `rsync` 只覆盖
   `public/ server/ scripts/`，`--delete` 不会进入 `/var/lib`；`npm ci` 也不会删除它。应用更新后真实图标继续生效。
-  迁移服务器时单独 `tar` 拷贝这个目录，不要放进 Git、部署包或公开备份。
+  迁移服务器时单独 `tar` 拷贝这个目录，不要放进 Git、部署包或公开备份；备份/打包工具不读 `.gitignore`，整目录归档时必须显式排除 `data/private-icons`。
 
 ### 管理员账号只能由服务器本机创建
 

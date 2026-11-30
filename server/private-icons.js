@@ -27,7 +27,7 @@ function isSafeFileName(name) {
 }
 
 function emptyResult(dir) {
-  return { dir, icons: {}, present: [], missing: [], error: null };
+  return { dir, icons: {}, present: [], missing: [], error: null, manifestFound: false };
 }
 
 /**
@@ -44,6 +44,7 @@ function loadPrivateIcons(dir) {
     if (err.code !== 'ENOENT') result.error = err.message;
     return result;
   }
+  result.manifestFound = true;
   let data;
   try {
     data = JSON.parse(raw);
