@@ -190,7 +190,7 @@ SIL OFL 1.1，失败时回退系统中文字体栈）；无外部字体、无 Re
 ```powershell
 cd resource-hub
 npm test                          # 依次跑 R/I/O 与安全回归 69 条 + 投稿审核 28 条（合计 97 条断言）
-node tests/run-tests.js          # 原 R1–R18 回归改为链接目录语义（隔离库，65 条断言）
+node tests/run-tests.js          # 原 R1–R18 回归改为链接目录语义（隔离库，69 条断言）
 node tests/submission-tests.js   # 投稿与审核（隔离库 + 独立端口，覆盖限速/迁移/链接投稿/旧端点 410）
 npm run check:f1-f3               # F1–F3 只读验收：7 页 × 390/320 页脚声明与邮箱、4 个密码框眼睛的鼠标/键盘/复位/不提交
                                   # 需先 npm run dev（默认检查 127.0.0.1:4173），自启无头 Chrome/Edge，不写库
