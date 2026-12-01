@@ -181,8 +181,12 @@ function normalizeVerifiedAt(raw) {
   const text = cleanText(raw, { max: 10, field: 'verifiedAt' });
   if (text === '') return '';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw fail('核验日期格式应为 YYYY-MM-DD', 'verifiedAt');
-  const time = Date.parse(`${text}T00:00:00Z`);
-  if (Number.isNaN(time)) throw fail('核验日期不是有效日期', 'verifiedAt');
+  const [year, month, day] = text.split('-').map((part) => Number(part));
+  const time = Date.UTC(year, month - 1, day);
+  const check = new Date(time);
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
+    throw fail('核验日期不是有效日期', 'verifiedAt');
+  }
   const today = new Date();
   const todayUtc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
   if (time > todayUtc) throw fail('核验日期不能晚于今天', 'verifiedAt');

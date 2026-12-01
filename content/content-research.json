@@ -8,12 +8,23 @@
       "url": "http://xiazaitu.com/",
       "checkedAt": "2026-12-01",
       "state": "partial",
-      "pricing": { "type": "free", "note": "页面称免费解析；未说明是否有次数限制" },
-      "audience": ["需要临时去水印的人", "短视频二次素材整理"],
-      "recommendation": "复制链接就能解析，免安装，适合偶尔保存一条无水印素材。",
+      "pricing": {
+        "type": "free",
+        "note": "页面称免费解析；未说明是否有次数限制"
+      },
+      "audience": [
+        "需要临时去水印的人",
+        "短视频二次素材整理"
+      ],
+      "recommendation": "复制链接就能解析，免安装，适合偶尔保存一条素材。",
       "limitations": "只适合一次性下载；平台规则与解析成功率会随来源站点变化，重要素材仍应保留原文件。",
       "facts": "官网称支持抖音、快手、小红书、B 站、TikTok 等 100+ 平台，复制链接即可解析，无需安装。",
-      "sources": [{ "label": "下载兔官网", "url": "https://www.xiazaitu.com/" }]
+      "sources": [
+        {
+          "label": "下载兔官网",
+          "url": "https://www.xiazaitu.com/"
+        }
+      ]
     },
     {
       "slug": "motionsites",
@@ -21,25 +32,57 @@
       "url": "https://motionsites.ai/",
       "checkedAt": "2026-12-01",
       "state": "partial",
-      "pricing": { "type": "freemium", "note": "站点以 Premium 模板包为主，具体价格未核对" },
-      "audience": ["做落地页的开发者", "需要 3D 参考的设计师"],
+      "pricing": {
+        "type": "paid",
+        "note": "官网定价页仅列出付费方案：3 个月 $129、年度 $279、终身 $399，另有 $49 提示词包；未见免费层说明。"
+      },
+      "audience": [
+        "做落地页的开发者",
+        "需要 3D 参考的设计师"
+      ],
       "recommendation": "把整站视觉拆成可复制的提示词，适合先找参考再交给 AI 编码工具。",
-      "limitations": "模板偏英文与视觉展示，直接落地仍需改写内容与适配品牌；付费范围以站内为准。",
+      "limitations": "官网定价页未见免费层；模板偏英文与视觉展示，落地仍需改写内容与适配品牌。",
       "facts": "官网称提供 1000+ 获奖网站模板、3D 站点与视频背景，并整理为 AI 编码工具可用的提示词。",
-      "sources": [{ "label": "MotionSites 官网", "url": "https://motionsites.ai/" }]
+      "sources": [
+        {
+          "label": "MotionSites 官网",
+          "url": "https://motionsites.ai/"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://motionsites.ai/pricing",
+          "quote": "3 Months $129；Yearly Access $279；Lifetime Access $399；Prompt packs $49。",
+          "checkedAt": "2026-12-01"
+        }
+      ],
+      "aliases": [
+        "https://motionsites.ai/?prompt=halden-port-hero"
+      ]
     },
     {
       "slug": "reactbits",
       "type": "website",
       "url": "https://reactbits.dev/get-started/index",
       "checkedAt": "2026-12-01",
-      "state": "verified",
-      "pricing": { "type": "free", "note": "官网提供免费动画组件库" },
-      "audience": ["React 前端开发者", "需要交互动效的独立项目"],
+      "state": "partial",
+      "pricing": {
+        "type": "free",
+        "note": "官网提供免费动画组件库"
+      },
+      "audience": [
+        "React 前端开发者",
+        "需要交互动效的独立项目"
+      ],
       "recommendation": "按组件挑现成动效，复制代码即可接入，省去从零调 CSS 动画。",
       "limitations": "以 React 项目为前提；组件风格偏展示型，接入前要确认包体与可访问性。",
       "facts": "官网称可浏览免费动画 React 组件，含文字效果、背景、卡片、画廊等分类。",
-      "sources": [{ "label": "React Bits 官网", "url": "https://reactbits.dev/" }]
+      "sources": [
+        {
+          "label": "React Bits 官网",
+          "url": "https://reactbits.dev/"
+        }
+      ]
     },
     {
       "slug": "uiverse",
@@ -47,12 +90,23 @@
       "url": "https://uiverse.io/",
       "checkedAt": "2026-12-01",
       "state": "pending",
-      "pricing": { "type": "unknown", "note": "本次访问被 Cloudflare 拦截，未能核对收费说明" },
-      "audience": ["找 CSS 组件的开发者", "做小界面的前端学习者"],
+      "pricing": {
+        "type": "unknown",
+        "note": "本次访问被 Cloudflare 拦截，未能核对收费说明"
+      },
+      "audience": [
+        "找 CSS 组件的开发者",
+        "做小界面的前端学习者"
+      ],
       "recommendation": "适合按按钮、开关等小部件快速找 CSS 写法，再按项目风格改写。",
       "limitations": "本次未能直接读取站点内容，组件许可与收费范围需使用前在站内确认；社区代码质量不一。",
       "facts": "待核验：官网返回 403（Cloudflare 挑战页），未能取得可引用正文。",
-      "sources": [{ "label": "Uiverse 官网（本次 403）", "url": "https://uiverse.io/" }]
+      "sources": [
+        {
+          "label": "Uiverse 官网（本次 403）",
+          "url": "https://uiverse.io/"
+        }
+      ]
     },
     {
       "slug": "pixabay-videos",
@@ -60,12 +114,23 @@
       "url": "https://pixabay.com/videos/",
       "checkedAt": "2026-12-01",
       "state": "pending",
-      "pricing": { "type": "unknown", "note": "本次访问被 Cloudflare 拦截，未能核对许可与收费" },
-      "audience": ["找视频素材的剪辑者", "需要背景视频的内容创作者"],
-      "recommendation": "适合先找无版权顾虑的短素材做背景，再按 Pixabay 许可确认署名要求。",
+      "pricing": {
+        "type": "unknown",
+        "note": "本次访问被 Cloudflare 拦截，未能核对许可与收费"
+      },
+      "audience": [
+        "找视频素材的剪辑者",
+        "需要背景视频的内容创作者"
+      ],
+      "recommendation": "适合找短素材做背景；具体授权以每条素材页与 Pixabay 许可为准，商用前逐条确认。",
       "limitations": "本次未能读取页面，素材许可与下载限制需在站内逐条确认；避免直接商用未核对的人像/品牌画面。",
       "facts": "待核验：官网返回 403（Cloudflare 挑战页），未能取得可引用正文。",
-      "sources": [{ "label": "Pixabay 视频页（本次 403）", "url": "https://pixabay.com/videos/" }]
+      "sources": [
+        {
+          "label": "Pixabay 视频页（本次 403）",
+          "url": "https://pixabay.com/videos/"
+        }
+      ]
     },
     {
       "slug": "skillsmp-community",
@@ -73,12 +138,23 @@
       "url": "https://skillsmp.com/zh/community",
       "checkedAt": "2026-12-01",
       "state": "pending",
-      "pricing": { "type": "unknown", "note": "本次访问被 Cloudflare 拦截，未能核对" },
-      "audience": ["找现成技能配置的人", "使用 AI 编码工具的开发者"],
+      "pricing": {
+        "type": "unknown",
+        "note": "本次访问被 Cloudflare 拦截，未能核对"
+      },
+      "audience": [
+        "找现成技能配置的人",
+        "使用 AI 编码工具的开发者"
+      ],
       "recommendation": "适合先看社区里别人怎么组织技能，再挑与本机工具链匹配的配置试用。",
       "limitations": "本次未能读取页面，技能来源、维护状态与收费范围需站内确认；社区配置不要直接用于敏感项目。",
       "facts": "待核验：官网返回 403（Cloudflare 挑战页），未能取得可引用正文。",
-      "sources": [{ "label": "SkillsMP 社区页（本次 403）", "url": "https://skillsmp.com/zh/community" }]
+      "sources": [
+        {
+          "label": "SkillsMP 社区页（本次 403）",
+          "url": "https://skillsmp.com/zh/community"
+        }
+      ]
     },
     {
       "slug": "excalidraw",
@@ -86,25 +162,54 @@
       "url": "https://excalidraw.com/",
       "checkedAt": "2026-12-01",
       "state": "verified",
-      "pricing": { "type": "freemium", "note": "在线白板免费、无需账号；Excalidraw+ 云端协作另为付费订阅" },
-      "audience": ["画流程图的开发者", "需要临时白板的远程讨论"],
+      "pricing": {
+        "type": "freemium",
+        "note": "免费版永久可用（完整编辑器、1 个无限画布、无限协作者）；Plus $6/月/用户，含云端保存、团队与权限、PDF/PPTX 导出等。"
+      },
+      "audience": [
+        "画流程图的开发者",
+        "需要临时白板的远程讨论"
+      ],
       "recommendation": "打开网页就能画，手绘风不抢内容，适合临时讲清一个流程。",
-      "limitations": "免费版偏个人即时使用；团队空间、权限与云端留存依赖付费的 Excalidraw+。",
+      "limitations": "免费版只有 1 个画布，云端持久化、团队/权限管理、PDF/PPTX 导出属 Plus；在线协作本身免费。",
       "facts": "官网称其为虚拟协作白板，可手绘风格画示意图；免登录即可在网页使用。",
-      "sources": [{ "label": "Excalidraw 官网", "url": "https://excalidraw.com/" }]
+      "sources": [
+        {
+          "label": "Excalidraw 官网",
+          "url": "https://excalidraw.com/"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://plus.excalidraw.com/pricing",
+          "quote": "Free forever；Free 含 Full editor functions、1 infinite scene、Unlimited collaborators；Plus $6 a month per user。",
+          "checkedAt": "2026-12-01"
+        }
+      ]
     },
     {
       "slug": "diagramsnet",
       "type": "website",
       "url": "https://app.diagrams.net/",
       "checkedAt": "2026-12-01",
-      "state": "verified",
-      "pricing": { "type": "free", "note": "官网称免费在线绘图；云盘存储由对应服务商计费" },
-      "audience": ["画 UML/流程图的工程师", "需要规范图表的办公场景"],
+      "state": "partial",
+      "pricing": {
+        "type": "free",
+        "note": "官网称免费在线绘图；云盘存储由对应服务商计费"
+      },
+      "audience": [
+        "画 UML/流程图的工程师",
+        "需要规范图表的办公场景"
+      ],
       "recommendation": "图形库齐全、模板多，适合要交付规范流程图的正式场景。",
       "limitations": "网页版功能多、上手比手绘白板重；保存到云盘时受对应账号与授权限制。",
       "facts": "官网称 draw.io 是免费在线绘图软件，支持流程图、组织架构图、UML、ER 与网络图。",
-      "sources": [{ "label": "draw.io 官网", "url": "https://www.drawio.com/" }]
+      "sources": [
+        {
+          "label": "draw.io 官网",
+          "url": "https://www.drawio.com/"
+        }
+      ]
     },
     {
       "slug": "ente-auth",
@@ -112,13 +217,31 @@
       "platform": "android",
       "url": "https://ente.com/auth/",
       "checkedAt": "2026-12-01",
-      "state": "verified",
-      "pricing": { "type": "free", "note": "官网称免费、开源、跨平台" },
-      "audience": ["需要 2FA 的普通用户", "想自托管验证器的人"],
+      "state": "partial",
+      "pricing": {
+        "type": "free",
+        "note": "官方文档称免费、跨平台、端到端加密。"
+      },
+      "audience": [
+        "需要 2FA 的普通用户",
+        "想自托管验证器的人"
+      ],
       "recommendation": "开源且端到端加密，适合把验证码从短信迁到独立 App。",
-      "limitations": "换机与备份依赖自身恢复流程；丢失恢复密钥后无法找回。",
+      "limitations": "换机与备份需按官方导出/恢复流程操作；请妥善保管恢复密钥。",
       "facts": "官网称 Ente Auth 为免费、开源、跨平台的 2FA 验证器，端到端加密。",
-      "sources": [{ "label": "Ente Auth 官网", "url": "https://ente.com/auth/" }]
+      "sources": [
+        {
+          "label": "Ente Auth 官网",
+          "url": "https://ente.com/auth/"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://ente.com/help/auth/",
+          "quote": "Ente Auth is a free, cross-platform, end-to-end encrypted authenticator app.",
+          "checkedAt": "2026-12-01"
+        }
+      ]
     },
     {
       "slug": "flclash",
@@ -127,12 +250,30 @@
       "url": "https://github.com/chen08209/FlClash",
       "checkedAt": "2026-12-01",
       "state": "verified",
-      "pricing": { "type": "free", "note": "GitHub 仓库 GPL-3.0，开源免费" },
-      "audience": ["需要多平台代理客户端的用户", "想用开源 Clash 内核的人"],
+      "pricing": {
+        "type": "free",
+        "note": "README 称开源、无广告，Releases 提供免费下载；GPL-3.0。"
+      },
+      "audience": [
+        "需要多平台代理客户端的用户",
+        "想用开源 Clash 内核的人"
+      ],
       "recommendation": "同一套配置可在多平台复用，界面比原版 Clash 更容易上手。",
       "limitations": "需要自备可用的订阅/节点；网络代理的合规与稳定性由使用者与节点方负责。",
       "facts": "GitHub 官方仓库称其为基于 ClashMeta 的多平台代理客户端，开源、无广告，许可 GPL-3.0。",
-      "sources": [{ "label": "FlClash GitHub", "url": "https://github.com/chen08209/FlClash" }]
+      "sources": [
+        {
+          "label": "FlClash GitHub",
+          "url": "https://github.com/chen08209/FlClash"
+        }
+      ],
+      "evidence": [
+        {
+          "url": "https://github.com/chen08209/FlClash",
+          "quote": "A multi-platform proxy client based on ClashMeta. Simple to use, open source and ad-free. … Get the latest build from GitHub Releases.",
+          "checkedAt": "2026-12-01"
+        }
+      ]
     },
     {
       "slug": "localsend-android",
@@ -140,13 +281,24 @@
       "platform": "android",
       "url": "https://localsend.org/download",
       "checkedAt": "2026-12-01",
-      "state": "verified",
-      "pricing": { "type": "free", "note": "开源免费，无账号" },
-      "audience": ["跨设备传文件的用户", "不想经过云盘的人"],
-      "recommendation": "同一局域网内直接互传，免登录、不压缩，适合手机和电脑之间倒文件。",
+      "state": "partial",
+      "pricing": {
+        "type": "free",
+        "note": "开源免费，无账号"
+      },
+      "audience": [
+        "跨设备传文件的用户",
+        "不想经过云盘的人"
+      ],
+      "recommendation": "同一局域网内直接互传，免登录，适合手机和电脑之间倒文件。",
       "limitations": "要求设备在同一网络且能互相发现；跨网段或酒店 Wi-Fi 常需要额外设置。",
       "facts": "官网提供 Windows、macOS、Linux、Android、iOS 下载；项目为开源局域网传输工具。",
-      "sources": [{ "label": "LocalSend 下载页", "url": "https://localsend.org/download" }]
+      "sources": [
+        {
+          "label": "LocalSend 下载页",
+          "url": "https://localsend.org/download"
+        }
+      ]
     },
     {
       "slug": "pydroid-3",
@@ -155,12 +307,23 @@
       "url": "https://play.google.com/store/apps/details?id=ru.iiec.pydroid3",
       "checkedAt": "2026-12-01",
       "state": "partial",
-      "pricing": { "type": "freemium", "note": "Google Play 页面显示含应用内购买，具体范围未逐项核对" },
-      "audience": ["在手机上练 Python 的学生", "需要离线跑脚本的人"],
+      "pricing": {
+        "type": "freemium",
+        "note": "Google Play 页面显示含应用内购买，具体范围未逐项核对"
+      },
+      "audience": [
+        "在手机上练 Python 的学生",
+        "需要离线跑脚本的人"
+      ],
       "recommendation": "手机上少见的完整 Python 解释器与编辑器，适合随手验证语法和小脚本。",
       "limitations": "受手机性能与 Android 权限限制；科学计算/图形库的兼容性不如桌面环境。",
       "facts": "Google Play 页面称其为 Python 3 解释器与 IDE；页面标注含应用内购买。",
-      "sources": [{ "label": "Google Play 页面", "url": "https://play.google.com/store/apps/details?id=ru.iiec.pydroid3" }]
+      "sources": [
+        {
+          "label": "Google Play 页面",
+          "url": "https://play.google.com/store/apps/details?id=ru.iiec.pydroid3"
+        }
+      ]
     },
     {
       "slug": "termux",
@@ -168,13 +331,24 @@
       "platform": "android",
       "url": "https://github.com/termux/termux-app",
       "checkedAt": "2026-12-01",
-      "state": "verified",
-      "pricing": { "type": "free", "note": "开源免费（仓库许可标识为 NOASSERTION，需按仓库文件确认）" },
-      "audience": ["想在手机上用命令行的开发者", "需要随身 Linux 工具链的人"],
+      "state": "partial",
+      "pricing": {
+        "type": "free",
+        "note": "开源免费（仓库许可标识为 NOASSERTION，需按仓库文件确认）"
+      },
+      "audience": [
+        "想在手机上用命令行的开发者",
+        "需要随身 Linux 工具链的人"
+      ],
       "recommendation": "把常用命令行工具装进手机，适合临时 ssh、跑脚本和练 Linux。",
       "limitations": "官方建议从 F-Droid 安装；部分包与 Android 版本强相关，升级系统后可能需要重装环境。",
       "facts": "GitHub 官方仓库称 Termux 是 Android 终端模拟器，可通过软件包扩展。",
-      "sources": [{ "label": "Termux GitHub", "url": "https://github.com/termux/termux-app" }]
+      "sources": [
+        {
+          "label": "Termux GitHub",
+          "url": "https://github.com/termux/termux-app"
+        }
+      ]
     },
     {
       "slug": "drivergenius",
@@ -183,12 +357,23 @@
       "url": "https://www.sysceo.com/",
       "checkedAt": "2026-12-01",
       "state": "partial",
-      "pricing": { "type": "free", "note": "官网提供免费下载；是否含推广/增值项未核对" },
-      "audience": ["重装系统后补驱动的人", "维护旧电脑的装机用户"],
+      "pricing": {
+        "type": "free",
+        "note": "官网提供免费下载；是否含推广/增值项未核对"
+      },
+      "audience": [
+        "重装系统后补驱动的人",
+        "维护旧电脑的装机用户"
+      ],
       "recommendation": "离线驱动包覆盖常见老硬件，适合装完系统后快速补齐网卡、显卡驱动。",
       "limitations": "驱动版本与系统适配需自行确认；安装时注意取消不需要的捆绑项。",
       "facts": "官网称提供驱动总裁离线版、系统封装与 PE 装机工具。",
-      "sources": [{ "label": "系统总裁官网", "url": "https://www.sysceo.com/" }]
+      "sources": [
+        {
+          "label": "系统总裁官网",
+          "url": "https://www.sysceo.com/"
+        }
+      ]
     },
     {
       "slug": "tbtool",
@@ -196,13 +381,24 @@
       "platform": "windows",
       "url": "https://www.tbtool.cn/",
       "checkedAt": "2026-12-01",
-      "state": "verified",
-      "pricing": { "type": "free", "note": "官网称开源、免费、绿色" },
-      "audience": ["DIY 装机/验机的人", "需要硬件检测工具的维修者"],
+      "state": "partial",
+      "pricing": {
+        "type": "free",
+        "note": "官网称开源、免费、绿色"
+      },
+      "audience": [
+        "DIY 装机/验机的人",
+        "需要硬件检测工具的维修者"
+      ],
       "recommendation": "把常用硬件检测工具收在一个入口，适合新机验机和排查温度/硬盘健康。",
       "limitations": "工具集内各软件版本与来源不一，个别检测项需要管理员权限；以官网最新包为准。",
       "facts": "官网称图吧工具箱是开源、免费、绿色的硬件检测工具合集，面向 DIY 爱好者。",
-      "sources": [{ "label": "图吧工具箱官网", "url": "https://www.tbtool.cn/" }]
+      "sources": [
+        {
+          "label": "图吧工具箱官网",
+          "url": "https://www.tbtool.cn/"
+        }
+      ]
     },
     {
       "slug": "blender",
@@ -211,12 +407,23 @@
       "url": "https://www.blender.org/",
       "checkedAt": "2026-12-01",
       "state": "pending",
-      "pricing": { "type": "unknown", "note": "本次访问被 Cloudflare 拦截，未取得可引用收费说明" },
-      "audience": ["学 3D 建模的个人", "做渲染/动画的小团队"],
+      "pricing": {
+        "type": "unknown",
+        "note": "本次访问被 Cloudflare 拦截，未取得可引用收费说明"
+      },
+      "audience": [
+        "学 3D 建模的个人",
+        "做渲染/动画的小团队"
+      ],
       "recommendation": "从建模到渲染都在一个开源工具里完成，适合作为长期学习的 3D 主力软件。",
       "limitations": "本次未能读取官网，版本与许可以官方下载页为准；上手曲线陡，硬件要求随场景提高。",
       "facts": "待核验：官网返回 403（Cloudflare 挑战页），未能取得可引用正文。",
-      "sources": [{ "label": "Blender 官网（本次 403）", "url": "https://www.blender.org/" }]
+      "sources": [
+        {
+          "label": "Blender 官网（本次 403）",
+          "url": "https://www.blender.org/"
+        }
+      ]
     },
     {
       "slug": "cc-switch",
@@ -224,13 +431,24 @@
       "platform": "windows",
       "url": "https://github.com/farion1231/cc-switch",
       "checkedAt": "2026-12-01",
-      "state": "verified",
-      "pricing": { "type": "free", "note": "GitHub 仓库 MIT，开源免费" },
-      "audience": ["同时用多个 AI 编码工具的人", "需要切换 API 配置的开发者"],
+      "state": "partial",
+      "pricing": {
+        "type": "free",
+        "note": "GitHub 仓库 MIT，开源免费"
+      },
+      "audience": [
+        "同时用多个 AI 编码工具的人",
+        "需要切换 API 配置的开发者"
+      ],
       "recommendation": "把 Claude Code、Codex 等工具的配置集中切换，省去手动改环境变量。",
       "limitations": "只做本地配置管理，不提供模型额度；密钥仍由各自服务商计费与限制。",
       "facts": "GitHub 官方仓库称其为跨平台 All-in-One 助手，支持 Claude Code、Codex、OpenCode、DeepSeek Harness 等，许可 MIT。",
-      "sources": [{ "label": "CC Switch GitHub", "url": "https://github.com/farion1231/cc-switch" }]
+      "sources": [
+        {
+          "label": "CC Switch GitHub",
+          "url": "https://github.com/farion1231/cc-switch"
+        }
+      ]
     },
     {
       "slug": "chatgpt",
@@ -239,12 +457,23 @@
       "url": "https://chatgpt.com/download/",
       "checkedAt": "2026-12-01",
       "state": "partial",
-      "pricing": { "type": "freemium", "note": "提供免费账号；Plus/团队等订阅另计，价格未在下载页核对" },
-      "audience": ["日常写作/问答用户", "需要桌面端快捷调用的人"],
+      "pricing": {
+        "type": "freemium",
+        "note": "提供免费账号；Plus/团队等订阅另计，价格未在下载页核对"
+      },
+      "audience": [
+        "日常写作/问答用户",
+        "需要桌面端快捷调用的人"
+      ],
       "recommendation": "桌面端可直接呼出，适合把问答、写作和文件处理放在手边。",
       "limitations": "免费额度与模型能力随账号方案变化；涉及隐私的文件不要上传到不可控账号。",
       "facts": "官方下载页提供 Windows、Mac、iPhone、Android 应用，并介绍语音、图像与文件连接能力。",
-      "sources": [{ "label": "ChatGPT 官方下载", "url": "https://openai.com/chatgpt/download/" }]
+      "sources": [
+        {
+          "label": "ChatGPT 官方下载",
+          "url": "https://openai.com/chatgpt/download/"
+        }
+      ]
     },
     {
       "slug": "clash-verge",
@@ -252,13 +481,24 @@
       "platform": "windows",
       "url": "https://github.com/clash-verge-rev/clash-verge-rev",
       "checkedAt": "2026-12-01",
-      "state": "verified",
-      "pricing": { "type": "free", "note": "GitHub 仓库 GPL-3.0，开源免费" },
-      "audience": ["需要图形化代理客户端的人", "Windows/macOS/Linux 多平台用户"],
+      "state": "partial",
+      "pricing": {
+        "type": "free",
+        "note": "GitHub 仓库 GPL-3.0，开源免费"
+      },
+      "audience": [
+        "需要图形化代理客户端的人",
+        "Windows/macOS/Linux 多平台用户"
+      ],
       "recommendation": "Tauri 写的现代界面，配置导入和规则切换比命令行直观。",
       "limitations": "需要自备订阅或节点；代理使用需遵守所在地法规与服务条款。",
       "facts": "GitHub 官方仓库称其为基于 Tauri 的现代 GUI 客户端，支持 Windows、macOS、Linux，许可 GPL-3.0。",
-      "sources": [{ "label": "Clash Verge Rev GitHub", "url": "https://github.com/clash-verge-rev/clash-verge-rev" }]
+      "sources": [
+        {
+          "label": "Clash Verge Rev GitHub",
+          "url": "https://github.com/clash-verge-rev/clash-verge-rev"
+        }
+      ]
     },
     {
       "slug": "claude",
@@ -267,12 +507,23 @@
       "url": "https://claude.com/download",
       "checkedAt": "2026-12-01",
       "state": "partial",
-      "pricing": { "type": "freemium", "note": "提供免费账号；Pro/团队订阅另计，价格未在下载页核对" },
-      "audience": ["长文写作/分析用户", "需要桌面端 Claude 的人"],
+      "pricing": {
+        "type": "freemium",
+        "note": "提供免费账号；Pro/团队订阅另计，价格未在下载页核对"
+      },
+      "audience": [
+        "长文写作/分析用户",
+        "需要桌面端 Claude 的人"
+      ],
       "recommendation": "桌面端支持直接选中文本调用，适合把长文修改和资料整理放进工作流。",
       "limitations": "免费额度与可用模型随方案变化；上传敏感资料前先确认账号与数据设置。",
       "facts": "官方下载页提供 Mac、Windows、iOS、Android 应用，并列出 Chrome、Excel、PowerPoint 扩展。",
-      "sources": [{ "label": "Claude 官方下载", "url": "https://claude.ai/download" }]
+      "sources": [
+        {
+          "label": "Claude 官方下载",
+          "url": "https://claude.ai/download"
+        }
+      ]
     },
     {
       "slug": "crossdesk",
@@ -280,13 +531,24 @@
       "platform": "windows",
       "url": "https://www.crossdesk.cn/",
       "checkedAt": "2026-12-01",
-      "state": "verified",
-      "pricing": { "type": "free", "note": "官网称免费开源，支持自托管" },
-      "audience": ["需要远程控制多台设备的人", "想自建远程桌面的团队"],
+      "state": "partial",
+      "pricing": {
+        "type": "free",
+        "note": "官网称免费开源，支持自托管"
+      },
+      "audience": [
+        "需要远程控制多台设备的人",
+        "想自建远程桌面的团队"
+      ],
       "recommendation": "免费开源且支持自托管，适合不想把远程连接交给第三方云服务的场景。",
       "limitations": "自托管需要自己维护服务端与网络；跨公网连接质量取决于带宽和中继配置。",
       "facts": "官网称 CrossDesk 是免费开源的跨平台远程桌面，支持电脑、手机与浏览器访问、多设备管理与自托管。",
-      "sources": [{ "label": "CrossDesk 官网", "url": "https://www.crossdesk.cn/" }]
+      "sources": [
+        {
+          "label": "CrossDesk 官网",
+          "url": "https://www.crossdesk.cn/"
+        }
+      ]
     },
     {
       "slug": "deepseek-harness",
@@ -294,13 +556,24 @@
       "platform": "windows",
       "url": "https://github.com/deepseek-ai/deepseek-harness",
       "checkedAt": "2026-12-01",
-      "state": "verified",
-      "pricing": { "type": "free", "note": "GitHub 仓库 MIT，开源免费" },
-      "audience": ["想本地跑编码 Agent 的开发者", "需要插件化 Agent 框架的人"],
+      "state": "partial",
+      "pricing": {
+        "type": "free",
+        "note": "GitHub 仓库 MIT，开源免费"
+      },
+      "audience": [
+        "想本地跑编码 Agent 的开发者",
+        "需要插件化 Agent 框架的人"
+      ],
       "recommendation": "插件化结构清晰，适合研究/二次开发编码 Agent，而不是只当成品聊天工具。",
       "limitations": "需要自己配置模型与运行环境；版本迭代快，升级前先读变更说明。",
       "facts": "GitHub 官方仓库称 DeepSeek Harness 以“Everything is a Plugin”为设计，许可 MIT。",
-      "sources": [{ "label": "DeepSeek Harness GitHub", "url": "https://github.com/deepseek-ai/deepseek-harness" }]
+      "sources": [
+        {
+          "label": "DeepSeek Harness GitHub",
+          "url": "https://github.com/deepseek-ai/deepseek-harness"
+        }
+      ]
     },
     {
       "slug": "folia",
@@ -308,13 +581,24 @@
       "platform": "windows",
       "url": "https://foliapro.cn/",
       "checkedAt": "2026-12-01",
-      "state": "verified",
-      "pricing": { "type": "free", "note": "官网称在线音乐开源播放器" },
-      "audience": ["喜欢全屏歌词的用户", "自建音乐库/Navidrome 用户"],
+      "state": "partial",
+      "pricing": {
+        "type": "free",
+        "note": "官网称在线音乐开源播放器"
+      },
+      "audience": [
+        "喜欢全屏歌词的用户",
+        "自建音乐库/Navidrome 用户"
+      ],
       "recommendation": "把歌词做成全屏视觉，适合桌面听歌时想要沉浸感而不只是后台播放。",
       "limitations": "部分音源依赖第三方服务可用性；版权内容需自行确保来源合法。",
       "facts": "官网称 Folia 是以全屏沉浸式歌词为核心的在线音乐开源播放器，支持网易云、酷狗、QQ 音乐、Navidrome 与本地库。",
-      "sources": [{ "label": "Folia 官网", "url": "https://foliapro.cn/" }]
+      "sources": [
+        {
+          "label": "Folia 官网",
+          "url": "https://foliapro.cn/"
+        }
+      ]
     },
     {
       "slug": "hibit-uninstaller",
@@ -323,12 +607,23 @@
       "url": "https://www.hibitsoft.ir/Uninstaller.html",
       "checkedAt": "2026-12-01",
       "state": "partial",
-      "pricing": { "type": "freemium", "note": "官网提供免费版；Pro 版收费范围未逐项核对" },
-      "audience": ["清理顽固软件残留的人", "维护多台 Windows 的用户"],
+      "pricing": {
+        "type": "freemium",
+        "note": "官网提供免费版；Pro 版收费范围未逐项核对"
+      },
+      "audience": [
+        "清理顽固软件残留的人",
+        "维护多台 Windows 的用户"
+      ],
       "recommendation": "卸载后还能扫残留注册表与安装目录，适合处理普通卸载清不干净的软件。",
       "limitations": "清理注册表有风险，操作前应创建还原点；免费版与 Pro 的功能差异以官网为准。",
       "facts": "官网称其可卸载 Windows 软件与商店应用，并清理残留。",
-      "sources": [{ "label": "HiBit Uninstaller 官网", "url": "https://www.hibitsoft.ir/Uninstaller.html" }]
+      "sources": [
+        {
+          "label": "HiBit Uninstaller 官网",
+          "url": "https://www.hibitsoft.ir/Uninstaller.html"
+        }
+      ]
     },
     {
       "slug": "obs-studio",
@@ -336,13 +631,24 @@
       "platform": "windows",
       "url": "https://obsproject.com/download",
       "checkedAt": "2026-12-01",
-      "state": "verified",
-      "pricing": { "type": "free", "note": "官网免费下载，开源" },
-      "audience": ["录屏/直播的内容创作者", "需要多场景切换的讲师"],
+      "state": "partial",
+      "pricing": {
+        "type": "free",
+        "note": "官网免费下载，开源"
+      },
+      "audience": [
+        "录屏/直播的内容创作者",
+        "需要多场景切换的讲师"
+      ],
       "recommendation": "免费且插件生态成熟，适合录课、直播和本地多场景推流。",
       "limitations": "首次配置场景与编码参数有学习成本；高码率录制更依赖显卡与硬盘。",
       "facts": "官网提供 Windows、Mac、Linux 下载；OBS Studio 为开源直播与录制软件。",
-      "sources": [{ "label": "OBS 官方下载", "url": "https://obsproject.com/download" }]
+      "sources": [
+        {
+          "label": "OBS 官方下载",
+          "url": "https://obsproject.com/download"
+        }
+      ]
     },
     {
       "slug": "pycharm",
@@ -351,12 +657,23 @@
       "url": "https://www.jetbrains.com/pycharm/",
       "checkedAt": "2026-12-01",
       "state": "partial",
-      "pricing": { "type": "freemium", "note": "Community 版免费；Professional 为付费订阅，价格未核对" },
-      "audience": ["Python 项目开发者", "需要重构/调试工具的人"],
+      "pricing": {
+        "type": "freemium",
+        "note": "Community 版免费；Professional 为付费订阅，价格未核对"
+      },
+      "audience": [
+        "Python 项目开发者",
+        "需要重构/调试工具的人"
+      ],
       "recommendation": "项目级索引和调试体验完整，适合长期维护的 Python 工程而不是单文件脚本。",
       "limitations": "Professional 才含 Web/数据库等能力；社区版功能有限，IDE 资源占用较高。",
       "facts": "官网称 PyCharm 为专业 Python IDE，面向 Web、数据与机器学习代码。",
-      "sources": [{ "label": "PyCharm 官网", "url": "https://www.jetbrains.com/pycharm/" }]
+      "sources": [
+        {
+          "label": "PyCharm 官网",
+          "url": "https://www.jetbrains.com/pycharm/"
+        }
+      ]
     },
     {
       "slug": "watt-toolkit",
@@ -365,12 +682,23 @@
       "url": "https://steampp.net/",
       "checkedAt": "2026-12-01",
       "state": "partial",
-      "pricing": { "type": "free", "note": "官网提供免费下载；增值/加速服务范围未核对" },
-      "audience": ["Steam 社区访问不稳定的玩家", "需要 GitHub 加速的开发者"],
+      "pricing": {
+        "type": "free",
+        "note": "官网提供免费下载；增值/加速服务范围未核对"
+      },
+      "audience": [
+        "Steam 社区访问不稳定的玩家",
+        "需要 GitHub 加速的开发者"
+      ],
       "recommendation": "把 Steam 社区、GitHub 等访问加速集中在一个工具里，适合国内网络环境。",
       "limitations": "加速效果随线路与地区变化；只解决网络访问，不改变账号区服与游戏内容。",
       "facts": "官网提供 Watt Toolkit 下载（原名 Steam++），用于网络访问加速。",
-      "sources": [{ "label": "Watt Toolkit 官网", "url": "https://steampp.net/" }]
+      "sources": [
+        {
+          "label": "Watt Toolkit 官网",
+          "url": "https://steampp.net/"
+        }
+      ]
     },
     {
       "slug": "vscode",
@@ -378,13 +706,24 @@
       "platform": "windows",
       "url": "https://code.visualstudio.com/",
       "checkedAt": "2026-12-01",
-      "state": "verified",
-      "pricing": { "type": "free", "note": "官方免费下载使用" },
-      "audience": ["通用开发者", "需要多语言支持的前端/脚本用户"],
+      "state": "partial",
+      "pricing": {
+        "type": "free",
+        "note": "官方免费下载使用"
+      },
+      "audience": [
+        "通用开发者",
+        "需要多语言支持的前端/脚本用户"
+      ],
       "recommendation": "插件生态最稳，适合作为日常主力编辑器，按项目装扩展即可覆盖多数语言。",
       "limitations": "默认配置偏轻量，大型项目需自行调优扩展与索引；部分微软服务另有条款。",
       "facts": "官网提供免费下载，介绍代码编辑、协作与 Agent 能力。",
-      "sources": [{ "label": "VS Code 官网", "url": "https://code.visualstudio.com/" }]
+      "sources": [
+        {
+          "label": "VS Code 官网",
+          "url": "https://code.visualstudio.com/"
+        }
+      ]
     },
     {
       "slug": "winstep-nexus",
@@ -393,12 +732,23 @@
       "url": "https://www.winstep.net/nexus.asp",
       "checkedAt": "2026-12-01",
       "state": "partial",
-      "pricing": { "type": "freemium", "note": "提供免费版与 Nexus Ultimate 付费版，价格未核对" },
-      "audience": ["想美化桌面的 Windows 用户", "需要 Dock 快捷启动的人"],
+      "pricing": {
+        "type": "freemium",
+        "note": "提供免费版与 Nexus Ultimate 付费版，价格未核对"
+      },
+      "audience": [
+        "想美化桌面的 Windows 用户",
+        "需要 Dock 快捷启动的人"
+      ],
       "recommendation": "把常用程序收进 Dock，适合想要 macOS 式启动栏又不想换系统的人。",
       "limitations": "免费版功能受限；桌面美化工具可能与系统更新/其他 Shell 增强冲突。",
       "facts": "官网提供 Nexus Dock 与 Nexus Ultimate 产品页。",
-      "sources": [{ "label": "Winstep Nexus 官网", "url": "https://www.winstep.net/nexus.asp" }]
+      "sources": [
+        {
+          "label": "Winstep Nexus 官网",
+          "url": "https://www.winstep.net/nexus.asp"
+        }
+      ]
     },
     {
       "slug": "workbuddy",
@@ -407,12 +757,23 @@
       "url": "https://www.workbuddy.cn/",
       "checkedAt": "2026-12-01",
       "state": "partial",
-      "pricing": { "type": "unknown", "note": "官网未给出明确价格，需以腾讯云套餐为准" },
-      "audience": ["需要 AI 办公助手的团队", "腾讯云用户"],
+      "pricing": {
+        "type": "unknown",
+        "note": "官网未给出明确价格，需以腾讯云套餐为准"
+      },
+      "audience": [
+        "需要 AI 办公助手的团队",
+        "腾讯云用户"
+      ],
       "recommendation": "面向办公任务的 Agent 工具，适合把多步文档/表格任务交给它编排。",
       "limitations": "依赖腾讯云账号与套餐；企业数据合规与权限需在组织内先确认。",
       "facts": "官网称 WorkBuddy 是腾讯云代码助手推出的 AI Agent 办公工具，支持多 Agents 并行。",
-      "sources": [{ "label": "WorkBuddy 官网", "url": "https://www.workbuddy.cn/" }]
+      "sources": [
+        {
+          "label": "WorkBuddy 官网",
+          "url": "https://www.workbuddy.cn/"
+        }
+      ]
     },
     {
       "slug": "yunx",
@@ -420,13 +781,24 @@
       "platform": "windows",
       "url": "https://github.com/tidain/YunX-Desktop",
       "checkedAt": "2026-12-01",
-      "state": "verified",
-      "pricing": { "type": "free", "note": "GitHub 仓库 AGPL-3.0，开源免费" },
-      "audience": ["需要云盘聚合的 Windows 用户", "想自建/扩展桌面端的人"],
+      "state": "partial",
+      "pricing": {
+        "type": "free",
+        "note": "GitHub 仓库 AGPL-3.0，开源免费"
+      },
+      "audience": [
+        "需要云盘聚合的 Windows 用户",
+        "想自建/扩展桌面端的人"
+      ],
       "recommendation": "把多个云盘挂到一个桌面入口，适合同时用多家网盘又不想来回切换。",
       "limitations": "依赖各云盘开放能力与账号授权；AGPL 二次分发需遵守相应义务。",
       "facts": "GitHub 官方仓库称其为 YunX（云析）官方 Windows 桌面端，许可 AGPL-3.0。",
-      "sources": [{ "label": "YunX GitHub", "url": "https://github.com/tidain/YunX-Desktop" }]
+      "sources": [
+        {
+          "label": "YunX GitHub",
+          "url": "https://github.com/tidain/YunX-Desktop"
+        }
+      ]
     },
     {
       "slug": "zotero",
@@ -434,13 +806,24 @@
       "platform": "windows",
       "url": "https://www.zotero.org/download/",
       "checkedAt": "2026-12-01",
-      "state": "verified",
-      "pricing": { "type": "freemium", "note": "软件免费开源；官方云存储超出免费额度需订阅" },
-      "audience": ["写论文的学生/研究者", "需要管理文献与引注的人"],
+      "state": "partial",
+      "pricing": {
+        "type": "freemium",
+        "note": "软件免费开源；官方云存储超出免费额度需订阅"
+      },
+      "audience": [
+        "写论文的学生/研究者",
+        "需要管理文献与引注的人"
+      ],
       "recommendation": "抓取网页文献、生成引注一条龙，适合长期积累参考文献而不是临时拼格式。",
       "limitations": "免费云空间有限，大量 PDF 同步需付费或改用 WebDAV；插件生态需自行维护兼容性。",
       "facts": "官网称 Zotero 是免费、易用的工具，用于收集、整理、引用与共享研究资料。",
-      "sources": [{ "label": "Zotero 官方下载", "url": "https://www.zotero.org/download/" }]
+      "sources": [
+        {
+          "label": "Zotero 官方下载",
+          "url": "https://www.zotero.org/download/"
+        }
+      ]
     }
   ]
 }

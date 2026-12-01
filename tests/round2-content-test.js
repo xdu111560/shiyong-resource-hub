@@ -173,6 +173,58 @@ check('清理脚本可重复执行（当前库已无命中）', () => {
   assert(hits.length === 0, `仍有 ${hits.length} 条未清理`);
 });
 
+check('核验日期严格拒绝日历溢出（2026-02-30 等）', () => {
+  for (const value of ['2026-02-30', '2026-04-31', '2026-13-01', '2026-00-10', '2026-01-32']) {
+    let threw = false;
+    try { validate.normalizeVerifiedAt(value); } catch { threw = true; }
+    assert(threw, `${value} 应被拒绝`);
+  }
+  assert(validate.normalizeVerifiedAt('2024-02-29') === '2024-02-29', '闰年 2 月 29 日应接受');
+});
+
+check('已核验/部分核验必须带第一方来源', () => {
+  let threw = false;
+  try {
+    resources.validateResourcePayload({
+      type: 'website', name: '来源校验', summary: '这是一条用于校验来源必填规则的测试资源。',
+      url: 'https://example.com/', status: 'published',
+      verificationState: 'verified', verifiedAt: '2026-01-01', sources: [],
+    }, { partial: false });
+  } catch (error) {
+    threw = /第一方来源/.test(String(error && error.message));
+  }
+  assert(threw, 'verified 且 sources 为空应被拒绝');
+});
+
+check('URL 规范化保留 path 大小写与 query，仅协议/hostname 小写', () => {
+  const sync = require('../scripts/sync-content-fields');
+  assert(sync.canonicalUrl('HTTPS://Example.COM/A/B?X=1') === 'https://example.com/A/B?X=1', sync.canonicalUrl('HTTPS://Example.COM/A/B?X=1'));
+  assert(sync.canonicalUrl('https://motionsites.ai/?prompt=halden-port-hero') !== sync.canonicalUrl('https://motionsites.ai/'), '参数页不应与首页相同');
+  assert(sync.canonicalUrl('https://github.com/Foo/Bar') !== sync.canonicalUrl('https://github.com/foo/bar'), 'GitHub 路径大小写不应被抹平');
+  assert(sync.canonicalUrl('https://example.com/a/#x') === 'https://example.com/a/', 'hash 应忽略且 path 尾斜杠保留');
+});
+
+check('别名只按源映射白名单匹配', () => {
+  const sync = require('../scripts/sync-content-fields');
+  const noAlias = sync.keysFor({ url: 'https://motionsites.ai/' });
+  const withAlias = sync.keysFor({ url: 'https://motionsites.ai/', aliases: ['https://motionsites.ai/?prompt=halden-port-hero'] });
+  assert(noAlias.length === 1 && withAlias.length === 2, '别名应显式加入');
+  assert(withAlias.includes('https://motionsites.ai/?prompt=halden-port-hero'), '别名应被保留');
+  assert(!withAlias.includes('https://motionsites.ai/?other=1'), '未列出的参数页不得隐式匹配');
+});
+
+check('研究状态统计与证据分级一致', () => {
+  const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'content-research.json'), 'utf8'));
+  const counts = { verified: 0, partial: 0, pending: 0 };
+  for (const item of data.items) counts[item.state] += 1;
+  assert(counts.verified === 2 && counts.partial === 26 && counts.pending === 4, JSON.stringify(counts));
+  for (const item of data.items) {
+    if (item.state === 'pending') continue;
+    assert(item.checkedAt, `${item.slug} 缺 checkedAt`);
+    assert(Array.isArray(item.sources) && item.sources.length > 0, `${item.slug} 缺来源`);
+  }
+});
+
 closeDb();
 console.log(`\n结果：${failures === 0 ? '全部通过' : '存在失败'}（${checks} 项，失败 ${failures}）`);
 process.exitCode = failures === 0 ? 0 : 1;

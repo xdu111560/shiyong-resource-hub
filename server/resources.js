@@ -311,6 +311,10 @@ function validateResourcePayload(payload, { partial = false, existing = null } =
   if ((finalState === 'verified' || finalState === 'partial') && !finalDate) {
     throw fail('已核验或部分核验必须填写核验日期', 'verifiedAt');
   }
+  const finalSources = out.sources !== undefined ? out.sources : merged.sources || [];
+  if ((finalState === 'verified' || finalState === 'partial') && (!Array.isArray(finalSources) || finalSources.length === 0)) {
+    throw fail('已核验或部分核验必须提供第一方来源', 'sources');
+  }
   return out;
 }
 

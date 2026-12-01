@@ -8,8 +8,9 @@
  *   node scripts/sync-content-fields.js --dry-run
  *   node scripts/sync-content-fields.js --apply
  *
- * 身份匹配：type + 规范化 URL（站点用 url，软件用 official_url）+ platform。
- * 只有唯一匹配才写入；未匹配或匹配到多条会报告并跳过，绝不批量新建/全库覆盖。
+ * 身份匹配：type + 完整规范化 URL（协议/hostname 小写；path 大小写、query 原样保留）+ platform。
+ * 源映射可用 aliases 显式列出额外允许的 URL（仅白名单，不做模糊匹配）。
+ * 同一 URL 指向多条资源视为歧义；两条源映射指向同一资源视为重复，均拒绝写入。
  */
 
 const fs = require('node:fs');
@@ -33,12 +34,14 @@ const FIELD_MAP = [
   ['sources', 'sources'],
 ];
 
-function normalizeKey(raw) {
+function canonicalUrl(raw) {
   try {
     const url = new URL(String(raw || '').trim());
-    const host = url.hostname.toLowerCase().replace(/^www\./, '');
-    const pathname = url.pathname.replace(/\/+$/, '') || '/';
-    return `${host}${pathname}`.toLowerCase();
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+    const host = url.hostname.toLowerCase();
+    const port = url.port ? `:${url.port}` : '';
+    const pathname = url.pathname || '/';
+    return `${url.protocol}//${host}${port}${pathname}${url.search}`;
   } catch {
     return '';
   }
@@ -66,30 +69,48 @@ function desired(item) {
   };
 }
 
+function keysFor(item) {
+  const list = [item.url, ...(Array.isArray(item.aliases) ? item.aliases : [])];
+  return [...new Set(list.map(canonicalUrl).filter(Boolean))];
+}
+
 function main() {
   initDb();
   const content = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
   const items = content.items || [];
   const rows = q.all('SELECT * FROM resources ORDER BY id ASC');
-  const byType = new Map();
+
+  const index = new Map();
   for (const row of rows) {
     for (const raw of [row.url, row.official_url]) {
-      const key = normalizeKey(raw);
+      const key = canonicalUrl(raw);
       if (!key) continue;
       const composite = `${row.type}|${key}|${row.platform || ''}`;
-      const list = byType.get(composite) || [];
+      const list = index.get(composite) || [];
       list.push(row);
-      byType.set(composite, list);
+      index.set(composite, list);
     }
   }
 
-  const report = { mode: DRY ? 'dry-run' : 'apply', generatedAt: new Date().toISOString(), source: sourcePath, counts: { source: items.length, matched: 0, unmatched: 0, ambiguous: 0, changed: 0, unchanged: 0 }, items: [] };
+  const report = {
+    mode: DRY ? 'dry-run' : 'apply',
+    generatedAt: new Date().toISOString(),
+    source: sourcePath,
+    counts: { source: items.length, matched: 0, unmatched: 0, ambiguous: 0, duplicateSources: 0, changed: 0, unchanged: 0 },
+    items: [],
+  };
 
+  const claimed = new Map();
   for (const item of items) {
-    const key = normalizeKey(item.url);
-    const composite = `${item.type}|${key}|${item.platform || ''}`;
-    const candidates = [...new Map((byType.get(composite) || []).map((row) => [row.id, row])).values()];
-    const entry = { slug: item.slug, type: item.type, key, matchedId: null, status: 'unmatched', changes: {} };
+    const keys = keysFor(item);
+    const entry = { slug: item.slug, type: item.type, keys, matchedId: null, status: 'unmatched', changes: {} };
+    const candidateRows = new Map();
+    for (const key of keys) {
+      const composite = `${item.type}|${key}|${item.platform || ''}`;
+      for (const row of index.get(composite) || []) candidateRows.set(row.id, row);
+    }
+    const candidates = [...candidateRows.values()];
+
     if (candidates.length > 1) {
       entry.status = 'ambiguous';
       entry.candidates = candidates.map((row) => ({ id: row.id, name: row.name }));
@@ -102,7 +123,17 @@ function main() {
       report.items.push(entry);
       continue;
     }
+
     const row = candidates[0];
+    if (claimed.has(row.id)) {
+      entry.status = 'duplicate-source';
+      entry.conflictWith = claimed.get(row.id);
+      report.counts.duplicateSources += 1;
+      report.items.push(entry);
+      continue;
+    }
+    claimed.set(row.id, item.slug);
+
     const want = desired(item);
     const diff = {};
     for (const [field, column] of FIELD_MAP) {
@@ -135,11 +166,12 @@ function main() {
   }
 
   fs.writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
-  console.log(`${DRY ? 'dry-run' : 'apply'}：源 ${report.counts.source} 条，匹配 ${report.counts.matched}，未匹配 ${report.counts.unmatched}，歧义 ${report.counts.ambiguous}，需更新 ${report.counts.changed}，无变化 ${report.counts.unchanged}`);
+  console.log(`${DRY ? 'dry-run' : 'apply'}：源 ${report.counts.source} 条，匹配 ${report.counts.matched}，未匹配 ${report.counts.unmatched}，歧义 ${report.counts.ambiguous}，重复源 ${report.counts.duplicateSources}，需更新 ${report.counts.changed}，无变化 ${report.counts.unchanged}`);
   for (const entry of report.items) {
     if (entry.status === 'changed') console.log(`  更新 #${entry.matchedId} ${entry.matchedName}：${Object.keys(entry.changes).join(',')}`);
-    if (entry.status === 'unmatched') console.log(`  未匹配 ${entry.slug} (${entry.key})`);
+    if (entry.status === 'unmatched') console.log(`  未匹配 ${entry.slug} (${entry.keys.join(' , ')})`);
     if (entry.status === 'ambiguous') console.log(`  歧义 ${entry.slug} -> ${entry.candidates.map((c) => `#${c.id}`).join(',')}`);
+    if (entry.status === 'duplicate-source') console.log(`  重复源 ${entry.slug} 与 ${entry.conflictWith} 指向 #${entry.matchedId}`);
   }
   console.log(`报告：${path.relative(process.cwd(), reportPath)}`);
   closeDb();
@@ -152,4 +184,6 @@ function afterEquals(field, before, after) {
   return before === after;
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { canonicalUrl, keysFor };
