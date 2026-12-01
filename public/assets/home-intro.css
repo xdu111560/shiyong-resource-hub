@@ -308,7 +308,7 @@
 @media (max-width: 640px) {
   .intro-glow {
     filter: blur(14px);
-    width: clamp(190px, 52vw, 260px);
+    width: clamp(240px, 60vw, 300px);
   }
 
   .trail { stroke-width: 1.6; }
