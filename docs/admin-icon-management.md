@@ -87,12 +87,22 @@
 | 临时上传 | `${DATA_DIR}/resource-icons/staging/`（`.webp/.json/.part` 一并清理，24 小时过期，最多 20 组 / 40 MiB） |
 | 旧图映射 | `${DATA_DIR}/resource-icons/legacy-map.json`（私有原文件名 → 持久文件名的对应关系，迁移时写入） |
 
-`DATA_DIR` 是独立持久目录，必须在服务器上单独备份，**不要放进 Git**。备份命令（在服务器应用目录执行）：
+`DATA_DIR` 是独立持久目录，必须在服务器上单独备份，**不要放进 Git**。备份命令（在服务器应用目录执行，路径按实际部署调整）：
 
 ```bash
-bash deploy/backup.sh            # 备份数据库与私有图标到 backups/
-tar -czf backups/icons-$(date +%F).tar.gz "$DATA_DIR/resource-icons"
+# 1) 数据库：deploy/backup.sh 只会把数据库 VACUUM 到 /var/backups/shiyong/（gz，保留 14 份），不含图片
+bash deploy/backup.sh
+
+# 2) 私有旧图标（迁移来源，必须留）：PRIVATE_ICONS_DIR 见 /etc/shiyong.env
+PRIVATE_ICONS_DIR=/var/lib/shiyong/data/private-icons   # 改成实际值
+tar -czf /srv/shiyong/app/backups/private-icons-$(date +%F).tar.gz -C "$(dirname "$PRIVATE_ICONS_DIR")" "$(basename "$PRIVATE_ICONS_DIR")"
+
+# 3) 迁移后的资源图标（含 legacy-map.json）
+DATA_DIR=/var/lib/shiyong/data                          # 改成实际值
+tar -czf /srv/shiyong/app/backups/resource-icons-$(date +%F).tar.gz -C "$DATA_DIR" resource-icons
 ```
+
+`deploy/deploy-icon-management.ps1` 部署前会自动做同样三件事（DB 用 `VACUUM INTO`，应用/私有图标/资源图标各打 tar，并写 `SHA256SUMS`），备份目录形如 `/srv/shiyong/app/backups/predeploy-<UTC 时间戳>/`。
 
 恢复时把 `resource-icons/` 目录放回原位、数据库放回 `DATA_DIR` 即可；数据库记录和图片文件名是对应的，缺任何一边都会显示「待补」。
 
