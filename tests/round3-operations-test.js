@@ -408,11 +408,12 @@ function runNode(script, args) {
     const plan = JSON.parse(fs.readFileSync(importPlan, 'utf8'));
     assert(plan.version === 2 && plan.sourceHash && plan.baseFingerprint, '计划缺少版本/哈希');
     const before = q.get("SELECT COUNT(*) n FROM resources WHERE type='website' AND deleted_at IS NULL").n;
-    q.run("UPDATE resources SET name = ?, updated_at = ? WHERE url = ?", '后台改名', new Date().toISOString(), first.url);
+    q.run("UPDATE resources SET name = ?, summary = ?, updated_at = ? WHERE url = ?", '后台改名', '后台改写的简介，不应被旧计划覆盖。', new Date().toISOString(), first.url);
     const apply = runImport(['--apply']);
     assert(apply.status === 2 && /BASELINE_CONFLICT|数据库内容已变化/.test(apply.stderr), `退出 ${apply.status} ${apply.stderr.slice(0, 160)}`);
-    const row = q.get('SELECT name FROM resources WHERE url = ?', first.url);
-    assert(row.name === '后台改名', '后台编辑被计划覆盖');
+    const row = q.get('SELECT name, summary FROM resources WHERE url = ?', first.url);
+    assert(row.name === '后台改名', '后台编辑的名称被计划覆盖');
+    assert(row.summary === '后台改写的简介，不应被旧计划覆盖。', '后台编辑的简介被计划覆盖');
     assert(q.get("SELECT COUNT(*) n FROM resources WHERE type='website' AND deleted_at IS NULL").n === before, '冲突时发生写入');
   });
 
