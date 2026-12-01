@@ -174,7 +174,7 @@
 
   // ---------- navigation ----------
   function initNav() {
-    const nav = document.querySelector('[data-nav]');
+    const nav = document.querySelector('[data-nav]') || document.querySelector('header.nav');
     if (!nav) return;
     const onScroll = () => {
       nav.classList.toggle('is-scrolled', window.scrollY > 24);
