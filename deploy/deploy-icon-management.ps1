@@ -115,8 +115,14 @@ echo "datadir=`$([ -d $DataDir ] && echo yes || echo no)"
 "@
   $pre | ForEach-Object { Say "远端预检：$_" }
 
-  $before = (Remote $countScript).Trim()
+  $beforeRaw = (Remote $countScript).Trim()
+  $before = (@($beforeRaw -split "`n" | Where-Object { $_ -match '^\{.*\}$' }))[-1]
   Say "部署前计数：$before"
+  $beforeJson = $null
+  if ($before) {
+    try { $beforeJson = $before | ConvertFrom-Json } catch { $beforeJson = $null }
+  }
+  if (-not $beforeJson) { Fail '部署前无法读取线上计数（拒绝继续）' }
 
   if ($DryRun) {
     Say 'DryRun：预检与计数完成，未备份、未上传、未重启'
@@ -201,12 +207,9 @@ rm -rf "`$REH"
   $rehearsalCounts = ((@($rehearsalOut -split "`n" | Where-Object { $_ -like 'REHEARSAL=*' }))[0] -replace '^REHEARSAL=', '')
   if (-not $rehearsalCounts) { Fail '演练没有输出计数（已中止）' }
   $reh = $rehearsalCounts | ConvertFrom-Json
-  $beforeJson = $before | ConvertFrom-Json -ErrorAction SilentlyContinue
-  if ($beforeJson) {
-    foreach ($key in @('resources', 'websites', 'software', 'admins', 'submissions')) {
-      if ([int]$reh.$key -ne [int]$beforeJson.$key) {
-        Fail "演练后 $key 计数变化：$($beforeJson.$key) → $($reh.$key)（已中止，未覆盖线上代码）"
-      }
+  foreach ($key in @('resources', 'websites', 'software', 'admins', 'submissions')) {
+    if ([int]$reh.$key -ne [int]$beforeJson.$key) {
+      Fail "演练后 $key 计数变化：$($beforeJson.$key) → $($reh.$key)（已中止，未覆盖线上代码）"
     }
   }
   if ([int]$reh.user_version -ne 8) { Fail "演练后 schema 版本 $($reh.user_version) 不是 8（已中止）" }
