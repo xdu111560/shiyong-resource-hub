@@ -250,41 +250,91 @@ async function main() {
       await sleep(150);
     }
 
-    await step('D1 分类菜单包含 6 项以上且长中文分类名不被截断', async () => {
+    await step('D4 1440 宽：页面无横向溢出，展开面板不越界', async () => {
       const detail = await page.eval(`(async () => {
         const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         const trigger = document.querySelectorAll('.select-trigger')[2];
+        trigger.scrollIntoView({ block: 'center' });
+        await wait(150);
         trigger.click();
         await wait(220);
         const panel = document.getElementById(trigger.getAttribute('aria-controls'));
-        const texts = Array.from(panel.querySelectorAll('.select-option-text'));
-        const longest = texts.slice().sort((a, b) => b.textContent.length - a.textContent.length)[0];
-        const longestRow = longest.closest('.select-option');
-        panel.scrollTop = Math.max(0, longestRow.offsetTop - panel.clientHeight / 2 + longestRow.offsetHeight / 2);
+        const rect = panel.getBoundingClientRect();
+        const detail = {
+          vw: document.documentElement.clientWidth,
+          docScrollWidth: document.documentElement.scrollWidth,
+          bodyScrollWidth: document.body.scrollWidth,
+          panelLeft: Math.round(rect.left),
+          panelRight: Math.round(rect.right),
+          panelInViewport: rect.left >= 0 && rect.right <= document.documentElement.clientWidth,
+        };
+        trigger.click();
+        await wait(120);
+        return detail;
+      })()`);
+      if (detail.vw < 1400) throw new Error(`当前视口不是 1440（vw=${detail.vw}）`);
+      if (detail.docScrollWidth > detail.vw || detail.bodyScrollWidth > detail.vw) {
+        throw new Error(`1440 出现横向溢出：doc=${detail.docScrollWidth} body=${detail.bodyScrollWidth} vw=${detail.vw}`);
+      }
+      if (!detail.panelInViewport) throw new Error(`1440 面板越界：left=${detail.panelLeft} right=${detail.panelRight}`);
+      return detail;
+    });
+
+    await step('D1 分类菜单一次完整可见 6 项以上，且最长中文分类名不被截断', async () => {
+      const top = await page.eval(`(async () => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const trigger = document.querySelectorAll('.select-trigger')[2];
+        const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+        if (panel.hidden) { trigger.click(); await wait(260); }
+        panel.scrollTop = 0;
         await wait(160);
-        const longestBox = longestRow.getBoundingClientRect();
         const panelBox = panel.getBoundingClientRect();
+        const rows = Array.from(panel.querySelectorAll('.select-option'));
+        const visible = rows.filter((row) => {
+          const box = row.getBoundingClientRect();
+          return box.top >= panelBox.top - 1 && box.bottom <= panelBox.bottom + 1;
+        });
         return {
-          longestText: longest.textContent,
-          longestFullyVisible: longestBox.top >= panelBox.top - 1 && longestBox.bottom <= panelBox.bottom + 1,
-          count: texts.length,
-          labels: texts.map((t) => t.textContent),
-          truncated: texts.filter((t) => t.scrollWidth > t.clientWidth + 1).map((t) => t.textContent),
+          count: rows.length,
+          visibleCount: visible.length,
+          visibleLabels: visible.map((row) => row.textContent.trim()),
+          maxHeight: Math.round(panelBox.height),
           scrollable: panel.scrollHeight > panel.clientHeight,
-          maxHeight: Math.round(panel.getBoundingClientRect().height),
+        };
+      })()`);
+      if (top.count < 14) throw new Error(`分类菜单只有 ${top.count} 项，预期 14 项（含长名分类）`);
+      if (top.visibleCount < 6) throw new Error(`面板一次只完整显示 ${top.visibleCount} 项，少于 6 项：${top.visibleLabels.join('、')}`);
+      if (top.maxHeight > 282) throw new Error(`面板高度应 ≤280px，实际 ${top.maxHeight}`);
+      await page.shot('12-filter-six-visible-1440.png');
+
+      const longest = await page.eval(`(async () => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const trigger = document.querySelectorAll('.select-trigger')[2];
+        const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+        if (panel.hidden) { trigger.click(); await wait(260); }
+        const texts = Array.from(panel.querySelectorAll('.select-option-text'));
+        const target = texts.slice().sort((a, b) => b.textContent.length - a.textContent.length)[0];
+        const row = target.closest('.select-option');
+        panel.scrollTop = Math.max(0, row.offsetTop - 4);
+        await wait(180);
+        const panelBox = panel.getBoundingClientRect();
+        const box = row.getBoundingClientRect();
+        return {
+          text: target.textContent,
+          fullyVisible: box.top >= panelBox.top - 1 && box.bottom <= panelBox.bottom + 1,
+          truncated: texts.filter((t) => t.scrollWidth > t.clientWidth + 1).map((t) => t.textContent),
           checkVisible: Boolean(panel.querySelector('.select-option.is-selected .select-option-check')),
         };
       })()`);
-      if (detail.count < 6) throw new Error(`分类菜单只有 ${detail.count} 项，不足以证明 6 项可见`);
-      if (detail.truncated.length) throw new Error(`分类名被截断：${detail.truncated.join('、')}`);
-      if (detail.maxHeight > 282) throw new Error(`面板高度应 ≤280px，实际 ${detail.maxHeight}`);
-      if (!detail.checkVisible) throw new Error('选中项没有显示勾选标记');
-      if (!detail.longestFullyVisible) throw new Error(`最长的分类名没有完整显示：${detail.longestText}`);
+      if (longest.truncated.length) throw new Error(`分类名被截断：${longest.truncated.join('、')}`);
+      if (!longest.fullyVisible) throw new Error(`最长的分类名没有完整显示：${longest.text}`);
+      if (!longest.checkVisible) throw new Error('选中项没有显示勾选标记');
       await page.shot('06-filter-category-long-list-1440.png');
-      return { count: detail.count, scrollable: detail.scrollable, height: detail.maxHeight, longest: detail.longestText };
+      await page.eval(`(() => { const trigger = document.querySelectorAll('.select-trigger')[2]; trigger.click(); return true; })()`);
+      return { count: top.count, visibleCount: top.visibleCount, maxHeight: top.maxHeight, longest: longest.text };
     });
 
-    await step('D3 键盘：方向键只移动不提交，Enter 提交一次，Escape 取消', async () => {
+    await step('D3 键盘（合成事件）：方向键只移动不提交，Enter 提交一次，Escape 取消', async () => {
       const detail = await page.eval(`(async () => {
         const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         const trigger = document.querySelectorAll('.select-trigger')[1];
@@ -335,6 +385,84 @@ async function main() {
       if (detail.committed.expanded === 'true' || !detail.panelHidden) throw new Error('确认后菜单没有关闭');
       if (!detail.committed.requests[0].includes(`type=${detail.committed.value}`)) throw new Error('请求里的类型参数与选中值不一致');
       return { value: detail.committed.value, label: detail.committed.label, requests: detail.committed.requests };
+    });
+
+    await step('D3 真实按键（CDP Input.dispatchKeyEvent）：Space 打开、方向键移动、Enter 提交一次、Escape 取消', async () => {
+      const VK = { Space: 32, ArrowDown: 40, ArrowUp: 38, Enter: 13, Escape: 27, Home: 36, End: 35 };
+      const press = async (key) => {
+        const code = key === 'Space' ? 'Space' : key;
+        await page.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: key === 'Space' ? ' ' : key, code, windowsVirtualKeyCode: VK[key], nativeVirtualKeyCode: VK[key] });
+        await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: key === 'Space' ? ' ' : key, code, windowsVirtualKeyCode: VK[key], nativeVirtualKeyCode: VK[key] });
+        await sleep(160);
+      };
+      const state = () => page.eval(`(() => {
+        const trigger = document.querySelectorAll('.select-trigger')[0];
+        const select = document.getElementById('filter-status');
+        return {
+          active: trigger.getAttribute('aria-activedescendant'),
+          value: select.value,
+          expanded: trigger.getAttribute('aria-expanded') === 'true',
+          label: trigger.querySelector('.select-trigger-label').textContent,
+          panelHidden: document.getElementById(trigger.getAttribute('aria-controls')).hidden,
+          focused: document.activeElement === trigger,
+          requests: (window.__realKeyReqs || []).slice(),
+        };
+      })()`);
+
+      await page.eval(`(() => {
+        window.__realKeyReqs = [];
+        if (!window.__realKeyHook) {
+          window.__realKeyHook = true;
+          const origin = window.fetch;
+          window.fetch = (input, init) => {
+            const url = String(input);
+            if (url.includes('/api/admin/resources')) window.__realKeyReqs.push(url);
+            return origin(input, init);
+          };
+        }
+        const trigger = document.querySelectorAll('.select-trigger')[0];
+        trigger.focus();
+        return true;
+      })()`);
+
+      await press('Space');
+      const afterSpace = await state();
+      if (!afterSpace.expanded) throw new Error('Space 没有打开菜单（真实按键）');
+      await press('ArrowDown');
+      const afterDown = await state();
+      if (afterDown.value !== afterSpace.value) throw new Error('方向键移动时就把值提交了（真实按键）');
+      if (afterDown.requests.length) throw new Error('方向键不应触发筛选请求（真实按键）');
+      if (afterDown.active === afterSpace.active) throw new Error('方向键没有移动高亮项（真实按键）');
+      await press('ArrowUp');
+      const afterSecond = await state();
+      if (afterSecond.active !== afterSpace.active) throw new Error('方向键上移没有回到原高亮项（真实按键）');
+      if (afterSecond.value !== afterSpace.value) throw new Error('方向键上移时就把值提交了（真实按键）');
+      await press('ArrowDown');
+      const beforeEnter = await state();
+      if (beforeEnter.active === afterSpace.active) throw new Error('确认前没有移到新值（真实按键）');
+      await press('Enter');
+      const afterEnter = await state();
+      if (afterEnter.value === afterSpace.value) throw new Error('Enter 没有提交新的值（真实按键）');
+      if (afterEnter.expanded || !afterEnter.panelHidden) throw new Error('Enter 确认后菜单没有关闭（真实按键）');
+      if (afterEnter.requests.length !== 1) throw new Error(`Enter 确认应只发一次请求，实际 ${afterEnter.requests.length}（真实按键）`);
+      if (!afterEnter.requests[0].includes(`status=${afterEnter.value}`)) throw new Error('真实按键提交的请求参数与选中值不一致');
+
+      await page.eval(`(() => { const trigger = document.querySelectorAll('.select-trigger')[0]; trigger.focus(); trigger.click(); return true; })()`);
+      await sleep(200);
+      await press('Escape');
+      const afterEscape = await state();
+      if (afterEscape.expanded) throw new Error('Escape 没有关闭菜单（真实按键）');
+      if (!afterEscape.focused) throw new Error('Escape 后焦点没有回到触发器（真实按键）');
+      if (afterEscape.requests.length !== afterEnter.requests.length) throw new Error('Escape 不应触发筛选请求（真实按键）');
+      // 复位到默认值，避免影响后续「五类筛选各发一次请求」的用例
+      await page.eval(`(() => {
+        const select = document.getElementById('filter-status');
+        select.value = 'all';
+        const trigger = document.querySelectorAll('.select-trigger')[0];
+        trigger.querySelector('.select-trigger-label').textContent = '全部状态';
+        return select.value;
+      })()`);
+      return { openedBySpace: afterSpace.expanded, moved: afterDown.active, back: afterSecond.active, committed: afterEnter.value, label: afterEnter.label, requests: afterEnter.requests.length, escapeClosed: !afterEscape.expanded, focused: afterEscape.focused };
     });
 
     await step('D1 选项悬停有淡灰蓝反馈，移出后复原', async () => {
@@ -489,14 +617,17 @@ async function main() {
         await fetch('/api/admin/session', { credentials: 'include' });
         const cookie = document.cookie.split(';').map((item) => item.trim()).find((item) => item.startsWith('csrf='));
         const csrf = cookie ? decodeURIComponent(cookie.slice('csrf='.length)) : '';
-        const slug = 'long-name-' + Date.now().toString(36);
+        const slug = 'temp-refresh-' + Date.now().toString(36);
         const res = await fetch('/api/admin/categories', {
           method: 'POST',
           credentials: 'include',
           headers: { 'content-type': 'application/json', 'x-csrf-token': csrf },
-          body: JSON.stringify({ name: '超长分类名测试：移动端与折叠屏适配合集', slug }),
+          body: JSON.stringify({ name: '临时刷新校验分类', slug }),
         });
-        return { status: res.status, slug };
+        let payload = null;
+        try { payload = await res.clone().json(); } catch { payload = null; }
+        const id = payload && (payload.id || (payload.item && payload.item.id) || (payload.category && payload.category.id));
+        return { status: res.status, slug, id: id || null };
       })()`);
       if (created.status !== 200 && created.status !== 201) throw new Error(`新增分类失败 ${created.status}`);
       const detail = await page.eval(`(async () => {
@@ -526,7 +657,18 @@ async function main() {
       if (detail.afterRefresh.options <= detail.before.options) throw new Error('分类刷新后选项数量没有增加');
       if (detail.afterRefresh.label === '全部分类') throw new Error(`分类刷新后标签没有同步：${detail.afterRefresh.label}`);
       if (detail.afterReset.label !== '全部分类') throw new Error(`重置后标签没有同步：${detail.afterReset.label}`);
-      return { before: detail.before, afterRefresh: detail.afterRefresh, afterReset: detail.afterReset, slug: created.slug };
+      // 收尾：删除本次新增的临时分类，夹具保持可重复运行
+      await page.eval(`(async () => {
+        await fetch('/api/admin/session', { credentials: 'include' });
+        const cookie = document.cookie.split(';').map((item) => item.trim()).find((item) => item.startsWith('csrf='));
+        const csrf = cookie ? decodeURIComponent(cookie.slice('csrf='.length)) : '';
+        const list = await (await fetch('/api/admin/categories', { credentials: 'include' })).json();
+        const target = (list.items || list || []).find((item) => item.slug === ${JSON.stringify(created.slug)});
+        if (!target) return { removed: false };
+        const res = await fetch('/api/admin/categories/' + target.id, { method: 'DELETE', credentials: 'include', headers: { 'x-csrf-token': csrf } });
+        return { removed: res.ok, id: target.id };
+      })()`);
+      return { before: detail.before, afterRefresh: detail.afterRefresh, afterReset: detail.afterReset, slug: created.slug, id: created.id };
     });
 
     await step('D4 近视口底部时向上展开且不越界', async () => {
@@ -770,16 +912,19 @@ async function main() {
         trigger.click();
         await wait(150);
         const emptyOptions = document.getElementById(trigger.getAttribute('aria-controls')).querySelectorAll('.select-option').length;
+        const emptyNode = document.getElementById(trigger.getAttribute('aria-controls')).querySelector('.select-empty');
+        const emptyText = emptyNode ? emptyNode.textContent.trim() : '';
         trigger.click();
         // 还原选项，避免影响后续
         for (const [value, text] of snapshot) select.appendChild(new Option(text, value));
         select.value = '20';
         await wait(120);
-        return { disabledState, openedWhenDisabled, enabledState, emptyLabel, emptyOptions, restored: trigger.querySelector('.select-trigger-label').textContent };
+        return { disabledState, openedWhenDisabled, enabledState, emptyLabel, emptyOptions, emptyText, restored: trigger.querySelector('.select-trigger-label').textContent };
       })()`);
       if (!detail.disabledState.triggerDisabled) throw new Error('select 禁用后触发器没有同步禁用');
       if (detail.openedWhenDisabled) throw new Error('禁用状态下仍能打开面板');
       if (detail.emptyOptions !== 0) throw new Error(`空选项时面板仍渲染了 ${detail.emptyOptions} 行`);
+      if (detail.emptyText !== '暂无选项') throw new Error(`空选项时没有显示空态文案：${JSON.stringify(detail.emptyText)}`);
       if (detail.restored !== '20 / 页') throw new Error(`选项还原后标签异常：${detail.restored}`);
       return detail;
     });

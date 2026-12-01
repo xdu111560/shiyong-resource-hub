@@ -60,6 +60,17 @@
   function buildOptions(inst) {
     const select = inst.select;
     inst.panel.textContent = '';
+    if (!select.options.length) {
+      // 规格 D3：没有选项时显示空态文案，而不是一片空白（面板此时不可确认任何值）。
+      const empty = document.createElement('div');
+      empty.className = 'select-empty';
+      empty.setAttribute('role', 'presentation');
+      empty.textContent = '暂无选项';
+      inst.panel.appendChild(empty);
+      inst.panel.dataset.empty = 'true';
+      return;
+    }
+    delete inst.panel.dataset.empty;
     for (let index = 0; index < select.options.length; index += 1) {
       const opt = select.options[index];
       const row = document.createElement('div');

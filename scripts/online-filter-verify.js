@@ -51,7 +51,17 @@ async function main() {
     const local = fs.readFileSync(repoFile);
     const lf = (buf) => buf.toString('utf8').replace(/\r\n/g, '\n');
     const same = lf(res.buffer) === lf(local);
-    log(`${asset} status=${res.status} onlineBytes=${res.buffer.length} repoBytes=${local.length} sameIgnoringCRLF=${same} repoBlobSha256=${sha256(local)}`);
+    // 线上是按仓库导出的文件、部署后保持 CRLF，所以同时给出「原始字节」与「LF 归一后」两种哈希，
+    // 并用 sameIgnoringCRLF 说明归一后逐字节相同（只比 sha 会误读）。
+    const onlineRaw = sha256(res.buffer);
+    const repoRaw = sha256(local);
+    const onlineLf = sha256(Buffer.from(lf(res.buffer), 'utf8'));
+    const repoLf = sha256(Buffer.from(lf(local), 'utf8'));
+    log(`${asset} status=${res.status} onlineBytes=${res.buffer.length} repoBytes=${local.length} sameIgnoringCRLF=${same}`);
+    log(`   online rawSha=${onlineRaw}`);
+    log(`   repo   rawSha=${repoRaw}`);
+    log(`   online lfSha=${onlineLf}`);
+    log(`   repo   lfSha=${repoLf} match=${repoLf === onlineLf}`);
   }
 
   const admin = (await get(`${args.base}/admin`)).buffer.toString('utf8');

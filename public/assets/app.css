@@ -4638,6 +4638,12 @@ body[data-page="resource"] .detail-main {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+.select-empty {
+  padding: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
 @media (pointer: coarse) {
   .select-option {
     min-height: 44px;
