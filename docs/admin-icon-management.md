@@ -54,14 +54,17 @@
 | `EMPTY_UPLOAD` / `EMPTY_ICON` | 没有选到文件或文件为空 | 重新选择图片 |
 | `ICON_TOO_LARGE` | 超过 2 MiB | 压缩后再传 |
 | `ICON_DIMENSIONS` | 超过 4096 或像素过多 | 缩小尺寸 |
-| `UNSUPPORTED_ICON` | 不是可解码的 PNG/JPEG/WebP | 换成标准图片 |
-| `ANIMATED_ICON` | GIF / 动图 WebP | 换成静态图 |
+| `UNSUPPORTED_ICON` | 不是 PNG/JPEG/WebP，或对应解码器打不开（SVG、GIF、AVIF、安装包、伪装扩展名、损坏字节都会落到这里） | 换成标准静态图片 |
+| `ANIMATED_ICON` | 多帧动图（目前只有动图 WebP 会走到这里；GIF 在上一步已按格式拒绝） | 换成静态图 |
 | `ICON_BUSY` | 同时处理的图片过多 | 稍等几秒重试 |
 | `ICON_QUOTA` | 待保存的临时图标数量或体积超限 | 先保存/等 24 小时自动过期，或稍后重试 |
 | `ICON_STORAGE_FULL` | 正式图标目录达到总量上限 | 联系维护者清理，或先下线不用的资源图标 |
 | `ICON_TOKEN_EXPIRED` | 临时图超过 24 小时或已被使用 | 重新选择图片 |
 | `INVALID_ICON_TOKEN` | 图标令牌格式不对 | 刷新页面重试 |
 | `ORIGINAL_ICON_MISSING` | 原有图标文件已不在磁盘 | 联系维护者从备份恢复 |
+| `INVALID_ICON_FILE` | 图标文件名不符合 `32 位十六进制 + 扩展名` 规则（手工改库或路径穿越尝试） | 通过后台重新上传 |
+| `ICON_STORE_FAILED` | 写入图标文件失败（磁盘满/权限） | 联系维护者检查 `DATA_DIR` 权限与剩余空间 |
+| `CROSS_ORIGIN_BLOCKED` | 请求来自其他站点（Origin/Referer 与本站不一致） | 从本站后台操作；脚本调用不要带外部 Origin |
 | `CSRF_FAILED` / `UNAUTHENTICATED` | 登录态或安全令牌失效 | 重新登录 |
 
 后台**不支持**上传安装包、SVG、AVIF，也不会按网址自动抓取远程图片。
