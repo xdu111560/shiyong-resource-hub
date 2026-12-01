@@ -1,9 +1,9 @@
-# UI 来源说明（首页 2 秒落标片头）
+# UI 来源说明
 
-本轮按用户指定改为最小实现：**不使用任何第三方动画库或组件**。
+首页开场动画已按 `tasks/remove-home-intro/SPEC.md` 完整删除：首页打开直接显示正文，不再有遮罩、动画、跳过按钮或相关脚本/样式。
 
-- 动效仅由 `public/assets/home-intro.css` 的关键帧（下落、压缩、单次回弹、淡出）与 `public/assets/home-intro.js` 的跳过/会话控制组成。
-- Logo 直接引用既有资产 `public/assets/logo.svg`，未重绘、未改色、未改比例、未加滤镜；导航与 favicon 引用保持不变。
-- 上一版引入的 Anime.js、Magic UI Animated Beam/Particles 已随本轮清理，运行引用与 vendor 文件均已移除；React Bits 仅历史评估，从未引入。
+- 当前运行时不包含任何片头动画库或组件。
+- 品牌资源 `public/assets/logo.svg`、`logo-mono.svg`、`favicon.svg` 保持原样，未做任何重绘或改色。
+- 此前评估或引入的 Anime.js、Magic UI、React Bits 均已随片头一起移除，不再运行或分发。
 
-无第三方运行时依赖，因此本轮无需新的第三方许可声明。
+无第三方运行时依赖。
