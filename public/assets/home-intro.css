@@ -1,145 +1,105 @@
-/* 首页开场：分层粒子 + 光束 + 描边填充 + 定格 + 缩入导航 */
+/* 首页片头：原 Logo 下落弹跳（2 秒，纯白） */
 .intro {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: #f7fbff;
-  overflow: hidden;
-  contain: layout paint;
-}
-.intro[hidden] { display: none; }
-.intro-stage {
-  position: absolute;
-  inset: 0;
   display: grid;
   place-items: center;
+  background: #fff;
 }
-.intro-bg {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 50% 46%, #ffffff 0, #f4fbff 38%, #eaf7ff 62%, #f7fbff 100%);
+
+.intro[hidden] { display: none; }
+
+.drop-stage {
+  position: relative;
+  width: clamp(240px, 30vw, 360px);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  margin-top: 4vh;
 }
-.intro-particles {
-  position: absolute;
-  inset: 0;
+
+.drop-logo {
+  display: block;
   width: 100%;
   height: 100%;
-  opacity: 1;
-}
-.intro-beams {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.beam-track { fill: none; stroke: #9fd9f2; stroke-opacity: .16; stroke-width: 1.2; }
-.beam-line {
-  fill: none;
-  stroke-linecap: round;
-  stroke-width: 2;
-  stroke-dasharray: 1 999;
-  stroke-dashoffset: 1;
+  object-fit: contain;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
   opacity: 0;
 }
-.beam-pulse { fill: none; stroke: rgba(84, 162, 240, .45); stroke-width: 1.1; transform-box: fill-box; transform-origin: center; opacity: 0; }
-.beam-pulse.p1 { animation: pulseRing 1.5s ease-out .45s 2; }
-.beam-pulse.p2 { animation: pulseRing 1.5s ease-out .7s 2; }
-.beam-pulse.p3 { animation: pulseRing 1.5s ease-out .95s 2; }
-@keyframes pulseRing { 0% { opacity: 0; transform: scale(.35); } 30% { opacity: .5; } 100% { opacity: 0; transform: scale(3.4); } }
-.intro-glow {
+
+.intro.is-run .drop-logo {
+  animation: dropIn 2000ms linear both;
+}
+
+@keyframes dropIn {
+  0%   { transform: translateY(-72vh) scale(1, 1); opacity: 1; }
+  33%  { transform: translateY(0) scale(1.025, 0.945); opacity: 1; }
+  40%  { transform: translateY(-11px) scale(0.995, 1.015); opacity: 1; }
+  46%  { transform: translateY(0) scale(1.005, 0.997); opacity: 1; }
+  52%  { transform: translateY(0) scale(1, 1); opacity: 1; }
+  77%  { transform: translateY(0) scale(1, 1); opacity: 1; }
+  100% { transform: translateY(0) scale(1, 1); opacity: 0; }
+}
+
+.spark {
   position: absolute;
-  width: clamp(320px, 42vw, 620px);
-  height: clamp(320px, 42vw, 620px);
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0) 0%, rgba(120, 214, 255, .20) 44%, rgba(180, 232, 255, .10) 58%, rgba(255, 255, 255, 0) 72%);
-  filter: blur(2px);
+  opacity: 0;
   pointer-events: none;
 }
-.intro-aura { position: absolute; width: clamp(520px, 52vw, 760px); height: clamp(520px, 52vw, 760px); opacity: 0; pointer-events: none; animation: auraSpin 26s linear infinite; }
-.intro-aura circle { fill: none; stroke: rgba(92, 148, 232, .18); stroke-width: .8; stroke-dasharray: 2 10; }
-.intro-logo-wrap {
-  position: relative;
-  width: clamp(380px, 30vw, 460px);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  transform-origin: center;
-  will-change: transform;
+
+.spark.sp1 { left: 6%; top: 14%; width: 3px; height: 3px; background: #8fe8dd; }
+.spark.sp2 { right: 4%; top: 30%; width: 5px; height: 5px; background: #bfe9f7; }
+.spark.sp3 { left: 2%; bottom: 30%; width: 3px; height: 3px; background: #b9f0e2; }
+.spark.sp4 { right: 8%; bottom: 16%; width: 4px; height: 4px; background: #d8ecff; }
+.spark.sp5 { left: 24%; top: 2%; width: 3px; height: 3px; background: #c8f4e9; }
+
+.intro.is-run .spark {
+  animation: sparkTwinkle 460ms ease-out 1160ms 1 both;
 }
-.intro-logo {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: block;
+
+.intro.is-run .sp2 { animation-delay: 1210ms; }
+.intro.is-run .sp3 { animation-delay: 1250ms; }
+.intro.is-run .sp4 { animation-delay: 1290ms; }
+.intro.is-run .sp5 { animation-delay: 1340ms; }
+
+@keyframes sparkTwinkle {
+  0%   { opacity: 0; transform: scale(0.4); }
+  35%  { opacity: .95; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.7); }
 }
-.logo-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  will-change: opacity;
-}
-.logo-layer.layer-top { clip-path: inset(0 0 63% 0); }
-.logo-layer.layer-mid { clip-path: inset(31% 0 31% 0); }
-.logo-layer.layer-bottom { clip-path: inset(61% 0 0 0); }
-.logo-outline {
-  position: absolute;
-  inset: -6%;
-  width: 112%;
-  height: 112%;
-  opacity: .9;
-  overflow: visible;
-}
-.logo-outline path {
-  fill: none;
-  stroke: url(#outlineGrad);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+
 .intro-skip {
   position: fixed;
-  right: max(20px, env(safe-area-inset-right));
-  bottom: max(20px, env(safe-area-inset-bottom));
-  z-index: 3;
-  padding: 8px 16px;
-  border: 1px solid rgba(20, 42, 84, .16);
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 2;
+  padding: 7px 14px;
+  border: 1px solid rgba(24, 52, 96, .18);
   border-radius: 999px;
-  background: rgba(255, 255, 255, .78);
-  color: #1b3357;
-  font: inherit;
-  font-size: 13px;
+  background: rgba(255, 255, 255, .82);
+  color: #33507a;
+  font: 12px/1.4 inherit;
   cursor: pointer;
-  transition: opacity .2s ease;
 }
-.intro-skip:hover { background: #fff; }
-.intro-skip:focus-visible { outline: 2px solid #4f7ff0; outline-offset: 2px; }
-.intro.is-leaving .intro-skip { opacity: 0; pointer-events: none; }
-.intro.is-leaving { background: transparent; }
-.intro.is-leaving .intro-stage { opacity: 0; transition: opacity .5s ease; }
-.intro.is-leaving .intro-bg,
-.intro.is-leaving .intro-particles,
-.intro.is-leaving .intro-beams,
-.intro.is-leaving .intro-glow,
-.intro.is-leaving .logo-outline { opacity: 0; transition: opacity .6s ease; }
+
+.intro-skip:hover { border-color: rgba(24, 52, 96, .32); color: #1c3a66; }
+.intro-skip:focus-visible { outline: 2px solid #5b8def; outline-offset: 2px; }
+
+.intro.is-skip .drop-logo,
+.intro.is-skip .spark { animation: none; opacity: 0; }
+
+.intro.is-skip { opacity: 0; transition: opacity 120ms ease; }
 
 @media (max-width: 640px) {
-  .intro-logo-wrap { width: clamp(240px, 62vw, 290px); }
-  .beam-pulse { fill: none; stroke: rgba(84, 162, 240, .45); stroke-width: 1.1; transform-box: fill-box; transform-origin: center; opacity: 0; }
-.beam-pulse.p1 { animation: pulseRing 1.5s ease-out .45s 2; }
-.beam-pulse.p2 { animation: pulseRing 1.5s ease-out .7s 2; }
-.beam-pulse.p3 { animation: pulseRing 1.5s ease-out .95s 2; }
-@keyframes pulseRing { 0% { opacity: 0; transform: scale(.35); } 30% { opacity: .5; } 100% { opacity: 0; transform: scale(3.4); } }
-.intro-glow { width: 78vw; height: 78vw; }
-  .beam-line { stroke-width: 1.6; }
-  .logo-outline { inset: -8%; width: 116%; height: 116%; }
+  .drop-stage { width: clamp(200px, 62vw, 260px); }
+  .spark.sp2 { width: 4px; height: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .intro { display: none !important; }
 }
-
-@keyframes auraSpin { to { transform: rotate(360deg); } }

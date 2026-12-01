@@ -5,70 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title data-title-home>拾用 · 好用的资源，清楚地呈现</title>
     <meta name="description" content="按用途找网站，按平台找软件｜先了解，再前往官方页面" />
-    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=3" />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=6" />
     <link rel="stylesheet" href="/assets/app.css" />
-    <link rel="stylesheet" href="/assets/home-intro.css?v=5" />
+    <link rel="stylesheet" href="/assets/home-intro.css?v=6" />
     <script src="/assets/site.js" defer></script>
     <script src="/assets/effects.js" defer></script>
-    <script src="/assets/vendor/anime-4.5.0.umd.min.js?v=5" defer></script>
-    <script src="/assets/home-intro.js?v=5" defer></script>
+    <script src="/assets/home-intro.js?v=6" defer></script>
     <script src="/assets/home.js" defer></script>
   </head>
   <body data-page="home">
     <a class="skip-link" href="#main">跳到主要内容</a>
     <div class="intro" id="home-intro" hidden>
-      <div class="intro-stage" aria-hidden="true">
-        <div class="intro-bg"></div>
-        <canvas class="intro-particles" id="introParticles"></canvas>
-        <svg class="intro-beams" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" focusable="false">
-          <defs>
-            <linearGradient id="beamA" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#66f3dc" stop-opacity="0"/>
-              <stop offset=".55" stop-color="#66f3dc" stop-opacity=".95"/>
-              <stop offset="1" stop-color="#3b6cf0" stop-opacity="0"/>
-            </linearGradient>
-            <linearGradient id="beamB" x1="1" y1="0" x2="0" y2="0">
-              <stop offset="0" stop-color="#69c8ff" stop-opacity="0"/>
-              <stop offset=".5" stop-color="#69c8ff" stop-opacity=".9"/>
-              <stop offset="1" stop-color="#8aa6ff" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <g fill="none">
-            <path class="beam-track" d="M-120 690 Q 380 770 600 430"/>
-            <path class="beam-track" d="M1320 110 Q 720 30 600 430"/>
-            <path class="beam-track" d="M120 -80 Q 400 240 600 430"/>
-            <path class="beam-track" d="M1120 900 Q 740 720 600 430"/>
-            <path class="beam-line" id="beam1" pathLength="1" d="M-120 690 Q 380 770 600 430" stroke="url(#beamA)"/>
-            <path class="beam-line" id="beam2" pathLength="1" d="M1320 110 Q 720 30 600 430" stroke="url(#beamB)"/>
-            <path class="beam-line" id="beam3" pathLength="1" d="M120 -80 Q 400 240 600 430" stroke="url(#beamA)"/>
-            <path class="beam-line" id="beam4" pathLength="1" d="M1120 900 Q 740 720 600 430" stroke="url(#beamB)"/>
-            <circle class="beam-pulse p1" cx="600" cy="430" r="46"/>
-            <circle class="beam-pulse p2" cx="600" cy="430" r="46"/>
-            <circle class="beam-pulse p3" cx="600" cy="430" r="46"/>
-          </g>
-        </svg>
-        <span class="intro-glow"></span>
-        <svg class="intro-aura" viewBox="0 0 600 600" focusable="false"><circle cx="300" cy="300" r="214"/><circle cx="300" cy="300" r="258"/><circle cx="300" cy="300" r="300"/></svg>
-        <div class="intro-logo-wrap" id="introLogo">
-          <div class="intro-logo">
-            <img class="logo-layer layer-top" src="/assets/logo.svg?v=5" alt="" width="200" height="200" />
-            <img class="logo-layer layer-mid" src="/assets/logo.svg?v=5" alt="" width="200" height="200" />
-            <img class="logo-layer layer-bottom" src="/assets/logo.svg?v=5" alt="" width="200" height="200" />
-          </div>
-          <svg class="logo-outline" viewBox="0 0 200 200" focusable="false">
-            <defs>
-              <linearGradient id="outlineGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#66f3dc"/>
-                <stop offset=".5" stop-color="#8aa6ff"/>
-                <stop offset="1" stop-color="#3b6cf0"/>
-              </linearGradient>
-            </defs>
-            <path id="introOutline" d="M158 58 H104 C78 58 60 72 60 90 C60 108 76 114 100 116 L136 120 C158 123 168 133 168 148 C168 158 160 162 146 162 H66"/>
-          </svg>
-        </div>
+      <div class="drop-stage" aria-hidden="true">
+        <img class="drop-logo" id="dropLogo" src="/assets/logo.svg?v=6" alt="" width="200" height="200" />
+        <i class="spark sp1"></i><i class="spark sp2"></i><i class="spark sp3"></i><i class="spark sp4"></i><i class="spark sp5"></i>
       </div>
       <button class="intro-skip" type="button" data-intro-skip>跳过</button>
-    </div>    <div class="atmo" aria-hidden="true"><canvas id="hero-canvas" width="96" height="60"></canvas></div>
+    </div>
+    <div class="atmo" aria-hidden="true"><canvas id="hero-canvas" width="96" height="60"></canvas></div>
 
     <header class="nav" data-nav>
       <a class="brand" href="/">
