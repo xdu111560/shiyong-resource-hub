@@ -1,50 +1,52 @@
-# 界面素材来源与落地位置（UI SOURCES）
+# UI 来源与复用说明（首页片头）
 
-本文件逐条记录公开界面里每个「非原创但受启发」的交互：原始 URL、作者、许可、本站选择器、改动说明与降级策略。
-许可证全文见 `THIRD_PARTY_NOTICES.md`。
+本片头组合以下成熟开源实现，均为本地打包、由站点自身域名加载（满足现有 CSP `script-src 'self'`、无远端执行脚本）。
 
-## 总览
+## 1. Anime.js 4.5.0（MIT）
 
-| # | 组件 | 来源 | 作者 | 许可 | 本站落地选择器 | 实现文件 |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | 资源卡光标高光（自写） | 无外部代码；常见「鼠标跟随高光」交互 | 本站 | 随项目许可 | `.grid-res .res` + `.spot-light` / `.spot-edge` | `public/assets/effects.js`（第 1 节）、`public/assets/app.css`（「交互层」段） |
-| 2 | 首页分类入口倾斜（自写） | 无外部代码 | 本站 | 随项目许可 | `.hero-cats .cat.has-tilt` | `public/assets/effects.js`（第 2 节） |
-| 3 | 首页标题逐字入场（自写） | 无外部代码；逐字拆分是通用做法 | 本站 | 随项目许可 | `#stmt`、`#split-h2` 的 `.ch` | `public/assets/site.js`（`splitChars`、`paintChars`） |
-| 4 | 描边按钮扫光 | https://uiverse.io/adamgiebl/ugly-robin-41 | Adam Giebl | MIT | `.btn.ghost::after` / `.btn-line::after` | `public/assets/app.css`（第 4 节） |
-| 5 | 立方加载器 | https://uiverse.io/alexruix/white-cat-50 | Alex Ruiz | MIT | `#list-status .loader-cube`、投稿状态行 | `public/assets/effects.js`（第 3 节 `showLoading`）、`public/assets/list.js`、`public/assets/submit.js` |
-| 6 | 浮动标签输入框 | https://uiverse.io/alexruix/slippery-snail-18 | Alex Ruiz | MIT | `.search-box.search-float` + `label[for="q"]` | `public/assets/app.css`（第 5 节）、`public/websites.html`、`public/software.html`、`public/assets/list.js`（`syncSearchFloat()`） |
-| 7 | 卡片层次与背景肌理（视觉原则参考） | https://uiverse.io/cards · https://uiverse.io/patterns | Uiverse 社区作者（未复制具体组件代码） | MIT（平台组件许可） | `.scene-row` hover/press、`.statement` 网格、`.split` 点阵 | `public/assets/app.css`（首页两幕段）、`public/assets/home.js` |
-| 8 | 猫啃珠圆体（子集） | https://www.maoken.com（本地包 `猫啃珠圆体_猫啃网.zip`） | MaokenZhuyuanTi / RocknRoll One Project Authors | SIL OFL 1.1 | `#stmt` 短标题 | `public/assets/fonts/maoken-zhuyuan-subset.woff2`、`public/assets/app.css`（`@font-face`） |
-| 9 | 资源卡图标 | 本站自写生成脚本 | 本站 | 随项目许可 | `.res-icon-img` | `public/assets/icons/*.svg`、`scripts/build-icons.js`、`scripts/build-app-icons.js` |
+- 官网：https://animejs.com/
+- createDrawable 文档：https://animejs.com/documentation/svg/createdrawable/
+- 官方可运行示例：`examples/svg-line-drawing/index.html`、`index.js`
+  - 仓库：https://github.com/juliangarnier/anime/tree/master/examples/svg-line-drawing
+  - 示例提交：`f1ad5c957e85a04eb92aedebde68faacb825de92`
+  - 原始示例逻辑：`createTimeline().add(svg.createDrawable(...), { draw: [...] }, stagger(...))`
+- 许可证：https://github.com/juliangarnier/anime/blob/master/LICENSE.md（MIT）
+- 本地文件：`public/assets/vendor/anime-4.5.0.umd.min.js`（npm `animejs@4.5.0` 的 UMD bundle，SHA-256 `8d5b3a58a1f64023a04a4cedeef135a2263b18da04b35177ac13438a0bad033b`）
+- 实际复用：
+  - `createTimeline` 组织光束、描边、分层填充、扫光时间线（`public/assets/home-intro.js`）。
+  - `svg.createDrawable('#introOutline')` + `draw: ['0 0', '0 1']` 驱动 Logo 轮廓描边，直接改编自官方 svg-line-drawing 示例的 draw 时间线；图形换成拾用自身轮廓，未复制 Anime 品牌图形。
+  - `animate` 用于 4–5s 收束到导航的 translate/scale；`stagger` 用于四条光束错峰。
 
-## 源码获取记录
+## 2. Magic UI Animated Beam（MIT）
 
-| 组件 | 组件页 | 源码文件 | 许可文件 | 获取时间 |
-| --- | --- | --- | --- | --- |
-| Uiverse 描边按钮 | https://uiverse.io/adamgiebl/ugly-robin-41 | 页面内嵌 JSON-LD 的 `@graph[0].text` | 同页 `license` 字段（MIT，Copyright 2026 adamgiebl） | 2026-11-29 16:35 +08:00 |
-| Uiverse 立方加载器 | https://uiverse.io/alexruix/white-cat-50 | 同上 | 同页（MIT，Alex Ruiz） | 2026-11-29 16:35 +08:00 |
-| Uiverse 浮动标签输入框 | https://uiverse.io/alexruix/slippery-snail-18 | 同上 | 同页（MIT，Alex Ruiz） | 2026-11-29 16:35 +08:00 |
+- 文档：https://magicui.design/docs/components/animated-beam
+- 源码：`apps/www/registry/magicui/animated-beam.tsx`
+  - 仓库：https://github.com/magicuidesign/magicui
+  - 文件提交：`243b835167e10d87044efe659753bcb6f4717929`
+- 许可证：https://github.com/magicuidesign/magicui/blob/main/LICENSE.md（MIT）
+- 实际复用（原生 SVG 适配，不引入 React/motion）：
+  - 曲线路径容器 + 线性渐变描边 + 路径 `pathLength="1"` + `stroke-dasharray/offset` 的“光束生长”结构；
+  - 四条贝塞尔曲线由画面外缘汇聚到 Logo 中心（`public/index.html` 的 `.intro-beams`）。
+  - 去掉了组件里的 DOM 测量与 React 生命周期，改为固定 viewBox 与时间线控制。
 
-## 关于早期版本的说明
+## 3. Magic UI Particles（MIT）
 
-在公开仓库准备阶段，以下内容因**再分发授权不明确**被替换：
+- 文档：https://magicui.design/docs/components/particles
+- 源码：`apps/www/registry/magicui/particles.tsx`
+  - 文件提交：`6e8aebd1cf9ae4309515660173e815c5dd6babba`
+- 许可证：同上（MIT）
+- 实际复用（原生 Canvas 适配）：
+  - Canvas 粒子场、按视口尺寸与 DPR（上限 2）重建画布；
+  - 粒子数量桌面 60、手机 26（低于规格上限 80/30），向中心轻微聚集、前后层透明度差异；
+  - 跳过/结束/页面隐藏时取消 RAF。
 
-- 19 个 Windows 软件图标与 5 个 Android 应用图标（来源为本地安装器静态提取、官网 favicon 或第三方信息站，
-  其中 1 项来源本身「未证实」）——已删除 `public/assets/icons/real/`、`public/assets/icons/android/`，
-  改为站内自制 SVG，映射由 `scripts/build-icon-manifest.js` 重新生成。
-- 资源卡高光与分类倾斜早期参考过 React Bits 的 SpotlightCard / TiltedCard（MIT + Commons Clause，
-  该许可限制「再分发组件本身或其移植版本」）。为避免把移植版放进公开仓库，这两个效果已按独立思路重写：
-  指针位置直接换算、透明度与变换交给 CSS transition，不再使用逐帧插值循环，也不再包含 React Bits 代码。
-- 首页逐字入场原本登记为参考 React Bits 的 Split Text；现版本是本站自己的滚动进度调色实现，
-  不依赖 GSAP/React，也不再声明为改编。
+## 4. React Bits Light Rays（仅评估，不采用）
 
-`tmp/` 是本地工作目录（已在 `.gitignore` 中忽略）。组件页可能随版本更新，若重读发现结构变化，
-以本站源码与 `THIRD_PARTY_NOTICES.md` 的声明为准。
+- 文档：https://reactbits.dev/backgrounds/light-rays
+- 许可证：https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md（MIT + Commons Clause）
+- 结论：Commons Clause 对“组件再分发/销售”有限制，本轮**未复制、未打包、未运行**；仅参考其“斜向柔光”质感，用 CSS 渐变与自绘光束实现。
 
-## 10. 页头工作台与指针光（本站自写）
+## 未使用
 
-- 位置：`public/software.html`、`public/websites.html` 的 `.stage-lab`，样式 `public/assets/stage.css`，脚本 `public/assets/stage.js`。
-- 来源：没有复制第三方组件代码。构图沿用本站既有的「细线网格 + 纵深面板 + 局部光」语言；
-  条目、版本与域名取自 `content/` 的正式收录数据，链接直达官网。
-- 许可：随本站代码以 MIT 发布；无第三方署名义务。
-- 降级：`hover: none`、`pointer: coarse`、`prefers-reduced-motion: reduce` 下不绑定指针光，面板保持静态层次。
+- 无 Google Fonts、无 CDN 运行时、无第三方统计或跟踪请求；所有资源同源加载。
+- 未使用未授权付费素材；未把概念展示板整图裁为线上资产。
