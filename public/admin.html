@@ -8,6 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <link rel="stylesheet" href="/assets/app.css" />
     <script src="/assets/site.js" defer></script>
+    <script src="/assets/filter-select.js" defer></script>
     <script src="/assets/admin.js" defer></script>
   </head>
   <body class="admin-body" data-page="admin" data-page-title="管理后台">
@@ -110,28 +111,28 @@
                 <label class="sr-only" for="filter-q">关键词</label>
                 <input class="input input-compact" id="filter-q" type="search" placeholder="名称/简介/标签" />
                 <label class="sr-only" for="filter-status">状态筛选</label>
-                <select class="select select-compact" id="filter-status">
+                <select class="select select-compact" id="filter-status" data-filter-select>
                   <option value="all">全部状态</option>
                   <option value="published">已发布</option>
                   <option value="draft">草稿</option>
                   <option value="trash">回收站</option>
                 </select>
                 <label class="sr-only" for="filter-type">类型筛选</label>
-                <select class="select select-compact" id="filter-type">
+                <select class="select select-compact" id="filter-type" data-filter-select>
                   <option value="">全部类型</option>
                   <option value="website">网站</option>
                   <option value="software">软件</option>
                 </select>
                 <label class="sr-only" for="filter-category">分类筛选</label>
-                <select class="select select-compact" id="filter-category"><option value="">全部分类</option></select>
+                <select class="select select-compact" id="filter-category" data-filter-select><option value="">全部分类</option></select>
                 <label class="sr-only" for="filter-icon">图标筛选</label>
-                <select class="select select-compact" id="filter-icon">
+                <select class="select select-compact" id="filter-icon" data-filter-select>
                   <option value="all">全部图标</option>
                   <option value="configured">已配置图标</option>
                   <option value="missing">待补图标</option>
                 </select>
                 <label class="sr-only" for="filter-page-size">每页数量</label>
-                <select class="select select-compact" id="filter-page-size">
+                <select class="select select-compact" id="filter-page-size" data-filter-select>
                   <option value="10">10 / 页</option>
                   <option value="20" selected>20 / 页</option>
                   <option value="50">50 / 页</option>

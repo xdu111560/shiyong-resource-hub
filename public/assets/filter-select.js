@@ -1,0 +1,380 @@
+/* 站内自绘单选下拉（渐进增强）
+ * 原 <select>/<option> 仍是唯一的值与选项来源：本脚本只在其旁边加一个触发器与一个 role="listbox" 面板，
+ * 选择后把值写回 select 并派发一次 change，原有筛选逻辑与后端接口完全不变。
+ * 无 JS 时 select 保持原生可用。 */
+(function () {
+  const SY = (window.SY = window.SY || {});
+  if (SY.filterSelect) return;
+
+  const SELECTOR = 'select[data-filter-select]';
+  const PANEL_MARGIN = 8;
+  const GAP = 6;
+  const MAX_HEIGHT = 280;
+  const PANEL_ID = 'filter-select-panel';
+
+  let openInstance = null;
+  const all = [];
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 图标一律用 DOM 构造，避免 innerHTML 注入式渲染。
+  function makeSvg(viewBox, width, height, pathData, strokeWidth, lineJoin, className) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', viewBox);
+    svg.setAttribute('width', String(width));
+    svg.setAttribute('height', String(height));
+    svg.setAttribute('aria-hidden', 'true');
+    if (className) svg.setAttribute('class', className);
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', pathData);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', String(strokeWidth));
+    path.setAttribute('stroke-linecap', 'round');
+    if (lineJoin) path.setAttribute('stroke-linejoin', lineJoin);
+    svg.appendChild(path);
+    return svg;
+  }
+  const labelFor = (select) => {
+    const explicit = select.getAttribute('aria-label');
+    if (explicit) return explicit;
+    const label = select.id ? document.querySelector(`label[for="${select.id}"]`) : null;
+    if (label && label.textContent.trim()) return label.textContent.trim();
+    return select.name || '筛选';
+  };
+
+  function hidePanel(inst, options) {
+    if (!inst.open) return;
+    inst.open = false;
+    inst.panel.hidden = true;
+    inst.trigger.setAttribute('aria-expanded', 'false');
+    inst.trigger.removeAttribute('aria-activedescendant');
+    inst.panel.textContent = '';
+    if (openInstance === inst) openInstance = null;
+    const focusBack = options && options.focus;
+    if (focusBack) inst.trigger.focus();
+  }
+
+  function buildOptions(inst) {
+    const select = inst.select;
+    inst.panel.textContent = '';
+    for (let index = 0; index < select.options.length; index += 1) {
+      const opt = select.options[index];
+      const row = document.createElement('div');
+      row.className = 'select-option';
+      row.setAttribute('role', 'option');
+      row.id = `${inst.panel.id}-opt-${index}`;
+      row.dataset.value = opt.value;
+      row.dataset.index = String(index);
+      const check = document.createElement('span');
+      check.className = 'select-option-check';
+      check.setAttribute('aria-hidden', 'true');
+      check.appendChild(makeSvg('0 0 16 16', 14, 14, 'M3 8.5 6.5 12 13 4.5', 2, 'round'));
+      const text = document.createElement('span');
+      text.className = 'select-option-text';
+      text.textContent = opt.text;
+      row.title = opt.text;
+      row.append(check, text);
+      if (opt.value === select.value) {
+        row.classList.add('is-selected');
+        row.setAttribute('aria-selected', 'true');
+      } else {
+        row.setAttribute('aria-selected', 'false');
+      }
+      inst.panel.appendChild(row);
+    }
+  }
+
+  function syncTrigger(inst) {
+    const select = inst.select;
+    const selected = select.options[select.selectedIndex];
+    const placeholder = select.dataset.placeholder || '';
+    inst.trigger.querySelector('.select-trigger-label').textContent = selected ? selected.text : placeholder;
+    inst.trigger.setAttribute('aria-label', labelFor(select));
+    inst.trigger.disabled = select.disabled;
+    inst.trigger.classList.toggle('is-placeholder', !selected);
+  }
+
+  function syncSelected(inst) {
+    const select = inst.select;
+    for (const row of inst.panel.querySelectorAll('.select-option')) {
+      const isSelected = row.dataset.value === select.value;
+      row.classList.toggle('is-selected', isSelected);
+      row.setAttribute('aria-selected', String(isSelected));
+    }
+  }
+
+  function setActive(inst, index) {
+    const rows = Array.from(inst.panel.querySelectorAll('.select-option'));
+    if (!rows.length) return;
+    const clamped = Math.max(0, Math.min(rows.length - 1, index));
+    rows.forEach((row, i) => row.classList.toggle('is-active', i === clamped));
+    const row = rows[clamped];
+    inst.trigger.setAttribute('aria-activedescendant', row.id);
+    const top = row.offsetTop;
+    const bottom = top + row.offsetHeight;
+    if (top < inst.panel.scrollTop) inst.panel.scrollTop = top - 4;
+    else if (bottom > inst.panel.scrollTop + inst.panel.clientHeight) inst.panel.scrollTop = bottom - inst.panel.clientHeight + 4;
+  }
+
+  function measureWidth(inst) {
+    let widest = 0;
+    let probe = null;
+    for (const opt of inst.select.options) {
+      if (!probe) {
+        probe = document.createElement('span');
+        probe.className = 'select-measure';
+        document.body.appendChild(probe);
+      }
+      probe.textContent = opt.text;
+      widest = Math.max(widest, probe.getBoundingClientRect().width);
+    }
+    if (probe) probe.remove();
+    // 勾位 22px + 左右内边距 20px + 面板内边距 12px + 边框 2px + 取整余量
+    return Math.ceil(widest) + 64;
+  }
+
+  function position(inst) {
+    const rect = inst.trigger.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    if (!rect.width || !rect.height || rect.bottom < 0 || rect.top > vh || rect.right < 0 || rect.left > vw) {
+      hidePanel(inst, { focus: false });
+      return;
+    }
+    const minWidth = Math.min(160, vw - PANEL_MARGIN * 2);
+    let width = Math.max(rect.width, minWidth, measureWidth(inst));
+    width = Math.min(width, 360, vw - PANEL_MARGIN * 2);
+    const left = Math.max(PANEL_MARGIN, Math.min(rect.left, vw - width - PANEL_MARGIN));
+    const below = vh - rect.bottom - PANEL_MARGIN - GAP;
+    const above = rect.top - PANEL_MARGIN - GAP;
+    const flipUp = below < 140 && above > below;
+    const maxHeight = Math.min(MAX_HEIGHT, Math.max(120, flipUp ? above : below));
+    inst.panel.style.width = `${width}px`;
+    inst.panel.style.left = `${left}px`;
+    inst.panel.style.maxHeight = `${maxHeight}px`;
+    if (flipUp) {
+      inst.panel.style.top = 'auto';
+      inst.panel.style.bottom = `${vh - rect.top + GAP}px`;
+    } else {
+      inst.panel.style.bottom = 'auto';
+      inst.panel.style.top = `${rect.bottom + GAP}px`;
+    }
+  }
+
+  function fitWidth(inst) {
+    // 面板出现滚动条后会吃掉十几像素：按实际渲染再补足，避免中文分类名被省略号截断。
+    let needed = 0;
+    for (const text of inst.panel.querySelectorAll('.select-option-text')) {
+      needed = Math.max(needed, text.scrollWidth - text.clientWidth);
+    }
+    if (needed <= 0) return;
+    const vw = document.documentElement.clientWidth;
+    const current = parseFloat(inst.panel.style.width) || inst.panel.getBoundingClientRect().width;
+    const width = Math.min(current + needed + 2, 360, vw - PANEL_MARGIN * 2);
+    if (width <= current) return;
+    inst.panel.style.width = `${width}px`;
+    const rect = inst.panel.getBoundingClientRect();
+    if (rect.right > vw - PANEL_MARGIN) inst.panel.style.left = `${Math.max(PANEL_MARGIN, vw - width - PANEL_MARGIN)}px`;
+  }
+
+  function openPanel(inst, direction) {
+    if (!inst || inst.select.disabled) return;
+    const rect = inst.trigger.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    if (openInstance && openInstance !== inst) hidePanel(openInstance, { focus: false });
+    buildOptions(inst);
+    syncSelected(inst);
+    inst.panel.hidden = false;
+    inst.open = true;
+    openInstance = inst;
+    inst.trigger.setAttribute('aria-expanded', 'true');
+    position(inst);
+    fitWidth(inst);
+    const rows = Array.from(inst.panel.querySelectorAll('.select-option'));
+    let start = rows.findIndex((row) => row.getAttribute('aria-selected') === 'true');
+    if (start < 0) start = 0;
+    if (direction === 'last') start = rows.length - 1;
+    setActive(inst, start);
+    if (reduceMotion()) inst.panel.scrollTop = Math.max(0, rows[start].offsetTop - 4);
+  }
+
+  function commit(inst, value) {
+    const select = inst.select;
+    if (select.value !== value) {
+      select.value = value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    } else {
+      syncTrigger(inst);
+    }
+    hidePanel(inst, { focus: true });
+  }
+
+  function onTriggerKeydown(event, inst) {
+    const key = event.key;
+    const rows = Array.from(inst.panel.querySelectorAll('.select-option'));
+    const activeId = inst.trigger.getAttribute('aria-activedescendant');
+    const activeIndex = rows.findIndex((row) => row.id === activeId);
+    if (inst.select.disabled) return;
+    if (!inst.open) {
+      if (key === 'Enter' || key === ' ' || key === 'Spacebar' || key === 'ArrowDown' || key === 'ArrowUp') {
+        event.preventDefault();
+        openPanel(inst, key === 'ArrowUp' ? 'last' : 'first');
+      }
+      return;
+    }
+    if (key === 'Escape') {
+      event.preventDefault();
+      hidePanel(inst, { focus: true });
+      return;
+    }
+    if (key === 'Tab') {
+      hidePanel(inst, { focus: false });
+      return;
+    }
+    if (key === 'ArrowDown') {
+      event.preventDefault();
+      setActive(inst, Math.min(rows.length - 1, activeIndex + 1));
+      return;
+    }
+    if (key === 'ArrowUp') {
+      event.preventDefault();
+      setActive(inst, Math.max(0, activeIndex - 1));
+      return;
+    }
+    if (key === 'Home') {
+      event.preventDefault();
+      setActive(inst, 0);
+      return;
+    }
+    if (key === 'End') {
+      event.preventDefault();
+      setActive(inst, rows.length - 1);
+      return;
+    }
+    if (key === 'Enter' || key === ' ' || key === 'Spacebar') {
+      event.preventDefault();
+      const row = rows[activeIndex < 0 ? 0 : activeIndex];
+      if (row) commit(inst, row.dataset.value);
+    }
+  }
+
+  function enhance(select) {
+    if (!select || select.dataset.filterEnhanced === '1') return null;
+    select.dataset.filterEnhanced = '1';
+    select.classList.add('select-native');
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'select-trigger';
+    trigger.setAttribute('role', 'combobox');
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    const triggerLabel = document.createElement('span');
+    triggerLabel.className = 'select-trigger-label';
+    trigger.append(triggerLabel, makeSvg('0 0 12 8', 12, 8, 'M1 1.5 6 6.5 11 1.5', 1.6, null, 'select-trigger-icon'));
+
+    const panel = document.createElement('div');
+    panel.className = 'select-panel';
+    panel.id = `${PANEL_ID}-${select.id || Math.random().toString(16).slice(2, 8)}`;
+    panel.setAttribute('role', 'listbox');
+    panel.hidden = true;
+
+    select.insertAdjacentElement('afterend', trigger);
+    document.body.appendChild(panel);
+    select.tabIndex = -1;
+    select.setAttribute('aria-hidden', 'true');
+    trigger.setAttribute('aria-controls', panel.id);
+
+    const inst = { select, trigger, panel, open: false };
+    all.push(inst);
+    syncTrigger(inst);
+
+    trigger.addEventListener('click', () => {
+      if (inst.open) hidePanel(inst, { focus: true });
+      else openPanel(inst, 'first');
+    });
+    trigger.addEventListener('keydown', (event) => onTriggerKeydown(event, inst));
+    panel.addEventListener('mousedown', (event) => event.preventDefault());
+    panel.addEventListener('click', (event) => {
+      const row = event.target.closest('.select-option');
+      if (!row) return;
+      commit(inst, row.dataset.value);
+    });
+    panel.addEventListener('keydown', (event) => onTriggerKeydown(event, inst));
+    select.addEventListener('change', () => {
+      syncTrigger(inst);
+      if (inst.open) syncSelected(inst);
+    });
+
+    // 程序更新 select.value（如分类刷新后回填）时同步触发器标签：拦截实例上的 value 设置器。
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    if (descriptor && descriptor.set) {
+      Object.defineProperty(select, 'value', {
+        configurable: true,
+        get() { return descriptor.get.call(select); },
+        set(next) {
+          descriptor.set.call(select, next);
+          syncTrigger(inst);
+          if (inst.open) syncSelected(inst);
+        },
+      });
+    }
+
+    // 动态增删/改名 option（分类管理）后重建面板内容与标签。
+    const observer = new MutationObserver(() => {
+      syncTrigger(inst);
+      if (inst.open) {
+        const current = inst.trigger.getAttribute('aria-activedescendant');
+        buildOptions(inst);
+        syncSelected(inst);
+        const rows = Array.from(inst.panel.querySelectorAll('.select-option'));
+        const index = rows.findIndex((row) => row.id === current);
+        setActive(inst, index < 0 ? 0 : index);
+        position(inst);
+      }
+    });
+    observer.observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden'] });
+
+    return inst;
+  }
+
+  document.addEventListener('pointerdown', (event) => {
+    if (!openInstance) return;
+    const { trigger, panel } = openInstance;
+    if (trigger.contains(event.target) || panel.contains(event.target)) return;
+    hidePanel(openInstance, { focus: false });
+  });
+
+  // 部分操作（脚本触发、对话框打开）只有 click 没有 pointerdown，补一层兜底。
+  document.addEventListener('click', (event) => {
+    if (!openInstance) return;
+    const { trigger, panel } = openInstance;
+    if (trigger.contains(event.target) || panel.contains(event.target)) return;
+    hidePanel(openInstance, { focus: false });
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && openInstance) hidePanel(openInstance, { focus: true });
+  });
+
+  const reposition = () => { if (openInstance) position(openInstance); };
+  window.addEventListener('resize', reposition);
+  window.addEventListener('scroll', reposition, true);
+
+  function enhanceAll(root) {
+    const scope = root || document;
+    const found = [];
+    for (const select of scope.querySelectorAll(SELECTOR)) {
+      const inst = enhance(select);
+      if (inst) found.push(inst);
+    }
+    return found;
+  }
+
+  SY.filterSelect = { enhanceAll, instances: all, closeAll: () => { if (openInstance) hidePanel(openInstance, { focus: false }); } };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => enhanceAll());
+  else enhanceAll();
+})();

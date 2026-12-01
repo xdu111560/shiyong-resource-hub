@@ -20,6 +20,8 @@ backups/
 evidence/*
 !evidence/admin-icon-management/
 !evidence/admin-icon-management/**
+!evidence/admin-filter-dropdown/
+!evidence/admin-filter-dropdown/**
 .playwright-cli/
 browser-profile/
 

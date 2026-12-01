@@ -22,12 +22,13 @@ param(
   [string]$AppUser = 'shiyong',
   [string]$Domain = 'https://8-130-147-68.sslip.io',
   [switch]$UseSshConfig,
+  [string]$EvidenceDir = 'evidence\admin-icon-management',
   [switch]$DryRun
 )
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-$logDir = Join-Path $repo 'evidence\admin-icon-management'
+$logDir = Join-Path $repo $EvidenceDir
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $logFile = Join-Path $logDir 'deploy-log.txt'
 $script:log = New-Object System.Collections.Generic.List[string]
@@ -92,7 +93,7 @@ try {
   $head = (& git rev-parse HEAD).Trim()
   if ($head -ne $Sha) { Fail "本地 HEAD ($head) 不是要部署的提交 ($Sha)" }
   $dirty = @(& git status --porcelain | Where-Object {
-      $_ -and $_ -notmatch '^\s*M\s+README\.md$' -and $_ -notmatch 'docs/local-online-operations\.md' -and $_ -notmatch 'tasks/local-online-maintenance-guide/' -and $_ -notmatch 'evidence/admin-icon-management/deploy-log\.txt$'
+      $_ -and $_ -notmatch '^\s*M\s+README\.md$' -and $_ -notmatch 'docs/local-online-operations\.md' -and $_ -notmatch 'tasks/local-online-maintenance-guide/' -and $_ -notmatch 'evidence/.*/deploy-log\.txt$'
     })
   if ($dirty.Count -gt 0) { Fail "工作区不干净，拒绝部署：`n$($dirty -join "`n")" }
   Say "本地校验通过：HEAD=$head，工作区干净（用户自有的 README.md / docs/local-online-operations.md / tasks/local-online-maintenance-guide/ 不参与部署）"
