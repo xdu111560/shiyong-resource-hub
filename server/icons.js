@@ -19,16 +19,27 @@ const { q } = require('./db');
 const { transaction } = require('./db');
 const { httpError } = require('./errors');
 
+function envInt(name, fallback) {
+  const raw = Number.parseInt(String(process.env[name] || ''), 10);
+  return Number.isFinite(raw) && raw > 0 ? raw : fallback;
+}
+
 const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_SIDE = 4096;
 const MAX_PIXELS = 4096 * 4096;
-const STAGE_TTL_MS = 24 * 60 * 60 * 1000;
-const MAX_STAGED = 20;
-const MAX_STAGED_BYTES = 40 * 1024 * 1024;
-const MAX_CONCURRENT_ENCODES = 2;
+const STAGE_TTL_MS = envInt('SHIYONG_ICON_STAGE_TTL_MS', 24 * 60 * 60 * 1000);
+const MAX_STAGED = envInt('SHIYONG_ICON_MAX_STAGED', 20);
+const MAX_STAGED_BYTES = envInt('SHIYONG_ICON_MAX_STAGED_BYTES', 40 * 1024 * 1024);
+const MAX_CONCURRENT_ENCODES = envInt('SHIYONG_ICON_MAX_ENCODES', 2);
+// 正式目录的累计配额：防止长期上传/迁移把磁盘写满。
+const MAX_ICON_FILES = envInt('SHIYONG_ICON_MAX_FILES', 5000);
+const MAX_STORAGE_BYTES = envInt('SHIYONG_ICON_MAX_STORAGE_BYTES', 512 * 1024 * 1024);
 
 // 有界的解码/重编码并发：超出的请求立刻 429，不排队消耗内存。
 let activeEncodes = 0;
+// 已预留但尚未落盘的临时槽位（同步预留，避免并发请求同时通过配额检查）。
+let reservedStages = 0;
+let reservedStageBytes = 0;
 
 const rootDir = path.join(config.dataDir, 'resource-icons');
 const stagingDir = path.join(rootDir, 'staging');
@@ -60,36 +71,160 @@ function sha256(buffer) {
   return crypto.createHash('sha256').update(buffer).digest('hex');
 }
 
-/** 清理过期/超量的临时文件，只做有限扫描，不启动定时任务。 */
-async function sweepStaging() {
-  ensureIconDirs();
+/**
+ * 把 staging 目录按 token 分组：{ token, files:[{name,full,size,mtime}], imageBytes }。
+ * 一个 token 可能留下 .webp/.json/.part 多个文件，清理时必须整组删除。
+ */
+function stagedGroups() {
   let names;
   try {
-    names = await fsp.readdir(stagingDir);
+    names = fs.readdirSync(stagingDir);
   } catch {
-    return;
+    return [];
   }
-  const now = Date.now();
-  const entries = [];
+  const groups = new Map();
   for (const name of names) {
-    if (!/^[a-f0-9]{32}\.webp$/.test(name)) continue;
+    const match = /^([a-f0-9]{32})\.(webp|json|part[^/]*)$/i.exec(name);
+    if (!match) continue;
+    const token = match[1].toLowerCase();
     const full = path.join(stagingDir, name);
+    let stat;
     try {
-      const stat = await fsp.stat(full);
-      entries.push({ name, full, mtime: stat.mtimeMs, size: stat.size });
+      stat = fs.statSync(full);
+    } catch {
+      continue;
+    }
+    if (!groups.has(token)) groups.set(token, { token, files: [], imageBytes: 0, newest: 0 });
+    const group = groups.get(token);
+    group.files.push({ name, full, size: stat.size, mtime: stat.mtimeMs });
+    group.newest = Math.max(group.newest, stat.mtimeMs);
+    if (match[2] === 'webp') group.imageBytes += stat.size;
+  }
+  return Array.from(groups.values()).map((group) => {
+    const hasImage = group.files.some((file) => file.name.endsWith('.webp'));
+    return Object.assign(group, { hasImage, bytes: group.files.reduce((sum, file) => sum + file.size, 0) });
+  });
+}
+
+function removeStagedGroup(group) {
+  for (const file of group.files) {
+    try {
+      fs.rmSync(file.full, { force: true });
     } catch {
       /* 忽略并发删除 */
     }
   }
-  entries.sort((a, b) => a.mtime - b.mtime);
-  let totalBytes = entries.reduce((sum, entry) => sum + (entry.size || 0), 0);
-  for (let i = 0; i < entries.length; i += 1) {
-    const tooMany = entries.length - i > MAX_STAGED - 1;
-    const tooBig = totalBytes > MAX_STAGED_BYTES;
-    const stale = now - entries[i].mtime > STAGE_TTL_MS;
-    if (!stale && !tooMany && !tooBig) continue;
-    await fsp.unlink(entries[i].full).catch(() => {});
-    totalBytes -= entries[i].size || 0;
+}
+
+/**
+ * 清理过期/超量/残缺的临时文件：.webp/.json/.part 一起清，避免 metadata 无限增长。
+ * 同步执行，配额检查与清理在同一事件循环片段内完成。
+ */
+function sweepStaging() {
+  ensureIconDirs();
+  const now = Date.now();
+  const groups = stagedGroups().sort((a, b) => a.newest - b.newest);
+  let images = groups.filter((group) => group.hasImage);
+  let totalBytes = images.reduce((sum, group) => sum + group.bytes, 0);
+  for (const group of groups) {
+    const stale = now - group.newest > STAGE_TTL_MS;
+    const broken = !group.hasImage;
+    if (stale || broken) {
+      removeStagedGroup(group);
+      if (group.hasImage) {
+        images = images.filter((item) => item !== group);
+        totalBytes -= group.bytes;
+      }
+    }
+  }
+  while (images.length > 0 && (images.length > MAX_STAGED || totalBytes > MAX_STAGED_BYTES)) {
+    const oldest = images.shift();
+    removeStagedGroup(oldest);
+    totalBytes -= oldest.bytes;
+  }
+  return { tokens: images.length, bytes: totalBytes };
+}
+
+/** 同步预留一个临时槽位：并发上传不会同时越过配额。 */
+function reserveStagedSlot() {
+  const usage = sweepStaging();
+  if (usage.tokens + reservedStages + 1 > MAX_STAGED) {
+    throw httpError(429, 'ICON_QUOTA', '待保存的图标过多，请先保存或等待过期清理');
+  }
+  if (usage.bytes + reservedStageBytes + MAX_BYTES > MAX_STAGED_BYTES) {
+    throw httpError(429, 'ICON_QUOTA', '待保存图标占用空间过多，请先保存或等待过期清理');
+  }
+  reservedStages += 1;
+  reservedStageBytes += MAX_BYTES;
+}
+
+function releaseStagedSlot() {
+  reservedStages = Math.max(0, reservedStages - 1);
+  reservedStageBytes = Math.max(0, reservedStageBytes - MAX_BYTES);
+}
+
+/** 正式目录的累计用量（只统计受控文件名）。 */
+function storageUsage() {
+  let names;
+  try {
+    names = fs.readdirSync(rootDir);
+  } catch {
+    return { files: 0, bytes: 0 };
+  }
+  let files = 0;
+  let bytes = 0;
+  for (const name of names) {
+    if (!safeFileName(name)) continue;
+    try {
+      const stat = fs.statSync(path.join(rootDir, name));
+      files += 1;
+      bytes += stat.size;
+    } catch {
+      /* 忽略并发删除 */
+    }
+  }
+  return { files, bytes };
+}
+
+function assertStorageBudget(extraBytes) {
+  const usage = storageUsage();
+  if (usage.files + 1 > MAX_ICON_FILES) {
+    throw httpError(507, 'ICON_STORAGE_FULL', '图标存储数量已达上限，请联系维护者清理');
+  }
+  if (usage.bytes + (extraBytes || 0) > MAX_STORAGE_BYTES) {
+    throw httpError(507, 'ICON_STORAGE_FULL', '图标存储空间已达上限，请联系维护者清理');
+  }
+}
+
+/**
+ * 事务失败后的补偿：删除刚移入正式目录、但没有 DB 引用的文件，
+ * 同时清掉该 token 的 staging 残留（webp/json/part）。
+ */
+function discardIconArtifacts(fileName, token) {
+  if (fileName && safeFileName(fileName)) {
+    const bound = q.get('SELECT 1 AS hit FROM resource_icons WHERE file_name = ?', fileName);
+    const original = q.get('SELECT 1 AS hit FROM resource_icon_originals WHERE file_name = ?', fileName);
+    if (!bound && !original) {
+      try {
+        fs.rmSync(path.join(rootDir, fileName), { force: true });
+      } catch {
+        /* 忽略清理失败 */
+      }
+    }
+  }
+  if (!token || !/^[a-f0-9]{32}$/i.test(token)) return;
+  const prefix = `${token.toLowerCase()}.`;
+  try {
+    for (const name of fs.readdirSync(stagingDir)) {
+      if (!name.toLowerCase().startsWith(prefix)) continue;
+      try {
+        fs.rmSync(path.join(stagingDir, name), { force: true });
+      } catch {
+        /* 忽略 */
+      }
+    }
+  } catch {
+    /* staging 目录不存在 */
   }
 }
 
@@ -145,22 +280,32 @@ async function stageUpload(buffer) {
   if (activeEncodes >= MAX_CONCURRENT_ENCODES) {
     throw httpError(429, 'ICON_BUSY', '图标正在处理中，请稍后重试');
   }
+  // 槽位在编码前同步预留：并发请求不会同时通过“条数/字节”配额检查。
+  reserveStagedSlot();
   activeEncodes += 1;
-  let encoded;
+  const token = crypto.randomBytes(16).toString('hex');
+  let written = false;
   try {
-    await sweepStaging();
-    encoded = await validateAndEncode(buffer);
+    const encoded = await validateAndEncode(buffer);
+    const finalPath = stagePath(token);
+    const tmpPath = `${finalPath}.${process.pid}.part`;
+    await fsp.writeFile(tmpPath, encoded.buffer, { mode: 0o600 });
+    await fsp.rename(tmpPath, finalPath);
+    await fsp.writeFile(
+      path.join(stagingDir, `${token}.json`),
+      JSON.stringify({ width: encoded.width, height: encoded.height, sha256: encoded.sha256, bytes: encoded.buffer.length }),
+      { mode: 0o600 }
+    );
+    written = true;
+    return { token, ...encoded, stagedAt: new Date().toISOString() };
   } finally {
     activeEncodes -= 1;
+    releaseStagedSlot();
+    if (!written) {
+      // 编码/写盘失败：不留半个 token 的残留。
+      discardIconArtifacts(null, token);
+    }
   }
-  if (!encoded) throw httpError(400, 'EMPTY_ICON', '没有收到图片内容');
-  const token = crypto.randomBytes(16).toString('hex');
-  const finalPath = stagePath(token);
-  const tmpPath = `${finalPath}.${process.pid}.part`;
-  await fsp.writeFile(tmpPath, encoded.buffer, { mode: 0o600 });
-  await fsp.rename(tmpPath, finalPath);
-  await fsp.writeFile(path.join(stagingDir, `${token}.json`), JSON.stringify({ width: encoded.width, height: encoded.height, sha256: encoded.sha256, bytes: encoded.buffer.length }), { mode: 0o600 });
-  return { token, ...encoded, stagedAt: new Date().toISOString() };
 }
 
 function readStaged(token) {
@@ -187,6 +332,7 @@ function bindStagedIcon(resourceId, token, source, actor) {
   const previous = q.get('SELECT * FROM resource_icons WHERE resource_id = ?', resourceId) || null;
   // 同一 token 重复提交时直接复用已移动的文件。
   if (!fs.existsSync(finalPath)) {
+    assertStorageBudget(staged.bytes);
     fs.renameSync(staged.path, finalPath);
   } else {
     fs.rmSync(staged.path, { force: true });
@@ -217,6 +363,8 @@ function bindStagedIcon(resourceId, token, source, actor) {
     }
     throw err;
   }
+  // 绑定成功：清掉该 token 的 staging 元数据与残留分片，临时区不随保存次数增长。
+  discardIconArtifacts(null, token);
   void actor;
   return previous;
 }
@@ -338,6 +486,86 @@ function publicIconUrl(resource) {
   return publicUrl(icon.file_name);
 }
 
+/** 旧私有图标原文件名 ↔ 持久目录中哈希文件名的映射（迁移时写入）。 */
+function legacyMapPath() {
+  return path.join(rootDir, 'legacy-map.json');
+}
+
+function readLegacyMap() {
+  try {
+    const raw = JSON.parse(fs.readFileSync(legacyMapPath(), 'utf8'));
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeLegacyMap(map) {
+  ensureIconDirs();
+  fs.writeFileSync(legacyMapPath(), `${JSON.stringify(map, null, 2)}\n`, 'utf8');
+}
+
+const legacyHashCache = new Map();
+
+function legacyFileHash(fileName) {
+  const full = path.join(config.privateIconsDir, fileName);
+  let stat;
+  try {
+    stat = fs.statSync(full);
+    if (!stat.isFile()) return null;
+  } catch {
+    return null;
+  }
+  const key = `${full}:${stat.size}:${stat.mtimeMs}`;
+  if (legacyHashCache.has(key)) return legacyHashCache.get(key);
+  let digest = null;
+  try {
+    digest = sha256(fs.readFileSync(full));
+  } catch {
+    digest = null;
+  }
+  legacyHashCache.set(key, digest);
+  return digest;
+}
+
+/**
+ * 仍允许公开的旧私有图标文件：必须当前绑定在“已发布且未删除”的资源上。
+ * 草稿、回收站、已移除/已替换的旧图一律不在集合里，旧公开路径不可绕过新规则。
+ * 返回的是私有目录里的原文件名（前端 /assets/icons/real/<file> 与 manifest 用的名字）。
+ */
+function publicLegacyFiles() {
+  const rows = q.all(
+    `SELECT i.file_name AS file, i.sha256 AS sha
+       FROM resource_icons i
+       JOIN resources r ON r.id = i.resource_id
+      WHERE r.status = 'published' AND r.deleted_at IS NULL AND i.source = 'legacy'`
+  );
+  if (rows.length === 0) return new Set();
+  const boundByFile = new Map(rows.map((row) => [row.file, row.sha]));
+  const allowed = new Set();
+  const map = readLegacyMap();
+  for (const [legacyFile, targetName] of Object.entries(map)) {
+    if (typeof legacyFile === 'string' && legacyFile && boundByFile.has(targetName)) {
+      allowed.add(legacyFile);
+    }
+  }
+  if (allowed.size > 0) return allowed;
+  // 历史库（迁移时还没有映射文件）按内容哈希回填匹配，命中后仍然要求当前绑定有效。
+  const boundShas = new Set(rows.map((row) => row.sha));
+  let entries = [];
+  try {
+    entries = fs.readdirSync(config.privateIconsDir, { withFileTypes: true });
+  } catch {
+    return allowed;
+  }
+  for (const entry of entries) {
+    if (!entry.isFile() || entry.name === 'icons.json') continue;
+    const digest = legacyFileHash(entry.name);
+    if (digest && boundShas.has(digest)) allowed.add(entry.name);
+  }
+  return allowed;
+}
+
 function removeIcon(resourceId) {
   const previous = iconForResource(resourceId);
   q.run('DELETE FROM resource_icons WHERE resource_id = ?', resourceId);
@@ -446,6 +674,14 @@ async function migrateLegacyIcons() {
     };
     bindExistingFile(resourceId, targetName, info);
     recordOriginal(resourceId, targetName, info);
+    // 记录“私有原文件名 → 持久目录文件名”，公开旧路径与 manifest 靠它判断当前绑定。
+    const legacyMap = readLegacyMap();
+    legacyMap[file] = targetName;
+    try {
+      writeLegacyMap(legacyMap);
+    } catch {
+      /* 映射写失败不影响本次迁移，公开路径下次回退按内容哈希匹配 */
+    }
     migrated += 1;
   }
   return { migrated, skipped, present: true };
@@ -454,7 +690,12 @@ async function migrateLegacyIcons() {
 module.exports = {
   MAX_BYTES,
   MAX_SIDE,
+  MAX_STAGED,
+  MAX_STAGED_BYTES,
+  MAX_ICON_FILES,
+  MAX_STORAGE_BYTES,
   rootDir,
+  stagingDir,
   ensureIconDirs,
   stageUpload,
   validateAndEncode,
@@ -463,9 +704,14 @@ module.exports = {
   iconForResource,
   attachAdminIcon,
   publicIconUrl,
+  publicLegacyFiles,
   iconFileExists,
   removeIcon,
   cleanupIconFile,
+  discardIconArtifacts,
+  sweepStaging,
+  stagedGroups,
+  storageUsage,
   migrateLegacyIcons,
   iconPath,
   publicUrl,
@@ -473,6 +719,5 @@ module.exports = {
   originalForResource,
   recordOriginal,
   restoreOriginalIcon,
-  MAX_STAGED_BYTES,
   STAGE_TTL_MS,
 };

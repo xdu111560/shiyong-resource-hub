@@ -57,6 +57,8 @@
 | `UNSUPPORTED_ICON` | 不是可解码的 PNG/JPEG/WebP | 换成标准图片 |
 | `ANIMATED_ICON` | GIF / 动图 WebP | 换成静态图 |
 | `ICON_BUSY` | 同时处理的图片过多 | 稍等几秒重试 |
+| `ICON_QUOTA` | 待保存的临时图标数量或体积超限 | 先保存/等 24 小时自动过期，或稍后重试 |
+| `ICON_STORAGE_FULL` | 正式图标目录达到总量上限 | 联系维护者清理，或先下线不用的资源图标 |
 | `ICON_TOKEN_EXPIRED` | 临时图超过 24 小时或已被使用 | 重新选择图片 |
 | `INVALID_ICON_TOKEN` | 图标令牌格式不对 | 刷新页面重试 |
 | `ORIGINAL_ICON_MISSING` | 原有图标文件已不在磁盘 | 联系维护者从备份恢复 |
@@ -79,7 +81,8 @@
 | --- | --- |
 | 图标元数据 | SQLite 表 `resource_icons`（绑定关系）、`resource_icon_originals`（迁移前的原有图标，只增不减） |
 | 图标文件 | `${DATA_DIR}/resource-icons/*.webp`（随机文件名，内容哈希去重命名） |
-| 临时上传 | `${DATA_DIR}/resource-icons/staging/`（24 小时清理，最多 20 个 / 40 MiB） |
+| 临时上传 | `${DATA_DIR}/resource-icons/staging/`（`.webp/.json/.part` 一并清理，24 小时过期，最多 20 组 / 40 MiB） |
+| 旧图映射 | `${DATA_DIR}/resource-icons/legacy-map.json`（私有原文件名 → 持久文件名的对应关系，迁移时写入） |
 
 `DATA_DIR` 是独立持久目录，必须在服务器上单独备份，**不要放进 Git**。备份命令（在服务器应用目录执行）：
 
@@ -97,18 +100,31 @@ tar -czf backups/icons-$(date +%F).tar.gz "$DATA_DIR/resource-icons"
 - 按资源**名称精确匹配**且名称唯一才迁移；重名、找不到资源、文件缺失、格式不支持的条目会跳过并记录原因，**不猜测**。
 - 迁移时同时保存一份「原有图标」记录，之后可以在后台一键恢复。
 - 迁移是幂等的：第二次启动时已迁移的条目会跳过（原因「已迁移原有图标」），不会重复复制文件。
+- **公开规则**：旧的 `/assets/icons/real/<文件>` 与 `/assets/icons/manifest.json` 只暴露「当前仍绑定在已发布且未删除资源上」的旧图标。草稿、回收站、被替换或被移除的资源会立刻从清单消失并返回 404，不能绕过后台的图标规则；移除图标后前台也不会回退到旧图，而是回到原来自制 SVG。品牌图标只要资源仍是已发布状态就保持不变。
+
+部署前可在本地用真实数据副本演练迁移（不连线上）：
+
+```bash
+node scripts/rehearsal-migration.js --source-db data/shiyong.db --source-icons data/private-icons
+```
+
+脚本会把副本降级成部署前的旧形态（schema 7、无图标表），用当前代码跑一次真实迁移，并核对 schema/资源/软件/管理员/投稿计数不变、草稿资源的旧图确实不再公开。
 
 ## 8. 图标资产跨库导出 / 导入（运维用）
 
 ```bash
 node scripts/icon-assets.js export --dir var/icon-assets
-node scripts/icon-assets.js import --dir var/icon-assets --dry-run
-node scripts/icon-assets.js import --dir var/icon-assets
+node scripts/icon-assets.js import --dir var/icon-assets --dry-run   # 只生成计划，不写库
+node scripts/icon-assets.js import --dir var/icon-assets             # 按计划导入
 ```
 
-- 导出只含「稳定键（`类型:名称`）+ 尺寸/哈希 + 图片字节」，不含管理员、投稿联系方式、私有目录绝对路径。
-- 导入先校验每个文件的 SHA-256、大小、单帧与尺寸，再按稳定键匹配资源。
-- 同名资源在目标库已有**不同**图标时默认拦截（退出码 2），确认要覆盖再加 `--force`。
+- 稳定键是「类型 + 平台 + 规范化后的完整官网 URL」，不是名称：同名但平台/网址不同的资源不会被错配；同一稳定键在目标库命中多条时直接判为冲突，**不猜**。
+- 导出只含「稳定键 + 尺寸/哈希 + 图片字节」，不含管理员、投稿联系方式、私有目录绝对路径；目标目录已存在且不是资产包时拒绝覆盖。清单里的 `manifestSha256`、目标库基线 `fingerprint` 都会写进计划。
+- 导入分两步：`--dry-run` 生成 `plan.json`（含每条的现状哈希与动作），真正导入必须带上这份计划。
+  - 没有计划就导入 → 直接拒绝。
+  - 资产包清单或目标库在生成计划后变了 → 退出码 2，零写入。
+  - 同名资源在目标库已有**不同**图标时默认拦截（退出码 2），确认覆盖要在计划阶段加 `--force`；执行阶段不接受 `--force`。
+- 导入的绑定与审计写入在同一事务里，失败整批回滚并回收本次新写的文件，不会删掉与其他资源共享的旧图。
 - 资产包默认写 `var/`，已被 `.gitignore` 排除，**不要提交到公开仓库**。
 
 ## 9. 本地到线上的同步流程

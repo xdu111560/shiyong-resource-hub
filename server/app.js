@@ -12,7 +12,7 @@ const publicRoutes = require('./routes/public');
 const { mountSubmitRoutes } = require('./routes/submit');
 const { router: adminRoutes } = require('./routes/admin');
 const { createPrivateIconsCache } = require('./private-icons');
-const { safeFileName, iconPath } = require('./icons');
+const { safeFileName, iconPath, publicLegacyFiles } = require('./icons');
 
 const app = express();
 app.disable('x-powered-by');
@@ -203,8 +203,9 @@ const PUBLIC_ICON_MANIFEST = path.join(config.publicDir, 'assets', 'icons', 'man
 const getPrivateIcons = createPrivateIconsCache(config.privateIconsDir);
 
 /**
- * 图标清单：仓库内 SVG 打底，私有真实图标覆盖同名条目。
- * 私有目录不存在 / 文件缺失时自动退回 SVG，不报错。
+ * 图标清单：仓库内 SVG 打底，私有真实图标只覆盖“当前仍公开”的条目。
+ * 只有绑定在已发布且未删除资源上的旧图标才出现在清单里，
+ * 草稿/回收站/已移除的旧图不会经由清单或 /real/ 路径泄露。
  */
 app.get('/assets/icons/manifest.json', (req, res) => {
   let base = {};
@@ -214,25 +215,33 @@ app.get('/assets/icons/manifest.json', (req, res) => {
     base = {};
   }
   const privateIcons = getPrivateIcons();
-  const icons = Object.assign({}, base.icons, privateIcons.icons);
+  const allowedFiles = publicLegacyFiles();
+  const allowedNames = new Set(
+    privateIcons.present.filter((item) => allowedFiles.has(item.file)).map((item) => item.name)
+  );
+  const publicIcons = {};
+  for (const [name, url] of Object.entries(privateIcons.icons)) {
+    if (allowedNames.has(name)) publicIcons[name] = url;
+  }
+  const icons = Object.assign({}, base.icons, publicIcons);
   const body = Object.assign({}, base, {
     icons,
-    privateIcons: privateIcons.present.length,
+    privateIcons: allowedNames.size,
     privateIconsConfigured: Boolean(privateIcons.manifestFound),
   });
-  if (!privateIcons.error && Object.keys(privateIcons.icons).length) {
-    body.note = `${base.note || ''} 其中 ${privateIcons.present.length} 项由服务器本地私有图标覆盖。`.trim();
+  if (!privateIcons.error && Object.keys(publicIcons).length) {
+    body.note = `${base.note || ''} 其中 ${allowedNames.size} 项由服务器本地私有图标覆盖。`.trim();
   }
   res.setHeader('Cache-Control', 'no-cache');
   res.json(body);
 });
 
-/** 只暴露 icons.json 中登记、且确实存在的文件；其他路径继续走 404。 */
+/** 只暴露“当前仍绑定在已发布资源上”的私有图标文件；其他路径继续走 404。 */
 app.get('/assets/icons/real/:file', (req, res, next) => {
   const privateIcons = getPrivateIcons();
   const file = req.params.file;
   const hit = privateIcons.present.find((item) => item.file === file);
-  if (!hit) {
+  if (!hit || !publicLegacyFiles().has(file)) {
     next();
     return;
   }

@@ -8,6 +8,7 @@ const {
   attachAdminIcon,
   bindStagedIcon,
   cleanupIconFile,
+  discardIconArtifacts,
   iconForResource,
   publicIconUrl,
   iconFileExists,
@@ -399,6 +400,8 @@ function iconSummary(resourceId) {
 function createResource(payload, meta = {}) {
   const data = validateResourcePayload(payload, { partial: false });
   const now = new Date().toISOString();
+  let createdIcon = null;
+  try {
   return transaction(() => {
   const result = q.run(
     `INSERT INTO resources (type, name, summary, description, url, platform, version, category_id, tags, featured, status, file_id,
@@ -438,13 +441,21 @@ function createResource(payload, meta = {}) {
     now
   );
   const id = Number(result.lastInsertRowid);
-  if (meta.iconToken) bindStagedIcon(id, meta.iconToken, 'uploaded', meta.actor || 'system');
+  if (meta.iconToken) {
+    bindStagedIcon(id, meta.iconToken, 'uploaded', meta.actor || 'system');
+    createdIcon = { fileName: `${meta.iconToken}.webp`, token: meta.iconToken };
+  }
   const after = auditSnapshot(getResourceRow(id));
   const changes = diffFields({}, after);
   if (meta.iconToken) changes.icon = { before: null, after: iconSummary(id) };
   recordAudit({ resourceId: id, actor: meta.actor || 'system', actorType: meta.actorType || 'admin', source: meta.source || 'admin', action: 'create', changes });
   return getAdminResource(id);
   });
+  } catch (err) {
+    // 事务回滚后 DB 里没有新绑定，回收刚移入的文件与该 token 的 staging 残留。
+    if (createdIcon) discardIconArtifacts(createdIcon.fileName, createdIcon.token);
+    throw err;
+  }
 }
 
 function updateResource(rawId, payload, meta = {}) {
@@ -486,12 +497,16 @@ function updateResource(rawId, payload, meta = {}) {
     args.push(id);
   }
   let oldFile = null;
-  const result = transaction(() => {
+  let createdIcon = null;
+  let result;
+  try {
+  result = transaction(() => {
     if (fields.length) q.run(`UPDATE resources SET ${fields.join(', ')} WHERE id = ?`, ...args);
     const iconBefore = iconSummary(id);
     if (meta.iconToken) {
       const previous = bindStagedIcon(id, meta.iconToken, 'uploaded', meta.actor || 'system');
       oldFile = previous ? previous.file_name : null;
+      createdIcon = { fileName: `${meta.iconToken}.webp`, token: meta.iconToken };
     } else if (iconAction === 'remove') {
       const previous = removeIcon(id);
       oldFile = previous ? previous.file_name : null;
@@ -519,6 +534,10 @@ function updateResource(rawId, payload, meta = {}) {
     }
     return getAdminResource(id);
   });
+  } catch (err) {
+    if (createdIcon) discardIconArtifacts(createdIcon.fileName, createdIcon.token);
+    throw err;
+  }
   if (oldFile) cleanupIconFile(oldFile);
   return result;
 }

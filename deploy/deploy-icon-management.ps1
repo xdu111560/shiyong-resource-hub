@@ -115,12 +115,13 @@ echo "datadir=`$([ -d $DataDir ] && echo yes || echo no)"
     return
   }
 
-  # ---------- 备份 + 副本演练 ----------
+  # ---------- 备份 ----------
   $backupOut = Remote @"
 set -e
 TS=`$(date -u +%Y%m%dT%H%M%SZ)
 DIR=$AppDir/backups/predeploy-`$TS
 mkdir -p "`$DIR"
+chown ${AppUser}:${AppUser} "`$DIR"
 runuser -u $AppUser -- $NodePath --input-type=module -e "
 import { DatabaseSync } from 'node:sqlite';
 const db = new DatabaseSync('$DataDir/shiyong.db', { readOnly: true });
@@ -132,12 +133,44 @@ tar -czf "`$DIR/app-predeploy-`$TS.tar.gz" -C $AppDir --exclude=backups --exclud
 [ -d $DataDir/resource-icons ] && tar -czf "`$DIR/resource-icons.tar.gz" -C $DataDir resource-icons || true
 cd "`$DIR"
 sha256sum * > SHA256SUMS
+chown -R ${AppUser}:${AppUser} "`$DIR"
 echo "BACKUP=`$DIR"
 cat SHA256SUMS
-runuser -u $AppUser -- $NodePath --input-type=module -e "
-import { DatabaseSync } from 'node:sqlite';
-const db = new DatabaseSync('`$DIR/shiyong.db', { readOnly: true });
-const one = (sql) => db.prepare(sql).get();
+"@
+  $backupOut | ForEach-Object { Say "备份：$_" }
+  $backupPath = (($backupOut -split "`n" | Where-Object { $_ -like 'BACKUP=*' })[0] -replace '^BACKUP=', '')
+  if (-not $backupPath) { Fail '没拿到备份目录' }
+
+  # ---------- 上传 + 校验 ----------
+  $remotePkg = "/tmp/deploy-$Sha.tar.gz"
+  & scp @sshArgs $pkg "${sshTarget}:$remotePkg"
+  if ($LASTEXITCODE -ne 0) { Fail 'scp 上传失败' }
+  $remoteHash = (Remote "sha256sum '$remotePkg' | cut -d' ' -f1").Trim()
+  if ($remoteHash -ne $pkgHash) { Fail "远端部署包哈希不符：$remoteHash != $pkgHash" }
+  Say "远端部署包哈希一致：$remoteHash"
+
+  # ---------- 隔离演练：用新代码对备份数据库副本真正跑一次迁移，通过才动线上 ----------
+  $rehearsalOut = Remote @"
+set -e
+TS=`$(date -u +%Y%m%dT%H%M%SZ)
+REH=$AppDir/.rehearsal-`$TS
+RD=`$REH/data
+mkdir -p "`$REH" "`$RD"
+tar -xzf '$remotePkg' -C "`$REH" --no-same-owner
+chown -R ${AppUser}:${AppUser} "`$REH"
+cp '$backupPath/shiyong.db' "`$RD/shiyong.db"
+[ -d $DataDir/private-icons ] && cp -a $DataDir/private-icons "`$RD/private-icons"
+[ -d $DataDir/resource-icons ] && cp -a $DataDir/resource-icons "`$RD/resource-icons"
+mkdir -p "`$RD/uploads"
+chown -R ${AppUser}:${AppUser} "`$RD"
+cd "`$REH"
+runuser -u $AppUser -- env PATH="`$(dirname $NodePath):/usr/local/bin:/usr/bin:/bin" npm ci --omit=dev --no-audit --no-fund 2>&1 | tail -n 5
+DATA_DIR="`$RD" UPLOADS_DIR="`$RD/uploads" PRIVATE_ICONS_DIR="`$RD/private-icons" runuser -u $AppUser -- env DATA_DIR="`$RD" UPLOADS_DIR="`$RD/uploads" PRIVATE_ICONS_DIR="`$RD/private-icons" $NodePath --input-type=module -e "
+const db = await import('./server/db.js');
+db.initDb();
+const icons = await import('./server/icons.js');
+const migrated = await icons.migrateLegacyIcons();
+const one = (sql) => db.q.get(sql);
 const r = one(\"SELECT COUNT(*) n FROM resources WHERE deleted_at IS NULL\");
 const w = one(\"SELECT COUNT(*) n FROM resources WHERE type='website' AND deleted_at IS NULL\");
 const s = one(\"SELECT COUNT(*) n FROM resources WHERE type='software' AND deleted_at IS NULL\");
@@ -146,22 +179,32 @@ const u = one('SELECT COUNT(*) n FROM submissions');
 const v = one('PRAGMA user_version');
 const ic = one('SELECT COUNT(*) n FROM resource_icons');
 const io = one('SELECT COUNT(*) n FROM resource_icon_originals');
-console.log('REHEARSAL=' + JSON.stringify({ resources: r.n, websites: w.n, software: s.n, admins: a.n, submissions: u.n, user_version: v.user_version, icons: ic.n, originals: io.n }));
-db.close();
+const pub = icons.publicLegacyFiles().size;
+const out = { resources: r.n, websites: w.n, software: s.n, admins: a.n, submissions: u.n, user_version: v.user_version, icons: ic.n, originals: io.n, legacyPublic: pub, migrated: migrated.migrated };
+console.log('REHEARSAL=' + JSON.stringify(out));
+db.closeDb();
+if (out.user_version !== 8) { console.error('演练失败：schema 版本不是 8'); process.exit(3); }
 "
+echo "REHDONE"
+rm -rf "`$REH"
 "@
-  $backupOut | ForEach-Object { Say "备份：$_" }
-  $backupPath = (($backupOut -split "`n" | Where-Object { $_ -like 'BACKUP=*' })[0] -replace '^BACKUP=', '')
-  if (-not $backupPath) { Fail '没拿到备份目录' }
+  $rehearsalOut | ForEach-Object { Say "演练：$_" }
+  if ($rehearsalOut -notmatch 'REHDONE') { Fail '隔离演练未完成（已中止，未覆盖线上代码）' }
+  $rehearsalCounts = (($rehearsalOut -split "`n" | Where-Object { $_ -like 'REHEARSAL=*' })[0] -replace '^REHEARSAL=', '')
+  if (-not $rehearsalCounts) { Fail '演练没有输出计数（已中止）' }
+  $reh = $rehearsalCounts | ConvertFrom-Json
+  $beforeJson = $before | ConvertFrom-Json -ErrorAction SilentlyContinue
+  if ($beforeJson) {
+    foreach ($key in @('resources', 'websites', 'software', 'admins', 'submissions')) {
+      if ([int]$reh.$key -ne [int]$beforeJson.$key) {
+        Fail "演练后 $key 计数变化：$($beforeJson.$key) → $($reh.$key)（已中止，未覆盖线上代码）"
+      }
+    }
+  }
+  if ([int]$reh.user_version -ne 8) { Fail "演练后 schema 版本 $($reh.user_version) 不是 8（已中止）" }
+  Say "隔离演练通过：新代码在备份副本上完成 v8 迁移，资源/软件/管理员/投稿计数不变，图标 $($reh.icons) 条、原有 $($reh.originals) 条、可公开旧图 $($reh.legacyPublic) 个"
 
-  # ---------- 上传 + 校验 + 解包 ----------
-  $remotePkg = "/tmp/deploy-$Sha.tar.gz"
-  & scp @sshArgs $pkg "${sshTarget}:$remotePkg"
-  if ($LASTEXITCODE -ne 0) { Fail 'scp 上传失败' }
-  $remoteHash = (Remote "sha256sum '$remotePkg' | cut -d' ' -f1").Trim()
-  if ($remoteHash -ne $pkgHash) { Fail "远端部署包哈希不符：$remoteHash != $pkgHash" }
-  Say "远端部署包哈希一致：$remoteHash"
-
+  # ---------- 覆盖代码 ----------
   Remote @"
 set -e
 tar -xzf '$remotePkg' -C $AppDir --no-same-owner
@@ -174,7 +217,7 @@ echo extracted
   $npmOut = Remote @"
 set -e
 cd $AppDir
-runuser -u $AppUser -- $NodePath `$(command -v npm) ci --omit=dev --no-audit --no-fund 2>&1 | tail -n 10 || npm ci --omit=dev --no-audit --no-fund 2>&1 | tail -n 10
+runuser -u $AppUser -- env PATH="`$(dirname $NodePath):/usr/local/bin:/usr/bin:/bin" npm ci --omit=dev --no-audit --no-fund 2>&1 | tail -n 10
 $NodePath -e "const s=require('sharp'); console.log('sharp ok vips=' + s.versions.vips)"
 "@
   $npmOut | ForEach-Object { Say "依赖：$_" }
@@ -202,7 +245,7 @@ $NodePath -e "const s=require('sharp'); console.log('sharp ok vips=' + s.version
 runuser -u $AppUser -- $NodePath --input-type=module -e "
 import { DatabaseSync } from 'node:sqlite';
 const db = new DatabaseSync('$DataDir/shiyong.db', { readOnly: true });
-const row = db.prepare(\"SELECT i.file_name f FROM resource_icons i JOIN resources r ON r.id = i.resource_id WHERE r.deleted_at IS NULL AND r.published = 1 LIMIT 1\").get();
+const row = db.prepare(\"SELECT i.file_name f FROM resource_icons i JOIN resources r ON r.id = i.resource_id WHERE r.deleted_at IS NULL AND r.status = 'published' LIMIT 1\").get();
 console.log(row ? row.f : '');
 db.close();
 "

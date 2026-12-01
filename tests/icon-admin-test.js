@@ -12,6 +12,8 @@
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const cp = require('node:child_process');
+const crypto = require('node:crypto');
 const sharp = require('sharp');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -835,6 +837,254 @@ function detailField(res) {
       assert(!/[A-Za-z]:\\\\/.test(text), '响应含 Windows 绝对路径');
     }
     assert(list.text.includes('/media/icons/'), '后台列表应使用 /media/icons/ 地址');
+  });
+
+  console.log('\n--- 旧私有图标公开过滤 ---');
+
+  const realIcon = (file) => anon.get(`/assets/icons/real/${file}`);
+  const iconManifest = async () => {
+    const res = await anon.get('/assets/icons/manifest.json');
+    assertEqual(res.status, 200, `manifest 状态 ${res.status}`);
+    return res.json;
+  };
+  const setStatus = async (id, status) => {
+    const res = await client.put(`/api/admin/resources/${id}`, { status });
+    assertEqual(res.status, 200, `切换状态失败 ${res.status} ${res.text.slice(0, 160)}`);
+    return res.json.resource;
+  };
+
+  await check('已发布资源绑定的旧图标仍然公开（品牌保留）', async () => {
+    const real = await realIcon('legacy-one.png');
+    assertEqual(real.status, 200, `实际 ${real.status}`);
+    assert(/^image\/png/.test(real.headers.get('content-type') || ''), `content-type=${real.headers.get('content-type')}`);
+    const manifest = await iconManifest();
+    assert(manifest.icons['迁移图标资源甲'], '清单应保留该名称');
+  });
+
+  await check('草稿资源的旧图标不再公开', async () => {
+    await setStatus(legacy.id, 'draft');
+    const real = await realIcon('legacy-one.png');
+    assertEqual(real.status, 404, `草稿 real 实际 ${real.status}`);
+    const manifest = await iconManifest();
+    assert(!manifest.icons['迁移图标资源甲'], '草稿不应出现在清单');
+    await setStatus(legacy.id, 'published');
+  });
+
+  await check('移除图标后旧图不再公开，公开 JSON 也不回退到 legacy', async () => {
+    const removed = await client.put(`/api/admin/resources/${legacy.id}`, { iconAction: 'remove' });
+    assertEqual(removed.status, 200, `实际 ${removed.status}`);
+    legacy = removed.json.resource;
+    assertEqual(legacy.iconSource, 'none', 'iconSource');
+    const real = await realIcon('legacy-one.png');
+    assertEqual(real.status, 404, `移除后 real 实际 ${real.status}`);
+    const manifest = await iconManifest();
+    assert(!manifest.icons['迁移图标资源甲'], '移除后不应出现在清单');
+    const pub = await anon.get(`/api/resources/${legacy.id}`);
+    assertEqual(pub.status, 200, `公开详情实际 ${pub.status}`);
+    const body = pub.json.resource || pub.json;
+    assert(!body.iconUrl, `移除后公开 JSON 不应有 iconUrl：${JSON.stringify(body.iconUrl)}`);
+    // 恢复原有，后续用例继续使用
+    const back = await client.put(`/api/admin/resources/${legacy.id}`, { iconAction: 'restore' });
+    assertEqual(back.status, 200, `恢复失败 ${back.status}`);
+    legacy = back.json.resource;
+    assertEqual((await realIcon('legacy-one.png')).status, 200, '恢复后应重新公开');
+  });
+
+  await check('回收站资源的旧图标不再公开', async () => {
+    const removed = await client.delete(`/api/admin/resources/${legacy.id}`);
+    assertEqual(removed.status, 200, `实际 ${removed.status}`);
+    const real = await realIcon('legacy-one.png');
+    assertEqual(real.status, 404, `回收站 real 实际 ${real.status}`);
+    const manifest = await iconManifest();
+    assert(!manifest.icons['迁移图标资源甲'], '回收站不应出现在清单');
+  });
+
+  console.log('\n--- 审计失败与临时区治理 ---');
+
+  const webpFiles = () => new Set(fs.readdirSync(ICON_ROOT).filter((name) => name.endsWith('.webp')));
+  const FAIL_TRIGGER = "CREATE TRIGGER t_fail_audit BEFORE INSERT ON audit_logs BEGIN SELECT RAISE(ABORT, 'injected audit failure'); END";
+
+  await check('审计写入失败时创建带图标资源整体回滚并回收文件', async () => {
+    const before = webpFiles();
+    const staged = await stage(client, pngReplacement, 'image/png');
+    assertEqual(staged.status, 201, `上传失败 ${staged.status}`);
+    q.run(FAIL_TRIGGER);
+    let res;
+    try {
+      res = await client.post('/api/admin/resources', Object.assign(websitePayload('审计失败资源'), { iconToken: staged.json.token }));
+    } finally {
+      q.run('DROP TRIGGER t_fail_audit');
+    }
+    assert(res.status >= 500, `预期 5xx，实际 ${res.status}`);
+    assert(!q.get('SELECT id FROM resources WHERE name = ?', '审计失败资源'), '资源不应被创建');
+    const added = Array.from(webpFiles()).filter((name) => !before.has(name));
+    assertEqual(added.length, 0, `回滚后仍留下文件 ${added.join(',')}`);
+    assert(!stagingFiles().some((name) => name.startsWith(staged.json.token)), '临时文件未清理');
+  });
+
+  await check('审计写入失败时更新图标整体回滚并保留旧图', async () => {
+    // 用独立资源做基准，避免被前面的“移除/恢复”用例改变状态。
+    const firstStage = await stage(client, pngReplacement, 'image/png');
+    assertEqual(firstStage.status, 201, `基准图标上传失败 ${firstStage.status}`);
+    const created = await client.post(
+      '/api/admin/resources',
+      Object.assign(websitePayload('审计回滚基准资源'), { iconToken: firstStage.json.token })
+    );
+    assertEqual(created.status, 201, `基准资源创建失败 ${created.status} ${created.text.slice(0, 160)}`);
+    const targetId = created.json.resource.id;
+    const before = await client.get(`/api/admin/resources/${targetId}`);
+    const beforeName = before.json.resource.name;
+    const beforeFile = before.json.resource.icon.fileName;
+    assert(/^[a-f0-9]{32}\./.test(beforeFile || ''), `基准图标文件名异常 ${beforeFile}`);
+    const staged = await stage(client, jpeg256, 'image/jpeg');
+    assertEqual(staged.status, 201, `上传失败 ${staged.status}`);
+    q.run(FAIL_TRIGGER);
+    let res;
+    try {
+      res = await client.put(`/api/admin/resources/${targetId}`, { name: '审计失败应回滚的名称', iconToken: staged.json.token });
+    } finally {
+      q.run('DROP TRIGGER t_fail_audit');
+    }
+    assert(res.status >= 500, `预期 5xx，实际 ${res.status}`);
+    const after = await client.get(`/api/admin/resources/${targetId}`);
+    assertEqual(after.json.resource.name, beforeName, '名称应回滚');
+    assertEqual(after.json.resource.icon.fileName, beforeFile, '绑定应回滚');
+    assert(fs.existsSync(iconPath(beforeFile)), '旧图文件应仍在');
+    assert(!fs.existsSync(iconPath(`${staged.json.token}.webp`)), '新文件应被回收');
+    assert(!stagingFiles().some((name) => name.startsWith(staged.json.token)), '临时文件未清理');
+  });
+
+  /** 用独立子进程跑 icons 模块，才能为配额/清理类环境变量取到互不干扰的初值。 */
+  function runIconsScript(source, env) {
+    const file = path.join(TMP, `probe-${crypto.randomBytes(4).toString('hex')}.js`);
+    fs.writeFileSync(file, source);
+    const result = cp.spawnSync(process.execPath, [file], {
+      cwd: ROOT,
+      env: Object.assign({}, process.env, {
+        ICONS_MODULE: path.join(ROOT, 'server/icons'),
+        DB_MODULE: path.join(ROOT, 'server/db'),
+        SHARP_MODULE: require.resolve('sharp'),
+      }, env || {}),
+      encoding: 'utf8',
+    });
+    fs.rmSync(file, { force: true });
+    return result;
+  }
+  function readProbe(result) {
+    assertEqual(result.status, 0, `子进程退出 ${result.status}：${result.stderr}`);
+    const lines = String(result.stdout || '').trim().split('\n').filter(Boolean);
+    return JSON.parse(lines[lines.length - 1]);
+  }
+
+  await check('临时区条数配额在编码前同步预留（并发立即拒绝）', () => {
+    const dir = path.join(TMP, 'probe-quota');
+    fs.rmSync(dir, { recursive: true, force: true });
+    const result = runIconsScript(`
+      const icons = require(process.env.ICONS_MODULE);
+      const sharp = require(process.env.SHARP_MODULE);
+      (async () => {
+        const buf = await sharp({ create: { width: 32, height: 32, channels: 4, background: '#123456' } }).png().toBuffer();
+        const out = {};
+        out.first = Boolean((await icons.stageUpload(buf)).token);
+        try { await icons.stageUpload(buf); out.second = 'accepted'; } catch (e) { out.second = e.code; }
+        const parallel = await Promise.allSettled([icons.stageUpload(buf), icons.stageUpload(buf)]);
+        out.parallel = parallel.map((item) => (item.status === 'fulfilled' ? 'ok' : item.reason && item.reason.code));
+        out.groups = icons.stagedGroups().length;
+        console.log(JSON.stringify(out));
+      })().catch((error) => { console.error(error); process.exit(1); });
+    `, { DATA_DIR: dir, UPLOADS_DIR: path.join(dir, 'uploads'), PRIVATE_ICONS_DIR: path.join(dir, 'private'), SHIYONG_ICON_MAX_STAGED: '1' });
+    const out = readProbe(result);
+    assertEqual(out.first, true, '第一次上传应成功');
+    assertEqual(out.second, 'ICON_QUOTA', `配额满应拒绝，实际 ${out.second}`);
+    assertEqual(JSON.stringify(out.parallel), JSON.stringify(['ICON_QUOTA', 'ICON_QUOTA']), `并发结果 ${JSON.stringify(out.parallel)}`);
+    assertEqual(out.groups, 1, `临时组数 ${out.groups}`);
+  });
+
+  await check('临时区字节配额在编码前同步预留', () => {
+    const dir = path.join(TMP, 'probe-bytes');
+    fs.rmSync(dir, { recursive: true, force: true });
+    const result = runIconsScript(`
+      const icons = require(process.env.ICONS_MODULE);
+      const sharp = require(process.env.SHARP_MODULE);
+      const crypto = require('node:crypto');
+      (async () => {
+        const raw = crypto.randomBytes(256 * 256 * 3);
+        const buf = await sharp(raw, { raw: { width: 256, height: 256, channels: 3 } }).png().toBuffer();
+        try { await icons.stageUpload(buf); console.log(JSON.stringify({ result: 'accepted' })); }
+        catch (e) { console.log(JSON.stringify({ result: e.code })); }
+      })().catch((error) => { console.error(error); process.exit(1); });
+    `, { DATA_DIR: dir, UPLOADS_DIR: path.join(dir, 'uploads'), PRIVATE_ICONS_DIR: path.join(dir, 'private'), SHIYONG_ICON_MAX_STAGED_BYTES: '1024' });
+    const out = readProbe(result);
+    assertEqual(out.result, 'ICON_QUOTA', `字节配额应拒绝，实际 ${out.result}`);
+  });
+
+  await check('过期与残缺的临时文件会被清理（含 .json/.part）', () => {
+    const dir = path.join(TMP, 'probe-sweep');
+    fs.rmSync(dir, { recursive: true, force: true });
+    const result = runIconsScript(`
+      const fs = require('node:fs');
+      const path = require('node:path');
+      const icons = require(process.env.ICONS_MODULE);
+      icons.ensureIconDirs();
+      const staging = icons.stagingDir;
+      const old = new Date(Date.now() - 60 * 60 * 1000);
+      const write = (name, body, mtime) => {
+        const file = path.join(staging, name);
+        fs.writeFileSync(file, body);
+        if (mtime) fs.utimesSync(file, mtime, mtime);
+      };
+      const token = (ch) => ch.repeat(32);
+      write(\`\${token('a')}.webp\`, 'x', old);
+      write(\`\${token('a')}.json\`, '{}', old);
+      write(\`\${token('b')}.part\`, 'x', old);
+      write(\`\${token('c')}.json\`, '{}');
+      write(\`\${token('d')}.webp\`, 'x');
+      write(\`\${token('d')}.json\`, '{}');
+      const swept = icons.sweepStaging();
+      const left = fs.readdirSync(staging).sort();
+      console.log(JSON.stringify({ swept, left, keep: [\`\${token('d')}.json\`, \`\${token('d')}.webp\`].sort() }));
+    `, { DATA_DIR: dir, UPLOADS_DIR: path.join(dir, 'uploads'), PRIVATE_ICONS_DIR: path.join(dir, 'private'), SHIYONG_ICON_STAGE_TTL_MS: '1000' });
+    const out = readProbe(result);
+    assertEqual(JSON.stringify(out.left), JSON.stringify(out.keep), `剩余文件 ${JSON.stringify(out.left)}`);
+    assertEqual(out.swept.tokens, 1, `清理后剩余组数 ${out.swept.tokens}`);
+  });
+
+  await check('正式目录累计配额超限时拒绝绑定且不落文件', () => {
+    const dir = path.join(TMP, 'probe-store');
+    fs.rmSync(dir, { recursive: true, force: true });
+    const result = runIconsScript(`
+      const fs = require('node:fs');
+      const db = require(process.env.DB_MODULE);
+      db.initDb();
+      const icons = require(process.env.ICONS_MODULE);
+      icons.ensureIconDirs();
+      const sharp = require(process.env.SHARP_MODULE);
+      const mkRes = (name) => {
+        const now = new Date().toISOString();
+        db.q.run('INSERT INTO resources (name, type, url, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+          name, 'website', 'https://' + name + '.test', 'published', now, now);
+        return db.q.get('SELECT last_insert_rowid() AS id').id;
+      };
+      (async () => {
+        const shot = (color) => sharp({ create: { width: 32, height: 32, channels: 4, background: color } }).png().toBuffer();
+        const out = {};
+        const id1 = mkRes('quota-one');
+        const first = await icons.stageUpload(await shot('#111111'));
+        db.transaction(() => icons.bindStagedIcon(id1, first.token, 'uploaded'));
+        out.first = 'ok';
+        const id2 = mkRes('quota-two');
+        const second = await icons.stageUpload(await shot('#222222'));
+        try { db.transaction(() => icons.bindStagedIcon(id2, second.token, 'uploaded')); out.second = 'ok'; }
+        catch (e) { out.second = e.code; }
+        out.files = fs.readdirSync(icons.rootDir).filter((name) => name.endsWith('.webp')).length;
+        db.closeDb();
+        console.log(JSON.stringify(out));
+      })().catch((error) => { console.error(error); process.exit(1); });
+    `, { DATA_DIR: dir, UPLOADS_DIR: path.join(dir, 'uploads'), PRIVATE_ICONS_DIR: path.join(dir, 'private'), SHIYONG_ICON_MAX_FILES: '1' });
+    const out = readProbe(result);
+    assertEqual(out.first, 'ok', '首个绑定应成功');
+    assertEqual(out.second, 'ICON_STORAGE_FULL', `超限应拒绝，实际 ${out.second}`);
+    assertEqual(out.files, 1, `正式目录文件数 ${out.files}`);
   });
 
   // 主动断开 keep-alive 连接，避免 server.close 等不到回调。

@@ -1314,7 +1314,7 @@ async function main() {
     }
   });
 
-  await check('R10 私有图标存在时：清单覆盖为真实图标且文件可访问，缺失条目仍回退 SVG', async () => {
+  await check('R10 私有图标存在时：仅已发布且未删资源的旧图标公开，缺失条目回退 SVG', async () => {
     const iconsDir = path.join(TMP, 'private-icons-ready');
     await fsp.rm(iconsDir, { recursive: true, force: true });
     await fsp.mkdir(iconsDir, { recursive: true });
@@ -1323,16 +1323,33 @@ async function main() {
       path.join(iconsDir, 'icons.json'),
       JSON.stringify({ schema: 1, icons: { Blender: 'demo.png', Zotero: 'missing.png' } })
     );
+    // 旧私有图标只有“绑定在已发布资源上”才允许公开：先造一条同名已发布资源，交给启动迁移绑定。
+    const { DatabaseSync } = require('node:sqlite');
+    const dbFile = path.join(DATA_DIR, 'shiyong.db');
+    const seedDb = new DatabaseSync(dbFile);
+    const now = new Date().toISOString();
+    seedDb.prepare('DELETE FROM resources WHERE name = ?').run('Blender');
+    seedDb
+      .prepare('INSERT INTO resources (name, type, url, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
+      .run('Blender', 'software', 'https://blender.example.com', 'published', now, now);
+    const blenderId = seedDb.prepare('SELECT id FROM resources WHERE name = ?').get('Blender').id;
+    seedDb.close();
+
     const iconsPort = await freePort();
     const iconsBase = `http://127.0.0.1:${iconsPort}`;
     const iconsServer = startServer(iconsPort, { PRIVATE_ICONS_DIR: iconsDir });
     try {
       assert(await waitForServer(iconsBase), '私有图标实例未就绪');
       const guest = new Client(iconsBase);
-      const manifest = await guest.get('/assets/icons/manifest.json');
+      let manifest = null;
+      for (let i = 0; i < 40; i += 1) {
+        manifest = await guest.get('/assets/icons/manifest.json');
+        if (manifest.json.icons.Blender === '/assets/icons/real/demo.png') break;
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
       assertEqual(manifest.status, 200);
       assertEqual(manifest.json.privateIcons, 1, '只应统计真实存在且映射合法的图标');
-      assertEqual(manifest.json.icons.Blender, '/assets/icons/real/demo.png');
+      assertEqual(manifest.json.icons.Blender, '/assets/icons/real/demo.png', '已发布资源的旧图标应公开');
       assertEqual(manifest.json.icons.Zotero, '/assets/icons/zotero.svg', '文件缺失的条目未回退 SVG');
       assertEqual(manifest.json.icons['Visual Studio Code'], '/assets/icons/vscode.svg');
       const real = await guest.get('/assets/icons/real/demo.png');
@@ -1343,6 +1360,15 @@ async function main() {
       assertEqual(notRegistered.status, 404);
       const mapping = await guest.get('/assets/icons/real/icons.json');
       assertEqual(mapping.status, 404, '私有映射文件被静态服务暴露');
+
+      // 改成草稿后，旧图标立刻不可公开（不能绕过新规则）。
+      const draftDb = new DatabaseSync(dbFile);
+      draftDb.prepare('UPDATE resources SET status = ? WHERE id = ?').run('draft', blenderId);
+      draftDb.close();
+      assertEqual((await guest.get('/assets/icons/real/demo.png')).status, 404, '草稿资源不应公开旧图标');
+      const draftManifest = await guest.get('/assets/icons/manifest.json');
+      assertEqual(draftManifest.json.privateIcons, 0, '草稿资源的图标不应计入清单');
+      assertEqual(draftManifest.json.icons.Blender, '/assets/icons/blender.svg', '草稿应回退 SVG');
     } finally {
       await stopServer(iconsServer);
     }
