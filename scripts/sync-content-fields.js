@@ -15,13 +15,16 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { initDb, q, closeDb } = require('../server/db');
+const crypto = require('node:crypto');
+const { initDb, q, closeDb, transaction } = require('../server/db');
+const { recordAudit } = require('../server/audit');
 
 const args = process.argv.slice(2);
 const APPLY = args.includes('--apply');
 const DRY = args.includes('--dry-run') || !APPLY;
 const sourcePath = path.join(__dirname, '..', 'content', 'content-research.json');
 const reportPath = path.join(__dirname, '..', 'content', 'round2-sync-report.json');
+const planPath = path.join(__dirname, '..', 'content', 'round3-sync-plan.json');
 
 const FIELD_MAP = [
   ['audience', 'audience'],
@@ -74,11 +77,36 @@ function keysFor(item) {
   return [...new Set(list.map(canonicalUrl).filter(Boolean))];
 }
 
+function fingerprint(rows) {
+  const material = rows
+    .map((row) => [row.id, row.updated_at, row.deleted_at, row.audience, row.recommendation, row.pricing_type, row.pricing_note, row.limitations, row.verified_at, row.verification_state, row.sources].join('|'))
+    .sort()
+    .join('\n');
+  return crypto.createHash('sha256').update(material).digest('hex');
+}
+
 function main() {
   initDb();
   const content = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
   const items = content.items || [];
   const rows = q.all('SELECT * FROM resources ORDER BY id ASC');
+  const baseFingerprint = fingerprint(rows);
+  let plan = null;
+  if (APPLY && fs.existsSync(planPath)) {
+    plan = JSON.parse(fs.readFileSync(planPath, 'utf8'));
+    if (plan.baseFingerprint !== baseFingerprint) {
+      console.error('BASELINE_CONFLICT：dry-run 之后数据库内容已变化，拒绝 apply；请重新执行 --dry-run。');
+      closeDb();
+      process.exitCode = 2;
+      return;
+    }
+  }
+  if (APPLY && !plan) {
+    console.error('BASELINE_CONFLICT：缺少 dry-run 计划文件，拒绝 apply；请先执行 --dry-run。');
+    closeDb();
+    process.exitCode = 2;
+    return;
+  }
 
   const index = new Map();
   for (const row of rows) {
@@ -118,6 +146,12 @@ function main() {
       report.items.push(entry);
       continue;
     }
+    if (candidates.length === 1 && candidates[0].deleted_at) {
+      entry.status = 'trashed-skip';
+      report.counts.trashed = (report.counts.trashed || 0) + 1;
+      report.items.push(entry);
+      continue;
+    }
     if (candidates.length === 0) {
       report.counts.unmatched += 1;
       report.items.push(entry);
@@ -151,6 +185,8 @@ function main() {
       entry.status = 'changed';
       report.counts.changed += 1;
       if (!DRY) {
+        const auditChanges = {};
+        for (const field of Object.keys(diff)) auditChanges[field] = diff[field];
         const fields = [];
         const values = [];
         for (const [field, column] of FIELD_MAP) {
@@ -158,7 +194,10 @@ function main() {
           fields.push(`${column} = ?`);
           values.push(want[field]);
         }
-        q.run(`UPDATE resources SET ${fields.join(', ')} WHERE id = ?`, ...values, row.id);
+        transaction(() => {
+          q.run(`UPDATE resources SET ${fields.join(', ')} WHERE id = ?`, ...values, row.id);
+          recordAudit({ resourceId: row.id, actor: 'sync-content-fields', actorType: 'cli', source: 'cli', action: 'sync', changes: auditChanges });
+        });
       }
     }
     report.counts.matched += 1;
@@ -173,7 +212,10 @@ function main() {
     if (entry.status === 'ambiguous') console.log(`  歧义 ${entry.slug} -> ${entry.candidates.map((c) => `#${c.id}`).join(',')}`);
     if (entry.status === 'duplicate-source') console.log(`  重复源 ${entry.slug} 与 ${entry.conflictWith} 指向 #${entry.matchedId}`);
   }
+  plan = { baseFingerprint, generatedAt: report.generatedAt, counts: report.counts, items: report.items.map((item) => ({ slug: item.slug, matchedId: item.matchedId, status: item.status, changes: item.changes })) };
+  fs.writeFileSync(planPath, `${JSON.stringify(plan, null, 2)}\n`);
   console.log(`报告：${path.relative(process.cwd(), reportPath)}`);
+  console.log(`计划：${path.relative(process.cwd(), planPath)} planHash=${baseFingerprint.slice(0, 12)}`);
   closeDb();
 }
 

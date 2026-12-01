@@ -114,7 +114,7 @@ function categoryIdFor(slug) {
 }
 
 function findExisting(normalizedUrl) {
-  const rows = q.all("SELECT id, url, type, status, name FROM resources WHERE type = 'website'");
+  const rows = q.all("SELECT id, url, type, status, name FROM resources WHERE type = 'website' AND deleted_at IS NULL");
   for (const row of rows) {
     let candidate = null;
     try {
@@ -210,9 +210,9 @@ async function backupBeforeApply() {
 
 function countResources() {
   return {
-    total: q.get('SELECT COUNT(*) AS n FROM resources').n,
-    websites: q.get("SELECT COUNT(*) AS n FROM resources WHERE type = 'website'").n,
-    software: q.get("SELECT COUNT(*) AS n FROM resources WHERE type = 'software'").n,
+    total: q.get('SELECT COUNT(*) AS n FROM resources WHERE deleted_at IS NULL').n,
+    websites: q.get("SELECT COUNT(*) AS n FROM resources WHERE type = 'website' AND deleted_at IS NULL").n,
+    software: q.get("SELECT COUNT(*) AS n FROM resources WHERE type = 'software' AND deleted_at IS NULL").n,
     admins: q.get('SELECT COUNT(*) AS n FROM admins').n,
     submissions: q.get('SELECT COUNT(*) AS n FROM submissions').n
   };

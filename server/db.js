@@ -47,6 +47,20 @@ CREATE TABLE IF NOT EXISTS resources (
 CREATE INDEX IF NOT EXISTS idx_resources_public ON resources(status, type, updated_at);
 CREATE INDEX IF NOT EXISTS idx_resources_category ON resources(category_id);
 CREATE INDEX IF NOT EXISTS idx_resources_file ON resources(file_id);
+-- 第三轮：资源修改记录。只保存白名单字段差异，不接收客户端 actor。
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  resource_id INTEGER,
+  actor TEXT NOT NULL DEFAULT 'system',
+  actor_type TEXT NOT NULL DEFAULT 'admin',
+  source TEXT NOT NULL CHECK (source IN ('admin','submission','cli','system')),
+  action TEXT NOT NULL,
+  changes TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (resource_id) REFERENCES resources(id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_resource ON audit_logs(resource_id, id);
+CREATE INDEX IF NOT EXISTS idx_audit_action ON audit_logs(action, id);
 CREATE TABLE IF NOT EXISTS admins (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   username TEXT NOT NULL UNIQUE,
@@ -104,7 +118,7 @@ CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status, created
 `;
 
 // 添加式迁移：只加表/索引/列，不删列不改老表，老库升级后原管理员、资源、附件都保持原样。
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 // 本轮新增的资源列：官网与 B 站教程资料。老库用 ALTER TABLE 逐列补齐，可重复执行。
 const RESOURCE_EXTRA_COLUMNS = [
@@ -125,6 +139,9 @@ const RESOURCE_EXTRA_COLUMNS = [
   ['verified_at', "TEXT NOT NULL DEFAULT ''"],
   ['verification_state', "TEXT NOT NULL DEFAULT 'pending'"],
   ['sources', "TEXT NOT NULL DEFAULT '[]'"],
+  // 第三轮：软删除。deleted_at 非空即回收站，公开查询一律排除。
+  ['deleted_at', 'TEXT'],
+  ['deleted_by', "TEXT NOT NULL DEFAULT ''"],
 ];
 
 function migrateResourceColumns() {
@@ -133,6 +150,7 @@ function migrateResourceColumns() {
     if (existing.has(name)) continue;
     db.exec(`ALTER TABLE resources ADD COLUMN ${name} ${type};`);
   }
+  db.exec('CREATE INDEX IF NOT EXISTS idx_resources_deleted ON resources(deleted_at);');
 }
 
 const DEFAULT_SETTINGS = {
@@ -222,6 +240,23 @@ const q = {
   },
 };
 
+function transaction(fn) {
+  const h = handle();
+  h.exec('BEGIN IMMEDIATE');
+  try {
+    const result = fn();
+    h.exec('COMMIT');
+    return result;
+  } catch (err) {
+    try {
+      h.exec('ROLLBACK');
+    } catch {
+      /* ignore rollback failure */
+    }
+    throw err;
+  }
+}
+
 function getSettings() {
   const rows = q.all('SELECT key, value FROM settings');
   const out = { ...DEFAULT_SETTINGS };
@@ -241,6 +276,7 @@ module.exports = {
   initDb,
   closeDb,
   handle,
+  transaction,
   q,
   getSettings,
   setSettings,

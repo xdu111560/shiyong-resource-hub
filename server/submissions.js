@@ -463,7 +463,7 @@ async function approveSubmission(id, { reviewer, overrides = {} }) {
       status: 'published',
       fileId: formalFileId,
       officialUrl: merged.type === 'software' ? merged.url : null,
-    });
+    }, { actor: reviewer || 'submission', actorType: 'admin', source: 'submission' });
     q.run('UPDATE submissions SET resource_id = ?, file_id = ?, updated_at = ? WHERE id = ?', resource.id, formalFileId, new Date().toISOString(), row.id);
     db.exec('COMMIT');
     if (hasPrivateFile) {

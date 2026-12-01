@@ -1,6 +1,7 @@
 'use strict';
 
-const { q } = require('./db');
+const { q, transaction } = require('./db');
+const { diffFields, recordAudit } = require('./audit');
 const { httpError, notFound } = require('./errors');
 const { publicFileMeta } = require('./files');
 const {
@@ -83,6 +84,8 @@ function mapResource(row, { detail = false, admin = false } = {}) {
   if (detail) base.description = row.description;
   if (admin) {
     base.status = row.status;
+    base.deletedAt = row.deleted_at || null;
+    base.deletedBy = row.deleted_by || '';
     base.categoryId = row.category_id;
     base.fileId = row.file_id;
     base.tutorialUrl = row.tutorial_url || '';
@@ -125,10 +128,17 @@ function listResources(params = {}, { admin = false } = {}) {
   const args = [];
   if (!admin) {
     where.push("r.status = 'published'");
-  } else if (params.status && params.status !== 'all') {
-    if (params.status !== 'draft' && params.status !== 'published') throw fail('状态筛选无效', 'status');
-    where.push('r.status = ?');
-    args.push(params.status);
+    where.push('r.deleted_at IS NULL');
+  } else {
+    const deleted = String(params.deleted || '');
+    if (deleted === '1' || deleted === 'trash') where.push('r.deleted_at IS NOT NULL');
+    else if (deleted === 'all') { /* 包含回收站 */ }
+    else where.push('r.deleted_at IS NULL');
+    if (params.status && params.status !== 'all') {
+      if (params.status !== 'draft' && params.status !== 'published') throw fail('状态筛选无效', 'status');
+      where.push('r.status = ?');
+      args.push(params.status);
+    }
   }
   if (params.type) {
     if (params.type !== 'website' && params.type !== 'software') throw fail('type 只能是 website 或 software', 'type');
@@ -172,7 +182,7 @@ function listResources(params = {}, { admin = false } = {}) {
     if (!Number.isInteger(pageNumber) || pageNumber < 1) throw fail('页码必须是从 1 开始的整数', 'page');
   }
   const sortKey = params.sort && SORTS[params.sort] ? params.sort : 'updated';
-  const pageSize = Math.min(50, Math.max(1, Number.parseInt(String(params.pageSize || '12'), 10) || 12));
+  const pageSize = Math.min(50, Math.max(1, Number.parseInt(String(params.pageSize || (admin ? '20' : '12')), 10) || (admin ? 20 : 12)));
   const page = Math.max(1, Number.parseInt(String(params.page || '1'), 10) || 1);
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
   const total = q.get(`SELECT COUNT(*) AS n FROM resources r LEFT JOIN categories c ON c.id = r.category_id ${whereSql}`, ...args).n;
@@ -200,7 +210,7 @@ function getResourceRow(id) {
 function getPublicResource(rawId) {
   const id = intId(rawId);
   const row = getResourceRow(id);
-  if (!row || row.status !== 'published') throw notFound('资源不存在或尚未发布');
+  if (!row || row.status !== 'published' || row.deleted_at) throw notFound('资源不存在或尚未发布');
   return mapResource(row, { detail: true });
 }
 
@@ -318,7 +328,7 @@ function validateResourcePayload(payload, { partial = false, existing = null } =
   return out;
 }
 
-function createResource(payload) {
+function createResource(payload, meta = {}) {
   const data = validateResourcePayload(payload, { partial: false });
   const now = new Date().toISOString();
   const result = q.run(
@@ -358,42 +368,27 @@ function createResource(payload) {
     now,
     now
   );
-  return getAdminResource(result.lastInsertRowid);
+  const id = Number(result.lastInsertRowid);
+  recordAudit({ resourceId: id, actor: meta.actor || 'system', actorType: meta.actorType || 'admin', source: meta.source || 'admin', action: 'create', changes: diffFields({}, { ...data, categoryId: data.categoryId }) });
+  return getAdminResource(id);
 }
 
-function updateResource(rawId, payload) {
+function updateResource(rawId, payload, meta = {}) {
   const id = intId(rawId);
   const existing = getResourceRow(id);
   if (!existing) throw notFound('资源不存在');
-  const adminExisting = mapResource(existing, { admin: true });
-  const data = validateResourcePayload(payload, { partial: true, existing: adminExisting });
+  const before = mapResource(existing, { admin: true });
+  const data = validateResourcePayload(payload, { partial: true, existing: before });
   const fields = [];
   const args = [];
   const mapping = {
-    type: 'type',
-    name: 'name',
-    summary: 'summary',
-    description: 'description',
-    url: 'url',
-    platform: 'platform',
-    version: 'version',
-    categoryId: 'category_id',
-    featured: 'featured',
-    status: 'status',
-    officialUrl: 'official_url',
-    tutorialUrl: 'tutorial_url',
-    tutorialTitle: 'tutorial_title',
-    tutorialAuthor: 'tutorial_author',
-    tutorialLikes: 'tutorial_likes',
-    tutorialCheckedAt: 'tutorial_checked_at',
-    versionSource: 'version_source',
-    tutorialKind: 'tutorial_kind',
-    recommendation: 'recommendation',
-    pricingType: 'pricing_type',
-    pricingNote: 'pricing_note',
-    limitations: 'limitations',
-    verifiedAt: 'verified_at',
-    verificationState: 'verification_state',
+    type: 'type', name: 'name', summary: 'summary', description: 'description', url: 'url',
+    platform: 'platform', version: 'version', categoryId: 'category_id', featured: 'featured',
+    status: 'status', officialUrl: 'official_url', tutorialUrl: 'tutorial_url',
+    tutorialTitle: 'tutorial_title', tutorialAuthor: 'tutorial_author', tutorialLikes: 'tutorial_likes',
+    tutorialCheckedAt: 'tutorial_checked_at', versionSource: 'version_source', tutorialKind: 'tutorial_kind',
+    recommendation: 'recommendation', pricingType: 'pricing_type', pricingNote: 'pricing_note',
+    limitations: 'limitations', verifiedAt: 'verified_at', verificationState: 'verification_state',
   };
   for (const [key, column] of Object.entries(mapping)) {
     if (data[key] !== undefined) {
@@ -402,32 +397,71 @@ function updateResource(rawId, payload) {
       else args.push(data[key]);
     }
   }
-  if (data.tags !== undefined) {
-    fields.push('tags = ?');
-    args.push(JSON.stringify(data.tags));
-  }
-  if (data.audience !== undefined) {
-    fields.push('audience = ?');
-    args.push(JSON.stringify(data.audience));
-  }
-  if (data.sources !== undefined) {
-    fields.push('sources = ?');
-    args.push(JSON.stringify(data.sources));
-  }
+  if (data.tags !== undefined) { fields.push('tags = ?'); args.push(JSON.stringify(data.tags)); }
+  if (data.audience !== undefined) { fields.push('audience = ?'); args.push(JSON.stringify(data.audience)); }
+  if (data.sources !== undefined) { fields.push('sources = ?'); args.push(JSON.stringify(data.sources)); }
   if (fields.length === 0) return getAdminResource(id);
   fields.push('updated_at = ?');
   args.push(new Date().toISOString());
   args.push(id);
-  q.run(`UPDATE resources SET ${fields.join(', ')} WHERE id = ?`, ...args);
-  return getAdminResource(id);
+  return transaction(() => {
+    q.run(`UPDATE resources SET ${fields.join(', ')} WHERE id = ?`, ...args);
+    const after = getAdminResource(id);
+    const changes = diffFields(before, after);
+    if (Object.keys(changes).length) {
+      let action = 'update';
+      if (changes.status) action = changes.status.after === 'published' ? 'publish' : 'unpublish';
+      recordAudit({
+        resourceId: id,
+        actor: meta.actor || 'system',
+        actorType: meta.actorType || 'admin',
+        source: meta.source || 'admin',
+        action,
+        changes,
+      });
+    }
+    return after;
+  });
 }
 
-function deleteResource(rawId) {
+function deleteResource(rawId, meta = {}) {
   const id = intId(rawId);
   const row = getResourceRow(id);
   if (!row) throw notFound('资源不存在');
-  q.run('DELETE FROM resources WHERE id = ?', id);
-  return { id, deleted: true };
+  if (row.deleted_at) throw httpError(409, 'ALREADY_TRASHED', '资源已在回收站');
+  return transaction(() => {
+    const now = new Date().toISOString();
+    q.run('UPDATE resources SET deleted_at = ?, deleted_by = ?, updated_at = ? WHERE id = ?', now, meta.actor || 'system', now, id);
+    recordAudit({
+      resourceId: id,
+      actor: meta.actor || 'system',
+      actorType: meta.actorType || 'admin',
+      source: meta.source || 'admin',
+      action: 'trash',
+      changes: { deletedAt: { before: null, after: now } },
+    });
+    return { id, deleted: true, deletedAt: now };
+  });
+}
+
+function restoreResource(rawId, meta = {}) {
+  const id = intId(rawId);
+  const row = getResourceRow(id);
+  if (!row) throw notFound('资源不存在');
+  if (!row.deleted_at) throw httpError(409, 'NOT_TRASHED', '资源不在回收站');
+  return transaction(() => {
+    const now = new Date().toISOString();
+    q.run("UPDATE resources SET deleted_at = NULL, deleted_by = '', status = 'draft', updated_at = ? WHERE id = ?", now, id);
+    recordAudit({
+      resourceId: id,
+      actor: meta.actor || 'system',
+      actorType: meta.actorType || 'admin',
+      source: meta.source || 'admin',
+      action: 'restore',
+      changes: { status: { before: row.status, after: 'draft' }, deletedAt: { before: row.deleted_at, after: null } },
+    });
+    return getAdminResource(id);
+  });
 }
 
 function listCategories({ withCounts = false } = {}) {
@@ -447,17 +481,18 @@ function listCategories({ withCounts = false } = {}) {
 }
 
 function stats() {
-  const byStatus = q.all('SELECT status, COUNT(*) AS n FROM resources GROUP BY status');
-  const byType = q.all('SELECT type, COUNT(*) AS n FROM resources GROUP BY type');
+  const byStatus = q.all('SELECT status, COUNT(*) AS n FROM resources WHERE deleted_at IS NULL GROUP BY status');
+  const byType = q.all('SELECT type, COUNT(*) AS n FROM resources WHERE deleted_at IS NULL GROUP BY type');
   const map = (rows, key) => Object.fromEntries(rows.map((r) => [r[key], r.n]));
   return {
     resources: {
-      total: q.get('SELECT COUNT(*) AS n FROM resources').n,
+      total: q.get('SELECT COUNT(*) AS n FROM resources WHERE deleted_at IS NULL').n,
+      trash: q.get('SELECT COUNT(*) AS n FROM resources WHERE deleted_at IS NOT NULL').n,
       published: map(byStatus, 'status').published || 0,
       draft: map(byStatus, 'status').draft || 0,
       websites: map(byType, 'type').website || 0,
       software: map(byType, 'type').software || 0,
-      featured: q.get("SELECT COUNT(*) AS n FROM resources WHERE featured = 1 AND status = 'published'").n,
+      featured: q.get("SELECT COUNT(*) AS n FROM resources WHERE featured = 1 AND status = 'published' AND deleted_at IS NULL").n,
     },
     categories: q.get('SELECT COUNT(*) AS n FROM categories').n,
     files: q.get('SELECT COUNT(*) AS n FROM files').n,
@@ -476,6 +511,7 @@ module.exports = {
   createResource,
   updateResource,
   deleteResource,
+  restoreResource,
   listCategories,
   stats,
   safeTags,

@@ -28,8 +28,10 @@ const {
   createResource,
   updateResource,
   deleteResource,
+  restoreResource,
   stats,
 } = require('../resources');
+const { listAudit } = require('../audit');
 const { saveUpload, publicFileMeta, diskPathFor } = require('../files');
 const {
   listSubmissions,
@@ -178,6 +180,10 @@ router.use(requireAdmin, requireCsrf);
 
 router.get('/stats', (req, res) => {
   res.json({ stats: stats() });
+});
+
+router.get('/audit', requireAdmin, (req, res) => {
+  res.json(listAudit(req.query));
 });
 
 // ----- resources -----

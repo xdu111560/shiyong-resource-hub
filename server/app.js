@@ -6,6 +6,8 @@ const express = require('express');
 const config = require('./config');
 const { errorBody } = require('./errors');
 const { getPublicResource } = require('./resources');
+const { q } = require('./db');
+const seo = require('./seo');
 const publicRoutes = require('./routes/public');
 const { mountSubmitRoutes } = require('./routes/submit');
 const { router: adminRoutes } = require('./routes/admin');
@@ -61,18 +63,80 @@ app.get('/favicon.ico', (req, res) => {
   res.end();
 });
 
+function listPageCounts() {
+  const one = (sql) => q.get(sql).n;
+  return {
+    site: one("SELECT COUNT(*) AS n FROM resources WHERE type = 'website' AND status = 'published' AND deleted_at IS NULL"),
+    android: one("SELECT COUNT(*) AS n FROM resources WHERE type = 'software' AND platform = 'android' AND status = 'published' AND deleted_at IS NULL"),
+    windows: one("SELECT COUNT(*) AS n FROM resources WHERE type = 'software' AND platform = 'windows' AND status = 'published' AND deleted_at IS NULL"),
+  };
+}
+
+function sendListPage(res, file, tokens) {
+  let html = fs.readFileSync(path.join(config.publicDir, file), 'utf8');
+  for (const [key, value] of Object.entries(tokens)) html = html.split(`{{${key}}}`).join(String(value));
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.send(html);
+}
+
 for (const [routePath, file] of PAGE_FILES) {
+  if (routePath === '/websites') {
+    app.get(routePath, (req, res) => {
+      const counts = listPageCounts();
+      sendListPage(res, file, { SITE_COUNT: counts.site });
+    });
+    continue;
+  }
+  if (routePath === '/software') {
+    app.get(routePath, (req, res) => {
+      const counts = listPageCounts();
+      sendListPage(res, file, { ANDROID_COUNT: counts.android, WINDOWS_COUNT: counts.windows });
+    });
+    continue;
+  }
+  if (routePath === '/') {
+    app.get(routePath, (req, res) => {
+      if (!Object.keys(req.query || {}).length) {
+        sendPage(res, file);
+        return;
+      }
+      const html = seo.injectNoindex(fs.readFileSync(path.join(config.publicDir, file), 'utf8'));
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.send(html);
+    });
+    continue;
+  }
   app.get(routePath, (req, res) => sendPage(res, file));
 }
 
+app.get('/robots.txt', (req, res) => {
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.send(seo.robotsTxt());
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.send(seo.sitemapXml());
+});
+
 app.get('/resources/:id', (req, res) => {
-  let status = 200;
+  let resource = null;
   try {
-    getPublicResource(req.params.id);
+    resource = getPublicResource(req.params.id);
   } catch {
-    status = 404;
+    resource = null;
   }
-  sendPage(res, 'resource.html', status);
+  if (!resource) {
+    sendPage(res, '404.html', 404);
+    return;
+  }
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.send(seo.renderResourceHtml(resource));
 });
 
 const PUBLIC_ICON_MANIFEST = path.join(config.publicDir, 'assets', 'icons', 'manifest.json');

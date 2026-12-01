@@ -61,6 +61,7 @@
           <button type="button" data-tab="resources" aria-selected="false">资源</button>
           <button type="button" data-tab="categories" aria-selected="false">分类</button>
           <button type="button" data-tab="submissions" aria-selected="false">投稿审核 <span class="tab-badge" id="pending-count" hidden>0</span></button>
+        <button type="button" data-tab="audit" aria-selected="false">修改记录</button>
           <button type="button" data-tab="settings" aria-selected="false">站点设置</button>
         </nav>
         <div class="side-foot">
@@ -106,17 +107,28 @@
             <div class="panel-head">
               <h2>资源列表</h2>
               <div class="upload-row">
+                <label class="sr-only" for="filter-q">关键词</label>
+                <input class="input input-compact" id="filter-q" type="search" placeholder="名称/简介/标签" />
                 <label class="sr-only" for="filter-status">状态筛选</label>
                 <select class="select select-compact" id="filter-status">
                   <option value="all">全部状态</option>
                   <option value="published">已发布</option>
                   <option value="draft">草稿</option>
+                  <option value="trash">回收站</option>
                 </select>
                 <label class="sr-only" for="filter-type">类型筛选</label>
                 <select class="select select-compact" id="filter-type">
                   <option value="">全部类型</option>
                   <option value="website">网站</option>
                   <option value="software">软件</option>
+                </select>
+                <label class="sr-only" for="filter-category">分类筛选</label>
+                <select class="select select-compact" id="filter-category"><option value="">全部分类</option></select>
+                <label class="sr-only" for="filter-page-size">每页数量</label>
+                <select class="select select-compact" id="filter-page-size">
+                  <option value="10">10 / 页</option>
+                  <option value="20" selected>20 / 页</option>
+                  <option value="50">50 / 页</option>
                 </select>
                 <button type="button" class="btn-solid" id="btn-new-resource">新建资源</button>
               </div>
@@ -130,6 +142,46 @@
               </table>
             </div>
             <p class="muted small" id="resources-note"></p>
+            <div class="pager admin-pager">
+              <button type="button" class="mini" id="resources-prev">上一页</button>
+              <span class="muted small" id="resources-page">第 1 / 1 页</span>
+              <button type="button" class="mini" id="resources-next">下一页</button>
+            </div>
+          </div>
+        </section>
+
+        <section data-panel="audit" aria-label="资源修改记录" class="hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>修改记录</h2>
+              <div class="upload-row">
+                <label class="sr-only" for="audit-resource">资源 ID</label>
+                <input class="input input-compact" id="audit-resource" type="number" min="1" placeholder="资源 ID" />
+                <label class="sr-only" for="audit-action">操作筛选</label>
+                <select class="select select-compact" id="audit-action">
+                  <option value="">全部操作</option>
+                  <option value="create">创建</option>
+                  <option value="update">编辑</option>
+                  <option value="publish">发布</option>
+                  <option value="unpublish">撤回</option>
+                  <option value="trash">移入回收站</option>
+                  <option value="restore">恢复</option>
+                  <option value="sync">清单同步</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>时间</th><th>资源</th><th>操作</th><th>来源 / 操作人</th><th>字段变化</th></tr></thead>
+                <tbody id="audit-body"></tbody>
+              </table>
+            </div>
+            <p class="muted small" id="audit-note"></p>
+            <div class="pager admin-pager">
+              <button type="button" class="mini" id="audit-prev">上一页</button>
+              <span class="muted small" id="audit-page">第 1 / 1 页</span>
+              <button type="button" class="mini" id="audit-next">下一页</button>
+            </div>
           </div>
         </section>
 

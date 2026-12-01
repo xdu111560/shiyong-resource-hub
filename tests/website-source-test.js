@@ -118,10 +118,10 @@ async function main() {
       assert.match(result.stdout, /删除 1/);
       assert.match(result.stdout, /网站 9 → 8/);
       const after = openDb(dataDir);
-      const left = after.prepare("SELECT name FROM resources WHERE type = 'website' ORDER BY name").all().map((row) => row.name);
-      const gone = after.prepare('SELECT COUNT(*) n FROM resources WHERE id = ? OR url = ?').get(inserted.id, SITE).n;
-      assert.equal(after.prepare('SELECT COUNT(*) n FROM resources').get().n, 8 + software + admins);
-      assert.equal(gone, 0);
+      const left = after.prepare("SELECT name FROM resources WHERE type = 'website' AND deleted_at IS NULL ORDER BY name").all().map((row) => row.name);
+      const trashed = after.prepare('SELECT deleted_at FROM resources WHERE id = ?').get(inserted.id);
+      assert.ok(trashed && trashed.deleted_at, 'wymp3 应被软删除');
+      assert.equal(after.prepare('SELECT COUNT(*) n FROM resources WHERE deleted_at IS NULL').get().n, 8 + software + admins);
       assert.deepEqual(left.sort(), expected.slice().sort());
       assert.equal(after.prepare('SELECT COUNT(*) n FROM admins').get().n, admins);
       after.close();
@@ -132,7 +132,7 @@ async function main() {
       assert.match(result.stdout, /新增 0/);
       assert.match(result.stdout, /删除 0/);
       const db = openDb(dataDir);
-      assert.equal(db.prepare("SELECT COUNT(*) n FROM resources WHERE type = 'website'").get().n, 8);
+      assert.equal(db.prepare("SELECT COUNT(*) n FROM resources WHERE type = 'website' AND deleted_at IS NULL").get().n, 8);
       db.close();
     });
   } finally {

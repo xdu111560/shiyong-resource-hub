@@ -118,6 +118,7 @@
       if (button.dataset.tab === 'resources') loadResources();
       if (button.dataset.tab === 'categories') loadCategories();
       if (button.dataset.tab === 'submissions') { loadSubmissions(); loadSubmissionCounts(); }
+      if (button.dataset.tab === 'audit') loadAudit();
       if (button.dataset.tab === 'settings') loadSettings();
     });
   }
@@ -180,21 +181,60 @@
     return cachedCategories;
   }
 
-  async function loadResources() {
-    const body = $('#resources-body');
-    const note = $('#resources-note');
-    const params = new URLSearchParams({ status: $('#filter-status').value || 'all', pageSize: '50', sort: 'updated' });
-    const type = $('#filter-type').value;
-    if (type) params.set('type', type);
-    try {
-      const data = await adminFetch(`/resources?${params.toString()}`);
-      body.textContent = '';
-      if (!data.items.length) {
-        body.appendChild(el('tr', {}, [el('td', { colspan: '6', class: 'muted', text: '当前筛选条件下没有资源。' })]));
-      }
-      for (const item of data.items) {
-        const typeLabel = item.type === 'website' ? '网站' : item.platform === 'android' ? 'Android 软件' : 'Windows 软件';
-        const actions = el('div', { class: 'cell-actions' });
+  let resourceState = { page: 1, pageSize: 20, totalPages: 1 };
+let auditState = { page: 1, pageSize: 20, totalPages: 1 };
+
+async function fillCategoryFilter() {
+  const filter = $('#filter-category');
+  if (!filter || filter.options.length > 1) return;
+  try {
+    const items = await ensureCategories(true);
+    const current = filter.value;
+    filter.textContent = '';
+    filter.appendChild(new Option('全部分类', ''));
+    for (const item of items) filter.appendChild(new Option(item.name, item.slug));
+    filter.value = current;
+  } catch { /* 分类加载失败不阻塞资源列表 */ }
+}
+
+async function loadResources() {
+  const body = $('#resources-body');
+  fillCategoryFilter();
+  const note = $('#resources-note');
+  const status = $('#filter-status').value || 'all';
+  const trash = status === 'trash';
+  const params = new URLSearchParams({
+    status: trash ? 'all' : status,
+    pageSize: String(resourceState.pageSize),
+    page: String(resourceState.page),
+    sort: 'updated',
+  });
+  if (trash) params.set('deleted', '1');
+  const type = $('#filter-type').value;
+  if (type) params.set('type', type);
+  const category = $('#filter-category').value;
+  if (category) params.set('category', category);
+  const q = $('#filter-q').value.trim();
+  if (q) params.set('q', q);
+  try {
+    const data = await adminFetch(`/resources?${params.toString()}`);
+    resourceState.totalPages = data.totalPages || 1;
+    if (resourceState.page > resourceState.totalPages) {
+      resourceState.page = resourceState.totalPages;
+      return loadResources();
+    }
+    body.textContent = '';
+    if (!data.items.length) {
+      body.appendChild(el('tr', {}, [el('td', { colspan: '6', class: 'muted', text: trash ? '回收站为空。' : '当前筛选条件下没有资源。' })]));
+    }
+    for (const item of data.items) {
+      const typeLabel = item.type === 'website' ? '网站' : item.platform === 'android' ? 'Android 软件' : 'Windows 软件';
+      const actions = el('div', { class: 'cell-actions' });
+      if (trash) {
+        const restore = el('button', { type: 'button', class: 'mini', text: '恢复为草稿' });
+        restore.addEventListener('click', () => restoreResource(item, restore));
+        actions.appendChild(restore);
+      } else {
         const edit = el('button', { type: 'button', class: 'mini', text: '编辑' });
         edit.addEventListener('click', () => openResourceModal(item.id));
         actions.appendChild(edit);
@@ -204,28 +244,86 @@
         if (item.status === 'published') {
           actions.appendChild(el('a', { class: 'mini', href: `/resources/${item.id}`, target: '_blank', rel: 'noopener', text: '预览' }));
         }
-        const del = el('button', { type: 'button', class: 'mini danger', text: '删除' });
+        const del = el('button', { type: 'button', class: 'mini danger', text: '移入回收站' });
         del.addEventListener('click', () => removeResource(item));
         actions.appendChild(del);
-        body.appendChild(
-          el('tr', {}, [
-            el('td', { class: 'cell-name', title: item.name, text: item.name }),
-            el('td', { text: typeLabel }),
-            el('td', { text: item.category ? item.category.name : '未分类' }),
-            el('td', {}, [el('span', { class: `badge-status ${item.status}`, text: item.status === 'published' ? '已发布' : '草稿' })]),
-            el('td', { text: formatDate(item.updatedAt, true) }),
-            el('td', {}, [actions]),
-          ])
-        );
       }
-      note.textContent = `共 ${data.total} 条${data.total > 50 ? '，当前最多显示 50 条' : ''}。`;
-    } catch (error) {
-      body.textContent = '';
-      body.appendChild(el('tr', {}, [el('td', { colspan: '6', class: 'muted', text: errorText(error) })]));
+      body.appendChild(
+        el('tr', {}, [
+          el('td', { class: 'cell-name', title: item.name, text: item.name }),
+          el('td', { text: typeLabel }),
+          el('td', { text: item.category ? item.category.name : '未分类' }),
+          el('td', {}, [el('span', { class: `badge-status ${item.status}`, text: trash ? '回收站' : item.status === 'published' ? '已发布' : '草稿' })]),
+          el('td', { text: formatDate(item.updatedAt, true) }),
+          el('td', {}, [actions]),
+        ])
+      );
     }
+    note.textContent = `共 ${data.total} 条，第 ${data.page} / ${data.totalPages} 页。`;
+    $('#resources-page').textContent = `第 ${data.page} / ${data.totalPages} 页`;
+    $('#resources-prev').disabled = data.page <= 1;
+    $('#resources-next').disabled = data.page >= data.totalPages;
+  } catch (error) {
+    body.textContent = '';
+    body.appendChild(el('tr', {}, [el('td', { colspan: '6', class: 'muted', text: errorText(error) })]));
   }
+}
 
-  async function toggleStatus(item, button) {
+async function restoreResource(item, button) {
+  button.disabled = true;
+  try {
+    await adminFetch(`/resources/${item.id}/restore`, { method: 'POST', body: {} });
+    toast('已恢复为草稿');
+    loadResources();
+    refreshDashboard();
+  } catch (error) {
+    toast(errorText(error), 'error');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function loadAudit() {
+  const body = $('#audit-body');
+  const params = new URLSearchParams({ page: String(auditState.page), pageSize: String(auditState.pageSize) });
+  const rid = $('#audit-resource').value.trim();
+  if (rid) params.set('resourceId', rid);
+  const action = $('#audit-action').value;
+  if (action) params.set('action', action);
+  try {
+    const data = await adminFetch(`/audit?${params.toString()}`);
+    auditState.totalPages = data.totalPages || 1;
+    if (auditState.page > auditState.totalPages) {
+      auditState.page = auditState.totalPages;
+      return loadAudit();
+    }
+    body.textContent = '';
+    if (!data.items.length) body.appendChild(el('tr', {}, [el('td', { colspan: '5', class: 'muted', text: '暂无修改记录。' })]));
+    const actionLabel = { create: '创建', update: '编辑', publish: '发布', unpublish: '撤回', trash: '移入回收站', restore: '恢复', sync: '清单同步' };
+    for (const item of data.items) {
+      const changes = Object.entries(item.changes || {})
+        .map(([key, v]) => `${key}: ${String(v.before ?? '空')} → ${String(v.after ?? '空')}`)
+        .join('；');
+      body.appendChild(
+        el('tr', {}, [
+          el('td', { text: formatDate(item.createdAt, true) }),
+          el('td', { text: `#${item.resourceId || '-'} ${item.resourceName || ''}` }),
+          el('td', { text: actionLabel[item.action] || item.action }),
+          el('td', { text: `${item.source} / ${item.actor}` }),
+          el('td', { class: 'cell-changes', title: changes, text: changes.slice(0, 120) + (changes.length > 120 ? '…' : '') }),
+        ])
+      );
+    }
+    $('#audit-page').textContent = `第 ${data.page} / ${data.totalPages} 页`;
+    $('#audit-prev').disabled = data.page <= 1;
+    $('#audit-next').disabled = data.page >= data.totalPages;
+  } catch (error) {
+    body.textContent = '';
+    body.appendChild(el('tr', {}, [el('td', { colspan: '5', class: 'muted', text: errorText(error) })]));
+  }
+}
+
+async function toggleStatus(item, button) {
     const next = item.status === 'published' ? 'draft' : 'published';
     button.disabled = true;
     try {
@@ -241,7 +339,7 @@
   }
 
   async function removeResource(item) {
-    if (!window.confirm(`确定删除「${item.name}」？删除后条目会从公开页面消失。`)) return;
+    if (!window.confirm(`确定将「${item.name}」移入回收站？可从回收站恢复为草稿。`)) return;
     try {
       await adminFetch(`/resources/${item.id}`, { method: 'DELETE' });
       toast('已删除');
@@ -411,6 +509,32 @@
 
   $('#res-type').addEventListener('change', syncTypeFields);
   $('#btn-new-resource').addEventListener('click', () => openResourceModal(null));
+  for (const id of ['filter-status', 'filter-type', 'filter-category', 'filter-page-size']) {
+    $('#' + id).addEventListener('change', () => {
+      if (id === 'filter-page-size') resourceState.pageSize = Number($('#filter-page-size').value) || 20;
+      resourceState.page = 1;
+      loadResources();
+    });
+  }
+  let qTimer = null;
+  $('#filter-q').addEventListener('input', () => {
+    clearTimeout(qTimer);
+    qTimer = setTimeout(() => {
+      resourceState.page = 1;
+      loadResources();
+    }, 220);
+  });
+  $('#resources-prev').addEventListener('click', () => {
+    if (resourceState.page > 1) { resourceState.page -= 1; loadResources(); }
+  });
+  $('#resources-next').addEventListener('click', () => {
+    if (resourceState.page < resourceState.totalPages) { resourceState.page += 1; loadResources(); }
+  });
+  for (const id of ['audit-resource', 'audit-action']) {
+    $('#' + id).addEventListener('change', () => { auditState.page = 1; loadAudit(); });
+  }
+  $('#audit-prev').addEventListener('click', () => { if (auditState.page > 1) { auditState.page -= 1; loadAudit(); } });
+  $('#audit-next').addEventListener('click', () => { if (auditState.page < auditState.totalPages) { auditState.page += 1; loadAudit(); } });
 
   async function loadCategories() {
     const body = $('#categories-body');

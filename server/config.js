@@ -49,6 +49,8 @@ const config = {
   submitMaxFields: envInt('SUBMIT_MAX_FIELDS', 30),
   submitMaxParts: envInt('SUBMIT_MAX_PARTS', 40),
   logRequests: envBool('LOG_REQUESTS', false),
+  // 可信公开源：只读服务端环境变量，绝不从 Host/X-Forwarded-Host 推导。
+  publicOrigin: process.env.PUBLIC_ORIGIN || '',
 };
 
 config.dbPath = path.join(config.dataDir, 'shiyong.db');
