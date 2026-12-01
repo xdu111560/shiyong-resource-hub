@@ -8,6 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <link rel="stylesheet" href="/assets/app.css" />
     <script src="/assets/site.js" defer></script>
+    <script src="/assets/filter-select.js" defer></script>
     <script src="/assets/effects.js" defer></script>
     <script src="/assets/submit.js" defer></script>
   </head>
@@ -97,7 +98,7 @@
 
               <div class="field" data-when="software" hidden>
                 <label class="label" for="sub-platform">平台</label>
-                <select class="input" id="sub-platform" name="platform">
+                <select class="input" id="sub-platform" name="platform" data-filter-select="block">
                   <option value="android">Android</option>
                   <option value="windows">Windows</option>
                 </select>
@@ -118,7 +119,7 @@
               <div class="field-row">
                 <div class="field">
                   <label class="label" for="sub-category">建议分类</label>
-                  <select class="input" id="sub-category" name="categorySlug">
+                  <select class="input" id="sub-category" name="categorySlug" data-filter-select="block">
                     <option value="">由管理员决定</option>
                   </select>
                 </div>

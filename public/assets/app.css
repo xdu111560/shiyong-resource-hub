@@ -4523,7 +4523,8 @@ body[data-page="resource"] .detail-main {
   }
 }
 /* 后台筛选自绘下拉：触发器 + 浮层面板（filter-select.js 渐进增强） */
-.select.select-native {
+.select.select-native,
+select.select-native {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -4579,6 +4580,12 @@ body[data-page="resource"] .detail-main {
 .select-trigger[aria-expanded="true"] .select-trigger-icon {
   transform: rotate(180deg);
   color: var(--accent);
+}
+.select-trigger.is-inherit {
+  gap: 8px;
+}
+.select-trigger.is-inherit .select-trigger-icon {
+  right: 12px;
 }
 .select-trigger:disabled {
   opacity: 0.55;

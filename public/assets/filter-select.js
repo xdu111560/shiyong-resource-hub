@@ -45,6 +45,54 @@
     return select.name || '筛选';
   };
 
+  // 前台各页的 select 尺寸/圆角/字号各不相同（胶囊筛选、首页搜索、投稿表单），
+  // 增强时把原 select 的计算样式搬到触发器上，保持各页面原有视觉，而不是套一套后台尺度。
+  function measureInheritedStyle(select) {
+    const cs = window.getComputedStyle(select);
+    const rect = select.getBoundingClientRect();
+    const borderWidth = Number.parseFloat(cs.borderTopWidth);
+    const bg = cs.backgroundColor;
+    return {
+      height: Math.round(rect.height || Number.parseFloat(cs.height) || 0),
+      width: Math.round(rect.width),
+      fontSize: cs.fontSize,
+      fontFamily: cs.fontFamily,
+      fontWeight: cs.fontWeight,
+      color: cs.color,
+      borderRadius: cs.borderRadius,
+      border: borderWidth > 0 ? `${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor}` : '1px solid transparent',
+      background: bg && bg !== 'rgba(0, 0, 0, 0)' ? bg : '#fff',
+      paddingLeft: Math.round(Number.parseFloat(cs.paddingLeft) || 12),
+      paddingRight: Math.round(Math.max(Number.parseFloat(cs.paddingRight) || 0, 30)),
+      minWidth: Number.parseFloat(cs.minWidth) || 0,
+    };
+  }
+
+  // 前台各页的 select 尺寸/圆角/字号各不相同（胶囊筛选、首页搜索、投稿表单），
+  // 增强时把原 select 的度量搬到触发器上，保持各页面原有视觉，而不是套一套后台尺度。
+  function applyInheritedStyle(trigger, metrics, mode) {
+    if (!metrics) return;
+    const style = trigger.style;
+    if (metrics.height > 0) style.height = `${metrics.height}px`;
+    style.fontSize = metrics.fontSize;
+    style.fontFamily = metrics.fontFamily;
+    style.fontWeight = metrics.fontWeight;
+    style.color = metrics.color;
+    style.borderRadius = metrics.borderRadius;
+    style.border = metrics.border;
+    style.background = metrics.background;
+    style.paddingLeft = `${metrics.paddingLeft}px`;
+    style.paddingRight = `${metrics.paddingRight}px`;
+    if (mode === 'block') {
+      style.display = 'flex';
+      style.width = '100%';
+      style.maxWidth = '100%';
+    } else {
+      style.flex = '0 0 auto';
+      if (metrics.width > 0) style.minWidth = `${Math.max(metrics.width, metrics.minWidth)}`;
+    }
+  }
+
   function hidePanel(inst, options) {
     if (!inst.open) return;
     inst.open = false;
@@ -267,6 +315,9 @@
 
   function enhance(select) {
     if (!select || select.dataset.filterEnhanced === '1') return null;
+    const mode = select.dataset.filterSelect || '';
+    // 先量后藏：隐藏后 getBoundingClientRect 只剩 1px，前台触发器会塌掉。
+    const metrics = mode ? measureInheritedStyle(select) : null;
     select.dataset.filterEnhanced = '1';
     select.classList.add('select-native');
 
@@ -286,6 +337,10 @@
     panel.setAttribute('role', 'listbox');
     panel.hidden = true;
 
+    if (mode) {
+      trigger.classList.add('is-inherit');
+      applyInheritedStyle(trigger, metrics, mode);
+    }
     select.insertAdjacentElement('afterend', trigger);
     document.body.appendChild(panel);
     select.tabIndex = -1;

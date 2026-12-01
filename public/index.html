@@ -8,6 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <link rel="stylesheet" href="/assets/app.css" />
     <script src="/assets/site.js" defer></script>
+    <script src="/assets/filter-select.js" defer></script>
     <script src="/assets/effects.js" defer></script>
     <script src="/assets/home.js" defer></script>
   </head>
@@ -60,7 +61,7 @@
             <label for="home-q">搜索网站和软件</label>
             <div class="home-search-row">
               <input id="home-q" name="q" type="search" maxlength="80" placeholder="输入名称、用途或标签" autocomplete="off" spellcheck="false" />
-              <select id="home-type" name="type" aria-label="类型">
+              <select id="home-type" name="type" aria-label="类型" data-filter-select="inherit">
                 <option value="">全部</option>
                 <option value="website">网站</option>
                 <option value="software">软件</option>

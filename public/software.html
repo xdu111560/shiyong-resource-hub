@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/assets/app.css" />
     <link rel="stylesheet" href="/assets/stage.css" />
     <script src="/assets/site.js" defer></script>
+    <script src="/assets/filter-select.js" defer></script>
     <script src="/assets/effects.js" defer></script>
     <script src="/assets/stage.js" defer></script>
     <script src="/assets/list.js" defer></script>
@@ -74,17 +75,17 @@
                 <input id="q" name="q" type="search" autocomplete="off" maxlength="80" />
               </div>
               <label class="sr-only" for="platform">平台</label>
-              <select class="select" id="platform" name="platform">
+              <select class="select" id="platform" name="platform" data-filter-select="inherit">
                 <option value="">全部平台</option>
                 <option value="android">Android</option>
                 <option value="windows">Windows</option>
               </select>
               <label class="sr-only" for="category">分类</label>
-              <select class="select" id="category" name="category">
+              <select class="select" id="category" name="category" data-filter-select="inherit">
                 <option value="">全部分类</option>
               </select>
               <label class="sr-only" for="sort">排序</label>
-              <select class="select" id="sort" name="sort">
+              <select class="select" id="sort" name="sort" data-filter-select="inherit">
                 <option value="updated">最近更新</option>
                 <option value="created">最近收录</option>
                 <option value="name">按名称</option>
