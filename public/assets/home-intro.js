@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var KEY = 'sy-home-intro-v2';
+  var KEY = 'sy-home-intro-v3';
   var intro = document.getElementById('home-intro');
   if (!intro) return;
 
@@ -105,14 +105,14 @@
   intro.classList.add('is-run');
   try { performance.mark('sy-intro-start'); } catch (error) { /* 忽略 */ }
 
-  after(2400, function () {
+  after(1700, function () {
     intro.classList.add('is-float');
   });
-  after(3000, function () {
+  after(2400, function () {
     intro.classList.add('is-sweep');
   });
-  after(3800, beginExit);
-  after(4620, function () {
+  after(3900, beginExit);
+  after(4720, function () {
     intro.classList.add('is-skip');
   });
   after(5000, function () {
