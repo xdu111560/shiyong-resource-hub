@@ -11,7 +11,7 @@
     "start": "node server/index.js",
     "dev": "node server/index.js",
     "init-admin": "node scripts/init-admin.js",
-    "test": "node tests/run-tests.js && node tests/submission-tests.js && node tests/website-source-test.js && node tests/round2-content-test.js && node tests/round2-admin-test.js && node tests/round3-operations-test.js",
+    "test": "node tests/run-tests.js && node tests/submission-tests.js && node tests/website-source-test.js && node tests/round2-content-test.js && node tests/round2-admin-test.js && node tests/round3-operations-test.js && node tests/icon-admin-test.js && node tests/icon-assets-test.js",
     "check:interaction": "node scripts/interaction-check.js",
     "check:f1-f3": "node scripts/f1-f3-check.js --base http://127.0.0.1:4173",
     "check:home": "node scripts/home-redesign-check.js --base http://127.0.0.1:4173",
@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "busboy": "^1.6.0",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "sharp": "^0.33.5"
   }
 }

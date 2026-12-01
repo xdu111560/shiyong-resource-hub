@@ -5,6 +5,16 @@ const { diffFields, recordAudit } = require('./audit');
 const { httpError, notFound } = require('./errors');
 const { publicFileMeta } = require('./files');
 const {
+  attachAdminIcon,
+  bindStagedIcon,
+  cleanupIconFile,
+  iconForResource,
+  publicIconUrl,
+  iconFileExists,
+  removeIcon,
+  restoreOriginalIcon,
+} = require('./icons');
+const {
   cleanText,
   intId,
   normalizeTags,
@@ -28,10 +38,13 @@ const {
 
 const SELECT_BASE = `
 	SELECT r.*, c.name AS category_name, c.slug AS category_slug,
-	       f.original_name AS file_name, f.size AS file_size, f.sha256 AS file_sha256, f.ext AS file_ext
+	       f.original_name AS file_name, f.size AS file_size, f.sha256 AS file_sha256, f.ext AS file_ext,
+	       ri.file_name AS icon_file, ri.width AS icon_width, ri.height AS icon_height,
+	       ri.sha256 AS icon_sha256, ri.source AS icon_source, ri.updated_at AS icon_updated_at
 	FROM resources r
 	LEFT JOIN categories c ON c.id = r.category_id
 	LEFT JOIN files f ON f.id = r.file_id
+	LEFT JOIN resource_icons ri ON ri.resource_id = r.id
 `;
 
 const SORTS = {
@@ -80,9 +93,15 @@ function mapResource(row, { detail = false, admin = false } = {}) {
     sources: safeSources(row.sources),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    iconUrl: admin ? null : publicIconUrl(row),
   };
   if (detail) base.description = row.description;
   if (admin) {
+    /* 只取图标字段：attachAdminIcon 返回的是原始行合并结果，不能整体覆盖已映射字段。 */
+    const iconInfo = attachAdminIcon(row);
+    base.icon = iconInfo.icon;
+    base.iconSource = iconInfo.iconSource;
+    base.iconUrl = base.icon && base.icon.available ? base.icon.url : null;
     base.status = row.status;
     base.deletedAt = row.deleted_at || null;
     base.deletedBy = row.deleted_by || '';
@@ -104,6 +123,8 @@ function mapResource(row, { detail = false, admin = false } = {}) {
 function auditSnapshot(row) {
   const mapped = mapResource(row, { detail: true, admin: true });
   if (!mapped) return null;
+  delete mapped.icon;
+  delete mapped.iconUrl;
   return {
     ...mapped,
     pricingType: mapped.pricing ? mapped.pricing.type : 'unknown',
@@ -195,6 +216,30 @@ function listResources(params = {}, { admin = false } = {}) {
   const pageSize = Math.min(50, Math.max(1, Number.parseInt(String(params.pageSize || (admin ? '20' : '12')), 10) || (admin ? 20 : 12)));
   const page = Math.max(1, Number.parseInt(String(params.page || '1'), 10) || 1);
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+  const iconFilter = admin ? String(params.icon || '') : '';
+  if (iconFilter && iconFilter !== 'all' && iconFilter !== 'configured' && iconFilter !== 'missing') {
+    throw fail('图标筛选只能是 all、configured 或 missing', 'icon');
+  }
+  if (iconFilter === 'configured' || iconFilter === 'missing') {
+    // 可用性需要检查磁盘文件，先取出筛选集合再在服务端内存里分页；后台数据量有限。
+    const allRows = q.all(`${SELECT_BASE} ${whereSql} ORDER BY ${SORTS[sortKey]}`, ...args);
+    const filtered = allRows.filter((row) => {
+      const has = Boolean(row.icon_file) && iconFileExists(row.icon_file);
+      return iconFilter === 'configured' ? has : !has;
+    });
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const start = (page - 1) * pageSize;
+    const rows = filtered.slice(start, start + pageSize);
+    return {
+      items: rows.map((row) => mapResource(row, { detail: false, admin })),
+      total,
+      page,
+      pageSize,
+      totalPages,
+      sort: sortKey,
+    };
+  }
   const total = q.get(`SELECT COUNT(*) AS n FROM resources r LEFT JOIN categories c ON c.id = r.category_id ${whereSql}`, ...args).n;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const rows = q.all(
@@ -338,6 +383,19 @@ function validateResourcePayload(payload, { partial = false, existing = null } =
   return out;
 }
 
+function iconSummary(resourceId) {
+  const icon = iconForResource(resourceId);
+  if (!icon) return null;
+  return {
+    fileId: icon.file_name,
+    sha256: icon.sha256,
+    width: icon.width,
+    height: icon.height,
+    bytes: icon.bytes,
+    source: icon.source,
+  };
+}
+
 function createResource(payload, meta = {}) {
   const data = validateResourcePayload(payload, { partial: false });
   const now = new Date().toISOString();
@@ -380,8 +438,11 @@ function createResource(payload, meta = {}) {
     now
   );
   const id = Number(result.lastInsertRowid);
+  if (meta.iconToken) bindStagedIcon(id, meta.iconToken, 'uploaded', meta.actor || 'system');
   const after = auditSnapshot(getResourceRow(id));
-  recordAudit({ resourceId: id, actor: meta.actor || 'system', actorType: meta.actorType || 'admin', source: meta.source || 'admin', action: 'create', changes: diffFields({}, after) });
+  const changes = diffFields({}, after);
+  if (meta.iconToken) changes.icon = { before: null, after: iconSummary(id) };
+  recordAudit({ resourceId: id, actor: meta.actor || 'system', actorType: meta.actorType || 'admin', source: meta.source || 'admin', action: 'create', changes });
   return getAdminResource(id);
   });
 }
@@ -413,14 +474,37 @@ function updateResource(rawId, payload, meta = {}) {
   if (data.tags !== undefined) { fields.push('tags = ?'); args.push(JSON.stringify(data.tags)); }
   if (data.audience !== undefined) { fields.push('audience = ?'); args.push(JSON.stringify(data.audience)); }
   if (data.sources !== undefined) { fields.push('sources = ?'); args.push(JSON.stringify(data.sources)); }
-  if (fields.length === 0) return getAdminResource(id);
-  fields.push('updated_at = ?');
-  args.push(new Date().toISOString());
-  args.push(id);
-  return transaction(() => {
-    q.run(`UPDATE resources SET ${fields.join(', ')} WHERE id = ?`, ...args);
+  const iconAction = String(payload.iconAction || '');
+  if (iconAction && iconAction !== 'remove' && iconAction !== 'restore') {
+    throw fail('图标操作只能是 remove、restore 或留空', 'iconAction');
+  }
+  const wantsIcon = Boolean(meta.iconToken) || iconAction === 'remove' || iconAction === 'restore';
+  if (fields.length === 0 && !wantsIcon) return getAdminResource(id);
+  if (fields.length) {
+    fields.push('updated_at = ?');
+    args.push(new Date().toISOString());
+    args.push(id);
+  }
+  let oldFile = null;
+  const result = transaction(() => {
+    if (fields.length) q.run(`UPDATE resources SET ${fields.join(', ')} WHERE id = ?`, ...args);
+    const iconBefore = iconSummary(id);
+    if (meta.iconToken) {
+      const previous = bindStagedIcon(id, meta.iconToken, 'uploaded', meta.actor || 'system');
+      oldFile = previous ? previous.file_name : null;
+    } else if (iconAction === 'remove') {
+      const previous = removeIcon(id);
+      oldFile = previous ? previous.file_name : null;
+    } else if (iconAction === 'restore') {
+      const previous = restoreOriginalIcon(id);
+      oldFile = previous ? previous.file_name : null;
+    }
     const after = auditSnapshot(getResourceRow(id));
     const changes = diffFields(before, after);
+    const iconAfter = iconSummary(id);
+    if (JSON.stringify(iconBefore) !== JSON.stringify(iconAfter)) {
+      changes.icon = { before: iconBefore, after: iconAfter };
+    }
     if (Object.keys(changes).length) {
       let action = 'update';
       if (changes.status) action = changes.status.after === 'published' ? 'publish' : 'unpublish';
@@ -435,6 +519,8 @@ function updateResource(rawId, payload, meta = {}) {
     }
     return getAdminResource(id);
   });
+  if (oldFile) cleanupIconFile(oldFile);
+  return result;
 }
 
 function deleteResource(rawId, meta = {}) {

@@ -279,6 +279,7 @@
   function iconFor(item) {
     if (!item) return FALLBACK_ICON;
     const name = item.name || '';
+    if (item.iconUrl) return item.iconUrl;
     if (iconManifest && iconManifest[name]) return iconManifest[name];
     for (const [pattern, slug] of ICON_RULES) {
       if (pattern.test(name)) return ICON_DIR + 'cat-' + slug + '.svg';

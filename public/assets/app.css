@@ -2701,6 +2701,8 @@ dialog.modal::backdrop {
 
   .admin-tabs {
     gap: 2px;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     overflow-x: visible;
   }
 
@@ -4400,3 +4402,122 @@ body[data-page="resource"] .detail-main {
 .fact-verify { margin: 8px 0 0; font-size: 13px; }
 .fact-sources { margin: 8px 0 0; font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 8px; }
 .fact-sources a { color: #2a5bd7; text-decoration: underline; }
+/* ---------- admin resource icons (I1 / I3) ---------- */
+.cell-icon {
+  width: 52px;
+}
+
+.cell-icon-img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  object-fit: contain;
+}
+
+.cell-icon-missing {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.field-icon .field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.icon-editor {
+  display: grid;
+  gap: 10px;
+}
+
+.icon-bays {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon-bay {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--soft);
+  overflow: hidden;
+}
+
+.icon-bay.dark {
+  border-color: var(--panel-line);
+  background: var(--panel);
+}
+
+.icon-bay img {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: contain;
+  background: transparent;
+}
+
+.icon-bay-fallback {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.icon-bay.dark .icon-bay-fallback {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.icon-source {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.icon-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-controls .btn-line {
+  cursor: pointer;
+}
+
+.icon-controls .btn-line[disabled],
+.icon-controls .btn-line.is-busy {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.icon-status {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ok);
+}
+
+.icon-status:empty {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .icon-bay {
+    width: 60px;
+    height: 60px;
+  }
+
+  .icon-bay img {
+    width: 46px;
+    height: 46px;
+  }
+}

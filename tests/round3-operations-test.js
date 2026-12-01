@@ -119,8 +119,8 @@ function runNode(script, args) {
 (async () => {
   await listening;
 
-  await check('迁移后 schema v6 含软删除列与修改记录表', async () => {
-    assert(q.get('PRAGMA user_version').user_version === 6, 'user_version 应为 6');
+  await check('迁移后 schema v8 含软删除列、修改记录表与图标表', async () => {
+    assert(q.get('PRAGMA user_version').user_version === 8, 'user_version 应为 8');
     const cols = q.all("PRAGMA table_info('resources')").map((row) => row.name);
     assert(cols.includes('deleted_at') && cols.includes('deleted_by'), '缺少软删除列');
     const audit = q.all("PRAGMA table_info('audit_logs')").map((row) => row.name);

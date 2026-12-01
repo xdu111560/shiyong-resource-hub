@@ -93,7 +93,7 @@ function renderResourceHtml(resource) {
   const body = `
           <article class="detail-static">
             <p class="eyebrow">${resource.type === 'website' ? '网站' : '软件'} · ${escapeHtml(resource.category?.name || '未分类')}</p>
-            <h1>${escapeHtml(resource.name)}</h1>
+            <h1>${resource.iconUrl ? `<img class="detail-icon-img" src="${escapeHtml(resource.iconUrl)}" alt="" width="48" height="48" /> ` : ''}${escapeHtml(resource.name)}</h1>
             <p class="lede">${escapeHtml(resource.summary || '')}</p>
             <div class="prose">${escapeHtml(resource.description || '').replace(/\n/g, '<br />')}</div>
             <div class="detail-facts">${facts.join('')}</div>

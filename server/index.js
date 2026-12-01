@@ -4,10 +4,19 @@ const config = require('./config');
 const { initDb, closeDb } = require('./db');
 const { removeStaleUploads } = require('./files');
 const { purgeExpiredSessions } = require('./security');
+const { migrateLegacyIcons } = require('./icons');
 const app = require('./app');
 
 initDb();
 purgeExpiredSessions();
+
+migrateLegacyIcons()
+  .then((summary) => {
+    if (summary && (summary.migrated || summary.skipped.length)) {
+      console.log(`[shiyong] legacy icons: migrated=${summary.migrated || 0}, skipped=${summary.skipped.length}`);
+    }
+  })
+  .catch((err) => console.error('[shiyong] legacy icon migration failed:', err.message));
 
 removeStaleUploads()
   .then((removed) => {

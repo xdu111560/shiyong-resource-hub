@@ -16,8 +16,10 @@ private-assets/
 # 导入前的备份（含数据库快照与附件清单，不进版本库；文件保留在磁盘上）
 backups/
 
-# 测试与自检生成的临时产物（截图证据、浏览器缓存与配置）
-evidence/
+# 测试与自检生成的临时产物（截图证据、浏览器缓存与配置）；后台图标任务的验收证据要随仓库提交
+evidence/*
+!evidence/admin-icon-management/
+!evidence/admin-icon-management/**
 .playwright-cli/
 browser-profile/
 
@@ -37,3 +39,6 @@ node_modules/
 Thumbs.db
 .vscode/
 .idea/
+
+# 图标资产包（跨库导入导出产物，含图片字节，不进公开仓库）
+var/

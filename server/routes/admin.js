@@ -22,6 +22,7 @@ const {
   clearLoginFailures,
 } = require('../security');
 const { httpError, notFound } = require('../errors');
+const { stageUpload, readStaged, safeFileName, iconPath, MAX_BYTES } = require('../icons');
 const {
   listResources,
   getAdminResource,
@@ -186,6 +187,40 @@ router.get('/audit', requireAdmin, (req, res) => {
   res.json(listAudit(req.query));
 });
 
+
+// ----- icons -----
+router.post('/icons/stage', express.raw({ type: ['image/png', 'image/jpeg', 'image/webp'], limit: MAX_BYTES }), async (req, res, next) => {
+  try {
+    if (!Buffer.isBuffer(req.body) || req.body.length === 0) throw httpError(400, 'EMPTY_UPLOAD', '请选择图片文件');
+    const out = await stageUpload(req.body);
+    res.status(201).json({
+      token: out.token,
+      width: out.width,
+      height: out.height,
+      bytes: out.bytes,
+      previewUrl: `/api/admin/icons/stage/${out.token}/preview`,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/icons/stage/:token/preview', (req, res) => {
+  const staged = readStaged(req.params.token);
+  res.setHeader('Cache-Control', 'no-store');
+  res.type('image/webp');
+  res.sendFile(staged.path);
+});
+
+router.get('/icons/:file/preview', (req, res) => {
+  if (!safeFileName(req.params.file)) throw notFound('图标不存在');
+  const filePath = iconPath(req.params.file);
+  if (!fs.existsSync(filePath)) throw notFound('图标不存在');
+  res.setHeader('Cache-Control', 'no-store');
+  res.type(req.params.file.endsWith('.png') ? 'image/png' : req.params.file.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
+  res.sendFile(filePath);
+});
+
 // ----- resources -----
 router.get('/resources', (req, res) => {
   res.json(listResources({ ...req.query, status: req.query.status || 'all' }, { admin: true }));
@@ -195,16 +230,22 @@ router.get('/resources/:id', (req, res) => {
   res.json({ resource: getAdminResource(req.params.id) });
 });
 
+function resourceMeta(req) {
+  const token = req.body && req.body.iconToken ? String(req.body.iconToken) : '';
+  if (token && !/^[a-f0-9]{32}$/.test(token)) throw httpError(400, 'INVALID_ICON_TOKEN', '图标临时凭证不合法', { field: 'iconToken' });
+  return { actor: req.admin.username, source: 'admin', iconToken: token || undefined };
+}
+
 router.post('/resources', (req, res) => {
-  res.status(201).json({ resource: createResource(req.body, { actor: req.admin.username, source: 'admin' }) });
+  res.status(201).json({ resource: createResource(req.body, resourceMeta(req)) });
 });
 
 router.put('/resources/:id', (req, res) => {
-  res.json({ resource: updateResource(req.params.id, req.body, { actor: req.admin.username, source: 'admin' }) });
+  res.json({ resource: updateResource(req.params.id, req.body, resourceMeta(req)) });
 });
 
 router.patch('/resources/:id', (req, res) => {
-  res.json({ resource: updateResource(req.params.id, req.body, { actor: req.admin.username, source: 'admin' }) });
+  res.json({ resource: updateResource(req.params.id, req.body, resourceMeta(req)) });
 });
 
 router.delete('/resources/:id', (req, res) => {

@@ -118,7 +118,7 @@ CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status, created
 `;
 
 // 添加式迁移：只加表/索引/列，不删列不改老表，老库升级后原管理员、资源、附件都保持原样。
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 8;
 
 // 本轮新增的资源列：官网与 B 站教程资料。老库用 ALTER TABLE 逐列补齐，可重复执行。
 const RESOURCE_EXTRA_COLUMNS = [
@@ -143,6 +143,37 @@ const RESOURCE_EXTRA_COLUMNS = [
   ['deleted_at', 'TEXT'],
   ['deleted_by', "TEXT NOT NULL DEFAULT ''"],
 ];
+
+function createResourceIconsTable() {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS resource_icons (
+      resource_id INTEGER PRIMARY KEY REFERENCES resources(id) ON DELETE CASCADE,
+      file_name TEXT NOT NULL,
+      mime TEXT NOT NULL,
+      bytes INTEGER NOT NULL,
+      width INTEGER NOT NULL,
+      height INTEGER NOT NULL,
+      sha256 TEXT NOT NULL,
+      source TEXT NOT NULL DEFAULT 'uploaded' CHECK (source IN ('uploaded','legacy')),
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_resource_icons_file ON resource_icons(file_name);
+    -- 原有图标（历史私有真实图标迁移时固定下来的一份），用于“恢复原有图标”；
+    -- 只增不减：后台替换/移除都不影响这一行，文件也因此不会被清理。
+    CREATE TABLE IF NOT EXISTS resource_icon_originals (
+      resource_id INTEGER PRIMARY KEY REFERENCES resources(id) ON DELETE CASCADE,
+      file_name TEXT NOT NULL,
+      mime TEXT NOT NULL,
+      bytes INTEGER NOT NULL,
+      width INTEGER NOT NULL,
+      height INTEGER NOT NULL,
+      sha256 TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_resource_icon_originals_file ON resource_icon_originals(file_name);
+  `);
+}
 
 function migrateResourceColumns() {
   const existing = new Set(db.prepare('PRAGMA table_info(resources)').all().map((row) => row.name));
@@ -190,6 +221,7 @@ function initDb(options = {}) {
   db.exec('PRAGMA busy_timeout = 5000;');
   db.exec(SCHEMA);
   migrateResourceColumns();
+  createResourceIconsTable();
   db.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`);
   seedDefaults();
   return db;

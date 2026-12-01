@@ -124,6 +124,12 @@
                 </select>
                 <label class="sr-only" for="filter-category">分类筛选</label>
                 <select class="select select-compact" id="filter-category"><option value="">全部分类</option></select>
+                <label class="sr-only" for="filter-icon">图标筛选</label>
+                <select class="select select-compact" id="filter-icon">
+                  <option value="all">全部图标</option>
+                  <option value="configured">已配置图标</option>
+                  <option value="missing">待补图标</option>
+                </select>
                 <label class="sr-only" for="filter-page-size">每页数量</label>
                 <select class="select select-compact" id="filter-page-size">
                   <option value="10">10 / 页</option>
@@ -136,7 +142,7 @@
             <div class="table-wrap">
               <table class="table table-resources">
                 <thead>
-                  <tr><th>名称</th><th>类型 / 平台</th><th>分类</th><th>状态</th><th>更新时间</th><th>操作</th></tr>
+                  <tr><th>图标</th><th>名称</th><th>类型 / 平台</th><th>分类</th><th>状态</th><th>更新时间</th><th>操作</th></tr>
                 </thead>
                 <tbody id="resources-body"></tbody>
               </table>
@@ -351,6 +357,31 @@
             <div class="field">
               <label for="res-name">名称</label>
               <input class="input" id="res-name" name="name" maxlength="80" required />
+            </div>
+            <div class="field field-icon">
+              <span class="field-label" id="res-icon-label">资源图标</span>
+              <div class="icon-editor" role="group" aria-labelledby="res-icon-label">
+                <div class="icon-bays">
+                  <div class="icon-bay light">
+                    <img id="res-icon-preview" alt="当前资源图标预览（浅色底）" width="56" height="56" hidden />
+                    <span class="icon-bay-fallback" id="res-icon-fallback">暂无图标</span>
+                  </div>
+                  <div class="icon-bay dark">
+                    <img id="res-icon-preview-dark" alt="" aria-hidden="true" width="56" height="56" hidden />
+                    <span class="icon-bay-fallback" id="res-icon-fallback-dark">暂无图标</span>
+                  </div>
+                  <span class="icon-source" id="res-icon-source">来源：未设置</span>
+                </div>
+                <div class="icon-controls">
+                  <input class="sr-only" type="file" id="res-icon-file" accept="image/png,image/jpeg,image/webp" />
+                  <label class="btn-line" for="res-icon-file" id="res-icon-pick">选择图片</label>
+                  <button type="button" class="btn-line" id="res-icon-remove">移除图标</button>
+                  <button type="button" class="btn-line" id="res-icon-restore" disabled>恢复原有图标</button>
+                </div>
+                <p class="hint" id="res-icon-hint">支持 PNG、JPEG、WebP，单帧，最大 2MB，建议 256×256 以上。选择后先预览，保存资源才会生效。</p>
+                <p class="icon-status" id="res-icon-status" aria-live="polite"></p>
+                <p class="form-error" id="res-icon-error" role="alert" hidden></p>
+              </div>
             </div>
             <div class="field">
               <label for="res-summary">一句话简介</label>

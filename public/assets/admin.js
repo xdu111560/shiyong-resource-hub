@@ -216,6 +216,8 @@ async function loadResources() {
   if (category) params.set('category', category);
   const q = $('#filter-q').value.trim();
   if (q) params.set('q', q);
+  const icon = $('#filter-icon').value || 'all';
+  if (icon !== 'all') params.set('icon', icon);
   try {
     const data = await adminFetch(`/resources?${params.toString()}`);
     resourceState.totalPages = data.totalPages || 1;
@@ -225,7 +227,7 @@ async function loadResources() {
     }
     body.textContent = '';
     if (!data.items.length) {
-      body.appendChild(el('tr', {}, [el('td', { colspan: '6', class: 'muted', text: trash ? '回收站为空。' : '当前筛选条件下没有资源。' })]));
+      body.appendChild(el('tr', {}, [el('td', { colspan: '7', class: 'muted', text: trash ? '回收站为空。' : '当前筛选条件下没有资源。' })]));
     }
     for (const item of data.items) {
       const typeLabel = item.type === 'website' ? '网站' : item.platform === 'android' ? 'Android 软件' : 'Windows 软件';
@@ -250,6 +252,7 @@ async function loadResources() {
       }
       body.appendChild(
         el('tr', {}, [
+          el('td', { class: 'cell-icon' }, [resourceIconThumb(item)]),
           el('td', { class: 'cell-name', title: item.name, text: item.name }),
           el('td', { text: typeLabel }),
           el('td', { text: item.category ? item.category.name : '未分类' }),
@@ -265,7 +268,7 @@ async function loadResources() {
     $('#resources-next').disabled = data.page >= data.totalPages;
   } catch (error) {
     body.textContent = '';
-    body.appendChild(el('tr', {}, [el('td', { colspan: '6', class: 'muted', text: errorText(error) })]));
+    body.appendChild(el('tr', {}, [el('td', { colspan: '7', class: 'muted', text: errorText(error) })]));
   }
 }
 
@@ -383,10 +386,184 @@ async function toggleStatus(item, button) {
     if (node) node.value = value === null || value === undefined ? '' : String(value);
   }
 
+  // ---- 资源图标（I1 / I2 / I4） ----
+  const ICON_MAX_BYTES = 2 * 1024 * 1024;
+  const iconState = {
+    token: '', action: '', busy: false, notice: '',
+    displayUrl: '', boundUrl: '', originalUrl: '',
+    hasOriginal: false, sourceText: '未设置',
+  };
+
+  async function adminFetchRaw(path, body, contentType) {
+    const headers = {
+      accept: 'application/json',
+      'content-type': contentType,
+      'x-csrf-token': csrf || readCookie('csrf'),
+    };
+    const response = await fetch(`/api/admin${path}`, { method: 'POST', credentials: 'same-origin', headers, body });
+    const text = await response.text();
+    let data = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = null;
+    }
+    if (!response.ok) {
+      const error = new Error((data && data.error && data.error.message) || `请求失败（${response.status}）`);
+      error.status = response.status;
+      error.code = data && data.error && data.error.code;
+      if (response.status === 401) {
+        csrf = null;
+        showLogin();
+        toast('登录状态已失效，请重新登录', 'error');
+      }
+      throw error;
+    }
+    return data;
+  }
+
+  function resourceIconThumb(item) {
+    const icon = item.icon;
+    if (icon && icon.available && icon.previewUrl) {
+      return el('img', { class: 'cell-icon-img', src: icon.previewUrl, alt: '', width: '32', height: '32', loading: 'lazy' });
+    }
+    const span = el('span', { class: 'cell-icon-missing', text: '待补' });
+    span.title = icon && icon.fileName && !icon.available ? '图标文件缺失' : '未设置图标';
+    return span;
+  }
+
+  function iconSourceText(icon) {
+    if (!icon || !icon.fileName) return '未设置';
+    if (!icon.available) return '文件缺失';
+    return icon.source === 'legacy' ? '原有图标' : '已上传';
+  }
+
+  function iconError(message) {
+    const box = $('#res-icon-error');
+    box.textContent = message || '';
+    box.hidden = !message;
+  }
+
+  function renderIconEditor() {
+    const url = iconState.displayUrl || '';
+    for (const [imgId, fallbackId] of [['res-icon-preview', 'res-icon-fallback'], ['res-icon-preview-dark', 'res-icon-fallback-dark']]) {
+      const img = $('#' + imgId);
+      const fallback = $('#' + fallbackId);
+      img.hidden = !url;
+      fallback.hidden = Boolean(url);
+      if (url) img.src = url;
+      else img.removeAttribute('src');
+    }
+    $('#res-icon-source').textContent = `来源：${iconState.sourceText}`;
+    $('#res-icon-remove').disabled = iconState.busy || (!url && iconState.action !== 'remove');
+    $('#res-icon-restore').disabled = iconState.busy || !iconState.hasOriginal;
+    $('#res-icon-file').disabled = iconState.busy;
+    $('#res-icon-pick').classList.toggle('is-busy', iconState.busy);
+    $('#res-icon-status').textContent = iconState.notice;
+  }
+
+  function resetIconEditor(item) {
+    const icon = item && item.icon;
+    iconState.token = '';
+    iconState.action = '';
+    iconState.busy = false;
+    iconState.notice = '';
+    iconState.boundUrl = icon && icon.available ? icon.previewUrl : '';
+    iconState.hasOriginal = Boolean(icon && icon.hasOriginal);
+    iconState.originalUrl = icon && icon.originalPreviewUrl ? icon.originalPreviewUrl : '';
+    iconState.sourceText = iconSourceText(icon);
+    iconState.displayUrl = iconState.boundUrl;
+    const input = $('#res-icon-file');
+    if (input) input.value = '';
+    iconError('');
+    renderIconEditor();
+  }
+
+  function bindIconEditor() {
+    const fileInput = $('#res-icon-file');
+    if (!fileInput || fileInput.dataset.bound === '1') return;
+    fileInput.dataset.bound = '1';
+
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      iconError('');
+      if (!/^image\/(png|jpeg|webp)$/i.test(file.type)) {
+        iconError('只支持 PNG、JPEG、WebP 图片。');
+        fileInput.value = '';
+        return;
+      }
+      if (file.size > ICON_MAX_BYTES) {
+        iconError('图片超过 2MB，请先压缩后再试。');
+        fileInput.value = '';
+        return;
+      }
+      const before = { displayUrl: iconState.displayUrl, sourceText: iconState.sourceText };
+      const localUrl = URL.createObjectURL(file);
+      iconState.busy = true;
+      iconState.token = '';
+      iconState.action = '';
+      iconState.displayUrl = localUrl;
+      iconState.sourceText = '正在上传临时图片';
+      iconState.notice = '正在校验图片并上传临时文件……';
+      renderIconEditor();
+      try {
+        const buffer = await file.arrayBuffer();
+        const staged = await adminFetchRaw('/icons/stage', buffer, file.type);
+        iconState.token = staged.token;
+        iconState.displayUrl = staged.previewUrl || localUrl;
+        iconState.sourceText = '新选择的图标（未保存）';
+        iconState.notice = `已就绪：${staged.width}×${staged.height}，${formatBytes(staged.bytes)}。保存资源后生效。`;
+      } catch (error) {
+        iconState.displayUrl = before.displayUrl;
+        iconState.sourceText = before.sourceText;
+        iconState.notice = '';
+        iconError(errorText(error));
+      } finally {
+        iconState.busy = false;
+        fileInput.value = '';
+        URL.revokeObjectURL(localUrl);
+        renderIconEditor();
+      }
+    });
+
+    $('#res-icon-remove').addEventListener('click', () => {
+      iconError('');
+      if (iconState.action === 'remove') return;
+      iconState.token = '';
+      iconState.action = 'remove';
+      iconState.displayUrl = '';
+      iconState.sourceText = '未设置（保存后移除）';
+      iconState.notice = iconState.hasOriginal
+        ? '保存后移除图标；原有图标仍保留，可随时点「恢复原有图标」。'
+        : '保存后移除图标。';
+      renderIconEditor();
+    });
+
+    $('#res-icon-restore').addEventListener('click', () => {
+      iconError('');
+      if (!iconState.hasOriginal) return;
+      iconState.token = '';
+      iconState.action = 'restore';
+      iconState.displayUrl = iconState.originalUrl || iconState.boundUrl;
+      iconState.sourceText = '原有图标（保存后恢复）';
+      iconState.notice = '保存后恢复为迁移前的原有图标。';
+      renderIconEditor();
+    });
+
+    $('#res-icon-pick').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (!iconState.busy) fileInput.click();
+      }
+    });
+  }
   async function openResourceModal(id) {
     editingResourceId = id || null;
     resourceError.hidden = true;
     resourceForm.reset();
+    resetIconEditor(null);
+    bindIconEditor();
     $('#resource-modal-title').textContent = id ? '编辑资源' : '新建资源';
     await ensureCategories();
     const select = $('#res-category');
@@ -427,6 +604,7 @@ async function toggleStatus(item, button) {
       setValue('res-verified-at', item.verifiedAt || '');
       setValue('res-sources', (item.sources || []).map((src) => `${src.label || '来源'}|${src.url}`).join('\n'));
       $('#res-featured').checked = Boolean(item.featured);
+      resetIconEditor(item);
     }
     syncTypeFields();
     resourceModal.showModal();
@@ -468,6 +646,8 @@ async function toggleStatus(item, button) {
           return index === -1 ? { label: '', url: line } : { label: line.slice(0, index).trim(), url: line.slice(index + 1).trim() };
         }),
     };
+    if (iconState.token) payload.iconToken = iconState.token;
+    else if (iconState.action) payload.iconAction = iconState.action;
     if (type === 'website') {
       payload.url = pickValue('res-url');
     } else {
@@ -496,6 +676,7 @@ async function toggleStatus(item, button) {
       if (editingResourceId) await adminFetch(`/resources/${editingResourceId}`, { method: 'PUT', body: payload });
       else await adminFetch('/resources', { method: 'POST', body: payload });
       resourceModal.close();
+      resetIconEditor(null);
       toast(editingResourceId ? '资源已保存' : '已创建资源');
       loadResources();
       refreshDashboard();
@@ -509,7 +690,7 @@ async function toggleStatus(item, button) {
 
   $('#res-type').addEventListener('change', syncTypeFields);
   $('#btn-new-resource').addEventListener('click', () => openResourceModal(null));
-  for (const id of ['filter-status', 'filter-type', 'filter-category', 'filter-page-size']) {
+  for (const id of ['filter-status', 'filter-type', 'filter-category', 'filter-icon', 'filter-page-size']) {
     $('#' + id).addEventListener('change', () => {
       if (id === 'filter-page-size') resourceState.pageSize = Number($('#filter-page-size').value) || 20;
       resourceState.page = 1;

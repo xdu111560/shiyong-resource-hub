@@ -12,6 +12,7 @@ const publicRoutes = require('./routes/public');
 const { mountSubmitRoutes } = require('./routes/submit');
 const { router: adminRoutes } = require('./routes/admin');
 const { createPrivateIconsCache } = require('./private-icons');
+const { safeFileName, iconPath } = require('./icons');
 
 const app = express();
 app.disable('x-powered-by');
@@ -41,6 +42,33 @@ mountSubmitRoutes(submitRouter);
 app.use('/api', submitRouter);
 
 app.use('/api', publicRoutes);
+
+
+// 资源图标：仅当绑定资源公开可读时提供文件；文件名不可猜且带长期缓存。
+app.get('/media/icons/:file', (req, res) => {
+  const file = String(req.params.file || '');
+  if (!safeFileName(file)) {
+    res.status(404).type('text/plain; charset=utf-8').send('Not Found');
+    return;
+  }
+  const hit = q.get(
+    `SELECT i.mime AS mime FROM resource_icons i JOIN resources r ON r.id = i.resource_id
+      WHERE i.file_name = ? AND r.status = 'published' AND r.deleted_at IS NULL`,
+    file
+  );
+  if (!hit) {
+    res.status(404).type('text/plain; charset=utf-8').send('Not Found');
+    return;
+  }
+  const filePath = iconPath(file);
+  if (!fs.existsSync(filePath)) {
+    res.status(404).type('text/plain; charset=utf-8').send('Not Found');
+    return;
+  }
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  res.type(hit.mime || 'image/webp');
+  res.sendFile(filePath);
+});
 
 const PAGE_FILES = new Map([
   ['/', 'index.html'],
