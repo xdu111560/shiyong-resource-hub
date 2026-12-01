@@ -218,6 +218,33 @@ echo extracted
 "@ | Out-Null
   Say "代码已覆盖到 $AppDir（data/uploads/backups 不在包内）"
 
+  # ---------- 线上文件哈希 == 本次提交（部署包）----------
+  $pkgFiles = @(& tar -tzf $pkg | Where-Object { $_ -and -not $_.EndsWith('/') })
+  $extractDir = Join-Path $tmpDir "extract-$Sha"
+  if (Test-Path $extractDir) { Remove-Item -Recurse -Force $extractDir }
+  New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
+  & tar -xzf $pkg -C $extractDir
+  if ($LASTEXITCODE -ne 0) { Fail '本地解包失败，无法核对部署文件哈希' }
+  $localHashes = @{}
+  foreach ($f in $pkgFiles) { $localHashes[$f] = (Get-FileHash -Path (Join-Path $extractDir $f) -Algorithm SHA256).Hash.ToLower() }
+  $listArg = ($pkgFiles | ForEach-Object { "'" + ($_ -replace "'", "'\''") + "'" }) -join ' '
+  $remoteSums = (Remote "cd $AppDir && sha256sum $listArg").Trim()
+  $mismatch = New-Object System.Collections.Generic.List[string]
+  foreach ($line in ($remoteSums -split "`n")) {
+    if ($line -match '^([0-9a-f]{64})\s+\*?(.+)$') {
+      $h = $Matches[1]; $fn = $Matches[2].Trim()
+      if (-not $localHashes.ContainsKey($fn)) { $mismatch.Add("$fn 不在部署包文件清单中") }
+      elseif ($localHashes[$fn] -ne $h) { $mismatch.Add("$fn 线上 $h != 本地 $($localHashes[$fn])") }
+    } elseif ($line -match 'sha256sum:') { $mismatch.Add($line) }
+  }
+  if ($mismatch.Count -gt 0) { Fail "线上文件与部署包不一致：`n$($mismatch -join "`n")" }
+  Say "线上 $($pkgFiles.Count) 个文件哈希与部署包逐一一致（对应提交 $Sha）"
+  $localAggregate = (($pkgFiles | Sort-Object | ForEach-Object { "$($localHashes[$_])  $_" }) -join "`n")
+  $aggregateHash = [System.BitConverter]::ToString(
+    [System.Security.Cryptography.SHA256]::Create().ComputeHash([System.Text.Encoding]::UTF8.GetBytes($localAggregate))
+  ).Replace('-', '').ToLower()
+  Say "部署文件集集合哈希（按路径排序后逐行 sha256 再求和）$aggregateHash"
+
   # ---------- 依赖 + 重启 ----------
   $npmOut = Remote @"
 set -e
@@ -229,8 +256,28 @@ $NodePath -e "const s=require('sharp'); console.log('sharp ok vips=' + s.version
 
   Remote "set -e; systemctl restart $Service; sleep 3; systemctl is-active $Service" | ForEach-Object { Say "服务：$_" }
 
-  $after = (Remote $countScript).Trim()
+  $after = ''
+  $afterJson = $null
+  for ($i = 0; $i -lt 20; $i++) {
+    $raw = (Remote $countScript).Trim()
+    $jsonLine = ($raw -split "`n" | Where-Object { $_ -match '^\{.*\}$' })[-1]
+    $after = $jsonLine
+    if ($jsonLine) {
+      try { $afterJson = $jsonLine | ConvertFrom-Json } catch { $afterJson = $null }
+      if ($afterJson -and [int]$afterJson.user_version -eq 8 -and $afterJson.icons -ne $null -and [int]$afterJson.icons -gt 0) { break }
+    }
+    Start-Sleep -Seconds 3
+  }
   Say "部署后计数：$after"
+  if (-not $afterJson) { Fail '部署后无法读取计数（线上状态需人工确认）' }
+  if ([int]$afterJson.user_version -ne 8) { Fail "部署后 schema 版本 $($afterJson.user_version) 不是 8" }
+  if ([int]$afterJson.icons -lt 1) { Fail "部署后资源图标表为空（icons=$($afterJson.icons)），旧图迁移未完成" }
+  foreach ($key in @('resources', 'websites', 'software', 'admins', 'submissions')) {
+    if ([int]$afterJson.$key -ne [int]$beforeJson.$key) {
+      Fail "部署后 $key 计数变化：$($beforeJson.$key) → $($afterJson.$key)"
+    }
+  }
+  Say "部署后计数与部署前一致（资源 $($afterJson.resources) / 网站 $($afterJson.websites) / 软件 $($afterJson.software) / 管理员 $($afterJson.admins) / 投稿 $($afterJson.submissions)），schema v8，图标 $($afterJson.icons) 条、原有 $($afterJson.originals) 条"
 
   # ---------- 公网核对 ----------
   foreach ($p in @('/api/health', '/', '/websites', '/software', '/admin')) {
@@ -262,6 +309,22 @@ db.close();
     } catch { Say "公网图标请求失败：$($_.Exception.Message)" }
   } else {
     Say '公网图标：库里暂无可公开图标'
+  }
+
+  # ---------- 旧私有图标公开过滤与品牌图核对 ----------
+  try {
+    $mf = Invoke-WebRequest -Uri "$Domain/assets/icons/manifest.json" -TimeoutSec 20 -UseBasicParsing
+    $mfJson = $mf.Content | ConvertFrom-Json
+    $legacyNames = @($mfJson.icons.PSObject.Properties | ForEach-Object { $_.Name })
+    Say "公网旧图标清单 -> $($mf.StatusCode)，privateIcons=$($mfJson.privateIcons)，条目 $($legacyNames.Count) 个"
+    $realName = $legacyNames | Where-Object { $_ } | Select-Object -First 1
+    if ($realName) {
+      $realUrl = $mfJson.icons.$realName
+      $r3 = Invoke-WebRequest -Uri "$Domain$realUrl" -TimeoutSec 20 -UseBasicParsing
+      Say "公网旧图 $realName -> $realUrl $($r3.StatusCode) $($r3.Headers['Content-Type']) $($r3.RawContentLength) B"
+    }
+  } catch {
+    Say "公网旧图标清单核对失败：$($_.Exception.Message)"
   }
 
   Say "=== 完成：备份 $backupPath；部署包 SHA-256 $pkgHash ==="
