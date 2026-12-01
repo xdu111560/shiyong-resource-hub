@@ -48,7 +48,7 @@
     <main id="main">
       <div class="announce" data-announcement hidden></div>
 
-      <section class="hero" id="hero">
+      <section class="hero home-hero" id="hero">
         <div class="hero-inner wrap">
           <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>网站与软件，收在一处</p>
           <h1 class="hero-title" id="hero-title">
@@ -56,144 +56,55 @@
             <span class="line"><span class="nowrap">一眼看清</span></span>
           </h1>
           <p class="lede" data-site-description>按用途找网站，按平台找软件｜先了解，再前往官方页面</p>
-          <div class="hero-actions">
-            <a class="btn lg" href="/websites">
-              <span>探索网站</span>
-              <span class="knob"><span class="dot"></span>
-                <svg class="arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-              </span>
-            </a>
-            <a class="btn ghost lg" href="/software">
-              <span>发现软件</span>
-              <span class="knob"><span class="dot"></span>
-                <svg class="arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-              </span>
-            </a>
-          </div>
-        </div>
-
-        <div class="hero-cats wrap" aria-label="分类入口">
-          <a class="cat" href="/websites">
-            <span class="cat-k">Websites</span>
-            <span class="cat-n">找网站</span>
-            <span class="cat-d">按用途浏览，找到合适的工具</span>
-          </a>
-          <a class="cat" href="/software?platform=android">
-            <span class="cat-k">Android</span>
-            <span class="cat-n">Android 应用</span>
-            <span class="cat-d">查看应用介绍与官方获取方式</span>
-          </a>
-          <a class="cat" href="/software?platform=windows">
-            <span class="cat-k">Windows</span>
-            <span class="cat-n">Windows 软件</span>
-            <span class="cat-d">查看软件介绍与官方获取方式</span>
-          </a>
-        </div>
-      </section>
-
-      <section class="statement" id="statement" aria-labelledby="stmt">
-        <div class="wrap stmt-grid">
-          <div class="stmt-main">
-            <p class="stmt-kicker"><span class="stmt-index">01</span><span>从了解开始</span></p>
-            <h2 class="stmt" id="stmt">少一点寻找<br />多一点使用</h2>
-            <p class="stmt-lede">用途、平台与来源，逐条整理清楚｜读完介绍，再决定下一步</p>
-            <a class="btn lg stmt-cta" href="#latest" aria-label="查看最新收录">
-              <span>查看最新收录</span>
-              <span class="knob"><span class="dot"></span>
-                <svg class="arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-              </span>
-            </a>
-          </div>
-          <aside class="stmt-aside" aria-label="找到合适的资源">
-            <div class="stmt-aside-head">
-              <span>找到合适的资源</span>
-              <span>A SHORT GUIDE</span>
+          <form class="home-search" id="home-search" action="/" method="get" role="search">
+            <label for="home-q">搜索网站和软件</label>
+            <div class="home-search-row">
+              <input id="home-q" name="q" type="search" maxlength="80" placeholder="输入名称、用途或标签" autocomplete="off" spellcheck="false" />
+              <select id="home-type" name="type" aria-label="类型">
+                <option value="">全部</option>
+                <option value="website">网站</option>
+                <option value="software">软件</option>
+              </select>
+              <button class="btn sm" type="submit">
+                <span>搜索</span>
+                <span class="knob"><span class="dot"></span></span>
+              </button>
             </div>
-            <ol class="stmt-steps">
-              <li>
-                <span class="step-n">01</span>
-                <div><strong>看用途</strong><p>知道它能解决什么问题</p></div>
-              </li>
-              <li>
-                <span class="step-n">02</span>
-                <div><strong>核平台</strong><p>确认设备与版本是否适用</p></div>
-              </li>
-              <li>
-                <span class="step-n">03</span>
-                <div><strong>去官网</strong><p>从官方渠道获取与安装</p></div>
-              </li>
-            </ol>
-            <p class="stmt-aside-note">按用途整理，按时间更新｜选择权留给你</p>
-          </aside>
-        </div>
-      </section>
-
-      <section class="split" id="split" aria-labelledby="split-h2">
-        <div class="split-l">
-          <p class="split-kicker"><span class="split-index">02</span><span>分类浏览</span></p>
-          <h2 id="split-h2">网站与软件<br />各有路径</h2>
-          <p class="split-lede">按用途浏览网站，按平台查找软件｜每条资源都附有清晰介绍与来源</p>
-          <div class="split-row" id="split-row">
-            <div>
-              <h3><a href="/websites">找网站
-                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-              </a></h3>
-              <p>从效率、学习、设计和开发等用途出发，找到合适入口</p>
-            </div>
-            <div>
-              <h3><a href="/software">找软件
-                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-              </a></h3>
-              <p>查看 Android 与 Windows 软件，获取官方页面与使用说明</p>
-            </div>
-          </div>
-        </div>
-        <div class="split-r">
-          <div class="scene" aria-labelledby="scene-title">
-            <div class="scene-head">
-              <div>
-                <span class="scene-kicker">最新收录 / LATEST RECORDS</span>
-                <h3 id="scene-title">最新收录</h3>
-              </div>
-              <span class="scene-count" id="scene-count">读取中</span>
-            </div>
-            <div class="scene-list" id="scene-list" aria-busy="true" aria-live="polite">
-              <div class="scene-row scene-loading" aria-hidden="true">
-                <span class="scene-no">··</span>
-                <span class="scene-skel-icon"></span>
-                <span class="scene-body"><span class="scene-skel-line"></span><span class="scene-skel-line short"></span></span>
-              </div>
-              <div class="scene-row scene-loading" aria-hidden="true">
-                <span class="scene-no">··</span>
-                <span class="scene-skel-icon"></span>
-                <span class="scene-body"><span class="scene-skel-line"></span><span class="scene-skel-line short"></span></span>
-              </div>
-              <div class="scene-row scene-loading" aria-hidden="true">
-                <span class="scene-no">··</span>
-                <span class="scene-skel-icon"></span>
-                <span class="scene-body"><span class="scene-skel-line"></span><span class="scene-skel-line short"></span></span>
-              </div>
-            </div>
-            <div class="scene-foot">
-              <span>与资源库同步更新</span>
-              <a href="#latest">继续浏览</a>
-            </div>
+            <p class="home-search-hint">支持名称、简介与标签；例如 Excalidraw、LocalSend</p>
+          </form>
+          <div class="home-quick" aria-label="快捷入口">
+            <a href="/websites">找网站</a>
+            <a href="/software">找软件</a>
+            <a href="/software?platform=android">Android</a>
+            <a href="/software?platform=windows">Windows</a>
           </div>
         </div>
       </section>
 
-      <section class="section latest" id="latest" aria-labelledby="latest-title">
+      <section class="section latest home-results" id="latest" aria-labelledby="results-title">
         <div class="wrap">
-          <div class="section-head">
+          <div class="section-head home-results-head">
             <div>
-              <span class="eyebrow">Latest</span>
-              <h2 id="latest-title">最近收录</h2>
+              <span class="eyebrow">Latest &amp; search</span>
+              <h2 id="results-title">资源</h2>
             </div>
-            <a class="link-arrow" href="/websites">查看网站目录</a>
+            <p class="results-count" id="results-count" role="status" aria-live="polite">正在读取…</p>
           </div>
-          <div class="grid-res" id="latest-list"><p class="loading-block">正在读取资源库…</p></div>
+          <p class="results-note" id="results-note" hidden></p>
+          <div class="grid-res" id="latest-list" aria-busy="true" aria-live="polite"><p class="loading-block">正在读取资源库…</p></div>
+          <noscript><p class="results-note">搜索需要启用 JavaScript；也可以直接浏览 <a href="/websites">网站目录</a> 或 <a href="/software">软件目录</a>。</p></noscript>
+          <nav class="pager" id="results-pager" aria-label="结果分页"></nav>
         </div>
       </section>
+
+      <section class="home-note" aria-labelledby="note-title">
+        <div class="wrap">
+          <h2 id="note-title">收录说明</h2>
+          <p>只收录可公开访问的网站与软件官网，逐条核对用途、平台与官方入口；不托管安装包，不提供破解或激活内容。</p>
+          <p><a href="/about#standards">了解收录标准</a> · <a href="/submit">推荐资源</a></p>
+        </div>
+      </section>
+
     </main>
 
     <footer class="footer">

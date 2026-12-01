@@ -1,179 +1,184 @@
-/* 首页：读取最新收录条目；右侧索引面板同样直接读取 /api/resources。
-   资源库为空或读取失败时给出可操作的完整状态，不填充示意数据。 */
+/* 首页：统一搜索网站与软件 + 最近更新列表。
+   查询与地址栏同步（q/type/page），复用 /api/resources；无数据时不构造示意条目。 */
 (function () {
   'use strict';
-  const { api, el, resourceCard, iconImage } = window.SY;
+  const { api, el, resourceCard, isReducedMotion } = window.SY;
+  const form = document.getElementById('home-search');
+  const input = document.getElementById('home-q');
+  const typeSelect = document.getElementById('home-type');
+  const host = document.getElementById('latest-list');
+  const count = document.getElementById('results-count');
+  const note = document.getElementById('results-note');
+  const pager = document.getElementById('results-pager');
+  const resultsSection = document.getElementById('latest');
+  const PAGE_SIZE = 6;
+  let seq = 0;
+  let controller = null;
 
-  function emptyState() {
-    return el('div', { class: 'empty empty-wide' }, [
-      el('span', { class: 'eyebrow', text: '空库状态' }),
-      el('p', { class: 'big', text: '还没有公开资源' }),
-      el('p', {
-        text: '新条目经核对后会出现在这里',
-      }),
-      el('div', { class: 'cta-row' }, [
-        el('a', { class: 'btn sm', href: '/about' }, [
-          el('span', { text: '了解收录标准' }),
-          el('span', { class: 'knob' }, [el('span', { class: 'dot' })]),
-        ]),
-        el('a', { class: 'btn ghost sm', href: '/websites' }, [
-          el('span', { text: '浏览网站' }),
-          el('span', { class: 'knob' }, [el('span', { class: 'dot' })]),
-        ]),
-      ]),
-    ]);
+  function readState() {
+    const params = new URLSearchParams(window.location.search);
+    const type = params.get('type');
+    return {
+      q: (params.get('q') || '').slice(0, 80),
+      type: type === 'website' || type === 'software' ? type : '',
+      page: Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1),
+    };
   }
 
-  async function loadLatest() {
-    const host = document.getElementById('latest-list');
-    if (!host) return;
-    host.setAttribute('aria-busy', 'true');
-    try {
-      const data = await api('/api/resources?type=website&pageSize=3&sort=updated');
-      host.textContent = '';
-      host.setAttribute('aria-busy', 'false');
-      if (!data.items.length) {
-        host.appendChild(emptyState());
-        return;
-      }
-      for (const item of data.items) host.appendChild(resourceCard(item));
-      if (window.SYEffect) window.SYEffect.refresh(host);
-    } catch {
-      host.textContent = '';
-      host.setAttribute('aria-busy', 'false');
-      const retry = el('button', { class: 'btn ghost sm', type: 'button' }, [
-        el('span', { text: '重试' }),
-      ]);
-      retry.addEventListener('click', loadLatest);
-      host.appendChild(
-        el('div', { class: 'empty empty-wide' }, [
-          el('p', { class: 'big', text: '资源暂时未能载入' }),
-          el('p', { text: '稍后再试' }),
-          el('div', { class: 'cta-row' }, [retry]),
-        ])
-      );
-    }
+  function hasFilters(state) {
+    return Boolean(state.q || state.type || state.page > 1);
   }
 
-  function officialHost(item) {
-    const raw = (item.officialUrl || item.url || '').trim();
-    if (!raw) return '';
-    try {
-      return new URL(raw).hostname.replace(/^www\./, '');
-    } catch {
-      return '';
-    }
+  function urlFor(state) {
+    const params = new URLSearchParams();
+    if (state.q) params.set('q', state.q);
+    if (state.type) params.set('type', state.type);
+    if (state.page > 1) params.set('page', String(state.page));
+    const query = params.toString();
+    return window.location.pathname + (query ? '?' + query : '');
   }
 
-  function sceneRow(item, index) {
+  function syncForm(state) {
+    input.value = state.q;
+    typeSelect.value = state.type;
+  }
+
+  function scrollToResults() {
+    if (!resultsSection) return;
+    resultsSection.scrollIntoView({
+      block: 'start',
+      behavior: isReducedMotion() ? 'auto' : 'smooth',
+    });
+  }
+
+  function updateUrl(state, replace) {
+    const url = urlFor(state);
+    if (url === window.location.pathname + window.location.search) return;
+    if (replace) window.history.replaceState(null, '', url);
+    else window.history.pushState(null, '', url);
+  }
+
+  function renderNote(state, total) {
+    note.textContent = '';
     const chips = [];
-    if (item.category && item.category.name) {
-      chips.push(el('span', { class: 'scene-chip', text: item.category.name }));
+    if (state.q) chips.push('关键词：' + state.q);
+    if (state.type) chips.push('类型：' + (state.type === 'website' ? '网站' : '软件'));
+    if (!chips.length) {
+      note.hidden = true;
+      return;
     }
-    if (item.platform) {
-      chips.push(
-        el('span', {
-          class: 'scene-chip',
-          text: item.platform === 'android' ? 'Android' : 'Windows',
-        })
-      );
-    }
-    if (item.version) {
-      chips.push(el('span', { class: 'scene-chip', text: 'v' + item.version }));
-    }
-    const host = officialHost(item);
-    const meta = el('span', { class: 'scene-meta' }, [
-      ...chips,
-      host ? el('span', { class: 'scene-domain', text: host }) : null,
+    note.hidden = false;
+    note.appendChild(el('span', { text: total === 0 ? '当前条件没有结果：' : '当前条件：' }));
+    for (const chip of chips) note.appendChild(el('span', { class: 'pill', text: chip }));
+    const clear = el('button', { class: 'link-btn', type: 'button', text: '清除条件' });
+    clear.addEventListener('click', () => apply({ q: '', type: '', page: 1 }, { scroll: true, replace: true }));
+    note.appendChild(clear);
+  }
+
+  function renderEmpty(state) {
+    const bits = [];
+    if (state.q) bits.push('“' + state.q + '”');
+    if (state.type) bits.push(state.type === 'website' ? '网站' : '软件');
+    const box = el('div', { class: 'empty empty-wide' }, [
+      el('p', { class: 'big', text: bits.length ? '没有找到 ' + bits.join(' · ') : '没有符合条件的资源' }),
+      el('p', { text: '可以换一个关键词，或直接浏览目录。' }),
+      el('div', { class: 'cta-row' }, [
+        el('a', { class: 'btn sm', href: '/websites' }, [el('span', { text: '浏览网站' }), el('span', { class: 'knob' }, [el('span', { class: 'dot' })])]),
+        el('a', { class: 'btn ghost sm', href: '/software' }, [el('span', { text: '浏览软件' }), el('span', { class: 'knob' }, [el('span', { class: 'dot' })])]),
+      ]),
     ]);
+    if (hasFilters(state)) {
+      const clear = el('button', { class: 'btn ghost sm', type: 'button' }, [el('span', { text: '清除条件' })]);
+      clear.addEventListener('click', () => apply({ q: '', type: '', page: 1 }, { scroll: true, replace: true }));
+      box.querySelector('.cta-row').appendChild(clear);
+    }
+    host.appendChild(box);
+  }
 
-    const body = el('span', { class: 'scene-body' }, [
-      el('span', { class: 'scene-title', text: item.name || '未命名条目' }),
-      el('span', { class: 'scene-sum', text: item.summary || '暂无简介' }),
-      meta,
-    ]);
-
-    const labelParts = [item.name || '未命名条目'];
-    if (item.category && item.category.name) labelParts.push(item.category.name);
-    if (item.platform) labelParts.push(item.platform === 'android' ? 'Android' : 'Windows');
-    if (item.version) labelParts.push('版本 ' + item.version);
-    labelParts.push('查看详情');
-
-    const row = el(
-      'a',
-      {
-        class: 'scene-row',
-        href: '/resources/' + item.id,
-        draggable: 'false',
-        'data-res-id': String(item.id),
-        'aria-label': labelParts.join('，'),
-      },
-      [
-        el('span', { class: 'scene-no', text: String(index + 1).padStart(2, '0') }),
-        el('span', { class: 'scene-icon' }, [iconImage(item, 'scene-icon-img', 40)]),
-        body,
-        el('span', { class: 'scene-arrow', 'aria-hidden': 'true', text: '→' }),
-      ]
+  function renderError(message, state) {
+    host.textContent = '';
+    const retry = el('button', { class: 'btn sm', type: 'button' }, [el('span', { text: '重试' })]);
+    retry.addEventListener('click', () => load(state, { scroll: false }));
+    host.appendChild(
+      el('div', { class: 'empty empty-wide' }, [
+        el('p', { class: 'big', text: '资源暂时未能载入' }),
+        el('p', { text: message || '请稍后再试' }),
+        el('div', { class: 'cta-row' }, [retry]),
+      ])
     );
-    return row;
   }
 
-  function sceneEmptyState() {
-    return el('div', { class: 'scene-empty' }, [
-      el('span', { class: 'scene-empty-k', text: 'EMPTY / 尚无条目' }),
-      el('h4', { text: '还没有公开资源' }),
-      el('p', {
-        text: '新条目经核对后会出现在这里',
-      }),
-      el('div', { class: 'scene-empty-links' }, [
-        el('a', { href: '/about#standards' }, [el('span', { text: '阅读收录标准' })]),
-        el('a', { href: '/submit' }, [el('span', { text: '推荐资源' })]),
-      ]),
-    ]);
+  function renderPagination(state, data) {
+    pager.textContent = '';
+    if (!data || data.totalPages <= 1) return;
+    const prev = el('button', { class: 'page-btn', type: 'button', text: '上一页', disabled: state.page <= 1 });
+    const next = el('button', { class: 'page-btn', type: 'button', text: '下一页', disabled: state.page >= data.totalPages });
+    prev.addEventListener('click', () => apply({ ...state, page: state.page - 1 }, { scroll: true }));
+    next.addEventListener('click', () => apply({ ...state, page: state.page + 1 }, { scroll: true }));
+    pager.append(prev, el('span', { class: 'page-info', text: '第 ' + data.page + ' / ' + data.totalPages + ' 页' }), next);
   }
 
-  function sceneErrorState(message, retry) {
-    const box = el('div', { class: 'scene-error' }, [
-      el('span', { class: 'scene-empty-k', text: 'OFFLINE / 读取失败' }),
-      el('h4', { text: '资源暂时未能载入' }),
-      el('p', { text: message || '稍后再试' }),
-      el('div', { class: 'scene-empty-links' }, [
-        el('button', { class: 'scene-retry', type: 'button', text: '重试' }),
-        el('a', { href: '/websites' }, [el('span', { text: '浏览网站' })]),
-      ]),
-    ]);
-    box.querySelector('.scene-retry').addEventListener('click', retry);
-    return box;
-  }
-
-  async function loadScene() {
-    const host = document.getElementById('scene-list');
-    const counter = document.getElementById('scene-count');
-    if (!host) return;
+  async function load(state, options) {
+    const opts = options || {};
+    const mySeq = ++seq;
+    if (controller) controller.abort();
+    controller = new AbortController();
     host.setAttribute('aria-busy', 'true');
+    count.textContent = '正在读取…';
     try {
-      const data = await api('/api/resources?pageSize=3&sort=updated');
+      const params = new URLSearchParams({ pageSize: String(PAGE_SIZE), sort: 'updated' });
+      if (state.q) params.set('q', state.q);
+      if (state.type) params.set('type', state.type);
+      if (state.page > 1) params.set('page', String(state.page));
+      const data = await api('/api/resources?' + params.toString(), { signal: controller.signal });
+      if (mySeq !== seq) return;
       host.textContent = '';
       host.setAttribute('aria-busy', 'false');
-      counter.textContent = data.total
-        ? data.items.length + ' / ' + data.total + ' 条'
-        : data.items.length + ' 条';
+      count.textContent = (hasFilters(state) ? '找到 ' : '最近更新 · 共 ') + data.total + ' 条';
+      renderNote(state, data.total);
+      renderPagination(state, data);
       if (!data.items.length) {
-        host.appendChild(sceneEmptyState());
-        return;
+        renderEmpty(state);
+      } else {
+        for (const item of data.items) host.appendChild(resourceCard(item));
+        if (window.SYEffect) window.SYEffect.refresh(host);
       }
-      data.items.forEach((item, index) => host.appendChild(sceneRow(item, index)));
-      if (window.SYEffect) window.SYEffect.refresh(host);
-    } catch {
-      host.textContent = '';
+      if (opts.scroll) scrollToResults();
+    } catch (error) {
+      if (mySeq !== seq || (error && error.name === 'AbortError')) return;
       host.setAttribute('aria-busy', 'false');
-      counter.textContent = '读取失败';
-      host.appendChild(
-        sceneErrorState('稍后再试', loadScene)
-      );
+      count.textContent = '读取失败';
+      note.hidden = true;
+      pager.textContent = '';
+      renderError(error && error.message, state);
+      if (opts.scroll) scrollToResults();
     }
   }
 
-  loadLatest();
-  loadScene();
+  function apply(state, options) {
+    const opts = options || {};
+    syncForm(state);
+    updateUrl(state, Boolean(opts.replace));
+    load(state, { scroll: opts.scroll !== false });
+  }
+
+  if (form) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      apply({ q: input.value.trim().slice(0, 80), type: typeSelect.value, page: 1 }, { scroll: true });
+    });
+    typeSelect.addEventListener('change', () => {
+      apply({ q: input.value.trim().slice(0, 80), type: typeSelect.value, page: 1 }, { scroll: true });
+    });
+  }
+
+  window.addEventListener('popstate', () => {
+    const state = readState();
+    syncForm(state);
+    load(state, { scroll: false });
+  });
+
+  const initial = readState();
+  syncForm(initial);
+  load(initial, { scroll: hasFilters(initial) });
 })();

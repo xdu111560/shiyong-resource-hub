@@ -51,13 +51,19 @@
     if (platformSelect) platformSelect.value = state.platform;
   }
 
+  function scrollToResults() {
+    const top = document.getElementById('list-top') || results;
+    if (!top) return;
+    top.scrollIntoView({ block: 'start', behavior: window.SY.isReducedMotion() ? 'auto' : 'smooth' });
+  }
+
   function navigate(state, replace) {
     const url = urlFor(state);
     if (url !== window.location.pathname + window.location.search) {
       if (replace) window.history.replaceState(null, '', url);
       else window.history.pushState(null, '', url);
     }
-    render(state);
+    render(state, { scroll: true });
   }
 
   function renderNote(state) {
@@ -158,7 +164,8 @@
   let renderSeq = 0;
   let renderAbort = null;
 
-  async function render(state) {
+  async function render(state, options) {
+  const opts = options || {};
     // 连续筛选时只让最后一次请求写回 DOM：旧请求先中止，序号再兜底。
     renderSeq += 1;
     const seq = renderSeq;
@@ -189,7 +196,7 @@
       for (const item of data.items) results.appendChild(resourceCard(item));
       if (window.SYEffect) window.SYEffect.refresh(results);
       renderPagination(state, data);
-      window.scrollTo({ top: 0, behavior: window.SY.isReducedMotion() ? 'auto' : 'smooth' });
+      if (opts.scroll) scrollToResults();
     } catch (error) {
       if (seq !== renderSeq || (error && error.name === 'AbortError')) return;
       if (stopLoading) stopLoading();
@@ -242,7 +249,7 @@
         /* fall through to normal render */
       }
     }
-    render(state);
+    render(state, { scroll: Boolean(state.q || state.category || state.platform || state.page > 1) });
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -272,7 +279,7 @@
         );
       });
     }
-    window.addEventListener('popstate', () => render(readState()));
+    window.addEventListener('popstate', () => render(readState(), { scroll: false }));
   }
 
   init();
