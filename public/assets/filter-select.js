@@ -10,6 +10,7 @@
   const PANEL_MARGIN = 8;
   const GAP = 6;
   const MAX_HEIGHT = 280;
+  const PANEL_MAX_WIDTH = 220;
   const PANEL_ID = 'filter-select-panel';
 
   let openInstance = null;
@@ -118,23 +119,6 @@
     else if (bottom > inst.panel.scrollTop + inst.panel.clientHeight) inst.panel.scrollTop = bottom - inst.panel.clientHeight + 4;
   }
 
-  function measureWidth(inst) {
-    let widest = 0;
-    let probe = null;
-    for (const opt of inst.select.options) {
-      if (!probe) {
-        probe = document.createElement('span');
-        probe.className = 'select-measure';
-        document.body.appendChild(probe);
-      }
-      probe.textContent = opt.text;
-      widest = Math.max(widest, probe.getBoundingClientRect().width);
-    }
-    if (probe) probe.remove();
-    // 勾位 22px + 左右内边距 20px + 面板内边距 12px + 边框 2px + 取整余量
-    return Math.ceil(widest) + 64;
-  }
-
   function position(inst) {
     const rect = inst.trigger.getBoundingClientRect();
     const vw = document.documentElement.clientWidth;
@@ -143,9 +127,10 @@
       hidePanel(inst, { focus: false });
       return;
     }
+    // 规格 D1：最小跟随触发器（不小于 160px），加宽上限 220px；再长的分类名靠换行，不靠加宽。
     const minWidth = Math.min(160, vw - PANEL_MARGIN * 2);
-    let width = Math.max(rect.width, minWidth, measureWidth(inst));
-    width = Math.min(width, 360, vw - PANEL_MARGIN * 2);
+    let width = Math.max(rect.width, minWidth);
+    width = Math.min(width, Math.max(PANEL_MAX_WIDTH, minWidth), vw - PANEL_MARGIN * 2);
     const left = Math.max(PANEL_MARGIN, Math.min(rect.left, vw - width - PANEL_MARGIN));
     const below = vh - rect.bottom - PANEL_MARGIN - GAP;
     const above = rect.top - PANEL_MARGIN - GAP;
@@ -172,7 +157,7 @@
     if (needed <= 0) return;
     const vw = document.documentElement.clientWidth;
     const current = parseFloat(inst.panel.style.width) || inst.panel.getBoundingClientRect().width;
-    const width = Math.min(current + needed + 2, 360, vw - PANEL_MARGIN * 2);
+    const width = Math.min(current + needed + 2, PANEL_MAX_WIDTH, vw - PANEL_MARGIN * 2);
     if (width <= current) return;
     inst.panel.style.width = `${width}px`;
     const rect = inst.panel.getBoundingClientRect();

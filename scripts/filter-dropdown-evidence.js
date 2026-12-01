@@ -167,6 +167,7 @@ async function main() {
           inViewport: rect.top >= 0 && rect.left >= 0 && rect.right <= document.documentElement.clientWidth && rect.bottom <= window.innerHeight,
         },
         optionCount: options.length,
+        sourceOptions: document.querySelectorAll('select[data-filter-select]')[${index}].options.length,
         optionHeight: options.length ? Math.round(options[0].getBoundingClientRect().height) : 0,
         selected: options.filter((o) => o.getAttribute('aria-selected') === 'true').map((o) => o.textContent.trim()),
         activeCount: options.filter((o) => o.classList.contains('is-active')).length,
@@ -233,7 +234,9 @@ async function main() {
         if (detail.panel.gap < 6 || detail.panel.gap > 8) throw new Error(`面板与触发器间距应为 6–8px，实际 ${detail.panel.gap}`);
         if (detail.optionHeight < 40) throw new Error(`选项行高应 ≥40px，实际 ${detail.optionHeight}`);
         if (!detail.panel.inViewport) throw new Error('面板超出视口');
-        if (detail.optionCount !== detail.optionCount) throw new Error('选项数量异常');
+        if (detail.optionCount !== detail.sourceOptions) {
+          throw new Error(`面板选项数 ${detail.optionCount} 与原生 select 不一致（${detail.sourceOptions}）`);
+        }
         if (detail.activeCount !== 1) throw new Error('打开时应有一个键盘焦点项');
         if (!detail.selected.length) throw new Error('没有标记选中项');
         await page.shot(menu.shot);
@@ -322,28 +325,93 @@ async function main() {
       return { value: detail.committed.value, label: detail.committed.label, requests: detail.committed.requests };
     });
 
-    await step('D3 Tab 关闭菜单且不困住焦点，隐藏面板不可聚焦', async () => {
-      const detail = await page.eval(`(async () => {
+    await step('D1 选项悬停有淡灰蓝反馈，移出后复原', async () => {
+      const start = await page.eval(`(async () => {
         const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         const trigger = document.querySelectorAll('.select-trigger')[3];
-        trigger.focus();
         trigger.click();
-        await wait(150);
+        await wait(200);
         const panel = document.getElementById(trigger.getAttribute('aria-controls'));
-        const focusables = panel.querySelectorAll('button, a, input, select, textarea, [tabindex]:not([tabindex="-1"])');
-        trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
-        await wait(120);
+        const row = Array.from(panel.querySelectorAll('.select-option')).find((item) => item.dataset.value === 'configured');
+        const rect = row.getBoundingClientRect();
         return {
-          focusables: focusables.length,
+          x: Math.round(rect.left + rect.width / 2),
+          y: Math.round(rect.top + rect.height / 2),
+          before: getComputedStyle(row).backgroundColor,
+          hoverRule: Array.from(document.styleSheets).some((sheet) => {
+            try {
+              return Array.from(sheet.cssRules).some((rule) => String(rule.selectorText || '').includes('.select-option') && String(rule.selectorText).includes(':hover'));
+            } catch { return false; }
+          }),
+        };
+      })()`);
+      await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: start.x, y: start.y, button: 'none' });
+      await sleep(200);
+      const hoveredColor = await page.eval(`(() => {
+        const panel = document.querySelector('.select-panel:not([hidden])');
+        const row = Array.from(panel.querySelectorAll('.select-option')).find((item) => item.dataset.value === 'configured');
+        return getComputedStyle(row).backgroundColor;
+      })()`);
+      await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 4, y: 4, button: 'none' });
+      await sleep(200);
+      const restored = await page.eval(`(() => {
+        const panel = document.querySelector('.select-panel:not([hidden])');
+        const row = Array.from(panel.querySelectorAll('.select-option')).find((item) => item.dataset.value === 'configured');
+        return getComputedStyle(row).backgroundColor;
+      })()`);
+      await page.eval("document.querySelectorAll('.select-trigger')[3].click()");
+      await sleep(120);
+      if (!start.hoverRule) throw new Error('样式表里没有 .select-option:hover 规则');
+      if (hoveredColor === start.before) throw new Error(`悬停没有改变底色（${start.before}）`);
+      if (restored !== start.before) throw new Error(`移出后底色没有复原（${restored} vs ${start.before}）`);
+      return { before: start.before, hovered: hoveredColor, restored };
+    });
+
+    await step('D3 Tab 关闭菜单且不困住焦点，隐藏面板不可聚焦', async () => {
+      const focusInfo = await page.eval(`(() => {
+        const trigger = document.querySelectorAll('.select-trigger')[3];
+        trigger.focus();
+        const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+        return {
+          focused: document.activeElement === trigger,
+          focusables: panel.querySelectorAll('button, a, input, select, textarea, [tabindex]:not([tabindex="-1"])').length,
+        };
+      })()`);
+      const key = async (name, code, vk) => {
+        await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
+        await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
+      };
+      await key('ArrowDown', 'ArrowDown', 40);
+      await sleep(200);
+      const opened = await page.eval(`(() => {
+        const trigger = document.querySelectorAll('.select-trigger')[3];
+        const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+        return { expanded: trigger.getAttribute('aria-expanded'), hidden: panel.hidden };
+      })()`);
+      await key('Tab', 'Tab', 9);
+      await sleep(220);
+      const closed = await page.eval(`(() => {
+        const trigger = document.querySelectorAll('.select-trigger')[3];
+        const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+        const active = document.activeElement;
+        return {
           hidden: panel.hidden,
           expanded: trigger.getAttribute('aria-expanded'),
           panelIsHiddenAttr: panel.hasAttribute('hidden'),
+          triggerFocused: active === trigger,
+          activeTag: active ? active.tagName : '',
+          activeText: active ? (active.textContent || '').trim().slice(0, 12) : '',
+          openPanels: document.querySelectorAll('.select-panel:not([hidden])').length,
         };
       })()`);
-      if (detail.focusables !== 0) throw new Error('面板内部有可聚焦元素，会形成焦点陷阱');
-      if (!detail.hidden) throw new Error('Tab 后菜单没有关闭');
-      if (detail.expanded === 'true') throw new Error('aria-expanded 没有复位');
-      return detail;
+      if (!focusInfo.focused) throw new Error('触发器没有获得焦点，无法验证 Tab');
+      if (focusInfo.focusables !== 0) throw new Error('面板内部有可聚焦元素，会形成焦点陷阱');
+      if (opened.expanded !== 'true' || opened.hidden) throw new Error('方向键没有打开菜单');
+      if (!closed.hidden) throw new Error('Tab 后菜单没有关闭');
+      if (closed.expanded === 'true') throw new Error('aria-expanded 没有复位');
+      if (closed.triggerFocused) throw new Error('Tab 后焦点仍停在触发器上');
+      if (closed.openPanels !== 0) throw new Error('Tab 后仍有菜单打开');
+      return { focusables: focusInfo.focusables, opened: opened.expanded, closed, movedTo: closed.activeTag };
     });
 
     await step('D3 同时只开一个菜单，点外部关闭', async () => {
@@ -497,6 +565,7 @@ async function main() {
     for (const [width, height, shot, label] of [[768, 900, '08-filter-768.png', '平板 768'], [390, 844, '09-filter-390.png', '手机 390'], [320, 780, '10-filter-320.png', '窄屏 320']]) {
       await step(`D4 ${label} 宽：筛选行换行、无横向溢出、面板不越界`, async () => {
         await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width <= 420 });
+        await page.send('Emulation.setTouchEmulationEnabled', { enabled: width <= 420, maxTouchPoints: 5 });
         await page.send('Page.navigate', { url: `${args.base}/admin` });
         await sleep(1200);
         await page.eval(openResourcesPanel);
@@ -526,12 +595,69 @@ async function main() {
           throw new Error(`出现横向溢出：doc=${detail.docScrollWidth} body=${detail.bodyScrollWidth} vw=${detail.vw}`);
         }
         if (!detail.panelInViewport) throw new Error(`面板越界：left=${detail.panelLeft} right=${detail.panelRight} vw=${detail.vw}`);
+        if (width <= 420) {
+          const target = await page.eval(`(() => {
+            const panel = document.querySelector('.select-panel:not([hidden])');
+            const row = Array.from(panel.querySelectorAll('.select-option')).find((item) => item.dataset.value === 'productivity');
+            const rect = row.getBoundingClientRect();
+            return { x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2), height: Math.round(rect.height) };
+          })()`);
+          await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: target.x, y: target.y }] });
+          await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+          await sleep(500);
+          const picked = await page.eval(`(() => {
+            const select = document.getElementById('filter-category');
+            const trigger = document.querySelectorAll('.select-trigger')[2];
+            return {
+              value: select.value,
+              label: trigger.textContent.trim(),
+              panelOpen: document.querySelectorAll('.select-panel:not([hidden])').length,
+            };
+          })()`);
+          if (picked.value !== 'productivity') throw new Error(`${label} 触摸点选没有生效：${JSON.stringify(picked)}`);
+          if (picked.panelOpen !== 0) throw new Error(`${label} 选中后面板没有关闭：${picked.panelOpen}`);
+          if (target.height < 44) throw new Error(`${label} 触屏选项行高 ${target.height}px < 44px`);
+          detail.touchPick = { ...picked, optionHeight: target.height };
+        }
         return detail;
       });
     }
+    await page.send('Emulation.setTouchEmulationEnabled', { enabled: false, maxTouchPoints: 1 });
     await page.send('Emulation.clearDeviceMetricsOverride');
     await sleep(200);
 
+    await step('D1/D4 触屏设备上选项行高 ≥44px，鼠标设备为 40px', async () => {
+      const measure = async () => page.eval(`(async () => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const trigger = document.querySelectorAll('.select-trigger')[3];
+        trigger.click();
+        await wait(220);
+        const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+        const height = panel.querySelector('.select-option').getBoundingClientRect().height;
+        trigger.click();
+        await wait(120);
+        return { height: Math.round(height), coarse: window.matchMedia('(pointer: coarse)').matches };
+      })()`);
+      const reopen = async () => {
+        await page.send('Page.navigate', { url: `${args.base}/admin` });
+        await sleep(1200);
+        await page.eval(openResourcesPanel);
+      };
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+      await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+      await reopen();
+      const coarse = await measure();
+      await page.send('Emulation.setTouchEmulationEnabled', { enabled: false, maxTouchPoints: 1 });
+      await page.send('Emulation.clearDeviceMetricsOverride');
+      await sleep(200);
+      await reopen();
+      const fine = await measure();
+      if (!coarse.coarse) throw new Error('触屏模拟没有生效');
+      if (coarse.height < 44) throw new Error(` + "触屏下选项行高 px < 44px" + `);
+      if (fine.coarse) throw new Error('鼠标环境仍被认为是触屏');
+      if (fine.height < 40) throw new Error(` + "鼠标环境选项行高 px < 40px" + `);
+      return { coarse: coarse.height, fine: fine.height };
+    });
     await step('D4 打开资源编辑窗时筛选菜单不再浮在上层', async () => {
       await page.send('Page.navigate', { url: `${args.base}/admin` });
       await sleep(1200);
@@ -614,11 +740,13 @@ async function main() {
         const panel = document.getElementById(trigger.getAttribute('aria-controls'));
         const styles = getComputedStyle(trigger);
         const row = Array.from(panel.querySelectorAll('.select-option')).find((item) => item.dataset.value === 'website');
+        const openedBeforeClick = !panel.hidden;
         row.click();
         await wait(500);
         const select = document.getElementById('filter-type');
         return {
-          opened: !panel.hidden,
+          openedBeforeClick,
+          openedAfterClick: !panel.hidden,
           triggerTransition: styles.transitionDuration,
           reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
           value: select.value,
@@ -630,6 +758,8 @@ async function main() {
       })()`);
       await page.send('Emulation.setEmulatedMedia', { features: [] });
       if (!detail.reduced) throw new Error('浏览器没有进入减少动效模式');
+      if (!detail.openedBeforeClick) throw new Error('减少动效下菜单没有打开');
+      if (detail.openedAfterClick) throw new Error('减少动效下选择后面板没有关闭');
       // Chrome 会把 transition:none 归一化成 1e-06s 这类极小值，按数量级判断即可。
       const durations = String(detail.triggerTransition).split(',').map((item) => parseFloat(item) || 0);
       if (Math.max(...durations) > 0.001) throw new Error(`减少动效下仍有过渡 ${detail.triggerTransition}`);
