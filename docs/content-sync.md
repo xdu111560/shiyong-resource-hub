@@ -48,3 +48,13 @@
 - 软删除条目不会被任何清单同步或网站导入复活。
 - 后台、投稿批准与 CLI 同步都会写入修改记录，来源分别为 `admin`、`submission`、`cli`。
 - 不提供公开远程命令，也不自动推送 Git。
+### 网站导航清单（`import-websites.js`，v2 计划式）
+
+网站清单与字段清单一样分两步，`--apply` 不再自己重建计划：
+
+1. `node scripts/import-websites.js --dry-run`：读取 `content/websites.json` 与当前数据库，把完整计划写到 `tmp/website-import-plan.json`，包含 `sourceHash`、数据库基线 `baseFingerprint`、每条 `changed` 前后的字段差异，以及 removed（下架）项。报告默认写到 `content/website-import-report.json`（可用 `WEBSITE_IMPORT_REPORT` 改路径）。
+2. 人工检查计划后再执行 `node scripts/import-websites.js --apply`：必须读到同一份计划，先比对源文件哈希与数据库基线；dry-run 之后源被改或后台改过数据，都会 `SOURCE_CONFLICT` / `BASELINE_CONFLICT` 退出码 2，且不写任何数据。
+3. apply 在同一个事务里再次校验源哈希、数据库基线与每条记录的前值哈希，然后整批创建/更新/删除并写修改记录；任何一步失败（包括审计写入失败）整批回滚。备份在进入事务前完成，事务内使用此刻的最新基线，不会拿过期备份覆盖新改动。
+4. 已软删除（回收站）的网站不会被清单复活，计划里标记为 `skip-trashed`。
+
+`tmp/website-import-plan.json` 与 `tmp/sync-content-plan.json` 都是本地临时产物，不提交 Git；后台修改后要回到清单时，先导出（`node scripts/export-content.js --out tmp/export.json`），再人工合并进 `content/*.json`，重新 dry-run 审核差异。

@@ -7,7 +7,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const TMP = path.join(__dirname, '.tmp-round3');
@@ -390,6 +390,84 @@ function runNode(script, args) {
     for (const key of ['version', 'versionSource', 'featured', 'tutorialTitle', 'tutorialAuthor', 'tutorialLikes', 'tutorialCheckedAt', 'tutorialKind']) {
       assert(Object.prototype.hasOwnProperty.call(item, key), `导出缺少字段 ${key}`);
     }
+  });
+
+  const importPlan = path.join(TMP, 'website-import-plan.json');
+  const importReport = path.join(TMP, 'website-import-report.json');
+  const importSource = path.join(TMP, 'websites-source.json');
+  const sourceText = fs.readFileSync(path.join(ROOT, 'content', 'websites.json'), 'utf8');
+  fs.writeFileSync(importSource, sourceText);
+  const importEnv = (extra = {}) => ({ ...process.env, DATA_DIR: TMP, UPLOADS_DIR: path.join(TMP, 'uploads'), WEBSITES_SOURCE: importSource, WEBSITE_IMPORT_PLAN: importPlan, WEBSITE_IMPORT_REPORT: importReport, ...extra });
+  const runImport = (args, extra = {}) => spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'import-websites.js'), ...args], { cwd: ROOT, encoding: 'utf8', env: importEnv(extra) });
+
+  await check('R5 网站导入 dry-run 计划 + 后台编辑后 apply 冲突且不覆盖', async () => {
+    const first = JSON.parse(sourceText).sites[0];
+    seedResource(920, { name: '计划前名称', url: first.url, type: 'website', status: 'published' });
+    const dry = runImport(['--dry-run']);
+    assert(dry.status === 0, dry.stderr.slice(0, 160));
+    const plan = JSON.parse(fs.readFileSync(importPlan, 'utf8'));
+    assert(plan.version === 2 && plan.sourceHash && plan.baseFingerprint, '计划缺少版本/哈希');
+    const before = q.get("SELECT COUNT(*) n FROM resources WHERE type='website' AND deleted_at IS NULL").n;
+    q.run("UPDATE resources SET name = ?, updated_at = ? WHERE url = ?", '后台改名', new Date().toISOString(), first.url);
+    const apply = runImport(['--apply']);
+    assert(apply.status === 2 && /BASELINE_CONFLICT|数据库内容已变化/.test(apply.stderr), `退出 ${apply.status} ${apply.stderr.slice(0, 160)}`);
+    const row = q.get('SELECT name FROM resources WHERE url = ?', first.url);
+    assert(row.name === '后台改名', '后台编辑被计划覆盖');
+    assert(q.get("SELECT COUNT(*) n FROM resources WHERE type='website' AND deleted_at IS NULL").n === before, '冲突时发生写入');
+  });
+
+  await check('R5 网站导入源变化后 apply 退出 2 零写入', async () => {
+    const dry = runImport(['--dry-run']);
+    assert(dry.status === 0, dry.stderr.slice(0, 160));
+    const data = JSON.parse(sourceText);
+    data.sites[0].summary = `${data.sites[0].summary}（已修改）`;
+    fs.writeFileSync(importSource, JSON.stringify(data, null, 2));
+    const before = q.get("SELECT COUNT(*) n FROM resources WHERE type='website' AND deleted_at IS NULL").n;
+    const apply = runImport(['--apply']);
+    assert(apply.status === 2 && /SOURCE_CONFLICT|源文件已变化/.test(apply.stderr), `退出 ${apply.status} ${apply.stderr.slice(0, 160)}`);
+    assert(q.get("SELECT COUNT(*) n FROM resources WHERE type='website' AND deleted_at IS NULL").n === before, '源冲突时发生写入');
+    fs.writeFileSync(importSource, sourceText);
+  });
+
+  await check('R5 网站导入无计划 apply 退出 2', async () => {
+    fs.rmSync(importPlan, { force: true });
+    const apply = runImport(['--apply']);
+    assert(apply.status === 2 && /PLAN_MISSING|缺少计划/.test(apply.stderr), `退出 ${apply.status}`);
+  });
+
+  await check('R5 网站批量导入中审计失败整批回滚', async () => {
+    const dry = runImport(['--dry-run']);
+    assert(dry.status === 0, dry.stderr.slice(0, 160));
+    const before = q.get("SELECT COUNT(*) n FROM resources WHERE type='website' AND deleted_at IS NULL").n;
+    q.run("CREATE TRIGGER web_audit_down BEFORE INSERT ON audit_logs WHEN (SELECT name FROM resources WHERE id = NEW.resource_id) = 'Excalidraw' BEGIN SELECT RAISE(ABORT, 'audit down'); END");
+    try {
+      const apply = runImport(['--apply']);
+      assert(apply.status !== 0, '审计失败仍成功');
+    } finally {
+      q.run('DROP TRIGGER web_audit_down');
+    }
+    assert(q.get("SELECT COUNT(*) n FROM resources WHERE type='website' AND deleted_at IS NULL").n === before, '批次未整体回滚');
+  });
+
+  await check('R5 软删除网站不被导入复活', async () => {
+    const data = JSON.parse(sourceText);
+    const site = data.sites[6];
+    q.run("DELETE FROM resources WHERE type='website' AND url = ?", site.url);
+    q.run(
+      "INSERT INTO resources (type, name, summary, url, status, deleted_at, deleted_by, created_at, updated_at) VALUES ('website', '回收站站点', '已进回收站', ?, 'published', ?, 'tester', datetime('now'), datetime('now'))",
+      site.url,
+      new Date().toISOString()
+    );
+    const dry = runImport(['--dry-run']);
+    assert(dry.status === 0, dry.stderr.slice(0, 160));
+    const plan = JSON.parse(fs.readFileSync(importPlan, 'utf8'));
+    const entry = plan.plans.find((item) => item.slug === site.slug);
+    assert(entry && entry.action === 'skip-trashed', `计划动作 ${entry && entry.action}`);
+    const apply = runImport(['--apply']);
+    assert(apply.status === 0, apply.stderr.slice(0, 160));
+    const still = q.get("SELECT deleted_at FROM resources WHERE type='website' AND url = ? ORDER BY id DESC LIMIT 1", site.url);
+    assert(still && still.deleted_at, '软删除条目被复活');
+    assert(!q.get("SELECT id FROM resources WHERE type='website' AND url = ? AND deleted_at IS NULL", site.url), '软删除后重建了公开条目');
   });
 
   console.log(`\n结果：${failures === 0 ? '全部通过' : '存在失败'}（${checks} 项，失败 ${failures}）`);

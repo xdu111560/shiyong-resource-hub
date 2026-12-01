@@ -31,16 +31,29 @@ async function check(name, fn) {
   }
 }
 
+function importEnv(dataDir) {
+  return Object.assign({}, process.env, {
+    DATA_DIR: dataDir,
+    UPLOADS_DIR: path.join(dataDir, 'uploads'),
+    WEBSITE_IMPORT_PLAN: path.join(dataDir, 'website-import-plan.json'),
+    WEBSITE_IMPORT_REPORT: path.join(dataDir, 'website-import-report.json')
+  });
+}
+
+function dryRun(dataDir) {
+  const result = spawnSync(process.execPath, ['scripts/import-websites.js', '--dry-run'], {
+    cwd: ROOT, encoding: 'utf8', env: importEnv(dataDir)
+  });
+  if (result.status !== 0) throw new Error(`dry-run 退出码 ${result.status}\n${result.stdout}\n${result.stderr}`);
+  return result;
+}
+
 function runImport(dataDir) {
+  dryRun(dataDir);
   const result = spawnSync(process.execPath, ['scripts/import-websites.js', '--apply'], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: Object.assign({}, process.env, {
-      DATA_DIR: dataDir,
-      UPLOADS_DIR: path.join(dataDir, 'uploads'),
-      // 报告写进隔离目录，避免测试改写受版本控制的 content/website-import-report.json。
-      WEBSITE_IMPORT_REPORT: path.join(dataDir, 'website-import-report.json')
-    })
+    env: importEnv(dataDir)
   });
   if (result.status !== 0) {
     throw new Error(`导入脚本退出码 ${result.status}\n${result.stdout}\n${result.stderr}`);
