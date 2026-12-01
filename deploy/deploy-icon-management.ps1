@@ -146,7 +146,7 @@ echo "BACKUP=`$DIR"
 cat SHA256SUMS
 "@
   $backupOut | ForEach-Object { Say "备份：$_" }
-  $backupPath = (($backupOut -split "`n" | Where-Object { $_ -like 'BACKUP=*' })[0] -replace '^BACKUP=', '')
+  $backupPath = ((@($backupOut -split "`n" | Where-Object { $_ -like 'BACKUP=*' }))[0] -replace '^BACKUP=', '')
   if (-not $backupPath) { Fail '没拿到备份目录' }
 
   # ---------- 上传 + 校验 ----------
@@ -198,7 +198,7 @@ rm -rf "`$REH"
 "@
   $rehearsalOut | ForEach-Object { Say "演练：$_" }
   if ($rehearsalOut -notmatch 'REHDONE') { Fail '隔离演练未完成（已中止，未覆盖线上代码）' }
-  $rehearsalCounts = (($rehearsalOut -split "`n" | Where-Object { $_ -like 'REHEARSAL=*' })[0] -replace '^REHEARSAL=', '')
+  $rehearsalCounts = ((@($rehearsalOut -split "`n" | Where-Object { $_ -like 'REHEARSAL=*' }))[0] -replace '^REHEARSAL=', '')
   if (-not $rehearsalCounts) { Fail '演练没有输出计数（已中止）' }
   $reh = $rehearsalCounts | ConvertFrom-Json
   $beforeJson = $before | ConvertFrom-Json -ErrorAction SilentlyContinue
@@ -263,7 +263,7 @@ $NodePath -e "const s=require('sharp'); console.log('sharp ok vips=' + s.version
   $afterJson = $null
   for ($i = 0; $i -lt 20; $i++) {
     $raw = (Remote $countScript).Trim()
-    $jsonLine = ($raw -split "`n" | Where-Object { $_ -match '^\{.*\}$' })[-1]
+    $jsonLine = (@($raw -split "`n" | Where-Object { $_ -match '^\{.*\}$' }))[-1]
     $after = $jsonLine
     if ($jsonLine) {
       try { $afterJson = $jsonLine | ConvertFrom-Json } catch { $afterJson = $null }
