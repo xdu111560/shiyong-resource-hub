@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+'use strict';
+
+// 线上筛选下拉验收（只读）：核对线上静态文件与仓库同源、页面引用、接口状态与计数。
+// 用法：node scripts/online-filter-verify.js --base https://8-130-147-68.sslip.io --out evidence/admin-filter-dropdown/online-verify.txt
+
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.resolve(__dirname, '..');
+
+function parseArgs(argv) {
+  const args = { base: 'https://8-130-147-68.sslip.io', out: 'evidence/admin-filter-dropdown/online-verify.txt' };
+  for (let i = 0; i < argv.length; i += 1) {
+    const key = argv[i];
+    if (key === '--base') args.base = argv[i += 1];
+    else if (key === '--out') args.out = argv[i += 1];
+  }
+  return args;
+}
+
+const args = parseArgs(process.argv.slice(2));
+const lines = [];
+
+function log(text) {
+  lines.push(text);
+  console.log(text);
+}
+
+function sha256(buffer) {
+  return crypto.createHash('sha256').update(buffer).digest('hex');
+}
+
+async function get(url) {
+  const res = await fetch(url, { redirect: 'manual', headers: { 'user-agent': 'dsh-verify/1.0' } });
+  const buffer = Buffer.from(await res.arrayBuffer());
+  return { status: res.status, headers: res.headers, buffer };
+}
+
+const ASSETS = ['/assets/filter-select.js', '/assets/app.css', '/assets/admin.js', '/admin', '/assets/site.js'];
+
+async function main() {
+  log(`# 线上筛选下拉验收（只读）  ${new Date().toISOString()}`);
+  log(`# base=${args.base}`);
+  log('');
+
+  for (const asset of ASSETS) {
+    const res = await get(args.base + asset);
+    const repoFile = path.join(ROOT, asset === '/admin' ? 'public/admin.html' : `public${asset}`);
+    const local = fs.readFileSync(repoFile);
+    const lf = (buf) => buf.toString('utf8').replace(/\r\n/g, '\n');
+    const same = lf(res.buffer) === lf(local);
+    log(`${asset} status=${res.status} onlineBytes=${res.buffer.length} repoBytes=${local.length} sameIgnoringCRLF=${same} repoBlobSha256=${sha256(local)}`);
+  }
+
+  const admin = (await get(`${args.base}/admin`)).buffer.toString('utf8');
+  log(`/admin 引用 filter-select.js = ${admin.includes('/assets/filter-select.js')}`);
+  log(`/admin 五个 data-filter-select = ${(admin.match(/data-filter-select/g) || []).length}`);
+
+  const css = (await get(`${args.base}/assets/app.css`)).buffer.toString('utf8');
+  for (const needle of ['.select.select-native', '.select-trigger', '.select-panel', '.select-option', 'pointer: coarse',
+    '.select-option:not(.is-selected):hover', 'overflow-wrap: anywhere']) {
+    log(`app.css 含 ${needle} = ${css.includes(needle)}`);
+  }
+  log(`app.css 含已删除的 .select-measure = ${css.includes('.select-measure')}`);
+
+  const js = (await get(`${args.base}/assets/filter-select.js`)).buffer.toString('utf8');
+  log(`filter-select.js 含 PANEL_MAX_WIDTH = 220 = ${js.includes('PANEL_MAX_WIDTH = 220')}`);
+  log(`filter-select.js 含 aria-busy 加载态 = ${js.includes("aria-busy")}`);
+
+  for (const p of ['/api/health', '/', '/websites', '/software', '/api/admin/stats', '/api/admin/resources?icon=missing']) {
+    const res = await get(args.base + p);
+    log(`GET ${p} -> ${res.status}`);
+  }
+
+  const list = JSON.parse((await get(`${args.base}/api/resources?pageSize=50`)).buffer.toString('utf8'));
+  const withIcon = (list.items || []).filter((item) => item.iconUrl);
+  log(`/api/resources?pageSize=50 total=${list.total} 带图标=${withIcon.length}`);
+
+  const manifest = JSON.parse((await get(`${args.base}/assets/icons/manifest.json`)).buffer.toString('utf8'));
+  log(`旧图清单 icons=${Object.keys(manifest.icons || {}).length} privateIcons=${manifest.privateIcons}`);
+
+  const outPath = path.resolve(ROOT, args.out);
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, lines.join('\n') + '\n', 'utf8');
+  log('');
+  log(`写入 ${args.out}`);
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
