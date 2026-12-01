@@ -1,8 +1,8 @@
 # 部署后台图标管理（I10）
 #
 # 用法（本机任意目录）：
-#   pwsh -NoProfile -File deploy\deploy-icon-management.ps1
-#   可选：-Sha <提交> -SshUser root -SshHost 8.130.147.68 -KeyPath <私钥> -DryRun
+#   pwsh -NoProfile -File deploy\deploy-icon-management.ps1 -Sha <提交>
+#   必须显式指定 -Sha（例如 GitHub main 上的提交），其余可选：-SshUser root -SshHost 8.130.147.68 -KeyPath <私钥> -DryRun
 #
 # 流程：本地校验 → git archive 打包 → 远端预检 → 备份（DB/私有图标/应用副本）+ 计数演练
 #      → 部署包哈希核对 → 覆盖代码 → npm ci --omit=dev → 重启 shiyong
@@ -11,7 +11,7 @@
 
 [CmdletBinding()]
 param(
-  [string]$Sha = 'f52b0b212dc519b8409bc4bc115cb18acf9a98da',
+  [Parameter(Mandatory = $true)][string]$Sha,
   [string]$SshUser = 'root',
   [string]$SshHost = '8.130.147.68',
   [string]$KeyPath = '',

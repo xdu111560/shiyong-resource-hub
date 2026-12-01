@@ -125,6 +125,10 @@ function runNode(script, args) {
     assert(cols.includes('deleted_at') && cols.includes('deleted_by'), '缺少软删除列');
     const audit = q.all("PRAGMA table_info('audit_logs')").map((row) => row.name);
     for (const name of ['resource_id', 'actor', 'source', 'action', 'changes', 'created_at']) assert(audit.includes(name), `audit_logs 缺 ${name}`);
+    const iconCols = q.all("PRAGMA table_info('resource_icons')").map((row) => row.name);
+    for (const name of ['resource_id', 'file_name', 'mime', 'bytes', 'width', 'height', 'sha256', 'source']) assert(iconCols.includes(name), `resource_icons 缺 ${name}`);
+    const originalCols = q.all("PRAGMA table_info('resource_icon_originals')").map((row) => row.name);
+    for (const name of ['resource_id', 'file_name', 'sha256', 'width', 'height']) assert(originalCols.includes(name), `resource_icon_originals 缺 ${name}`);
   });
 
   await check('65 条资源后台默认 20 条分页、50 上限', async () => {

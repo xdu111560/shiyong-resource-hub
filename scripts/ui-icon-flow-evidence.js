@@ -312,6 +312,34 @@ async function main() {
       return Object.assign({}, afterSave, { publicCheck });
     });
 
+    await step('窄屏 390/320 无横向溢出（真实测量 scrollWidth）', async () => {
+      const measure = async (width, shotName) => {
+        await page.send('Emulation.setDeviceMetricsOverride', {
+          width,
+          height: 900,
+          deviceScaleFactor: 1,
+          mobile: width <= 420,
+        });
+        await sleep(400);
+        const metrics = await page.eval(`(() => ({
+          innerWidth: window.innerWidth,
+          docScrollWidth: document.documentElement.scrollWidth,
+          bodyScrollWidth: document.body.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+        }))()`);
+        await page.shot(shotName);
+        return Object.assign({ viewport: width }, metrics);
+      };
+      const at390 = await measure(390, '12-browser-icon-390.png');
+      const at320 = await measure(320, '13-browser-icon-320.png');
+      for (const item of [at390, at320]) {
+        const overflow = Math.max(item.docScrollWidth, item.bodyScrollWidth) - item.clientWidth;
+        if (overflow > 0) throw new Error(`${item.viewport}px 出现横向溢出 ${overflow}px：${JSON.stringify(item)}`);
+      }
+      await page.send('Emulation.clearDeviceMetricsOverride');
+      return { at390, at320 };
+    });
+
     result.ok = true;
   } finally {
     try {

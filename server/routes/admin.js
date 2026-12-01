@@ -82,6 +82,30 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+// 同源校验：浏览器发出的写请求一定带 Origin（或 Referer）。带了却不一致直接拒绝；
+// 两者都缺失的只可能是非浏览器客户端（curl / 测试 / CLI），它们没有自动携带凭证的能力，
+// 仍由 CSRF 令牌与会话 Cookie 把关。
+function requireSameOrigin(req, res, next) {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') {
+    next();
+    return;
+  }
+  const host = String(req.headers.host || '');
+  const candidates = [req.headers.origin, req.headers.referer].filter(Boolean);
+  const sameHost = (raw) => {
+    try {
+      return new URL(raw).host === host;
+    } catch {
+      return false;
+    }
+  };
+  if (candidates.length && !candidates.every(sameHost)) {
+    next(httpError(403, 'CROSS_ORIGIN_BLOCKED', '跨站请求被拒绝'));
+    return;
+  }
+  next();
+}
+
 function requireCsrf(req, res, next) {
   if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') {
     next();
@@ -177,7 +201,7 @@ router.post('/password', requireAdmin, requireCsrf, (req, res, next) => {
   }
 });
 
-router.use(requireAdmin, requireCsrf);
+router.use(requireAdmin, requireSameOrigin, requireCsrf);
 
 router.get('/stats', (req, res) => {
   res.json({ stats: stats() });

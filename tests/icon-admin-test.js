@@ -254,7 +254,7 @@ function detailField(res) {
   async function stage(c, buffer, contentType, options = {}) {
     return c.raw('POST', '/api/admin/icons/stage', {
       body: buffer,
-      headers: { 'content-type': contentType },
+      headers: Object.assign({ 'content-type': contentType }, options.headers || {}),
       omitCsrf: options.omitCsrf === true,
     });
   }
@@ -300,6 +300,33 @@ function detailField(res) {
     assertEqual(res.status, 403, `缺少 CSRF 头应被拒绝，实际 ${res.status}`);
     assertEqual(errorCode(res), 'CSRF_FAILED', '错误码');
     assertEqual(stagingFiles().length, before, '被拒绝的上传不应写入临时文件');
+  });
+
+  await check('跨站 Origin 的上传返回 403 且不写临时文件', async () => {
+    const before = stagingFiles().length;
+    const res = await stage(client, png256, 'image/png', { headers: { origin: 'https://evil.example.com' } });
+    assertEqual(res.status, 403, `跨站写请求应被拒绝，实际 ${res.status}`);
+    assertEqual(errorCode(res), 'CROSS_ORIGIN_BLOCKED', '错误码');
+    assertEqual(stagingFiles().length, before, '被拒绝的上传不应写入临时文件');
+  });
+
+  await check('同源 Origin 的上传被接受', async () => {
+    const origin = new URL(client.base).origin;
+    const res = await stage(client, png256, 'image/png', { headers: { origin } });
+    assertEqual(res.status, 201, `同源应被接受，实际 ${res.status} ${res.text.slice(0, 160)}`);
+  });
+
+  await check('跨站 Origin 的资源更新被拒绝且不改动数据', async () => {
+    const created = await client.post('/api/admin/resources', websitePayload('跨站写入防护资源'));
+    assertEqual(created.status, 201, `创建失败 ${created.text.slice(0, 160)}`);
+    const id = created.json.resource.id;
+    const res = await client.put(`/api/admin/resources/${id}`, websitePayload('跨站写入防护资源', { summary: '被篡改', iconAction: 'remove' }), {
+      headers: { origin: 'https://evil.example.com' },
+    });
+    assertEqual(res.status, 403, `跨站更新应被拒绝，实际 ${res.status}`);
+    assertEqual(errorCode(res), 'CROSS_ORIGIN_BLOCKED', '错误码');
+    const detail = await client.get(`/api/admin/resources/${id}`);
+    assert(!/被篡改/.test(detail.json.resource.summary || ''), '被拒绝的更新不应写入');
   });
 
   await check('PNG 上传成功并返回尺寸信息', async () => {
@@ -1085,6 +1112,67 @@ function detailField(res) {
     assertEqual(out.first, 'ok', '首个绑定应成功');
     assertEqual(out.second, 'ICON_STORAGE_FULL', `超限应拒绝，实际 ${out.second}`);
     assertEqual(out.files, 1, `正式目录文件数 ${out.files}`);
+  });
+
+  await check('65 条以上资源下图标三态筛选的服务端分页与总数准确', async () => {
+    const readTotals = async () => {
+      const [all, configured, missing] = await Promise.all([
+        client.get('/api/admin/resources?pageSize=1'),
+        client.get('/api/admin/resources?pageSize=1&icon=configured'),
+        client.get('/api/admin/resources?pageSize=1&icon=missing'),
+      ]);
+      assertEqual(all.status, 200, '全部列表应可用');
+      return { all: all.json.total, configured: configured.json.total, missing: missing.json.total };
+    };
+    const before = await readTotals();
+    assertEqual(before.configured + before.missing, before.all, '筛选合计应等于总数');
+
+    const total = 65;
+    const withIcon = 22;
+    for (let index = 0; index < total; index += 1) {
+      const name = `批量图标资源-${String(index + 1).padStart(2, '0')}`;
+      const created = await client.post('/api/admin/resources', websitePayload(name));
+      assertEqual(created.status, 201, `批量创建第 ${index + 1} 条失败 ${created.text.slice(0, 140)}`);
+      if (index % 3 === 0 && index / 3 < withIcon) {
+        const staged = await stage(client, png256, 'image/png');
+        assertEqual(staged.status, 201, `批量第 ${index + 1} 条上传图标失败`);
+        const updated = await client.put(`/api/admin/resources/${created.json.resource.id}`, websitePayload(name, { iconToken: staged.json.token }));
+        assertEqual(updated.status, 200, `批量第 ${index + 1} 条绑定图标失败 ${updated.text.slice(0, 140)}`);
+      }
+    }
+
+    const after = await readTotals();
+    assertEqual(after.all, before.all + total, '全部总数应增加 65');
+    assertEqual(after.configured, before.configured + withIcon, '已配置总数应增加 22');
+    assertEqual(after.missing, before.missing + (total - withIcon), '待补总数应增加 43');
+    assertEqual(after.configured + after.missing, after.all, '筛选合计仍应等于总数');
+
+    // 服务端分页：按每页 20 取最后一页，条数应等于剩余数量，且 total 不受分页影响
+    const lastPage = Math.max(1, Math.ceil(after.all / 20));
+    const allPage = await client.get(`/api/admin/resources?pageSize=20&page=${lastPage}`);
+    assertEqual(allPage.status, 200, '全部最后一页应可用');
+    assertEqual(allPage.json.items.length, after.all - (lastPage - 1) * 20, '全部最后一页条数');
+    assertEqual(allPage.json.total, after.all, '最后一页 total 应等于总数');
+
+    // 已配置：每页 10 的第 3 页，条数按剩余数量计算
+    const confPage3 = await client.get('/api/admin/resources?pageSize=10&page=3&icon=configured');
+    const confExpected = Math.max(0, Math.min(10, after.configured - 20));
+    assertEqual(confPage3.json.items.length, confExpected, '已配置第 3 页条数');
+    assertEqual(confPage3.json.total, after.configured, '已配置 total');
+    assert(confPage3.json.items.every((item) => item.icon && item.icon.previewUrl), '已配置页每行都应带图标');
+
+    // 待补：每页 20 的第 2 页与最后一页条数、total 一致
+    const missingPage2 = await client.get('/api/admin/resources?pageSize=20&page=2&icon=missing');
+    const missingExpected = Math.max(0, Math.min(20, after.missing - 20));
+    assertEqual(missingPage2.json.items.length, missingExpected, '待补第 2 页条数');
+    assertEqual(missingPage2.json.total, after.missing, '待补 total');
+    assert(missingPage2.json.items.every((item) => !item.icon || !item.icon.previewUrl), '待补页每行都不应带图标');
+
+    // 超出末页返回空数组但仍给总数，前端不会误判
+    const overflow = await client.get(`/api/admin/resources?pageSize=20&page=${Math.ceil(after.missing / 20) + 2}&icon=missing`);
+    assertEqual(overflow.status, 200, '超出末页仍应 200');
+    assertEqual(overflow.json.items.length, 0, '超出末页应为空');
+    assertEqual(overflow.json.total, after.missing, '超出末页 total 仍应准确');
   });
 
   // 主动断开 keep-alive 连接，避免 server.close 等不到回调。

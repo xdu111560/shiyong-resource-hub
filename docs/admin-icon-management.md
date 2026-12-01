@@ -80,7 +80,7 @@
 | 内容 | 位置 |
 | --- | --- |
 | 图标元数据 | SQLite 表 `resource_icons`（绑定关系）、`resource_icon_originals`（迁移前的原有图标，只增不减） |
-| 图标文件 | `${DATA_DIR}/resource-icons/*.webp`（随机文件名，内容哈希去重命名） |
+| 图标文件 | `${DATA_DIR}/resource-icons/*.webp`（32 位随机令牌命名，内容哈希记在 `resource_icons.sha256` 里用于校验，不做内容去重） |
 | 临时上传 | `${DATA_DIR}/resource-icons/staging/`（`.webp/.json/.part` 一并清理，24 小时过期，最多 20 组 / 40 MiB） |
 | 旧图映射 | `${DATA_DIR}/resource-icons/legacy-map.json`（私有原文件名 → 持久文件名的对应关系，迁移时写入） |
 

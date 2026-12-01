@@ -4461,9 +4461,10 @@ body[data-page="resource"] .detail-main {
   background: var(--panel);
 }
 
+/* 预览按前台卡片图标实际尺寸（.res-icon-img 40px）呈现 */
 .icon-bay img {
-  width: 56px;
-  height: 56px;
+  width: 40px;
+  height: 40px;
   border-radius: 12px;
   object-fit: contain;
   background: transparent;
@@ -4517,7 +4518,7 @@ body[data-page="resource"] .detail-main {
   }
 
   .icon-bay img {
-    width: 46px;
-    height: 46px;
+    width: 40px;
+    height: 40px;
   }
 }
