@@ -74,10 +74,13 @@ async function main() {
     log(`app.css 含 ${needle} = ${css.includes(needle)}`);
   }
   log(`app.css 含已删除的 .select-measure = ${css.includes('.select-measure')}`);
+  log(`app.css 含 .select-empty 空态样式 = ${css.includes('.select-empty')}`);
 
   const js = (await get(`${args.base}/assets/filter-select.js`)).buffer.toString('utf8');
   log(`filter-select.js 含 PANEL_MAX_WIDTH = 220 = ${js.includes('PANEL_MAX_WIDTH = 220')}`);
   log(`filter-select.js 含 aria-busy 加载态 = ${js.includes("aria-busy")}`);
+  log(`filter-select.js 含「暂无选项」空态 = ${js.includes('暂无选项')}`);
+  log(`filter-select.js 含 select-empty 类名 = ${js.includes('select-empty')}`);
 
   for (const p of ['/api/health', '/', '/websites', '/software', '/api/admin/stats', '/api/admin/resources?icon=missing']) {
     const res = await get(args.base + p);
