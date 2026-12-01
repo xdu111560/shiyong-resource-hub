@@ -91,10 +91,18 @@
     const select = inst.select;
     const selected = select.options[select.selectedIndex];
     const placeholder = select.dataset.placeholder || '';
-    inst.trigger.querySelector('.select-trigger-label').textContent = selected ? selected.text : placeholder;
+    // 宿主把 select 标成 aria-busy="true" 时进入加载态：触发器显示「加载中…」并禁用（D3 加载中）。
+    const busy = select.getAttribute('aria-busy') === 'true';
+    inst.trigger.querySelector('.select-trigger-label').textContent = busy
+      ? select.dataset.busyLabel || '加载中…'
+      : selected
+        ? selected.text
+        : placeholder;
     inst.trigger.setAttribute('aria-label', labelFor(select));
-    inst.trigger.disabled = select.disabled;
-    inst.trigger.classList.toggle('is-placeholder', !selected);
+    inst.trigger.setAttribute('aria-busy', String(busy));
+    inst.trigger.disabled = select.disabled || busy;
+    inst.trigger.classList.toggle('is-busy', busy);
+    inst.trigger.classList.toggle('is-placeholder', !selected && !busy);
   }
 
   function syncSelected(inst) {
@@ -130,7 +138,8 @@
     // 规格 D1：最小跟随触发器（不小于 160px），加宽上限 220px；再长的分类名靠换行，不靠加宽。
     const minWidth = Math.min(160, vw - PANEL_MARGIN * 2);
     let width = Math.max(rect.width, minWidth);
-    width = Math.min(width, Math.max(PANEL_MAX_WIDTH, minWidth), vw - PANEL_MARGIN * 2);
+    // 上限 220px，但触发器本身更宽时以触发器宽度为准（D1「最小跟随触发器」）。
+    width = Math.min(width, Math.max(PANEL_MAX_WIDTH, rect.width), vw - PANEL_MARGIN * 2);
     const left = Math.max(PANEL_MARGIN, Math.min(rect.left, vw - width - PANEL_MARGIN));
     const below = vh - rect.bottom - PANEL_MARGIN - GAP;
     const above = rect.top - PANEL_MARGIN - GAP;
@@ -320,7 +329,7 @@
         position(inst);
       }
     });
-    observer.observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden'] });
+    observer.observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'aria-busy'] });
 
     return inst;
   }

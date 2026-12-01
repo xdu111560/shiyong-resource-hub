@@ -184,16 +184,21 @@
   let resourceState = { page: 1, pageSize: 20, totalPages: 1 };
 let auditState = { page: 1, pageSize: 20, totalPages: 1 };
 
+// 规格 D2：分类增删改后筛选选项要同步。选项按缓存重建（不额外发请求），值保持不变；
+// 只在分类集合真的变化时才重建 DOM，避免每次翻页都动下拉。
 async function fillCategoryFilter() {
   const filter = $('#filter-category');
-  if (!filter || filter.options.length > 1) return;
+  if (!filter) return;
   try {
-    const items = await ensureCategories(true);
+    const items = await ensureCategories(!cachedCategories.length);
+    const signature = items.map((item) => `${item.slug}\u0000${item.name}`).join('\u0001');
+    if (filter.dataset.optionsSignature === signature && filter.options.length > 1) return;
     const current = filter.value;
     filter.textContent = '';
     filter.appendChild(new Option('全部分类', ''));
     for (const item of items) filter.appendChild(new Option(item.name, item.slug));
     filter.value = current;
+    filter.dataset.optionsSignature = signature;
   } catch { /* 分类加载失败不阻塞资源列表 */ }
 }
 

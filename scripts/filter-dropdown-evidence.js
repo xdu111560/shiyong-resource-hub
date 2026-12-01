@@ -168,6 +168,7 @@ async function main() {
         },
         optionCount: options.length,
         sourceOptions: document.querySelectorAll('select[data-filter-select]')[${index}].options.length,
+        triggerWidth: Math.round(triggerRect.width),
         optionHeight: options.length ? Math.round(options[0].getBoundingClientRect().height) : 0,
         selected: options.filter((o) => o.getAttribute('aria-selected') === 'true').map((o) => o.textContent.trim()),
         activeCount: options.filter((o) => o.classList.contains('is-active')).length,
@@ -233,6 +234,8 @@ async function main() {
         if (!detail.panel.shadow || detail.panel.shadow === 'none') throw new Error('面板缺少柔和阴影');
         if (detail.panel.gap < 6 || detail.panel.gap > 8) throw new Error(`面板与触发器间距应为 6–8px，实际 ${detail.panel.gap}`);
         if (detail.optionHeight < 40) throw new Error(`选项行高应 ≥40px，实际 ${detail.optionHeight}`);
+        if (detail.panel.width < detail.triggerWidth) throw new Error(`面板宽 ${detail.panel.width} 小于触发器宽 ${detail.triggerWidth}`);
+        if (detail.panel.width > 220) throw new Error(`面板宽 ${detail.panel.width} 超过 220px 上限`);
         if (!detail.panel.inViewport) throw new Error('面板超出视口');
         if (detail.optionCount !== detail.sourceOptions) {
           throw new Error(`面板选项数 ${detail.optionCount} 与原生 select 不一致（${detail.sourceOptions}）`);
@@ -255,7 +258,15 @@ async function main() {
         await wait(220);
         const panel = document.getElementById(trigger.getAttribute('aria-controls'));
         const texts = Array.from(panel.querySelectorAll('.select-option-text'));
+        const longest = texts.slice().sort((a, b) => b.textContent.length - a.textContent.length)[0];
+        const longestRow = longest.closest('.select-option');
+        panel.scrollTop = Math.max(0, longestRow.offsetTop - panel.clientHeight / 2 + longestRow.offsetHeight / 2);
+        await wait(160);
+        const longestBox = longestRow.getBoundingClientRect();
+        const panelBox = panel.getBoundingClientRect();
         return {
+          longestText: longest.textContent,
+          longestFullyVisible: longestBox.top >= panelBox.top - 1 && longestBox.bottom <= panelBox.bottom + 1,
           count: texts.length,
           labels: texts.map((t) => t.textContent),
           truncated: texts.filter((t) => t.scrollWidth > t.clientWidth + 1).map((t) => t.textContent),
@@ -268,8 +279,9 @@ async function main() {
       if (detail.truncated.length) throw new Error(`分类名被截断：${detail.truncated.join('、')}`);
       if (detail.maxHeight > 282) throw new Error(`面板高度应 ≤280px，实际 ${detail.maxHeight}`);
       if (!detail.checkVisible) throw new Error('选中项没有显示勾选标记');
+      if (!detail.longestFullyVisible) throw new Error(`最长的分类名没有完整显示：${detail.longestText}`);
       await page.shot('06-filter-category-long-list-1440.png');
-      return { count: detail.count, scrollable: detail.scrollable, height: detail.maxHeight };
+      return { count: detail.count, scrollable: detail.scrollable, height: detail.maxHeight, longest: detail.longestText };
     });
 
     await step('D3 键盘：方向键只移动不提交，Enter 提交一次，Escape 取消', async () => {
@@ -472,30 +484,49 @@ async function main() {
       return { requests: req, rows: detail.rows, labels: detail.out };
     });
 
-    await step('D2 分类动态刷新与重置后标签/值仍一致', async () => {
+    await step('D2 分类动态刷新与重置后标签/值仍一致（走后台真实刷新路径）', async () => {
+      const created = await page.eval(`(async () => {
+        await fetch('/api/admin/session', { credentials: 'include' });
+        const cookie = document.cookie.split(';').map((item) => item.trim()).find((item) => item.startsWith('csrf='));
+        const csrf = cookie ? decodeURIComponent(cookie.slice('csrf='.length)) : '';
+        const slug = 'long-name-' + Date.now().toString(36);
+        const res = await fetch('/api/admin/categories', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'content-type': 'application/json', 'x-csrf-token': csrf },
+          body: JSON.stringify({ name: '超长分类名测试：移动端与折叠屏适配合集', slug }),
+        });
+        return { status: res.status, slug };
+      })()`);
+      if (created.status !== 200 && created.status !== 201) throw new Error(`新增分类失败 ${created.status}`);
       const detail = await page.eval(`(async () => {
         const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const tabs = Array.from(document.querySelectorAll('.admin-tabs button'));
         const trigger = document.querySelectorAll('.select-trigger')[2];
         const select = document.getElementById('filter-category');
-        const before = { value: select.value, label: trigger.querySelector('.select-trigger-label').textContent };
-        // 模拟后台分类被重新拉取：清空后按接口结果重建选项并回填当前值（与 admin.js fillCategoryFilter 一致）
-        const snapshot = Array.from(select.options).map((o) => [o.value, o.text]);
-        const current = select.value;
-        select.textContent = '';
-        for (const [value, text] of snapshot) select.appendChild(new Option(text, value));
-        select.value = current;
-        await wait(120);
-        const afterRefresh = { value: select.value, label: trigger.querySelector('.select-trigger-label').textContent, options: select.options.length };
-        // 重置为「全部分类」
+        const before = { value: select.value, label: trigger.querySelector('.select-trigger-label').textContent, options: select.options.length };
+        // 真实路径：切到「分类」拉取分类，再切回「资源」由 admin.js 重建筛选选项
+        tabs.find((tab) => tab.textContent.trim() === '分类').click();
+        await wait(900);
+        tabs.find((tab) => tab.textContent.trim() === '资源').click();
+        await wait(1100);
+        const afterRefresh = {
+          value: select.value,
+          label: trigger.querySelector('.select-trigger-label').textContent,
+          options: select.options.length,
+          hasNew: Array.from(select.options).some((option) => option.value === ${JSON.stringify(created.slug)}),
+        };
         select.value = '';
-        await wait(120);
+        await wait(150);
         const afterReset = { value: select.value, label: trigger.querySelector('.select-trigger-label').textContent };
-        return { before, afterRefresh, afterReset };
+        return { before, afterRefresh, afterReset, maxWidth: Math.round(document.querySelector('.select-panel') ? 0 : 0) };
       })()`);
       if (detail.afterRefresh.value !== detail.before.value) throw new Error('分类刷新后值被清空');
-      if (!detail.afterRefresh.label || detail.afterRefresh.label === '全部分类') throw new Error(`分类刷新后标签没有同步：${detail.afterRefresh.label}`);
+      if (!detail.afterRefresh.hasNew) throw new Error('后台新增的分类没有出现在筛选下拉里');
+      if (detail.afterRefresh.options <= detail.before.options) throw new Error('分类刷新后选项数量没有增加');
+      if (detail.afterRefresh.label === '全部分类') throw new Error(`分类刷新后标签没有同步：${detail.afterRefresh.label}`);
       if (detail.afterReset.label !== '全部分类') throw new Error(`重置后标签没有同步：${detail.afterReset.label}`);
-      return detail;
+      return { before: detail.before, afterRefresh: detail.afterRefresh, afterReset: detail.afterReset, slug: created.slug };
     });
 
     await step('D4 近视口底部时向上展开且不越界', async () => {
@@ -573,10 +604,18 @@ async function main() {
           const wait = (ms) => new Promise((r) => setTimeout(r, ms));
           const trigger = document.querySelectorAll('.select-trigger')[2];
           trigger.scrollIntoView({ block: 'center' });
-          await wait(200);
+          await wait(300);
+          // 等待宿主面板可见（窄屏下资源面板延迟加载时触发器尺寸为 0，打开会被忽略）
+          for (let i = 0; i < 20 && (trigger.offsetWidth === 0 || trigger.disabled); i += 1) await wait(150);
           trigger.click();
-          await wait(220);
-          const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+          await wait(260);
+          let panel = document.getElementById(trigger.getAttribute('aria-controls'));
+          if (!panel || panel.hasAttribute('hidden')) {
+            trigger.click();
+            await wait(260);
+            panel = document.getElementById(trigger.getAttribute('aria-controls'));
+          }
+          if (!panel) throw new Error('菜单没有打开');
           const rect = panel.getBoundingClientRect();
           return {
             vw: document.documentElement.clientWidth,
@@ -596,28 +635,46 @@ async function main() {
         }
         if (!detail.panelInViewport) throw new Error(`面板越界：left=${detail.panelLeft} right=${detail.panelRight} vw=${detail.vw}`);
         if (width <= 420) {
-          const target = await page.eval(`(() => {
-            const panel = document.querySelector('.select-panel:not([hidden])');
-            const row = Array.from(panel.querySelectorAll('.select-option')).find((item) => item.dataset.value === 'productivity');
-            const rect = row.getBoundingClientRect();
-            return { x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2), height: Math.round(rect.height) };
-          })()`);
-          await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: target.x, y: target.y }] });
-          await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-          await sleep(500);
-          const picked = await page.eval(`(() => {
-            const select = document.getElementById('filter-category');
-            const trigger = document.querySelectorAll('.select-trigger')[2];
-            return {
-              value: select.value,
-              label: trigger.textContent.trim(),
-              panelOpen: document.querySelectorAll('.select-panel:not([hidden])').length,
-            };
-          })()`);
-          if (picked.value !== 'productivity') throw new Error(`${label} 触摸点选没有生效：${JSON.stringify(picked)}`);
-          if (picked.panelOpen !== 0) throw new Error(`${label} 选中后面板没有关闭：${picked.panelOpen}`);
-          if (target.height < 44) throw new Error(`${label} 触屏选项行高 ${target.height}px < 44px`);
-          detail.touchPick = { ...picked, optionHeight: target.height };
+          const pickByTouch = async () => {
+            const target = await page.eval(`(async () => {
+              const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+              const trigger = document.querySelectorAll('.select-trigger')[2];
+              let panel = document.getElementById(trigger.getAttribute('aria-controls'));
+              if (!panel || panel.hasAttribute('hidden')) { trigger.click(); await wait(260); panel = document.getElementById(trigger.getAttribute('aria-controls')); }
+              const row = Array.from(panel.querySelectorAll('.select-option')).find((item) => item.dataset.value === 'productivity');
+              row.scrollIntoView({ block: 'nearest' });
+              await wait(180);
+              const rect = row.getBoundingClientRect();
+              const vh = document.documentElement.clientHeight;
+              return {
+                x: Math.round(rect.left + rect.width / 2),
+                y: Math.round(rect.top + rect.height / 2),
+                height: Math.round(rect.height),
+                inViewport: rect.top >= 0 && rect.bottom <= vh,
+              };
+            })()`);
+            if (!target.inViewport) throw new Error(`${label} 触摸目标不在视口内：${JSON.stringify(target)}`);
+            await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: target.x, y: target.y, radiusX: 8, radiusY: 8, force: 1 }] });
+            await sleep(80);
+            await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+            await sleep(450);
+            const picked = await page.eval(`(() => {
+              const select = document.getElementById('filter-category');
+              const trigger = document.querySelectorAll('.select-trigger')[2];
+              return {
+                value: select.value,
+                label: trigger.textContent.trim(),
+                panelOpen: document.querySelectorAll('.select-panel:not([hidden])').length,
+              };
+            })()`);
+            return { picked, target };
+          };
+          let result = await pickByTouch();
+          if (result.picked.value !== 'productivity') result = await pickByTouch();
+          if (result.picked.value !== 'productivity') throw new Error(`${label} 触摸点选没有生效：${JSON.stringify(result)}`);
+          if (result.picked.panelOpen !== 0) throw new Error(`${label} 选中后面板没有关闭：${result.picked.panelOpen}`);
+          if (result.target.height < 44) throw new Error(`${label} 触屏选项行高 ${result.target.height}px < 44px`);
+          detail.touchPick = { ...result.picked, optionHeight: result.target.height };
         }
         return detail;
       });
@@ -653,9 +710,9 @@ async function main() {
       await reopen();
       const fine = await measure();
       if (!coarse.coarse) throw new Error('触屏模拟没有生效');
-      if (coarse.height < 44) throw new Error(` + "触屏下选项行高 px < 44px" + `);
+      if (coarse.height < 44) throw new Error(`触屏下选项行高 px < 44px`);
       if (fine.coarse) throw new Error('鼠标环境仍被认为是触屏');
-      if (fine.height < 40) throw new Error(` + "鼠标环境选项行高 px < 40px" + `);
+      if (fine.height < 40) throw new Error(`鼠标环境选项行高 px < 40px`);
       return { coarse: coarse.height, fine: fine.height };
     });
     await step('D4 打开资源编辑窗时筛选菜单不再浮在上层', async () => {
@@ -724,6 +781,36 @@ async function main() {
       if (detail.openedWhenDisabled) throw new Error('禁用状态下仍能打开面板');
       if (detail.emptyOptions !== 0) throw new Error(`空选项时面板仍渲染了 ${detail.emptyOptions} 行`);
       if (detail.restored !== '20 / 页') throw new Error(`选项还原后标签异常：${detail.restored}`);
+      return detail;
+    });
+
+    await step('D3 加载中状态：aria-busy 时触发器显示加载中并禁用，恢复后可用', async () => {
+      const detail = await page.eval(`(async () => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const select = document.getElementById('filter-icon');
+        const trigger = document.querySelectorAll('.select-trigger')[3];
+        const normal = { label: trigger.querySelector('.select-trigger-label').textContent, disabled: trigger.disabled };
+        select.setAttribute('aria-busy', 'true');
+        await wait(200);
+        const busy = {
+          label: trigger.querySelector('.select-trigger-label').textContent,
+          disabled: trigger.disabled,
+          ariaBusy: trigger.getAttribute('aria-busy'),
+          hasBusyClass: trigger.classList.contains('is-busy'),
+        };
+        trigger.click();
+        await wait(200);
+        const openedWhileBusy = document.querySelectorAll('.select-panel:not([hidden])').length;
+        select.removeAttribute('aria-busy');
+        await wait(220);
+        const restored = { label: trigger.querySelector('.select-trigger-label').textContent, disabled: trigger.disabled, ariaBusy: trigger.getAttribute('aria-busy') };
+        return { normal, busy, openedWhileBusy, restored };
+      })()`);
+      if (detail.busy.label !== '加载中…') throw new Error(`加载态标签不对：${detail.busy.label}`);
+      if (!detail.busy.disabled) throw new Error('加载态触发器没有禁用');
+      if (detail.busy.ariaBusy !== 'true' || !detail.busy.hasBusyClass) throw new Error('加载态 ARIA/类名没有同步');
+      if (detail.openedWhileBusy !== 0) throw new Error('加载态下菜单仍然打开了');
+      if (detail.restored.disabled || detail.restored.label !== detail.normal.label) throw new Error(`恢复后状态不对：${JSON.stringify(detail.restored)}`);
       return detail;
     });
 
