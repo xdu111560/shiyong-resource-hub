@@ -69,7 +69,7 @@ function Remote([string]$scriptText) {
 
 # 线上计数/schema 一次读全（生产没有 sqlite3 CLI，用 node:sqlite）
 $countScript = @"
-runuser -u $AppUser -- $NodePath --input-type=module -e "
+runuser -u $AppUser -- $NodePath --no-warnings --input-type=module -e "
 import { DatabaseSync } from 'node:sqlite';
 const db = new DatabaseSync('$DataDir/shiyong.db', { readOnly: true });
 const one = (sql) => db.prepare(sql).get();
@@ -136,7 +136,7 @@ TS=`$(date -u +%Y%m%dT%H%M%SZ)
 DIR=$AppDir/backups/predeploy-`$TS
 mkdir -p "`$DIR"
 chown ${AppUser}:${AppUser} "`$DIR"
-runuser -u $AppUser -- $NodePath --input-type=module -e "
+runuser -u $AppUser -- $NodePath --no-warnings --input-type=module -e "
 import { DatabaseSync } from 'node:sqlite';
 const db = new DatabaseSync('$DataDir/shiyong.db', { readOnly: true });
 db.exec(\"VACUUM INTO '`$DIR/shiyong.db'\");
@@ -179,7 +179,7 @@ mkdir -p "`$RD/uploads"
 chown -R ${AppUser}:${AppUser} "`$RD"
 cd "`$REH"
 runuser -u $AppUser -- env PATH="`$(dirname $NodePath):/usr/local/bin:/usr/bin:/bin" npm ci --omit=dev --no-audit --no-fund 2>&1 | tail -n 5
-DATA_DIR="`$RD" UPLOADS_DIR="`$RD/uploads" PRIVATE_ICONS_DIR="`$RD/private-icons" runuser -u $AppUser -- env DATA_DIR="`$RD" UPLOADS_DIR="`$RD/uploads" PRIVATE_ICONS_DIR="`$RD/private-icons" $NodePath --input-type=module -e "
+DATA_DIR="`$RD" UPLOADS_DIR="`$RD/uploads" PRIVATE_ICONS_DIR="`$RD/private-icons" runuser -u $AppUser -- env DATA_DIR="`$RD" UPLOADS_DIR="`$RD/uploads" PRIVATE_ICONS_DIR="`$RD/private-icons" $NodePath --no-warnings --input-type=module -e "
 const db = await import('./server/db.js');
 db.initDb();
 const icons = await import('./server/icons.js');
@@ -300,7 +300,7 @@ $NodePath -e "const s=require('sharp'); console.log('sharp ok vips=' + s.version
   }
 
   $iconFile = (Remote @"
-runuser -u $AppUser -- $NodePath --input-type=module -e "
+runuser -u $AppUser -- $NodePath --no-warnings --input-type=module -e "
 import { DatabaseSync } from 'node:sqlite';
 const db = new DatabaseSync('$DataDir/shiyong.db', { readOnly: true });
 const row = db.prepare(\"SELECT i.file_name f FROM resource_icons i JOIN resources r ON r.id = i.resource_id WHERE r.deleted_at IS NULL AND r.status = 'published' LIMIT 1\").get();
@@ -308,6 +308,7 @@ console.log(row ? row.f : '');
 db.close();
 "
 "@).Trim()
+  $iconFile = (@($iconFile -split "`n" | Where-Object { $_ -match '^[0-9a-f]{32}\.[a-z0-9]+$' }))[-1]
   if ($iconFile) {
     try {
       $r2 = Invoke-WebRequest -Uri "$Domain/media/icons/$iconFile" -TimeoutSec 20 -UseBasicParsing
