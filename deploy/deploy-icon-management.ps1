@@ -59,7 +59,7 @@ if ($UseSshConfig) {
 }
 
 function Remote([string]$scriptText) {
-  $out = $scriptText | & ssh @sshArgs $sshTarget 'bash -s' 2>&1
+  $out = ($scriptText -replace "`r`n", "`n") | & ssh @sshArgs $sshTarget 'bash -s' 2>&1
   if ($LASTEXITCODE -ne 0) { throw "远端命令失败(exit $LASTEXITCODE):`n$($out -join "`n")" }
   return ($out -join "`n")
 }
