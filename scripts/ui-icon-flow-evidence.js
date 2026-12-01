@@ -312,7 +312,7 @@ async function main() {
       return Object.assign({}, afterSave, { publicCheck });
     });
 
-    await step('窄屏 390/320 无横向溢出（真实测量 scrollWidth）', async () => {
+    await step('窄屏 390/320 打开编辑窗实测无横向溢出', async () => {
       const measure = async (width, shotName) => {
         await page.send('Emulation.setDeviceMetricsOverride', {
           width,
@@ -320,21 +320,52 @@ async function main() {
           deviceScaleFactor: 1,
           mobile: width <= 420,
         });
+        await sleep(500);
+        const opened = await page.eval(openMissingIconResource);
+        if (!opened.ok) throw new Error(`${width}px 下打开图标编辑窗失败：${JSON.stringify(opened)}`);
         await sleep(400);
-        const metrics = await page.eval(`(() => ({
-          innerWidth: window.innerWidth,
-          docScrollWidth: document.documentElement.scrollWidth,
-          bodyScrollWidth: document.body.scrollWidth,
-          clientWidth: document.documentElement.clientWidth,
-        }))()`);
+        const metrics = await page.eval(`(() => {
+          const dialog = document.querySelector('#resource-modal');
+          const bay = document.querySelector('.icon-bays');
+          const rect = dialog.getBoundingClientRect();
+          return {
+            innerWidth: window.innerWidth,
+            docScrollWidth: document.documentElement.scrollWidth,
+            bodyScrollWidth: document.body.scrollWidth,
+            clientWidth: document.documentElement.clientWidth,
+            dialogRight: Math.round(rect.right),
+            dialogWidth: Math.round(rect.width),
+            dialogLeft: Math.round(rect.left),
+            bayScrollWidth: bay ? bay.scrollWidth : null,
+            bayClientWidth: bay ? bay.clientWidth : null,
+            bayWraps: bay ? getComputedStyle(bay).flexWrap : null,
+          };
+        })()`);
         await page.shot(shotName);
+        const closed = await page.eval(`(() => {
+          const btn = document.querySelector('#resource-modal .modal-foot [data-close]');
+          if (!btn) return false;
+          btn.click();
+          return true;
+        })()`);
+        if (!closed) throw new Error('关闭编辑窗失败');
+        await sleep(500);
         return Object.assign({ viewport: width }, metrics);
       };
       const at390 = await measure(390, '12-browser-icon-390.png');
       const at320 = await measure(320, '13-browser-icon-320.png');
       for (const item of [at390, at320]) {
         const overflow = Math.max(item.docScrollWidth, item.bodyScrollWidth) - item.clientWidth;
-        if (overflow > 0) throw new Error(`${item.viewport}px 出现横向溢出 ${overflow}px：${JSON.stringify(item)}`);
+        if (overflow > 0) throw new Error(`${item.viewport}px 页面横向溢出 ${overflow}px：${JSON.stringify(item)}`);
+        if (item.dialogRight > item.clientWidth + 1) {
+          throw new Error(`${item.viewport}px 编辑窗右侧越界 ${item.dialogRight} > ${item.clientWidth}`);
+        }
+        if (item.dialogLeft < -1) {
+          throw new Error(`${item.viewport}px 编辑窗左侧越界 ${item.dialogLeft}`);
+        }
+        if (item.bayScrollWidth != null && item.bayScrollWidth - item.bayClientWidth > 1) {
+          throw new Error(`${item.viewport}px 图标预览区内部溢出 ${JSON.stringify(item)}`);
+        }
       }
       await page.send('Emulation.clearDeviceMetricsOverride');
       return { at390, at320 };
