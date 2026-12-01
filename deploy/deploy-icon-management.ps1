@@ -21,6 +21,7 @@ param(
   [string]$NodePath = '/opt/node22/bin/node',
   [string]$AppUser = 'shiyong',
   [string]$Domain = 'https://8-130-147-68.sslip.io',
+  [switch]$UseSshConfig,
   [switch]$DryRun
 )
 
@@ -43,14 +44,19 @@ function Fail([string]$msg) {
   throw $msg
 }
 
-if (-not $KeyPath) {
-  $candidate = Join-Path (Split-Path -Parent $repo) '.deploy-ssh\shiyong_deploy_ed25519'
-  if (Test-Path $candidate) { $KeyPath = $candidate }
+if ($UseSshConfig) {
+  # 使用 ~/.ssh/config 里已授权的 Host 别名（密钥由 ssh 自己挑选，脚本不接触私钥路径）
+  $sshArgs = @('-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=accept-new', '-o', 'ConnectTimeout=25')
+  $sshTarget = $SshHost
+} else {
+  if (-not $KeyPath) {
+    $candidate = Join-Path (Split-Path -Parent $repo) '.deploy-ssh\shiyong_deploy_ed25519'
+    if (Test-Path $candidate) { $KeyPath = $candidate }
+  }
+  if (-not $KeyPath) { Fail '找不到部署私钥，请用 -KeyPath 指定，或改用 -UseSshConfig -SshHost <config 里的别名>' }
+  $sshArgs = @('-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=accept-new', '-o', 'ConnectTimeout=25', '-i', $KeyPath, '-o', 'IdentitiesOnly=yes')
+  $sshTarget = "$SshUser@$SshHost"
 }
-if (-not $KeyPath) { Fail '找不到部署私钥，请用 -KeyPath 指定' }
-
-$sshArgs = @('-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=accept-new', '-o', 'ConnectTimeout=25', '-i', $KeyPath, '-o', 'IdentitiesOnly=yes')
-$sshTarget = "$SshUser@$SshHost"
 
 function Remote([string]$scriptText) {
   $out = $scriptText | & ssh @sshArgs $sshTarget 'bash -s' 2>&1
