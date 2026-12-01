@@ -16,10 +16,12 @@ fs.mkdirSync(TMP, { recursive: true });
 process.env.DATA_DIR = TMP;
 process.env.UPLOADS_DIR = path.join(TMP, 'uploads');
 process.env.PUBLIC_ORIGIN = 'https://example.test';
+process.env.SYNC_PLAN_PATH = path.join(TMP, 'sync-content-plan.json');
+process.env.SYNC_REPORT_PATH = path.join(TMP, 'sync-content-report.json');
 
 const { initDb, q, closeDb, transaction } = require('../server/db');
 const {
-  createResource, updateResource, deleteResource, restoreResource, listResources,
+  createResource, updateResource, deleteResource, restoreResource, listResources, listCategories,
 } = require('../server/resources');
 const { hashPassword } = require('../server/security');
 const app = require('../server/app');
@@ -276,11 +278,12 @@ function runNode(script, args) {
   await check('同步 dry-run 计划 + apply 基线冲突退出 2', async () => {
     const research = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'content-research.json'), 'utf8'));
     const first = research.items[0];
-    seedResource(905, { name: '同步样本', url: first.url, type: first.type, platform: first.platform || null, status: 'published' });
+    const sample = seedResource(905, { name: '同步样本', url: first.url, type: first.type, platform: first.platform || null, status: 'published' });
     const dry = runNode('sync-content-fields.js', ['--dry-run']);
     assert(dry.code === 0, dry.out.slice(0, 200));
-    const plan = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'round3-sync-plan.json'), 'utf8'));
+    const plan = JSON.parse(fs.readFileSync(process.env.SYNC_PLAN_PATH, 'utf8'));
     assert(plan.baseFingerprint && Array.isArray(plan.items), '计划缺少基线');
+    assert(plan.sourceHash && plan.version === 2, '计划缺少源哈希/版本');
     q.run('UPDATE resources SET audience = ?, updated_at = ? WHERE id = ?', JSON.stringify(['后台又改了']), new Date().toISOString(), sample.id);
     const apply = runNode('sync-content-fields.js', ['--apply']);
     assert(apply.code === 2 && /BASELINE_CONFLICT/.test(apply.out), `退出 ${apply.code} ${apply.out.slice(0, 160)}`);
@@ -290,9 +293,103 @@ function runNode(script, args) {
     const dry = runNode('sync-content-fields.js', ['--dry-run']);
     assert(dry.code === 0, dry.out.slice(0, 200));
     const trashed = q.get('SELECT id FROM resources WHERE name = ? AND deleted_at IS NOT NULL', '回收站样本');
-    const plan = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'round3-sync-plan.json'), 'utf8'));
+    const plan = JSON.parse(fs.readFileSync(process.env.SYNC_PLAN_PATH, 'utf8'));
     const entry = plan.items.find((item) => item.matchedId === (trashed && trashed.id));
-    assert(!entry || entry.status === 'trashed-skip', '软删除条目未跳过');
+    assert(!entry, '软删除条目不应进入同步计划');
+  });
+
+  await check('管理员写操作审计 actor 取自登录态而非请求体', async () => {
+    await login();
+    const res = await api('POST', '/api/admin/resources', {
+      type: 'website', name: '审计来源测试', url: 'https://example.test/audit-actor',
+      categoryId: cat.id, summary: '审计来源测试摘要', description: '审计来源测试描述',
+      status: 'published', actor: 'spoofed-user',
+    });
+    assert(res.status === 201, `状态 ${res.status} ${res.text && res.text.slice(0, 160)}`);
+    const row = q.get('SELECT id FROM resources WHERE name = ?', '审计来源测试');
+    const log = q.get('SELECT actor, source FROM audit_logs WHERE resource_id = ? ORDER BY id DESC LIMIT 1', row.id);
+    assert(log && log.actor === 'tester' && log.source === 'admin', JSON.stringify(log));
+  });
+
+  await check('审计写入失败时创建/编辑/删除/恢复全部回滚', async () => {
+    const victim = seedResource(910, { name: '回滚样本' });
+    const trashed = seedResource(911, { name: '回滚恢复样本' });
+    deleteResource(trashed.id, { actor: 'tester', source: 'admin' });
+    q.run("CREATE TRIGGER audit_down BEFORE INSERT ON audit_logs BEGIN SELECT RAISE(ABORT, 'audit down'); END");
+    try {
+      const before = q.get('SELECT COUNT(*) n FROM resources').n;
+      let threw = false;
+      try { seedResource(912, { name: '回滚新建' }); } catch { threw = true; }
+      assert(threw, '创建应因审计失败抛出');
+      assert(q.get('SELECT COUNT(*) n FROM resources').n === before, '创建未回滚');
+      threw = false;
+      try { updateResource(victim.id, { description: '不应写入' }, { actor: 'tester', source: 'admin' }); } catch { threw = true; }
+      assert(threw, '编辑应因审计失败抛出');
+      assert(q.get('SELECT description FROM resources WHERE id = ?', victim.id).description !== '不应写入', '编辑未回滚');
+      threw = false;
+      try { deleteResource(victim.id, { actor: 'tester', source: 'admin' }); } catch { threw = true; }
+      assert(threw, '删除应因审计失败抛出');
+      assert(q.get('SELECT deleted_at FROM resources WHERE id = ?', victim.id).deleted_at === null, '删除未回滚');
+      threw = false;
+      try { restoreResource(trashed.id, { actor: 'tester', source: 'admin' }); } catch { threw = true; }
+      assert(threw, '恢复应因审计失败抛出');
+      assert(q.get('SELECT deleted_at FROM resources WHERE id = ?', trashed.id).deleted_at !== null, '恢复未回滚');
+    } finally {
+      q.run('DROP TRIGGER audit_down');
+    }
+  });
+
+  await check('修改 description 时审计保留完整前值', async () => {
+    const longText = `${'旧描述内容。'.repeat(40)}结尾标记`;
+    const row = seedResource(913, { name: '前值样本', description: longText });
+    updateResource(row.id, { description: '新的完整描述' }, { actor: 'tester', source: 'admin' });
+    const log = q.get("SELECT changes FROM audit_logs WHERE resource_id = ? AND action = 'update' ORDER BY id DESC LIMIT 1", row.id);
+    const changes = JSON.parse(log.changes);
+    assert(changes.description && changes.description.before === longText, '前值被截断或缺失');
+  });
+
+  await check('分类与公开计数排除回收站', async () => {
+    const res = await api('GET', '/api/resources?type=website&pageSize=1');
+    const beforeTotal = res.json.total;
+    const row = seedResource(914, { name: '计数样本', status: 'published' });
+    deleteResource(row.id, { actor: 'tester', source: 'admin' });
+    const after = await api('GET', '/api/resources?type=website&pageSize=1');
+    assert(after.json.total === beforeTotal, `回收站被计入公开总数 ${beforeTotal} → ${after.json.total}`);
+    const catBefore = listCategories({ withCounts: true }).find((c) => c.id === cat.id).count;
+    const row2 = seedResource(915, { name: '分类计数样本', status: 'published' });
+    deleteResource(row2.id, { actor: 'tester', source: 'admin' });
+    const catAfter = listCategories({ withCounts: true }).find((c) => c.id === cat.id).count;
+    assert(catBefore === catAfter, `分类计数包含回收站 ${catBefore} → ${catAfter}`);
+  });
+
+  await check('公共页面 canonical/OG，查询页与 404 noindex', async () => {
+    const home = await api('GET', '/');
+    assert(/rel="canonical" href="https:\/\/example\.test\/"/.test(home.text), '首页 canonical 缺失');
+    assert(/property="og:title"/.test(home.text), '首页 OG 缺失');
+    const sites = await api('GET', '/websites');
+    assert(/rel="canonical" href="https:\/\/example\.test\/websites"/.test(sites.text), '目录 canonical 缺失');
+    const search = await api('GET', '/?q=test');
+    assert(/noindex/.test(search.text), '查询页缺少 noindex');
+    assert(/rel="canonical" href="https:\/\/example\.test\/"/.test(search.text), '查询页 canonical 不规范');
+    const missing = await api('GET', '/resources/999999');
+    assert(missing.status === 404 && /noindex/.test(missing.text), '404 缺少 noindex');
+  });
+
+  await check('robots 不阻止查询页（依赖 noindex）', async () => {
+    const res = await api('GET', '/robots.txt');
+    assert(!/\/\*\?q=/.test(res.text), 'robots 仍阻止查询页');
+    assert(/Disallow: \/admin/.test(res.text), 'robots 缺少后台规则');
+  });
+
+  await check('导出包含可回写清单的维护字段', async () => {
+    const file = path.join(TMP, 'export-fields.json');
+    const result = runNode('export-content.js', ['--out', file]);
+    assert(result.code === 0, result.out.slice(0, 200));
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const item = data.resources[0];
+    for (const key of ['version', 'versionSource', 'featured', 'tutorialTitle', 'tutorialAuthor', 'tutorialLikes', 'tutorialCheckedAt', 'tutorialKind']) {
+      assert(Object.prototype.hasOwnProperty.call(item, key), `导出缺少字段 ${key}`);
+    }
   });
 
   console.log(`\n结果：${failures === 0 ? '全部通过' : '存在失败'}（${checks} 项，失败 ${failures}）`);

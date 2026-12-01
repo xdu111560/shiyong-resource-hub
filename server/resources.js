@@ -101,6 +101,16 @@ function mapResource(row, { detail = false, admin = false } = {}) {
   return base;
 }
 
+function auditSnapshot(row) {
+  const mapped = mapResource(row, { detail: true, admin: true });
+  if (!mapped) return null;
+  return {
+    ...mapped,
+    pricingType: mapped.pricing ? mapped.pricing.type : 'unknown',
+    pricingNote: mapped.pricing ? mapped.pricing.note : '',
+  };
+}
+
 function safeTags(raw) {
   try {
     const parsed = JSON.parse(raw || '[]');
@@ -331,6 +341,7 @@ function validateResourcePayload(payload, { partial = false, existing = null } =
 function createResource(payload, meta = {}) {
   const data = validateResourcePayload(payload, { partial: false });
   const now = new Date().toISOString();
+  return transaction(() => {
   const result = q.run(
     `INSERT INTO resources (type, name, summary, description, url, platform, version, category_id, tags, featured, status, file_id,
 		                         official_url, tutorial_url, tutorial_title, tutorial_author, tutorial_likes, tutorial_checked_at, version_source, tutorial_kind,
@@ -369,15 +380,17 @@ function createResource(payload, meta = {}) {
     now
   );
   const id = Number(result.lastInsertRowid);
-  recordAudit({ resourceId: id, actor: meta.actor || 'system', actorType: meta.actorType || 'admin', source: meta.source || 'admin', action: 'create', changes: diffFields({}, { ...data, categoryId: data.categoryId }) });
+  const after = auditSnapshot(getResourceRow(id));
+  recordAudit({ resourceId: id, actor: meta.actor || 'system', actorType: meta.actorType || 'admin', source: meta.source || 'admin', action: 'create', changes: diffFields({}, after) });
   return getAdminResource(id);
+  });
 }
 
 function updateResource(rawId, payload, meta = {}) {
   const id = intId(rawId);
   const existing = getResourceRow(id);
   if (!existing) throw notFound('资源不存在');
-  const before = mapResource(existing, { admin: true });
+  const before = auditSnapshot(existing);
   const data = validateResourcePayload(payload, { partial: true, existing: before });
   const fields = [];
   const args = [];
@@ -406,7 +419,7 @@ function updateResource(rawId, payload, meta = {}) {
   args.push(id);
   return transaction(() => {
     q.run(`UPDATE resources SET ${fields.join(', ')} WHERE id = ?`, ...args);
-    const after = getAdminResource(id);
+    const after = auditSnapshot(getResourceRow(id));
     const changes = diffFields(before, after);
     if (Object.keys(changes).length) {
       let action = 'update';
@@ -420,7 +433,7 @@ function updateResource(rawId, payload, meta = {}) {
         changes,
       });
     }
-    return after;
+    return getAdminResource(id);
   });
 }
 
@@ -469,7 +482,7 @@ function listCategories({ withCounts = false } = {}) {
   const counts = withCounts
     ? new Map(
         q
-          .all("SELECT category_id, COUNT(*) AS n FROM resources WHERE status = 'published' GROUP BY category_id")
+          .all("SELECT category_id, COUNT(*) AS n FROM resources WHERE status = 'published' AND deleted_at IS NULL GROUP BY category_id")
           .map((row) => [row.category_id, row.n])
       )
     : null;

@@ -240,19 +240,35 @@ const q = {
   },
 };
 
+let txDepth = 0;
+
 function transaction(fn) {
   const h = handle();
-  h.exec('BEGIN IMMEDIATE');
+  const outer = txDepth === 0;
+  txDepth += 1;
+  const savepoint = `sp_${txDepth}`;
+  let savepointOnly = !outer;
+  if (outer) {
+    try {
+      h.exec('BEGIN IMMEDIATE');
+    } catch (err) {
+      if (!/within a transaction/i.test(String(err && err.message))) throw err;
+      savepointOnly = true;
+    }
+  }
+  if (savepointOnly) h.exec(`SAVEPOINT ${savepoint}`);
   try {
     const result = fn();
-    h.exec('COMMIT');
+    h.exec(savepointOnly ? `RELEASE ${savepoint}` : 'COMMIT');
+    txDepth -= 1;
     return result;
   } catch (err) {
     try {
-      h.exec('ROLLBACK');
+      h.exec(savepointOnly ? `ROLLBACK TO ${savepoint}; RELEASE ${savepoint}` : 'ROLLBACK');
     } catch {
       /* ignore rollback failure */
     }
+    txDepth -= 1;
     throw err;
   }
 }

@@ -108,13 +108,35 @@ function injectNoindex(html) {
   return html.replace('</head>', '  <meta name="robots" content="noindex, follow" />\n  </head>');
 }
 
+/** 公共静态页/查询页的 canonical、分享卡片与 noindex。 */
+function injectPageMeta(html, { pathname, title, description, noindex = false }) {
+  const canonical = absolute(pathname);
+  const image = absolute(SHARE_IMAGE);
+  const lines = [
+    `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
+    '<meta property="og:type" content="website" />',
+    `<meta property="og:title" content="${escapeHtml(title)}" />`,
+    `<meta property="og:description" content="${escapeHtml(description)}" />`,
+    `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
+    `<meta property="og:image" content="${escapeHtml(image)}" />`,
+    '<meta property="og:image:width" content="1200" />',
+    '<meta property="og:image:height" content="630" />',
+    '<meta name="twitter:card" content="summary_large_image" />',
+    `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
+    `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
+    `<meta name="twitter:image" content="${escapeHtml(image)}" />`,
+  ];
+  if (noindex) lines.push('<meta name="robots" content="noindex, follow" />');
+  const cleaned = html.replace(/\s*<link rel="canonical"[^>]*>/g, '');
+  return cleaned.replace('</head>', `  ${lines.join('\n  ')}\n  </head>`);
+}
+
 function robotsTxt() {
   return [
     'User-agent: *',
     'Allow: /',
     'Disallow: /admin',
     'Disallow: /api/',
-    'Disallow: /*?q=',
     '',
     `Sitemap: ${absolute('/sitemap.xml')}`,
     '',
@@ -147,6 +169,7 @@ module.exports = {
   metaBlock,
   renderResourceHtml,
   injectNoindex,
+  injectPageMeta,
   robotsTxt,
   sitemapXml,
   SHARE_IMAGE,

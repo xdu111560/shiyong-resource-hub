@@ -114,7 +114,7 @@ function categoryIdFor(slug) {
 }
 
 function findExisting(normalizedUrl) {
-  const rows = q.all("SELECT id, url, type, status, name FROM resources WHERE type = 'website' AND deleted_at IS NULL");
+  const rows = q.all("SELECT id, url, type, status, name, deleted_at FROM resources WHERE type = 'website'");
   for (const row of rows) {
     let candidate = null;
     try {
@@ -156,6 +156,9 @@ function planSite(site) {
   if (!existing) {
     return { slug: site.slug, action: 'create', url, desired, existingId: null, changed: [] };
   }
+  if (existing.deleted_at) {
+    return { slug: site.slug, action: 'skip-trashed', url, desired, existingId: existing.id, changed: [] };
+  }
 
   const current = mapResource(q.get('SELECT * FROM resources WHERE id = ?', existing.id), { admin: true, detail: true });
   const changed = [];
@@ -183,7 +186,7 @@ function planRemoval(item) {
   return {
     slug: item.slug || null,
     url,
-    action: row ? 'remove' : 'absent',
+    action: row && !row.deleted_at ? 'remove' : 'absent',
     resourceId: row ? row.id : null,
     name: row ? row.name : null
   };
@@ -268,11 +271,11 @@ async function main() {
 
   for (const plan of plans) {
     if (plan.action === 'create') {
-      const created = createResource(plan.desired);
+      const created = createResource(plan.desired, { actor: 'import-websites', source: 'cli' });
       report.summary.created += 1;
       report.plans.find((item) => item.slug === plan.slug).resourceId = created.id;
     } else if (plan.action === 'update') {
-      updateResource(plan.existingId, plan.desired);
+      updateResource(plan.existingId, plan.desired, { actor: 'import-websites', source: 'cli' });
       report.summary.updated += 1;
     }
   }
@@ -283,7 +286,7 @@ async function main() {
     if (!guard || guard.type !== 'website' || normalizeUrl(guard.url, `db-${guard.id}`) !== item.url) {
       throw new Error(`拒绝删除 ID ${item.resourceId}：类型或 URL 与记录不符`);
     }
-    deleteResource(item.resourceId);
+    deleteResource(item.resourceId, { actor: 'import-websites', source: 'cli' });
     report.summary.removed += 1;
     report.removals.find((entry) => entry.url === item.url).deleted = true;
   }

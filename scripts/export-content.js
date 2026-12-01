@@ -22,8 +22,8 @@ if (!outPath) {
 }
 
 const RESOURCE_FIELDS = [
-  'id', 'name', 'url', 'type', 'platform', 'category_id', 'summary', 'description',
-  'tags', 'tutorial_url', 'official_url', 'status',
+  'id', 'name', 'url', 'type', 'platform', 'version', 'version_source', 'featured', 'category_id', 'summary', 'description',
+  'tags', 'tutorial_url', 'tutorial_title', 'tutorial_author', 'tutorial_likes', 'tutorial_checked_at', 'tutorial_kind', 'official_url', 'status',
   'created_at', 'updated_at', 'audience', 'recommendation', 'pricing_type', 'pricing_note',
   'limitations', 'verified_at', 'verification_state', 'sources',
 ];
@@ -50,6 +50,14 @@ const resources = rows.map((row) => ({
   url: row.url,
   type: row.type,
   platform: row.platform,
+  version: row.version,
+  versionSource: row.version_source,
+  featured: Boolean(row.featured),
+  tutorialTitle: row.tutorial_title,
+  tutorialAuthor: row.tutorial_author,
+  tutorialLikes: row.tutorial_likes,
+  tutorialCheckedAt: row.tutorial_checked_at,
+  tutorialKind: row.tutorial_kind,
   categorySlug: (categories.find((item) => item.id === row.category_id) || {}).slug || '',
   summary: row.summary,
   description: row.description,

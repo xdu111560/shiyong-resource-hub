@@ -41,14 +41,8 @@ const ACTIONS = new Set(['create', 'update', 'publish', 'unpublish', 'trash', 'r
 const SOURCES = new Set(['admin', 'submission', 'cli', 'system']);
 
 function clip(value) {
-  if (value === undefined) return undefined;
-  if (value === null) return null;
-  if (Array.isArray(value) || (typeof value === 'object')) {
-    const text = JSON.stringify(value);
-    return text.length > 600 ? `${text.slice(0, 597)}…` : value;
-  }
-  const text = String(value);
-  return text.length > 600 ? `${text.slice(0, 597)}…` : value;
+  // 审计保存完整的前后值，不做截断；超长正文也必须可追溯。
+  return value === undefined ? undefined : value;
 }
 
 function fieldValue(item, field) {

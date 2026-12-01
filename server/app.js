@@ -63,6 +63,25 @@ app.get('/favicon.ico', (req, res) => {
   res.end();
 });
 
+const PAGE_META = {
+  '/': {
+    title: '拾用 SHIYONG · 值得用的资源，一眼看清',
+    description: '按用途找网站，按平台找软件；先了解，再前往官网。',
+  },
+  '/websites': {
+    title: '网站导航 · 拾用',
+    description: '按用途整理的网站导航，标注费用、核验状态与官方入口。',
+  },
+  '/software': {
+    title: '软件目录 · 拾用',
+    description: 'Android 与 Windows 软件目录，标注平台、版本与官方页面。',
+  },
+  '/about': {
+    title: '关于拾用',
+    description: '拾用是收录实用网站与软件的独立导航站。',
+  },
+};
+
 function listPageCounts() {
   const one = (sql) => q.get(sql).n;
   return {
@@ -72,9 +91,10 @@ function listPageCounts() {
   };
 }
 
-function sendListPage(res, file, tokens) {
+function sendListPage(res, file, tokens, meta) {
   let html = fs.readFileSync(path.join(config.publicDir, file), 'utf8');
   for (const [key, value] of Object.entries(tokens)) html = html.split(`{{${key}}}`).join(String(value));
+  if (meta) html = seo.injectPageMeta(html, meta);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache');
   res.send(html);
@@ -84,31 +104,40 @@ for (const [routePath, file] of PAGE_FILES) {
   if (routePath === '/websites') {
     app.get(routePath, (req, res) => {
       const counts = listPageCounts();
-      sendListPage(res, file, { SITE_COUNT: counts.site });
+      const noindex = Object.keys(req.query || {}).length > 0;
+      sendListPage(res, file, { SITE_COUNT: counts.site }, { ...PAGE_META[routePath], pathname: '/websites', noindex });
     });
     continue;
   }
   if (routePath === '/software') {
     app.get(routePath, (req, res) => {
       const counts = listPageCounts();
-      sendListPage(res, file, { ANDROID_COUNT: counts.android, WINDOWS_COUNT: counts.windows });
+      const noindex = Object.keys(req.query || {}).length > 0;
+      sendListPage(
+        res,
+        file,
+        { ANDROID_COUNT: counts.android, WINDOWS_COUNT: counts.windows },
+        { ...PAGE_META[routePath], pathname: '/software', noindex }
+      );
     });
     continue;
   }
   if (routePath === '/') {
     app.get(routePath, (req, res) => {
-      if (!Object.keys(req.query || {}).length) {
-        sendPage(res, file);
-        return;
-      }
-      const html = seo.injectNoindex(fs.readFileSync(path.join(config.publicDir, file), 'utf8'));
-      res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      res.setHeader('Cache-Control', 'no-cache');
-      res.send(html);
+      const hasQuery = Object.keys(req.query || {}).length > 0;
+      sendListPage(res, file, {}, { ...PAGE_META['/'], pathname: '/', noindex: hasQuery });
     });
     continue;
   }
-  app.get(routePath, (req, res) => sendPage(res, file));
+  app.get(routePath, (req, res) => {
+    const meta = PAGE_META[routePath];
+    if (!meta) {
+      sendPage(res, file);
+      return;
+    }
+    const noindex = Object.keys(req.query || {}).length > 0;
+    sendListPage(res, file, {}, { ...meta, pathname: routePath, noindex });
+  });
 }
 
 app.get('/robots.txt', (req, res) => {
@@ -131,7 +160,10 @@ app.get('/resources/:id', (req, res) => {
     resource = null;
   }
   if (!resource) {
-    sendPage(res, '404.html', 404);
+    const html = seo.injectNoindex(fs.readFileSync(path.join(config.publicDir, '404.html'), 'utf8'));
+    res.status(404).setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.send(html);
     return;
   }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');

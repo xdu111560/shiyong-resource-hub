@@ -196,19 +196,23 @@ router.get('/resources/:id', (req, res) => {
 });
 
 router.post('/resources', (req, res) => {
-  res.status(201).json({ resource: createResource(req.body) });
+  res.status(201).json({ resource: createResource(req.body, { actor: req.admin.username, source: 'admin' }) });
 });
 
 router.put('/resources/:id', (req, res) => {
-  res.json({ resource: updateResource(req.params.id, req.body) });
+  res.json({ resource: updateResource(req.params.id, req.body, { actor: req.admin.username, source: 'admin' }) });
 });
 
 router.patch('/resources/:id', (req, res) => {
-  res.json({ resource: updateResource(req.params.id, req.body) });
+  res.json({ resource: updateResource(req.params.id, req.body, { actor: req.admin.username, source: 'admin' }) });
 });
 
 router.delete('/resources/:id', (req, res) => {
-  res.json(deleteResource(req.params.id));
+  res.json(deleteResource(req.params.id, { actor: req.admin.username, source: 'admin' }));
+});
+
+router.post('/resources/:id/restore', (req, res) => {
+  res.json(restoreResource(req.params.id, { actor: req.admin.username, source: 'admin' }));
 });
 
 // ----- categories -----

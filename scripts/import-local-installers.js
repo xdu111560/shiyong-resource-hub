@@ -203,6 +203,11 @@ function preflight(app) {
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
+  if (options.apply) {
+    console.error('REFUSED：本站已停止安装包导入，历史安装包导入脚本不再允许 --apply；仅保留只读 dry-run / 审计用途。');
+    process.exitCode = 3;
+    return;
+  }
   const mapping = loadJson(MAPPING_FILE, '导入映射 content/windows-apps.json');
   const manifest = loadJson(MANIFEST_FILE, '源文件清单 content/source-manifest.json');
   const sourceDir = options.sourceDir || mapping.sourceDir;
