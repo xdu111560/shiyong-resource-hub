@@ -17,6 +17,11 @@ const {
   normalizeTutorialCheckedAt,
   normalizeVersionSource,
   normalizeTutorialKind,
+  normalizeAudience,
+  normalizePricingType,
+  normalizeVerificationState,
+  normalizeVerifiedAt,
+  normalizeSources,
   fail,
 } = require('./validate');
 
@@ -65,6 +70,13 @@ function mapResource(row, { detail = false, admin = false } = {}) {
           kind: row.tutorial_kind || 'tutorial',
         }
       : null,
+    audience: safeTags(row.audience),
+    recommendation: row.recommendation || '',
+    pricing: { type: row.pricing_type || 'unknown', note: row.pricing_note || '' },
+    limitations: row.limitations || '',
+    verifiedAt: row.verified_at || '',
+    verificationState: row.verification_state || 'pending',
+    sources: safeSources(row.sources),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -90,6 +102,19 @@ function safeTags(raw) {
   try {
     const parsed = JSON.parse(raw || '[]');
     return Array.isArray(parsed) ? parsed.filter((t) => typeof t === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function safeSources(raw) {
+  try {
+    const parsed = JSON.parse(raw || '[]');
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item) => item && typeof item.url === 'string')
+      .slice(0, 3)
+      .map((item) => ({ url: item.url, label: typeof item.label === 'string' ? item.label : '' }));
   } catch {
     return [];
   }
@@ -260,6 +285,14 @@ function validateResourcePayload(payload, { partial = false, existing = null } =
   if (has('tutorialKind') || !partial) {
     out.tutorialKind = normalizeTutorialKind(payload.tutorialKind);
   }
+  if (has('audience') || !partial) out.audience = normalizeAudience(payload.audience);
+  if (has('recommendation') || !partial) out.recommendation = cleanText(payload.recommendation, { max: 200, field: 'recommendation' });
+  if (has('pricingType') || !partial) out.pricingType = normalizePricingType(payload.pricingType);
+  if (has('pricingNote') || !partial) out.pricingNote = cleanText(payload.pricingNote, { max: 200, field: 'pricingNote' });
+  if (has('limitations') || !partial) out.limitations = cleanText(payload.limitations, { max: 240, field: 'limitations' });
+  if (has('verifiedAt') || !partial) out.verifiedAt = normalizeVerifiedAt(payload.verifiedAt);
+  if (has('verificationState') || !partial) out.verificationState = normalizeVerificationState(payload.verificationState);
+  if (has('sources') || !partial) out.sources = normalizeSources(payload.sources);
 
   if (has('tags') || !partial) out.tags = normalizeTags(payload.tags);
   if (has('featured') || !partial) out.featured = normalizeBoolean(payload.featured, 'featured');
@@ -273,6 +306,11 @@ function validateResourcePayload(payload, { partial = false, existing = null } =
       throw fail('发布软件资源前需要填写官方下载地址', 'officialUrl');
     }
   }
+  const finalState = out.verificationState !== undefined ? out.verificationState : merged.verificationState || 'pending';
+  const finalDate = out.verifiedAt !== undefined ? out.verifiedAt : merged.verifiedAt || '';
+  if ((finalState === 'verified' || finalState === 'partial') && !finalDate) {
+    throw fail('已核验或部分核验必须填写核验日期', 'verifiedAt');
+  }
   return out;
 }
 
@@ -282,8 +320,9 @@ function createResource(payload) {
   const result = q.run(
     `INSERT INTO resources (type, name, summary, description, url, platform, version, category_id, tags, featured, status, file_id,
 		                         official_url, tutorial_url, tutorial_title, tutorial_author, tutorial_likes, tutorial_checked_at, version_source, tutorial_kind,
+		                         audience, recommendation, pricing_type, pricing_note, limitations, verified_at, verification_state, sources,
 		                         created_at, updated_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     data.type,
     data.name,
     data.summary,
@@ -304,6 +343,14 @@ function createResource(payload) {
     data.tutorialUrl ? data.tutorialCheckedAt || '' : '',
     data.versionSource || '',
     data.tutorialUrl ? data.tutorialKind || 'tutorial' : '',
+    JSON.stringify(data.audience || []),
+    data.recommendation || '',
+    data.pricingType || 'unknown',
+    data.pricingNote || '',
+    data.limitations || '',
+    data.verifiedAt || '',
+    data.verificationState || 'pending',
+    JSON.stringify(data.sources || []),
     now,
     now
   );
@@ -337,6 +384,12 @@ function updateResource(rawId, payload) {
     tutorialCheckedAt: 'tutorial_checked_at',
     versionSource: 'version_source',
     tutorialKind: 'tutorial_kind',
+    recommendation: 'recommendation',
+    pricingType: 'pricing_type',
+    pricingNote: 'pricing_note',
+    limitations: 'limitations',
+    verifiedAt: 'verified_at',
+    verificationState: 'verification_state',
   };
   for (const [key, column] of Object.entries(mapping)) {
     if (data[key] !== undefined) {
@@ -348,6 +401,14 @@ function updateResource(rawId, payload) {
   if (data.tags !== undefined) {
     fields.push('tags = ?');
     args.push(JSON.stringify(data.tags));
+  }
+  if (data.audience !== undefined) {
+    fields.push('audience = ?');
+    args.push(JSON.stringify(data.audience));
+  }
+  if (data.sources !== undefined) {
+    fields.push('sources = ?');
+    args.push(JSON.stringify(data.sources));
   }
   if (fields.length === 0) return getAdminResource(id);
   fields.push('updated_at = ?');

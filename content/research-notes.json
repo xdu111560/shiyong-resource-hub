@@ -1,0 +1,79 @@
+[
+  {
+    "resourceId": 23,
+    "name": "下载兔工具",
+    "url": "http://xiazaitu.com/",
+    "note": "核对记录（已核实）：\nHTTP 200，40911 字节，标题「免费短视频去水印下载_在线抖音、B站、小红书视频解析下载 - 下载兔工具」。保留 http 协议，未验证 https 可用。",
+    "migratedAt": "2026-12-01T06:16:13.380Z"
+  },
+  {
+    "resourceId": 24,
+    "name": "MotionSites",
+    "url": "https://motionsites.ai/?prompt=halden-port-hero",
+    "note": "核对记录（已核实）：\nHTTP 200，36740 字节，标题「MotionSites: Premium AI Website Prompts & 3D Templates」。prompt 参数原样保留。",
+    "migratedAt": "2026-12-01T06:16:13.380Z"
+  },
+  {
+    "resourceId": 25,
+    "name": "React Bits",
+    "url": "https://reactbits.dev/get-started/index",
+    "note": "核对记录（已核实）：\nHTTP 200，48332 字节，标题「Browse Free React Components | React Bits」；许可证文件 https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md 为 MIT + Commons Clause。",
+    "migratedAt": "2026-12-01T06:16:13.380Z"
+  },
+  {
+    "resourceId": 26,
+    "name": "Uiverse",
+    "url": "https://uiverse.io/",
+    "note": "核对记录（已核实）：\n浏览器打开成功，标题「Uiverse | The Largest Library of Open-Source UI elements」，页面含搜索框与 Get code 入口；命令行直接请求返回 403 Cloudflare。",
+    "migratedAt": "2026-12-01T06:16:13.380Z"
+  },
+  {
+    "resourceId": 27,
+    "name": "Pixabay 视频",
+    "url": "https://pixabay.com/videos/",
+    "note": "核对记录（已核实）：\n主页面第一方内容：标题「Free Stock Video Footage & Video Clips」，页面提供关键词视频搜索与 Content License 链接（由浏览器工具读取）。本机命令行与无头浏览器访问该域名时遇到 Cloudflare 挑战，属本机方法限制，未绕过；不把该限制当作页面功能缺失的证据。",
+    "migratedAt": "2026-12-01T06:16:13.380Z"
+  },
+  {
+    "resourceId": 28,
+    "name": "SkillsMP Skill 社区",
+    "url": "https://skillsmp.com/zh/community",
+    "note": "核对记录（已核实）：\n主页面第一方内容：标题「Skill社区」，正文说明「从已核对的 X 帖子出发，查看 Skill 实践分享、分享者及帖子提到的项目」，页面有用途分类、原帖与项目仓库链接（由浏览器工具读取）。它是分享/实践案例社区，不是安装技能本身的页面。本机命令行与无头浏览器访问该域名时遇到 Cloudflare 挑战，属本机方法限制，未绕过。",
+    "migratedAt": "2026-12-01T06:16:13.381Z"
+  },
+  {
+    "resourceId": 29,
+    "name": "Ente Auth",
+    "url": "https://ente.com/auth/",
+    "note": "APK 静态核对：package=io.ente.auth.independent；arm64-v8a、armeabi-v7a、x86_64（APK内native libraries核验）。",
+    "migratedAt": "2026-12-01T06:16:13.381Z"
+  },
+  {
+    "resourceId": 30,
+    "name": "FlClash",
+    "url": "https://github.com/chen08209/FlClash",
+    "note": "APK 静态核对：package=com.follow.clash；arm64-v8a。",
+    "migratedAt": "2026-12-01T06:16:13.381Z"
+  },
+  {
+    "resourceId": 31,
+    "name": "LocalSend（Android）",
+    "url": "https://localsend.org/download",
+    "note": "APK 静态核对：package=org.localsend.localsend_app；arm64-v8a。",
+    "migratedAt": "2026-12-01T06:16:13.381Z"
+  },
+  {
+    "resourceId": 32,
+    "name": "Pydroid 3",
+    "url": "https://play.google.com/store/apps/details?id=ru.iiec.pydroid3",
+    "note": "APK 静态核对：package=ru.iiec.pydroid3；包内 native libraries 为 arm64-v8a（静态 ZIP 目录核验）。",
+    "migratedAt": "2026-12-01T06:16:13.381Z"
+  },
+  {
+    "resourceId": 33,
+    "name": "Termux",
+    "url": "https://github.com/termux/termux-app",
+    "note": "APK 静态核对：package=com.termux；arm64-v8a。",
+    "migratedAt": "2026-12-01T06:16:13.381Z"
+  }
+]

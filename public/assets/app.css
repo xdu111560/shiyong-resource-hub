@@ -4328,3 +4328,75 @@ body[data-page="resource"] .detail-main {
 .home-results.section {
   padding: 30px 0 8px;
 }
+/* 第二轮：统一资源卡片与详情的内容字段 */
+.res .summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.res-rec {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted, #5b6b82);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.res-meta {
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.res-price {
+  font-weight: 600;
+  color: var(--ink, #14243b);
+}
+.res-verify {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+.res-verify::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.res-verify.is-verified { color: #1c7c5a; }
+.res-verify.is-partial { color: #8a6a1f; }
+.res-verify.is-pending { color: #7a8494; }
+.res-verify.is-partial::before { border-radius: 2px; }
+.res-verify.is-pending::before { background: transparent; border: 1.5px solid currentColor; }
+
+.detail-facts {
+  margin: 18px 0 4px;
+  padding: 16px 18px;
+  border: 1px solid var(--line, #e3e9f2);
+  border-radius: 14px;
+  background: #fbfdff;
+}
+.detail-facts h2 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  letter-spacing: .04em;
+  color: var(--muted, #5b6b82);
+}
+.detail-facts h2:not(:first-child) { margin-top: 14px; }
+.fact-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fact-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: #2a4a7a;
+  font-size: 12.5px;
+}
+.fact-editorial { margin: 0; font-size: 15px; line-height: 1.7; color: var(--ink, #14243b); }
+.fact-note { margin: 6px 0 0; font-size: 12px; color: var(--muted, #5b6b82); }
+.fact-line { margin: 4px 0; font-size: 14px; line-height: 1.65; }
+.fact-verify { margin: 8px 0 0; font-size: 13px; }
+.fact-sources { margin: 8px 0 0; font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 8px; }
+.fact-sources a { color: #2a5bd7; text-decoration: underline; }

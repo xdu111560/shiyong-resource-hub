@@ -895,7 +895,7 @@ async function main() {
         const settings = upgraded.prepare('SELECT value FROM settings WHERE key = ?').get('siteName');
         upgraded.close();
         assert(table, '未创建 submissions 表');
-        assertEqual(version.user_version, 4, 'user_version 未升级');
+        assertEqual(version.user_version, 5, 'user_version 未升级');
         for (const column of [
           'official_url',
           'tutorial_url',

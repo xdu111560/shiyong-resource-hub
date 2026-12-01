@@ -357,6 +357,51 @@
             </div>
             <div class="field-row">
               <div class="field">
+                <label for="res-audience">适用人群（逗号分隔，最多 4 项）</label>
+                <input class="input" id="res-audience" name="audience" maxlength="120" placeholder="学生, 独立开发者" />
+              </div>
+              <div class="field">
+                <label for="res-pricing-type">费用类别</label>
+                <select class="input" id="res-pricing-type" name="pricingType">
+                  <option value="unknown">待核验 / 未知</option>
+                  <option value="free">免费</option>
+                  <option value="freemium">基础免费（含付费项）</option>
+                  <option value="paid">付费</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="res-recommendation">推荐理由（本站编辑判断，最多 140 字）</label>
+              <input class="input" id="res-recommendation" name="recommendation" maxlength="140" placeholder="适合临时画流程，免安装" />
+            </div>
+            <div class="field">
+              <label for="res-pricing-note">费用说明（免费范围 / 付费项，最多 80 字）</label>
+              <input class="input" id="res-pricing-note" name="pricingNote" maxlength="80" placeholder="个人使用免费；团队版需订阅" />
+            </div>
+            <div class="field">
+              <label for="res-limitations">主要限制（最多 200 字）</label>
+              <textarea class="textarea" id="res-limitations" name="limitations" rows="2" maxlength="200"></textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="res-verification-state">核验状态</label>
+                <select class="input" id="res-verification-state" name="verificationState">
+                  <option value="pending">待核验</option>
+                  <option value="partial">部分核验</option>
+                  <option value="verified">已核验</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="res-verified-at">核验日期（YYYY-MM-DD）</label>
+                <input class="input" id="res-verified-at" name="verifiedAt" maxlength="10" placeholder="2026-12-01" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="res-sources">第一方来源（每行一条：标签|https://…，最多 3 条）</label>
+              <textarea class="textarea" id="res-sources" name="sources" rows="2" placeholder="官网价格页|https://example.com/pricing"></textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
                 <label for="res-official">官方下载地址（http / https）</label>
                 <input class="input" id="res-official" name="officialUrl" maxlength="2000" placeholder="https://example.com/" />
               </div>

@@ -134,6 +134,76 @@ function normalizeTutorialKind(raw) {
   return text;
 }
 
+const PRICING_TYPES = new Set(['free', 'freemium', 'paid', 'unknown']);
+const VERIFICATION_STATES = new Set(['verified', 'partial', 'pending']);
+
+/** 适用人群：最多 4 个短语，每项 24 字以内。 */
+function normalizeAudience(raw) {
+  if (raw === undefined || raw === null || raw === '') return [];
+  let list = raw;
+  if (typeof raw === 'string') list = raw.split(/[,，、]/);
+  if (!Array.isArray(list)) throw fail('适用人群必须是数组', 'audience');
+  const out = [];
+  const seen = new Set();
+  for (const item of list) {
+    if (typeof item !== 'string') throw fail('适用人群每项必须是文本', 'audience');
+    const text = item.replace(/\s+/g, ' ').trim();
+    if (!text) continue;
+    if (text.length > 24) throw fail('单个适用人群最多 24 个字符', 'audience');
+    if (seen.has(text)) continue;
+    seen.add(text);
+    out.push(text);
+    if (out.length > 4) throw fail('适用人群最多 4 项', 'audience');
+  }
+  return out;
+}
+
+/** 费用类别只有四种；未知必须写 unknown，不允许默认成免费。 */
+function normalizePricingType(raw) {
+  const text = cleanText(raw, { max: 20, field: 'pricingType' });
+  const value = text === '' ? 'unknown' : text;
+  if (!PRICING_TYPES.has(value)) throw fail('费用类别只能是 free、freemium、paid 或 unknown', 'pricingType');
+  return value;
+}
+
+/** 核验状态：已核验 / 部分核验 / 待核验。 */
+function normalizeVerificationState(raw) {
+  const text = cleanText(raw, { max: 20, field: 'verificationState' });
+  const value = text === '' ? 'pending' : text;
+  if (!VERIFICATION_STATES.has(value)) {
+    throw fail('核验状态只能是 verified、partial 或 pending', 'verificationState');
+  }
+  return value;
+}
+
+/** 核验日期：YYYY-MM-DD，且不能晚于今天。 */
+function normalizeVerifiedAt(raw) {
+  const text = cleanText(raw, { max: 10, field: 'verifiedAt' });
+  if (text === '') return '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) throw fail('核验日期格式应为 YYYY-MM-DD', 'verifiedAt');
+  const time = Date.parse(`${text}T00:00:00Z`);
+  if (Number.isNaN(time)) throw fail('核验日期不是有效日期', 'verifiedAt');
+  const today = new Date();
+  const todayUtc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  if (time > todayUtc) throw fail('核验日期不能晚于今天', 'verifiedAt');
+  return text;
+}
+
+/** 第一方来源：最多 3 条，仅允许 http(s) 链接与短标签。 */
+function normalizeSources(raw) {
+  if (raw === undefined || raw === null || raw === '') return [];
+  if (!Array.isArray(raw)) throw fail('来源必须是数组', 'sources');
+  const out = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') throw fail('来源每项必须是对象', 'sources');
+    const url = normalizeUrl(item.url, { required: true, field: 'sources' });
+    const label = cleanText(item.label, { max: 40, field: 'sources' });
+    out.push({ url, label });
+    if (out.length > 3) throw fail('来源最多 3 条', 'sources');
+  }
+  return out;
+}
+
 function normalizeTags(raw) {
   if (raw === undefined || raw === null || raw === '') return [];
   let list = raw;
@@ -208,6 +278,11 @@ module.exports = {
   normalizeTutorialCheckedAt,
   normalizeVersionSource,
   normalizeTutorialKind,
+  normalizeAudience,
+  normalizePricingType,
+  normalizeVerificationState,
+  normalizeVerifiedAt,
+  normalizeSources,
   normalizeTags,
   normalizeBoolean,
   normalizeStatus,

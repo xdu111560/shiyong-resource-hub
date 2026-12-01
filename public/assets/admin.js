@@ -320,6 +320,14 @@
       setValue('res-category', item.categoryId || '');
       setValue('res-status', item.status);
       setValue('res-tags', (item.tags || []).join(', '));
+      setValue('res-audience', (item.audience || []).join(', '));
+      setValue('res-recommendation', item.recommendation || '');
+      setValue('res-pricing-type', (item.pricing && item.pricing.type) || 'unknown');
+      setValue('res-pricing-note', (item.pricing && item.pricing.note) || '');
+      setValue('res-limitations', item.limitations || '');
+      setValue('res-verification-state', item.verificationState || 'pending');
+      setValue('res-verified-at', item.verifiedAt || '');
+      setValue('res-sources', (item.sources || []).map((src) => `${src.label || '来源'}|${src.url}`).join('\n'));
       $('#res-featured').checked = Boolean(item.featured);
     }
     syncTypeFields();
@@ -346,6 +354,21 @@
       tutorialCheckedAt: pickValue('res-tutorial-checked'),
       tutorialKind: pickValue('res-tutorial-kind') || 'tutorial',
       versionSource: pickValue('res-version-source'),
+      audience: pickValue('res-audience'),
+      recommendation: pickValue('res-recommendation'),
+      pricingType: pickValue('res-pricing-type') || 'unknown',
+      pricingNote: pickValue('res-pricing-note'),
+      limitations: pickValue('res-limitations'),
+      verificationState: pickValue('res-verification-state') || 'pending',
+      verifiedAt: pickValue('res-verified-at'),
+      sources: pickValue('res-sources')
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const index = line.indexOf('|');
+          return index === -1 ? { label: '', url: line } : { label: line.slice(0, index).trim(), url: line.slice(index + 1).trim() };
+        }),
     };
     if (type === 'website') {
       payload.url = pickValue('res-url');

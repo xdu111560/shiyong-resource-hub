@@ -168,6 +168,50 @@
       const tags = el('div', { class: 'tags' }, resource.tags.map((tag) => el('span', { class: 'tag-pill', text: tag })));
       main.appendChild(tags);
     }
+    const facts = el('section', { class: 'detail-facts', 'aria-label': '适用人群、推荐理由与费用核验' });
+    if (resource.audience && resource.audience.length) {
+      facts.appendChild(el('h2', { text: '适合谁' }));
+      facts.appendChild(
+        el('div', { class: 'fact-chips' }, resource.audience.map((who) => el('span', { class: 'fact-chip', text: who })))
+      );
+    }
+    if (resource.recommendation) {
+      facts.appendChild(el('h2', { text: '推荐理由' }));
+      facts.appendChild(el('p', { class: 'fact-editorial', text: resource.recommendation }));
+      facts.appendChild(el('p', { class: 'fact-note', text: '以上为本站编辑判断，事实与费用以下方核验信息为准。' }));
+    }
+    const pricing = resource.pricing || { type: 'unknown', note: '' };
+    const pricingLabels = { free: '免费', freemium: '基础免费（含付费项）', paid: '付费', unknown: '费用待核验' };
+    const stateLabels = { verified: '已核验', partial: '部分核验', pending: '待核验' };
+    const state = resource.verificationState || 'pending';
+    facts.appendChild(el('h2', { text: '费用与核验' }));
+    facts.appendChild(
+      el('p', { class: 'fact-line' }, [
+        el('strong', { text: pricingLabels[pricing.type] || pricingLabels.unknown }),
+        pricing.note ? el('span', { text: ` · ${pricing.note}` }) : null,
+      ])
+    );
+    if (resource.limitations) {
+      facts.appendChild(
+        el('p', { class: 'fact-line' }, [el('strong', { text: '主要限制：' }), el('span', { text: resource.limitations })])
+      );
+    }
+    facts.appendChild(
+      el('p', { class: `fact-verify is-${state}` }, [
+        el('strong', { text: stateLabels[state] || stateLabels.pending }),
+        resource.verifiedAt ? el('span', { text: ` · ${resource.verifiedAt} 核对` }) : null,
+      ])
+    );
+    if (resource.sources && resource.sources.length) {
+      const sourceLine = el('p', { class: 'fact-sources' }, [el('span', { text: '第一方来源：' })]);
+      resource.sources.forEach((source, index) => {
+        sourceLine.appendChild(
+          el('a', { href: source.url, target: '_blank', rel: 'noopener noreferrer', text: source.label || `来源 ${index + 1}` })
+        );
+      });
+      facts.appendChild(sourceLine);
+    }
+    if (facts.childElementCount) main.appendChild(facts);
     main.appendChild(
       el('div', {
         class: 'detail-body',

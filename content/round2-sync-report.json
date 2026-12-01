@@ -1,0 +1,1255 @@
+{
+  "mode": "apply",
+  "generatedAt": "2026-12-01T06:27:10.596Z",
+  "source": "D:\\Users\\user\\Documents\\ChatGPT\\dsh and codex\\resource-hub\\content\\content-research.json",
+  "counts": {
+    "source": 32,
+    "matched": 30,
+    "unmatched": 2,
+    "ambiguous": 0,
+    "changed": 30,
+    "unchanged": 0
+  },
+  "items": [
+    {
+      "slug": "xiazaitu",
+      "type": "website",
+      "key": "xiazaitu.com/",
+      "matchedId": 23,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"需要临时去水印的人\",\"短视频二次素材整理\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "复制链接就能解析，免安装，适合偶尔保存一条无水印素材。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "页面称免费解析；未说明是否有次数限制"
+        },
+        "limitations": {
+          "before": "",
+          "after": "只适合一次性下载；平台规则与解析成功率会随来源站点变化，重要素材仍应保留原文件。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "partial"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"下载兔官网\",\"url\":\"https://www.xiazaitu.com/\"}]"
+        }
+      },
+      "matchedName": "下载兔工具"
+    },
+    {
+      "slug": "motionsites",
+      "type": "website",
+      "key": "motionsites.ai/",
+      "matchedId": 24,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"做落地页的开发者\",\"需要 3D 参考的设计师\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "把整站视觉拆成可复制的提示词，适合先找参考再交给 AI 编码工具。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "freemium"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "站点以 Premium 模板包为主，具体价格未核对"
+        },
+        "limitations": {
+          "before": "",
+          "after": "模板偏英文与视觉展示，直接落地仍需改写内容与适配品牌；付费范围以站内为准。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "partial"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"MotionSites 官网\",\"url\":\"https://motionsites.ai/\"}]"
+        }
+      },
+      "matchedName": "MotionSites"
+    },
+    {
+      "slug": "reactbits",
+      "type": "website",
+      "key": "reactbits.dev/get-started/index",
+      "matchedId": 25,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"React 前端开发者\",\"需要交互动效的独立项目\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "按组件挑现成动效，复制代码即可接入，省去从零调 CSS 动画。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "官网提供免费动画组件库"
+        },
+        "limitations": {
+          "before": "",
+          "after": "以 React 项目为前提；组件风格偏展示型，接入前要确认包体与可访问性。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "verified"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"React Bits 官网\",\"url\":\"https://reactbits.dev/\"}]"
+        }
+      },
+      "matchedName": "React Bits"
+    },
+    {
+      "slug": "uiverse",
+      "type": "website",
+      "key": "uiverse.io/",
+      "matchedId": 26,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"找 CSS 组件的开发者\",\"做小界面的前端学习者\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "适合按按钮、开关等小部件快速找 CSS 写法，再按项目风格改写。"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "本次访问被 Cloudflare 拦截，未能核对收费说明"
+        },
+        "limitations": {
+          "before": "",
+          "after": "本次未能直接读取站点内容，组件许可与收费范围需使用前在站内确认；社区代码质量不一。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"Uiverse 官网（本次 403）\",\"url\":\"https://uiverse.io/\"}]"
+        }
+      },
+      "matchedName": "Uiverse"
+    },
+    {
+      "slug": "pixabay-videos",
+      "type": "website",
+      "key": "pixabay.com/videos",
+      "matchedId": 27,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"找视频素材的剪辑者\",\"需要背景视频的内容创作者\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "适合先找无版权顾虑的短素材做背景，再按 Pixabay 许可确认署名要求。"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "本次访问被 Cloudflare 拦截，未能核对许可与收费"
+        },
+        "limitations": {
+          "before": "",
+          "after": "本次未能读取页面，素材许可与下载限制需在站内逐条确认；避免直接商用未核对的人像/品牌画面。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"Pixabay 视频页（本次 403）\",\"url\":\"https://pixabay.com/videos/\"}]"
+        }
+      },
+      "matchedName": "Pixabay 视频"
+    },
+    {
+      "slug": "skillsmp-community",
+      "type": "website",
+      "key": "skillsmp.com/zh/community",
+      "matchedId": 28,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"找现成技能配置的人\",\"使用 AI 编码工具的开发者\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "适合先看社区里别人怎么组织技能，再挑与本机工具链匹配的配置试用。"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "本次访问被 Cloudflare 拦截，未能核对"
+        },
+        "limitations": {
+          "before": "",
+          "after": "本次未能读取页面，技能来源、维护状态与收费范围需站内确认；社区配置不要直接用于敏感项目。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"SkillsMP 社区页（本次 403）\",\"url\":\"https://skillsmp.com/zh/community\"}]"
+        }
+      },
+      "matchedName": "SkillsMP Skill 社区"
+    },
+    {
+      "slug": "excalidraw",
+      "type": "website",
+      "key": "excalidraw.com/",
+      "matchedId": null,
+      "status": "unmatched",
+      "changes": {}
+    },
+    {
+      "slug": "diagramsnet",
+      "type": "website",
+      "key": "app.diagrams.net/",
+      "matchedId": null,
+      "status": "unmatched",
+      "changes": {}
+    },
+    {
+      "slug": "ente-auth",
+      "type": "software",
+      "key": "ente.com/auth",
+      "matchedId": 29,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"需要 2FA 的普通用户\",\"想自托管验证器的人\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "开源且端到端加密，适合把验证码从短信迁到独立 App。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "官网称免费、开源、跨平台"
+        },
+        "limitations": {
+          "before": "",
+          "after": "换机与备份依赖自身恢复流程；丢失恢复密钥后无法找回。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "verified"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"Ente Auth 官网\",\"url\":\"https://ente.com/auth/\"}]"
+        }
+      },
+      "matchedName": "Ente Auth"
+    },
+    {
+      "slug": "flclash",
+      "type": "software",
+      "key": "github.com/chen08209/flclash",
+      "matchedId": 30,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"需要多平台代理客户端的用户\",\"想用开源 Clash 内核的人\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "同一套配置可在多平台复用，界面比原版 Clash 更容易上手。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "GitHub 仓库 GPL-3.0，开源免费"
+        },
+        "limitations": {
+          "before": "",
+          "after": "需要自备可用的订阅/节点；网络代理的合规与稳定性由使用者与节点方负责。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "verified"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"FlClash GitHub\",\"url\":\"https://github.com/chen08209/FlClash\"}]"
+        }
+      },
+      "matchedName": "FlClash"
+    },
+    {
+      "slug": "localsend-android",
+      "type": "software",
+      "key": "localsend.org/download",
+      "matchedId": 31,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"跨设备传文件的用户\",\"不想经过云盘的人\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "同一局域网内直接互传，免登录、不压缩，适合手机和电脑之间倒文件。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "开源免费，无账号"
+        },
+        "limitations": {
+          "before": "",
+          "after": "要求设备在同一网络且能互相发现；跨网段或酒店 Wi-Fi 常需要额外设置。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "verified"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"LocalSend 下载页\",\"url\":\"https://localsend.org/download\"}]"
+        }
+      },
+      "matchedName": "LocalSend（Android）"
+    },
+    {
+      "slug": "pydroid-3",
+      "type": "software",
+      "key": "play.google.com/store/apps/details",
+      "matchedId": 32,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"在手机上练 Python 的学生\",\"需要离线跑脚本的人\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "手机上少见的完整 Python 解释器与编辑器，适合随手验证语法和小脚本。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "freemium"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "Google Play 页面显示含应用内购买，具体范围未逐项核对"
+        },
+        "limitations": {
+          "before": "",
+          "after": "受手机性能与 Android 权限限制；科学计算/图形库的兼容性不如桌面环境。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "partial"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"Google Play 页面\",\"url\":\"https://play.google.com/store/apps/details?id=ru.iiec.pydroid3\"}]"
+        }
+      },
+      "matchedName": "Pydroid 3"
+    },
+    {
+      "slug": "termux",
+      "type": "software",
+      "key": "github.com/termux/termux-app",
+      "matchedId": 33,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"想在手机上用命令行的开发者\",\"需要随身 Linux 工具链的人\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "把常用命令行工具装进手机，适合临时 ssh、跑脚本和练 Linux。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "开源免费（仓库许可标识为 NOASSERTION，需按仓库文件确认）"
+        },
+        "limitations": {
+          "before": "",
+          "after": "官方建议从 F-Droid 安装；部分包与 Android 版本强相关，升级系统后可能需要重装环境。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "verified"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"Termux GitHub\",\"url\":\"https://github.com/termux/termux-app\"}]"
+        }
+      },
+      "matchedName": "Termux"
+    },
+    {
+      "slug": "drivergenius",
+      "type": "software",
+      "key": "sysceo.com/",
+      "matchedId": 3,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"重装系统后补驱动的人\",\"维护旧电脑的装机用户\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "离线驱动包覆盖常见老硬件，适合装完系统后快速补齐网卡、显卡驱动。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "官网提供免费下载；是否含推广/增值项未核对"
+        },
+        "limitations": {
+          "before": "",
+          "after": "驱动版本与系统适配需自行确认；安装时注意取消不需要的捆绑项。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "partial"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"系统总裁官网\",\"url\":\"https://www.sysceo.com/\"}]"
+        }
+      },
+      "matchedName": "驱动总裁"
+    },
+    {
+      "slug": "tbtool",
+      "type": "software",
+      "key": "tbtool.cn/",
+      "matchedId": 4,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"DIY 装机/验机的人\",\"需要硬件检测工具的维修者\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "把常用硬件检测工具收在一个入口，适合新机验机和排查温度/硬盘健康。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "官网称开源、免费、绿色"
+        },
+        "limitations": {
+          "before": "",
+          "after": "工具集内各软件版本与来源不一，个别检测项需要管理员权限；以官网最新包为准。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "verified"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"图吧工具箱官网\",\"url\":\"https://www.tbtool.cn/\"}]"
+        }
+      },
+      "matchedName": "图吧工具箱"
+    },
+    {
+      "slug": "blender",
+      "type": "software",
+      "key": "blender.org/",
+      "matchedId": 5,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"学 3D 建模的个人\",\"做渲染/动画的小团队\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "从建模到渲染都在一个开源工具里完成，适合作为长期学习的 3D 主力软件。"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "本次访问被 Cloudflare 拦截，未取得可引用收费说明"
+        },
+        "limitations": {
+          "before": "",
+          "after": "本次未能读取官网，版本与许可以官方下载页为准；上手曲线陡，硬件要求随场景提高。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"Blender 官网（本次 403）\",\"url\":\"https://www.blender.org/\"}]"
+        }
+      },
+      "matchedName": "Blender"
+    },
+    {
+      "slug": "cc-switch",
+      "type": "software",
+      "key": "github.com/farion1231/cc-switch",
+      "matchedId": 6,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"同时用多个 AI 编码工具的人\",\"需要切换 API 配置的开发者\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "把 Claude Code、Codex 等工具的配置集中切换，省去手动改环境变量。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "GitHub 仓库 MIT，开源免费"
+        },
+        "limitations": {
+          "before": "",
+          "after": "只做本地配置管理，不提供模型额度；密钥仍由各自服务商计费与限制。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "verified"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"CC Switch GitHub\",\"url\":\"https://github.com/farion1231/cc-switch\"}]"
+        }
+      },
+      "matchedName": "CC Switch"
+    },
+    {
+      "slug": "chatgpt",
+      "type": "software",
+      "key": "chatgpt.com/download",
+      "matchedId": 7,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"日常写作/问答用户\",\"需要桌面端快捷调用的人\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "桌面端可直接呼出，适合把问答、写作和文件处理放在手边。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "freemium"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "提供免费账号；Plus/团队等订阅另计，价格未在下载页核对"
+        },
+        "limitations": {
+          "before": "",
+          "after": "免费额度与模型能力随账号方案变化；涉及隐私的文件不要上传到不可控账号。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "partial"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"ChatGPT 官方下载\",\"url\":\"https://openai.com/chatgpt/download/\"}]"
+        }
+      },
+      "matchedName": "ChatGPT（Windows 桌面版）"
+    },
+    {
+      "slug": "clash-verge",
+      "type": "software",
+      "key": "github.com/clash-verge-rev/clash-verge-rev",
+      "matchedId": 8,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"需要图形化代理客户端的人\",\"Windows/macOS/Linux 多平台用户\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "Tauri 写的现代界面，配置导入和规则切换比命令行直观。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "GitHub 仓库 GPL-3.0，开源免费"
+        },
+        "limitations": {
+          "before": "",
+          "after": "需要自备订阅或节点；代理使用需遵守所在地法规与服务条款。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "verified"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"Clash Verge Rev GitHub\",\"url\":\"https://github.com/clash-verge-rev/clash-verge-rev\"}]"
+        }
+      },
+      "matchedName": "Clash Verge Rev"
+    },
+    {
+      "slug": "claude",
+      "type": "software",
+      "key": "claude.com/download",
+      "matchedId": 9,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"长文写作/分析用户\",\"需要桌面端 Claude 的人\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "桌面端支持直接选中文本调用，适合把长文修改和资料整理放进工作流。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "freemium"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "提供免费账号；Pro/团队订阅另计，价格未在下载页核对"
+        },
+        "limitations": {
+          "before": "",
+          "after": "免费额度与可用模型随方案变化；上传敏感资料前先确认账号与数据设置。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "partial"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"Claude 官方下载\",\"url\":\"https://claude.ai/download\"}]"
+        }
+      },
+      "matchedName": "Claude Desktop"
+    },
+    {
+      "slug": "crossdesk",
+      "type": "software",
+      "key": "crossdesk.cn/",
+      "matchedId": 10,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"需要远程控制多台设备的人\",\"想自建远程桌面的团队\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "免费开源且支持自托管，适合不想把远程连接交给第三方云服务的场景。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "官网称免费开源，支持自托管"
+        },
+        "limitations": {
+          "before": "",
+          "after": "自托管需要自己维护服务端与网络；跨公网连接质量取决于带宽和中继配置。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "verified"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"CrossDesk 官网\",\"url\":\"https://www.crossdesk.cn/\"}]"
+        }
+      },
+      "matchedName": "CrossDesk"
+    },
+    {
+      "slug": "deepseek-harness",
+      "type": "software",
+      "key": "github.com/deepseek-ai/deepseek-harness",
+      "matchedId": 11,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"想本地跑编码 Agent 的开发者\",\"需要插件化 Agent 框架的人\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "插件化结构清晰，适合研究/二次开发编码 Agent，而不是只当成品聊天工具。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "GitHub 仓库 MIT，开源免费"
+        },
+        "limitations": {
+          "before": "",
+          "after": "需要自己配置模型与运行环境；版本迭代快，升级前先读变更说明。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "verified"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"DeepSeek Harness GitHub\",\"url\":\"https://github.com/deepseek-ai/deepseek-harness\"}]"
+        }
+      },
+      "matchedName": "DeepSeek Harness"
+    },
+    {
+      "slug": "folia",
+      "type": "software",
+      "key": "foliapro.cn/",
+      "matchedId": 12,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"喜欢全屏歌词的用户\",\"自建音乐库/Navidrome 用户\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "把歌词做成全屏视觉，适合桌面听歌时想要沉浸感而不只是后台播放。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "官网称在线音乐开源播放器"
+        },
+        "limitations": {
+          "before": "",
+          "after": "部分音源依赖第三方服务可用性；版权内容需自行确保来源合法。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "verified"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"Folia 官网\",\"url\":\"https://foliapro.cn/\"}]"
+        }
+      },
+      "matchedName": "Folia"
+    },
+    {
+      "slug": "hibit-uninstaller",
+      "type": "software",
+      "key": "hibitsoft.ir/uninstaller.html",
+      "matchedId": 13,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"清理顽固软件残留的人\",\"维护多台 Windows 的用户\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "卸载后还能扫残留注册表与安装目录，适合处理普通卸载清不干净的软件。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "freemium"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "官网提供免费版；Pro 版收费范围未逐项核对"
+        },
+        "limitations": {
+          "before": "",
+          "after": "清理注册表有风险，操作前应创建还原点；免费版与 Pro 的功能差异以官网为准。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "partial"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"HiBit Uninstaller 官网\",\"url\":\"https://www.hibitsoft.ir/Uninstaller.html\"}]"
+        }
+      },
+      "matchedName": "HiBit Uninstaller"
+    },
+    {
+      "slug": "obs-studio",
+      "type": "software",
+      "key": "obsproject.com/download",
+      "matchedId": 14,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"录屏/直播的内容创作者\",\"需要多场景切换的讲师\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "免费且插件生态成熟，适合录课、直播和本地多场景推流。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "官网免费下载，开源"
+        },
+        "limitations": {
+          "before": "",
+          "after": "首次配置场景与编码参数有学习成本；高码率录制更依赖显卡与硬盘。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "verified"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"OBS 官方下载\",\"url\":\"https://obsproject.com/download\"}]"
+        }
+      },
+      "matchedName": "OBS Studio"
+    },
+    {
+      "slug": "pycharm",
+      "type": "software",
+      "key": "jetbrains.com/pycharm",
+      "matchedId": 15,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"Python 项目开发者\",\"需要重构/调试工具的人\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "项目级索引和调试体验完整，适合长期维护的 Python 工程而不是单文件脚本。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "freemium"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "Community 版免费；Professional 为付费订阅，价格未核对"
+        },
+        "limitations": {
+          "before": "",
+          "after": "Professional 才含 Web/数据库等能力；社区版功能有限，IDE 资源占用较高。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "partial"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"PyCharm 官网\",\"url\":\"https://www.jetbrains.com/pycharm/\"}]"
+        }
+      },
+      "matchedName": "PyCharm"
+    },
+    {
+      "slug": "watt-toolkit",
+      "type": "software",
+      "key": "steampp.net/",
+      "matchedId": 16,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"Steam 社区访问不稳定的玩家\",\"需要 GitHub 加速的开发者\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "把 Steam 社区、GitHub 等访问加速集中在一个工具里，适合国内网络环境。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "官网提供免费下载；增值/加速服务范围未核对"
+        },
+        "limitations": {
+          "before": "",
+          "after": "加速效果随线路与地区变化；只解决网络访问，不改变账号区服与游戏内容。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "partial"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"Watt Toolkit 官网\",\"url\":\"https://steampp.net/\"}]"
+        }
+      },
+      "matchedName": "Watt Toolkit（瓦特工具箱，原名 Steam++）"
+    },
+    {
+      "slug": "vscode",
+      "type": "software",
+      "key": "code.visualstudio.com/",
+      "matchedId": 17,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"通用开发者\",\"需要多语言支持的前端/脚本用户\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "插件生态最稳，适合作为日常主力编辑器，按项目装扩展即可覆盖多数语言。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "官方免费下载使用"
+        },
+        "limitations": {
+          "before": "",
+          "after": "默认配置偏轻量，大型项目需自行调优扩展与索引；部分微软服务另有条款。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "verified"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"VS Code 官网\",\"url\":\"https://code.visualstudio.com/\"}]"
+        }
+      },
+      "matchedName": "Visual Studio Code"
+    },
+    {
+      "slug": "winstep-nexus",
+      "type": "software",
+      "key": "winstep.net/nexus.asp",
+      "matchedId": 18,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"想美化桌面的 Windows 用户\",\"需要 Dock 快捷启动的人\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "把常用程序收进 Dock，适合想要 macOS 式启动栏又不想换系统的人。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "freemium"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "提供免费版与 Nexus Ultimate 付费版，价格未核对"
+        },
+        "limitations": {
+          "before": "",
+          "after": "免费版功能受限；桌面美化工具可能与系统更新/其他 Shell 增强冲突。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "partial"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"Winstep Nexus 官网\",\"url\":\"https://www.winstep.net/nexus.asp\"}]"
+        }
+      },
+      "matchedName": "Winstep Nexus"
+    },
+    {
+      "slug": "workbuddy",
+      "type": "software",
+      "key": "workbuddy.cn/",
+      "matchedId": 19,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"需要 AI 办公助手的团队\",\"腾讯云用户\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "面向办公任务的 Agent 工具，适合把多步文档/表格任务交给它编排。"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "官网未给出明确价格，需以腾讯云套餐为准"
+        },
+        "limitations": {
+          "before": "",
+          "after": "依赖腾讯云账号与套餐；企业数据合规与权限需在组织内先确认。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "partial"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"WorkBuddy 官网\",\"url\":\"https://www.workbuddy.cn/\"}]"
+        }
+      },
+      "matchedName": "WorkBuddy"
+    },
+    {
+      "slug": "yunx",
+      "type": "software",
+      "key": "github.com/tidain/yunx-desktop",
+      "matchedId": 20,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"需要云盘聚合的 Windows 用户\",\"想自建/扩展桌面端的人\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "把多个云盘挂到一个桌面入口，适合同时用多家网盘又不想来回切换。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "free"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "GitHub 仓库 AGPL-3.0，开源免费"
+        },
+        "limitations": {
+          "before": "",
+          "after": "依赖各云盘开放能力与账号授权；AGPL 二次分发需遵守相应义务。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "verified"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"YunX GitHub\",\"url\":\"https://github.com/tidain/YunX-Desktop\"}]"
+        }
+      },
+      "matchedName": "云析 YunX Desktop"
+    },
+    {
+      "slug": "zotero",
+      "type": "software",
+      "key": "zotero.org/download",
+      "matchedId": 21,
+      "status": "changed",
+      "changes": {
+        "audience": {
+          "before": "[]",
+          "after": "[\"写论文的学生/研究者\",\"需要管理文献与引注的人\"]"
+        },
+        "recommendation": {
+          "before": "",
+          "after": "抓取网页文献、生成引注一条龙，适合长期积累参考文献而不是临时拼格式。"
+        },
+        "pricingType": {
+          "before": "unknown",
+          "after": "freemium"
+        },
+        "pricingNote": {
+          "before": "",
+          "after": "软件免费开源；官方云存储超出免费额度需订阅"
+        },
+        "limitations": {
+          "before": "",
+          "after": "免费云空间有限，大量 PDF 同步需付费或改用 WebDAV；插件生态需自行维护兼容性。"
+        },
+        "verifiedAt": {
+          "before": "",
+          "after": "2026-12-01"
+        },
+        "verificationState": {
+          "before": "pending",
+          "after": "verified"
+        },
+        "sources": {
+          "before": "[]",
+          "after": "[{\"label\":\"Zotero 官方下载\",\"url\":\"https://www.zotero.org/download/\"}]"
+        }
+      },
+      "matchedName": "Zotero"
+    }
+  ]
+}

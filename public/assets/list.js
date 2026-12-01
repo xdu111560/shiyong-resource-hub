@@ -54,7 +54,7 @@
   function scrollToResults() {
     const top = document.getElementById('list-top') || results;
     if (!top) return;
-    top.scrollIntoView({ block: 'start', behavior: window.SY.isReducedMotion() ? 'auto' : 'smooth' });
+    top.scrollIntoView({ block: 'start', behavior: 'auto' });
   }
 
   function navigate(state, replace) {

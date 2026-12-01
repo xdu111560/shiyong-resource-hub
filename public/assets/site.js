@@ -322,6 +322,9 @@
     });
   }
 
+  const PRICING_LABELS = { free: '免费', freemium: '基础免费 · 含付费项', paid: '付费', unknown: '费用待核验' };
+  const VERIFY_LABELS = { verified: '已核验', partial: '部分核验', pending: '待核验' };
+
   function resourceCard(item) {
     const href = `/resources/${item.id}`;
     const top = el('div', { class: 'res-top' }, [
@@ -333,17 +336,20 @@
     ]);
     const title = el('h3', null, [el('span', { class: 'res-title', text: item.name })]);
     const summary = el('p', { class: 'summary', text: item.summary || '暂无简介' });
-    const tags = el(
-      'div',
-      { class: 'tags' },
-      (item.tags || []).slice(0, 3).map((tag) => el('span', { class: 'tag-pill', text: tag }))
-    );
-    const meta = el('div', { class: 'meta' }, [
-      el('span', { text: item.type === 'software' && item.file ? formatBytes(item.file.size) : '阅读介绍' }),
-      el('span', { text: formatDate(item.updatedAt) }),
+    const pricing = item.pricing || { type: 'unknown', note: '' };
+    const pricingLabel = PRICING_LABELS[pricing.type] || PRICING_LABELS.unknown;
+    const state = item.verificationState || 'pending';
+    const statusText = `${VERIFY_LABELS[state] || VERIFY_LABELS.pending}`;
+    const meta = el('div', { class: 'meta res-meta' }, [
+      el('span', { class: 'res-price', text: pricingLabel }),
+      el('span', { text: item.type === 'software' ? (item.platform === 'android' ? 'Android' : 'Windows') : item.category ? item.category.name : '网站' }),
+      el('span', { class: `res-verify is-${state}`, text: statusText }),
     ]);
+    const rec = item.recommendation
+      ? el('p', { class: 'res-rec', text: `推荐：${item.recommendation}` })
+      : null;
     const bay = el('div', { class: 'res-icon' }, [iconImage(item, 'res-icon-img', 48)]);
-    const body = el('div', { class: 'res-body' }, [top, title, summary, tags, meta]);
+    const body = el('div', { class: 'res-body' }, [top, title, summary, rec, meta]);
     // 整卡一个原生链接：中键 / Ctrl / 右键 / Tab+Enter 都由浏览器处理，卡内不放第二个 a。
     const link = el('a', { class: 'res-link', href, draggable: 'false' }, [bay, body]);
     return el('article', { class: 'res', 'data-res-id': String(item.id) }, [link]);
