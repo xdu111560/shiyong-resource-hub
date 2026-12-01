@@ -59,7 +59,10 @@ if ($UseSshConfig) {
 }
 
 function Remote([string]$scriptText) {
-  $out = ($scriptText -replace "`r`n", "`n") | & ssh @sshArgs $sshTarget 'bash -s' 2>&1
+  $text = ($scriptText -replace "`r`n", "`n")
+  if (-not $text.EndsWith("`n")) { $text += "`n" }
+  # 远端先 tr -d '\r' 再交给 bash：Windows 管道会给最后一行补 CRLF，不清掉会污染最后一条命令
+  $out = $text | & ssh @sshArgs $sshTarget "tr -d '\r' | bash -s" 2>&1
   if ($LASTEXITCODE -ne 0) { throw "远端命令失败(exit $LASTEXITCODE):`n$($out -join "`n")" }
   return ($out -join "`n")
 }
