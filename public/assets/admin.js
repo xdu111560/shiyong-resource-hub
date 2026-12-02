@@ -404,13 +404,15 @@ async function toggleStatus(item, button) {
     const status = $('#res-status').value;
     const verification = $('#res-verification-state').value;
     const verifiedNeeded = verification === 'verified' || verification === 'partial';
+    /* 官方下载地址只在「软件 + 已发布」时必填（server/resources.js:371-375）。 */
+    const officialNeeded = type === 'software' && status === 'published';
     setStar('res-url-star', type === 'website');
-    setStar('res-official-star', type === 'software');
+    setStar('res-official-star', officialNeeded);
     setStar('res-verified-at-star', verifiedNeeded);
     setStar('res-platform-star', type === 'software');
     setStar('res-sources-star', verifiedNeeded);
     setAriaRequired('res-url', type === 'website');
-    setAriaRequired('res-official', type === 'software');
+    setAriaRequired('res-official', officialNeeded);
     setAriaRequired('res-platform', type === 'software');
     setAriaRequired('res-verified-at', verifiedNeeded);
     setAriaRequired('res-sources', verifiedNeeded);
@@ -1100,6 +1102,11 @@ async function toggleStatus(item, button) {
     if (urlRow) urlRow.hidden = !isWebsite;
     if (platformRow) platformRow.hidden = isWebsite;
     setStar('sub-edit-platform-star', !isWebsite);
+    /* 软件投稿批准时 admin.js 始终提交 version 字段，服务端 normalizeSubmission 对已出现的
+       version 做 required 校验（server/submissions.js:168-170），因此软件走版本必填。 */
+    setStar('sub-edit-version-star', !isWebsite);
+    setAriaRequired('sub-edit-platform', !isWebsite);
+    setAriaRequired('sub-edit-version', !isWebsite);
     setStar('sub-edit-note-star', false);
     setAriaRequired('sub-edit-note', false);
 

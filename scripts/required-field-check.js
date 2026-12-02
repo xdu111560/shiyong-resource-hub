@@ -353,12 +353,19 @@ async function main() {
     await fill('#res-summary', '');
   });
 
-  await check('F3 资源弹窗：切换软件后平台/官方地址出现星号', async () => {
+  await check('F3 资源弹窗：切换软件后平台出现星号，官方地址随发布状态同步', async () => {
     await setSelect('#res-type', 'software');
     await delay(200);
     assert.equal(await SID('res-platform-star'), true, '软件应显示平台星号');
-    assert.equal(await SID('res-official-star'), true, '软件应显示官方地址星号');
+    assert.equal(await SID('res-official-star'), false, '草稿软件不应显示官方地址星号（server/resources.js:371-375 只在发布时必填）');
+    assert.equal(await evaluate('document.getElementById("res-official").getAttribute("aria-required")'), null, '草稿软件不应标记 aria-required');
+    await setSelect('#res-status', 'published');
+    await delay(200);
+    assert.equal(await SID('res-official-star'), true, '发布软件应显示官方地址星号');
+    assert.equal(await evaluate('document.getElementById("res-official").getAttribute("aria-required")'), 'true', '发布软件缺少 aria-required');
     assert.equal(await SID('res-url-star'), false, '软件不应显示网站地址星号');
+    await setSelect('#res-status', 'draft');
+    await delay(200);
   });
   await shot('admin-resource-software-1440.png');
 
@@ -426,6 +433,7 @@ async function main() {
     assert.equal(await STAR('sub-edit-url'), true, '网址缺少星号');
     assert.equal(await STAR('sub-edit-note'), false, '备注星号在批准流程中应隐藏');
     assert.equal(await SID('sub-edit-platform-star'), false, '网站投稿不应显示平台星号');
+    assert.equal(await SID('sub-edit-version-star'), false, '网站投稿不应显示版本星号');
   });
   await shot('admin-submission-approve-1440.png');
 
@@ -445,6 +453,39 @@ async function main() {
   await delay(150);
   await shot('admin-submission-reject-1440.png');
   await click('#submission-modal [data-close]');
+
+  await check('F3 审核弹窗：软件投稿的平台/版本星号与 aria-required', async () => {
+    const created = await evaluate(`(async () => {
+      const cfg = await (await fetch('/api/submit/config', { credentials: 'same-origin' })).json();
+      const token = (cfg && (cfg.token || (cfg.config && cfg.config.token))) || '';
+      const res = await fetch('/api/submissions', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json', 'x-submit-token': token },
+        body: JSON.stringify({ type: 'software', name: 'F3 软件投稿星号', summary: '验证平台与版本必填星号', description: '隔离实例中的临时软件投稿，仅用于必填星号验收。', url: 'https://example.com/req-software', version: '1.0.0', consent: true })
+      });
+      return { ok: res.ok, status: res.status, body: res.ok ? '' : await res.text() };
+    })()`);
+    assert.equal(created.ok, true, `软件投稿创建失败 ${created.status} ${created.body}`);
+    await nav(`${BASE}/admin`);
+    await click('[data-tab="submissions"]');
+    await waitFor('Boolean(document.querySelector("#submissions-body tr button"))', '投稿列表');
+    await evaluate(`(() => {
+      const row = [...document.querySelectorAll('#submissions-body tr')].find((tr) => tr.textContent.includes('F3 软件投稿星号'));
+      if (row) row.querySelector('button').click();
+    })()`);
+    await waitFor('Boolean(document.querySelector("#submission-modal[open]"))', '软件投稿弹窗');
+    assert.equal(await STAR('sub-edit-name'), true, '名称缺少星号');
+    /* 软件投稿的官方链接沿用投稿里保存的 url，审核弹窗隐藏网址行，因此这里只核对平台与版本。 */
+    assert.equal(await evaluate('document.getElementById("sub-edit-url-row").hidden'), true, '软件投稿应隐藏网址行');
+    assert.equal(await STAR('sub-edit-platform'), true, '软件平台缺少星号');
+    assert.equal(await STAR('sub-edit-version'), true, '软件版本缺少星号（server/submissions.js:168-170）');
+    assert.equal(await evaluate('document.getElementById("sub-edit-platform").getAttribute("aria-required")'), 'true', '平台缺少 aria-required');
+    assert.equal(await evaluate('document.getElementById("sub-edit-version").getAttribute("aria-required")'), 'true', '版本缺少 aria-required');
+    assert.equal(await SID('sub-edit-note-star'), false, '批准流程中备注星号应隐藏');
+    await shot('admin-submission-software-1440.png');
+    await click('#submission-modal [data-close]');
+  });
 
   await check('F1 站点设置/分类/改密/更正昵称：必填星号齐全', async () => {
     await click('[data-tab="settings"]');
