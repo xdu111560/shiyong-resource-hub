@@ -353,7 +353,16 @@
     const body = el('div', { class: 'res-body' }, [top, title, summary, rec, meta]);
     // 整卡一个原生链接：中键 / Ctrl / 右键 / Tab+Enter 都由浏览器处理，卡内不放第二个 a。
     const link = el('a', { class: 'res-link', href, draggable: 'false' }, [bay, body]);
-    return el('article', { class: 'res', 'data-res-id': String(item.id) }, [link]);
+    // 留言入口是整卡链接的兄弟节点：卡内不嵌套第二个链接，Tab 顺序仍然自然。
+    const commentHref = `${href}#comments`;
+    const count = Number(item.commentCount || 0);
+    const foot = el('div', { class: 'res-foot' }, [
+      el('a', { class: 'res-comments', href: commentHref }, [
+        el('span', { class: 'res-comments-icon', 'aria-hidden': 'true', text: '💬' }),
+        el('span', { text: count > 0 ? `留言 · ${count}` : '留言' }),
+      ]),
+    ]);
+    return el('article', { class: 'res', 'data-res-id': String(item.id) }, [link, foot]);
   }
 
   window.SY = {

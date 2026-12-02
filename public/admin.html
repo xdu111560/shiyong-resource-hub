@@ -62,6 +62,7 @@
           <button type="button" data-tab="resources" aria-selected="false">资源</button>
           <button type="button" data-tab="categories" aria-selected="false">分类</button>
           <button type="button" data-tab="submissions" aria-selected="false">投稿审核 <span class="tab-badge" id="pending-count" hidden>0</span></button>
+        <button type="button" data-tab="comments" aria-selected="false">留言管理 <span class="tab-badge" id="comment-count" hidden>0</span></button>
         <button type="button" data-tab="audit" aria-selected="false">修改记录</button>
           <button type="button" data-tab="settings" aria-selected="false">站点设置</button>
         </nav>
@@ -238,6 +239,48 @@
               <button type="button" class="mini" id="submissions-prev">上一页</button>
               <span class="small muted" id="submissions-page">第 1 / 1 页</span>
               <button type="button" class="mini" id="submissions-next">下一页</button>
+            </div>
+          </div>
+        </section>
+
+        <section data-panel="comments" aria-label="留言管理" class="hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>留言管理</h2>
+              <div class="upload-row">
+                <label class="sr-only" for="comment-q">关键词</label>
+                <input class="input input-compact" id="comment-q" type="search" placeholder="昵称/留言/回复" />
+                <label class="sr-only" for="comment-status">状态筛选</label>
+                <select id="comment-status" class="select select-compact" data-filter-select>
+                  <option value="pending">待审核</option>
+                  <option value="approved">已通过</option>
+                  <option value="rejected">已拒绝</option>
+                  <option value="hidden">已隐藏</option>
+                  <option value="trashed">回收站</option>
+                  <option value="all">全部</option>
+                </select>
+                <label class="sr-only" for="comment-page-size">每页数量</label>
+                <select id="comment-page-size" class="select select-compact" data-filter-select>
+                  <option value="10">10 / 页</option>
+                  <option value="20" selected>20 / 页</option>
+                  <option value="50">50 / 页</option>
+                </select>
+                <button type="button" class="mini" id="btn-refresh-comments">刷新</button>
+              </div>
+            </div>
+            <p class="muted small" id="comments-note">访客留言先进入待审队列，通过后才在资源页公开；隐藏与回收都在同一张表里保留记录。</p>
+            <div class="table-wrap mt-14">
+              <table class="table">
+                <thead>
+                  <tr><th>资源</th><th>昵称</th><th>留言</th><th>状态</th><th>时间</th><th>操作</th></tr>
+                </thead>
+                <tbody id="comments-body"></tbody>
+              </table>
+            </div>
+            <div class="cta-row mt-14">
+              <button type="button" class="mini" id="comments-prev">上一页</button>
+              <span class="small muted" id="comments-page">第 1 / 1 页</span>
+              <button type="button" class="mini" id="comments-next">下一页</button>
             </div>
           </div>
         </section>
@@ -609,5 +652,50 @@
     </dialog>
 
     <div class="toast-host" id="toast-host" aria-live="polite" aria-atomic="false"></div>
+  <dialog class="modal" id="comment-reply-modal" aria-labelledby="comment-reply-title">
+      <form method="dialog" id="comment-reply-form" novalidate>
+        <div class="modal-head">
+          <h2 id="comment-reply-title">回复留言</h2>
+          <button type="button" class="icon-btn" data-close aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body">
+          <p class="muted small" id="comment-reply-quote"></p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="comment-reply-text">管理员回复（≤1000 字，留空表示清除回复）</label>
+              <textarea class="input" id="comment-reply-text" rows="4" maxlength="1000"></textarea>
+            </div>
+            <p class="form-error" id="comment-reply-error" role="alert" hidden></p>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-line" data-close>取消</button>
+          <button type="submit" class="btn-solid" id="comment-reply-submit">保存回复</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="comment-reject-modal" aria-labelledby="comment-reject-title">
+      <form method="dialog" id="comment-reject-form" novalidate>
+        <div class="modal-head">
+          <h2 id="comment-reject-title">拒绝留言</h2>
+          <button type="button" class="icon-btn" data-close aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="comment-reject-note">拒绝理由（必填，仅管理员可见）</label>
+              <input class="input" id="comment-reject-note" maxlength="200" required />
+            </div>
+            <p class="form-error" id="comment-reject-error" role="alert" hidden></p>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-line" data-close>取消</button>
+          <button type="submit" class="btn-solid" id="comment-reject-submit">确认拒绝</button>
+        </div>
+      </form>
+    </dialog>
+
   </body>
 </html>

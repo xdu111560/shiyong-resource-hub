@@ -41,7 +41,8 @@ const SELECT_BASE = `
 	SELECT r.*, c.name AS category_name, c.slug AS category_slug,
 	       f.original_name AS file_name, f.size AS file_size, f.sha256 AS file_sha256, f.ext AS file_ext,
 	       ri.file_name AS icon_file, ri.width AS icon_width, ri.height AS icon_height,
-	       ri.sha256 AS icon_sha256, ri.source AS icon_source, ri.updated_at AS icon_updated_at
+	       ri.sha256 AS icon_sha256, ri.source AS icon_source, ri.updated_at AS icon_updated_at,
+	       (SELECT COUNT(*) FROM comments cm WHERE cm.resource_id = r.id AND cm.status = 'approved') AS comment_count
 	FROM resources r
 	LEFT JOIN categories c ON c.id = r.category_id
 	LEFT JOIN files f ON f.id = r.file_id
@@ -95,6 +96,7 @@ function mapResource(row, { detail = false, admin = false } = {}) {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     iconUrl: admin ? null : publicIconUrl(row),
+    commentCount: Number(row.comment_count || 0),
   };
   if (detail) base.description = row.description;
   if (admin) {

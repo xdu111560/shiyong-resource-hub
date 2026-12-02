@@ -92,6 +92,7 @@
     resources: '资源管理',
     categories: '分类管理',
     submissions: '投稿审核',
+    comments: '留言管理',
     settings: '站点设置',
   };
 
@@ -118,6 +119,7 @@
       if (button.dataset.tab === 'resources') loadResources();
       if (button.dataset.tab === 'categories') loadCategories();
       if (button.dataset.tab === 'submissions') { loadSubmissions(); loadSubmissionCounts(); }
+      if (button.dataset.tab === 'comments') loadComments();
       if (button.dataset.tab === 'audit') loadAudit();
       if (button.dataset.tab === 'settings') loadSettings();
     });
@@ -1231,6 +1233,216 @@ async function toggleStatus(item, button) {
       loginError.hidden = false;
     } finally {
       loginSubmit.disabled = false;
+    }
+  });
+
+  // ---------- comments（C4：留言管理）----------
+  const commentState = { page: 1, pageSize: 20, totalPages: 1, status: 'pending', q: '' };
+  let replyingCommentId = 0;
+  let rejectingCommentId = 0;
+
+  function commentStatusLabel(status) {
+    return (
+      { pending: '待审核', approved: '已通过', rejected: '已拒绝', hidden: '已隐藏', trashed: '回收站' }[status] || status
+    );
+  }
+
+  function commentCell(text, className) {
+    return el('div', { class: className || '', text, title: text });
+  }
+
+  function commentActions(item) {
+    const actions = [];
+    if (item.status !== 'approved' && item.status !== 'trashed') {
+      actions.push(el('button', { class: 'mini', type: 'button', 'data-action': 'approved', 'data-id': String(item.id) }, ['通过']));
+    }
+    if (item.status === 'approved') {
+      actions.push(el('button', { class: 'mini', type: 'button', 'data-action': 'hidden', 'data-id': String(item.id) }, ['隐藏']));
+    }
+    if (item.status === 'pending') {
+      actions.push(el('button', { class: 'mini', type: 'button', 'data-action': 'reject', 'data-id': String(item.id) }, ['拒绝']));
+    }
+    if (item.status !== 'trashed') {
+      actions.push(el('button', { class: 'mini', type: 'button', 'data-action': 'trashed', 'data-id': String(item.id) }, ['回收']));
+    } else {
+      actions.push(el('button', { class: 'mini', type: 'button', 'data-action': 'pending', 'data-id': String(item.id) }, ['恢复待审']));
+    }
+    actions.push(el('button', { class: 'mini', type: 'button', 'data-action': 'reply', 'data-id': String(item.id) }, [item.reply ? '改回复' : '回复']));
+    return el('div', { class: 'cta-row' }, actions);
+  }
+
+  function renderComments(result) {
+    const body = $('#comments-body');
+    body.textContent = '';
+    if (!result.items.length) {
+      const row = el('tr', null, [el('td', { colspan: '6', class: 'empty-cell', text: '当前筛选下没有留言' })]);
+      body.append(row);
+    }
+    for (const item of result.items) {
+      const status = el('span', { class: `badge-status is-${item.status}`, text: commentStatusLabel(item.status) });
+      if (item.rejectReason) status.title = `拒绝理由：${item.rejectReason}`;
+      const content = el('div', { class: 'cell-comment' }, [
+        el('p', { text: item.body }),
+        item.reply ? el('p', { class: 'small muted', text: `管理员回复：${item.reply.body}` }) : null,
+      ]);
+      body.append(
+        el('tr', null, [
+          el('td', null, [el('a', { href: `/resources/${item.resourceId}`, target: '_blank', rel: 'noopener', text: item.resourceName || `#${item.resourceId}` })]),
+          el('td', { text: item.nickname }),
+          el('td', null, [content]),
+          el('td', null, [status]),
+          el('td', { class: 'small muted', text: formatDate(item.createdAt) }),
+          el('td', null, [commentActions(item)]),
+        ])
+      );
+    }
+    const counts = result.counts || {};
+    const badge = $('#comment-count');
+    if (badge) {
+      const pending = counts.pending || 0;
+      badge.textContent = String(pending);
+      badge.hidden = pending === 0;
+    }
+    $('#comments-page').textContent = `第 ${result.page} / ${result.totalPages} 页 · 共 ${result.total} 条`;
+    $('#comments-prev').disabled = result.page <= 1;
+    $('#comments-next').disabled = result.page >= result.totalPages;
+  }
+
+  async function loadComments() {
+    const params = new URLSearchParams({
+      status: commentState.status,
+      pageSize: String(commentState.pageSize),
+      page: String(commentState.page),
+    });
+    if (commentState.q) params.set('q', commentState.q);
+    try {
+      const result = await adminFetch(`/comments?${params.toString()}`);
+      commentState.totalPages = result.totalPages;
+      commentState.items = result.items;
+      renderComments(result);
+    } catch (error) {
+      $('#comments-body').textContent = '';
+      $('#comments-body').append(el('tr', null, [el('td', { colspan: '6', class: 'empty-cell', text: errorText(error) })]));
+    }
+  }
+
+  function commentActionPayload(id, action) {
+    return adminFetch(`/comments/${id}/status`, { method: 'POST', body: { action } });
+  }
+
+  $('#btn-refresh-comments').addEventListener('click', () => loadComments());
+  $('#comment-status').addEventListener('change', (event) => {
+    commentState.status = event.target.value;
+    commentState.page = 1;
+    loadComments();
+  });
+  $('#comment-page-size').addEventListener('change', (event) => {
+    commentState.pageSize = Number(event.target.value) || 20;
+    commentState.page = 1;
+    loadComments();
+  });
+  $('#comment-q').addEventListener('input', (event) => {
+    commentState.q = event.target.value.trim();
+    commentState.page = 1;
+    window.clearTimeout(commentState.timer);
+    commentState.timer = window.setTimeout(loadComments, 220);
+  });
+  $('#comments-prev').addEventListener('click', () => {
+    if (commentState.page > 1) {
+      commentState.page -= 1;
+      loadComments();
+    }
+  });
+  $('#comments-next').addEventListener('click', () => {
+    if (commentState.page < commentState.totalPages) {
+      commentState.page += 1;
+      loadComments();
+    }
+  });
+
+  $('#comments-body').addEventListener('click', async (event) => {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    const id = Number(button.dataset.id);
+    const action = button.dataset.action;
+    if (action === 'reply') {
+      const item = (commentState.items || []).find((row) => row.id === id);
+      if (!item) return;
+      replyingCommentId = id;
+      $('#comment-reply-title').textContent = '回复留言';
+      $('#comment-reply-quote').textContent = `${item.nickname}：${item.body}`;
+      $('#comment-reply-text').value = item.reply ? item.reply.body : '';
+      $('#comment-reply-error').hidden = true;
+      $('#comment-reply-modal').showModal();
+      $('#comment-reply-text').focus();
+      return;
+    }
+    if (action === 'reject') {
+      rejectingCommentId = id;
+      $('#comment-reject-note').value = '';
+      $('#comment-reject-error').hidden = true;
+      $('#comment-reject-modal').showModal();
+      $('#comment-reject-note').focus();
+      return;
+    }
+    button.disabled = true;
+    try {
+      await commentActionPayload(id, action);
+      toast(`已${commentStatusLabel(action)}`);
+      loadComments();
+    } catch (error) {
+      toast(errorText(error), 'error');
+      button.disabled = false;
+    }
+  });
+
+  $('#comment-reply-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const error = $('#comment-reply-error');
+    error.hidden = true;
+    const submit = $('#comment-reply-submit');
+    submit.disabled = true;
+    try {
+      await adminFetch(`/comments/${replyingCommentId}/reply`, {
+        method: 'POST',
+        body: { reply: $('#comment-reply-text').value },
+      });
+      $('#comment-reply-modal').close();
+      toast('回复已保存');
+      loadComments();
+    } catch (err) {
+      error.textContent = errorText(err);
+      error.hidden = false;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  $('#comment-reject-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const error = $('#comment-reject-error');
+    error.hidden = true;
+    const note = $('#comment-reject-note').value.trim();
+    if (!note) {
+      error.textContent = '请填写拒绝理由';
+      error.hidden = false;
+      return;
+    }
+    const submit = $('#comment-reject-submit');
+    submit.disabled = true;
+    try {
+      await adminFetch(`/comments/${rejectingCommentId}/status`, {
+        method: 'POST',
+        body: { action: 'rejected', note },
+      });
+      $('#comment-reject-modal').close();
+      toast('已拒绝该留言');
+      loadComments();
+    } catch (err) {
+      error.textContent = errorText(err);
+      error.hidden = false;
+    } finally {
+      submit.disabled = false;
     }
   });
 

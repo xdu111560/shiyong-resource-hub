@@ -9,6 +9,7 @@
     <script src="/assets/site.js" defer></script>
     <script src="/assets/effects.js" defer></script>
     <script src="/assets/detail.js" defer></script>
+    <script src="/assets/comments.js" defer></script>
   </head>
   <body data-page="resource" data-page-title="资源详情">
     <a class="skip-link" href="#main">跳到主要内容</a>
@@ -55,9 +56,39 @@
             <span aria-hidden="true">/</span>
             <span id="crumb-current">资源详情</span>
           </nav>
-          <div id="detail-root">
-            <p class="loading-block" role="status" aria-live="polite">正在读取条目…</p>
-          </div>
+          <div id="detail-root"><!--detail-body--></div>
+
+          <section class="comments" id="comments" aria-labelledby="comments-title" hidden>
+            <header class="comments-head">
+              <h2 id="comments-title">使用交流</h2>
+              <p class="small muted" id="comments-count"></p>
+            </header>
+            <p class="comments-empty muted" id="comments-empty">还没有留言，欢迎分享你的使用体验</p>
+            <ol class="comment-list" id="comment-list"></ol>
+            <nav class="comments-pager" id="comments-pager" aria-label="留言分页" hidden>
+              <button class="mini" id="comments-prev" type="button">上一页</button>
+              <span class="small muted" id="comments-page"></span>
+              <button class="mini" id="comments-next" type="button">下一页</button>
+            </nav>
+
+            <form class="comment-form" id="comment-form" novalidate>
+              <h3>写下你的使用体验</h3>
+              <p class="hint">不需要注册。留言会在审核通过后显示；请勿留下密码、联系方式等个人敏感信息，也不要在留言里粘贴下载链接。</p>
+              <div class="field">
+                <label for="comment-nickname">昵称（1–20 字）</label>
+                <input class="input" id="comment-nickname" name="nickname" maxlength="20" required autocomplete="nickname" />
+              </div>
+              <div class="field">
+                <label for="comment-body">留言内容（1–500 字）</label>
+                <textarea class="input" id="comment-body" name="body" rows="4" maxlength="500" required></textarea>
+              </div>
+              <p class="form-error" id="comment-error" role="alert" hidden></p>
+              <p class="comment-receipt" id="comment-receipt" role="status" hidden></p>
+              <div class="cta-row">
+                <button class="btn-solid" id="comment-submit" type="submit">提交留言</button>
+              </div>
+            </form>
+          </section>
         </div>
       </section>
     </main>

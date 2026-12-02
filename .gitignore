@@ -22,6 +22,8 @@ evidence/*
 !evidence/admin-icon-management/**
 !evidence/admin-filter-dropdown/
 !evidence/admin-filter-dropdown/**
+!evidence/resource-comments/
+!evidence/resource-comments/**
 .playwright-cli/
 browser-profile/
 

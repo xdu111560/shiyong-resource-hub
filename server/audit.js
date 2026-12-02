@@ -37,7 +37,23 @@ const AUDIT_FIELDS = [
   'deletedAt',
 ];
 
-const ACTIONS = new Set(['create', 'update', 'publish', 'unpublish', 'trash', 'restore', 'sync']);
+const ACTIONS = new Set([
+  'create',
+  'update',
+  'publish',
+  'unpublish',
+  'trash',
+  'restore',
+  'sync',
+  // 第九轮：留言审核与回复（见 server/comments.js）
+  'comment.approve',
+  'comment.reject',
+  'comment.hide',
+  'comment.trash',
+  'comment.restore',
+  'comment.reply',
+  'comment.unreply',
+]);
 const SOURCES = new Set(['admin', 'submission', 'cli', 'system']);
 
 function clip(value) {

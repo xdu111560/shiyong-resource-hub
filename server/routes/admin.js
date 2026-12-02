@@ -33,6 +33,7 @@ const {
   stats,
 } = require('../resources');
 const { listAudit } = require('../audit');
+const { listAdminComments, reviewComment, setCommentReply } = require('../comments');
 const { saveUpload, publicFileMeta, diskPathFor } = require('../files');
 const {
   listSubmissions,
@@ -278,6 +279,25 @@ router.delete('/resources/:id', (req, res) => {
 
 router.post('/resources/:id/restore', (req, res) => {
   res.json(restoreResource(req.params.id, { actor: req.admin.username, source: 'admin' }));
+});
+
+// ----- comments（C4：留言管理）-----
+router.get('/comments', (req, res) => {
+  res.json(listAdminComments(req.query));
+});
+
+router.post('/comments/:id/status', (req, res) => {
+  const body = req.body || {};
+  const comment = reviewComment(req.params.id, body.action, {
+    actor: req.admin.username,
+    note: body.note,
+  });
+  res.json({ comment });
+});
+
+router.post('/comments/:id/reply', (req, res) => {
+  const comment = setCommentReply(req.params.id, (req.body || {}).reply, { actor: req.admin.username });
+  res.json({ comment });
 });
 
 // ----- categories -----

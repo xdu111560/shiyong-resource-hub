@@ -118,7 +118,7 @@ CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status, created
 `;
 
 // 添加式迁移：只加表/索引/列，不删列不改老表，老库升级后原管理员、资源、附件都保持原样。
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 9;
 
 // 本轮新增的资源列：官网与 B 站教程资料。老库用 ALTER TABLE 逐列补齐，可重复执行。
 const RESOURCE_EXTRA_COLUMNS = [
@@ -175,6 +175,47 @@ function createResourceIconsTable() {
   `);
 }
 
+/**
+ * 资源留言（第九轮）。
+ * - comments：一条留言一行。状态机 pending → approved/rejected，approved → hidden，任意 → trashed，
+ *   trashed 恢复一律回到 pending（重新审核）。status_before_trash 只为后台展示回收来源。
+ * - comment_rate：持久限速计数。key 是「服务端秘密 + IP」的有期 HMAC，不保存明文 IP；
+ *   行上带 expires_at，写入时顺手清理过期行，保证有界。
+ * 两张表都只新增，不影响既有资源/图标/投稿数据。
+ */
+function createCommentsTable() {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS comments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      resource_id INTEGER NOT NULL,
+      nickname TEXT NOT NULL,
+      body TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending','approved','rejected','hidden','trashed')),
+      reject_reason TEXT NOT NULL DEFAULT '',
+      status_before_trash TEXT NOT NULL DEFAULT '',
+      reply_body TEXT NOT NULL DEFAULT '',
+      reply_at TEXT,
+      reply_by TEXT NOT NULL DEFAULT '',
+      reviewed_at TEXT,
+      reviewed_by TEXT NOT NULL DEFAULT '',
+      ip_tag TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      FOREIGN KEY (resource_id) REFERENCES resources(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_comments_public ON comments(resource_id, status, id DESC);
+    CREATE INDEX IF NOT EXISTS idx_comments_status ON comments(status, id DESC);
+    CREATE TABLE IF NOT EXISTS comment_rate (
+      key TEXT PRIMARY KEY,
+      count INTEGER NOT NULL DEFAULT 0,
+      first_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_comment_rate_expiry ON comment_rate(expires_at);
+  `);
+}
+
 function migrateResourceColumns() {
   const existing = new Set(db.prepare('PRAGMA table_info(resources)').all().map((row) => row.name));
   for (const [name, type] of RESOURCE_EXTRA_COLUMNS) {
@@ -222,6 +263,7 @@ function initDb(options = {}) {
   db.exec(SCHEMA);
   migrateResourceColumns();
   createResourceIconsTable();
+  createCommentsTable();
   db.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`);
   seedDefaults();
   return db;

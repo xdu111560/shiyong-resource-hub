@@ -101,7 +101,7 @@ function renderResourceHtml(resource) {
           </article>`;
   return template
     .replace('<!--seo-head-->', head)
-    .replace(/<div id="detail-root">[\s\S]*?<\/div>\s*<\/div>/, `<div id="detail-root">${body}\n          </div>\n        </div>`);
+    .replace(/<div id="detail-root">[\s\S]*?<!--detail-body-->/, `<div id="detail-root">${body}`);
 }
 
 function injectNoindex(html) {

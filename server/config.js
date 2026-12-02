@@ -49,6 +49,15 @@ const config = {
   submitMaxFields: envInt('SUBMIT_MAX_FIELDS', 30),
   submitMaxParts: envInt('SUBMIT_MAX_PARTS', 40),
   logRequests: envBool('LOG_REQUESTS', false),
+  // 公开留言：每 IP 每窗口条数、同资源重复正文记忆窗口、全局待审配额、正文大小上限。
+  commentRateMax: envInt('COMMENT_RATE_MAX', 5),
+  commentRateWindowMs: envInt('COMMENT_RATE_WINDOW_MINUTES', 60) * 60 * 1000,
+  commentPendingQuota: envInt('COMMENT_PENDING_QUOTA', 1000),
+  commentMaxJsonBytes: envInt('COMMENT_MAX_JSON_KB', 16) * 1024,
+  commentDuplicateWindowMs: envInt('COMMENT_DUPLICATE_WINDOW_MINUTES', 60) * 60 * 1000,
+  commentTokenTtlMs: envInt('COMMENT_TOKEN_TTL_MINUTES', 30) * 60 * 1000,
+  // 有期 HMAC 限速标识的有效期（略大于窗口，过期行由写入路径清理）。
+  commentTagTtlMs: envInt('COMMENT_TAG_TTL_MINUTES', 120) * 60 * 1000,
   // 可信公开源：只读服务端环境变量，绝不从 Host/X-Forwarded-Host 推导。
   publicOrigin: process.env.PUBLIC_ORIGIN || '',
 };
