@@ -333,6 +333,55 @@ async function pngFile(size = 64) {
     assertEqual(img.headers.get('content-type'), 'image/webp', '重编码为 webp');
   });
 
+  await check('头像磁盘配额：文件数达到上限时保存被拒，旧头像保留且不落新文件', async () => {
+    const { res, cookie } = await createIdentity({ nickname: '配额测试' });
+    const csrf = res.json.csrf;
+    const staged = await api('POST', '/api/visitor/avatar', await pngFile(64), { cookie, csrf, headers: { 'content-type': 'image/png' } });
+    const first = await api('PATCH', '/api/visitor/profile', { avatarKind: 'upload', avatarToken: staged.json.token }, { cookie, csrf });
+    assertEqual(first.status, 200, '先保存一张头像');
+    const before = fs.readdirSync(config.visitorAvatarDir).filter((name) => /\.webp$/.test(name));
+
+    const originalMax = config.visitorAvatarMaxFiles;
+    config.visitorAvatarMaxFiles = before.length;
+    try {
+      const staged2 = await api('POST', '/api/visitor/avatar', await pngFile(72), { cookie, csrf, headers: { 'content-type': 'image/png' } });
+      const blocked = await api('PATCH', '/api/visitor/profile', { avatarKind: 'upload', avatarToken: staged2.json.token }, { cookie, csrf });
+      assertEqual(blocked.status, 507, '配额已满应 507');
+      assertEqual(errCode(blocked), 'AVATAR_STORAGE_FULL', '错误码');
+      const session = await api('GET', '/api/visitor/session', undefined, { cookie, csrf: '' });
+      assertEqual(session.json.visitor.avatarUrl, first.json.visitor.avatarUrl, '被拒后仍是旧头像');
+      const after = fs.readdirSync(config.visitorAvatarDir).filter((name) => /\.webp$/.test(name));
+      assertEqual(after.length, before.length, '被拒后不应多出文件');
+    } finally {
+      config.visitorAvatarMaxFiles = originalMax;
+    }
+  });
+
+  await check('重置头像的事务失败时保留旧图（文件在提交后才删）', async () => {
+    const { res, cookie } = await createIdentity({ nickname: '回滚测试' });
+    const csrf = res.json.csrf;
+    const staged = await api('POST', '/api/visitor/avatar', await pngFile(80), { cookie, csrf, headers: { 'content-type': 'image/png' } });
+    const saved = await api('PATCH', '/api/visitor/profile', { avatarKind: 'upload', avatarToken: staged.json.token }, { cookie, csrf });
+    assertEqual(saved.status, 200, '先保存头像');
+    const file = saved.json.visitor.avatarUrl.split('/').pop();
+    const row = q.get('SELECT id FROM visitors WHERE nickname = ?', '回滚测试');
+
+    const audit = require('../server/audit');
+    audit.ACTIONS.delete('visitor.resetAvatar');
+    try {
+      const failed = await api('POST', `/api/admin/visitors/${row.id}/reset`, { field: 'avatar' }, {});
+      assert(failed.status >= 500, `审计失败应整体报错（实际 ${failed.status}）`);
+      assert(fs.existsSync(path.join(config.visitorAvatarDir, file)), '失败时旧头像文件不能被删');
+      assertEqual(q.get('SELECT avatar_file FROM visitors WHERE id = ?', row.id).avatar_file, file, '失败时数据库仍指向旧图');
+    } finally {
+      audit.ACTIONS.add('visitor.resetAvatar');
+    }
+
+    const ok = await api('POST', `/api/admin/visitors/${row.id}/reset`, { field: 'avatar' }, {});
+    assertEqual(ok.status, 200, '恢复后可以重置');
+    assert(!fs.existsSync(path.join(config.visitorAvatarDir, file)), '成功后旧文件才删除');
+  });
+
   await check('头像安全：SVG/GIF/EXE、动画 WebP、超大与伪 MIME 都被拒绝', async () => {
     const { res, cookie } = await createIdentity();
     const csrf = res.json.csrf;

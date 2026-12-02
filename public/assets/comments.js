@@ -48,12 +48,24 @@
     errorText.hidden = !message;
   }
 
+  // 有身份的头像可点开小资料卡；历史访客没有公开 ID，保持纯展示
   function visitorAvatar(comment) {
     const visitor = comment.visitor;
-    if (visitor && visitor.avatarUrl) {
-      return el('img', { class: 'comment-avatar', src: visitor.avatarUrl, alt: '', loading: 'lazy' });
-    }
-    return el('span', { class: 'comment-avatar is-fallback', text: comment.historical ? '史' : '游', 'aria-hidden': 'true' });
+    const inner = visitor && visitor.avatarUrl
+      ? el('img', { class: 'comment-avatar', src: visitor.avatarUrl, alt: '', loading: 'lazy' })
+      : el('span', { class: 'comment-avatar is-fallback', text: comment.historical ? '史' : '游', 'aria-hidden': 'true' });
+    if (!visitor || !visitor.publicId) return inner;
+    return el(
+      'button',
+      {
+        type: 'button',
+        class: 'comment-avatar-btn',
+        'data-public-id': visitor.publicId,
+        'aria-label': `查看 ${comment.nickname || '访客'} 的资料`,
+        'aria-haspopup': 'dialog',
+      },
+      [inner]
+    );
   }
 
   function renderItem(item) {
@@ -84,6 +96,7 @@
     });
     if (!response.ok) throw new Error('留言暂时无法读取');
     const data = await response.json();
+    const profile = data.visitor || data;
     totalPages = data.totalPages || 1;
     list.textContent = '';
     for (const item of data.items) list.append(renderItem(item));
@@ -94,6 +107,86 @@
     prev.disabled = data.page <= 1;
     next.disabled = data.page >= totalPages;
   }
+
+  list.addEventListener("click", (event) => {
+    const trigger = event.target.closest && event.target.closest(".comment-avatar-btn");
+    if (!trigger) return;
+    openProfileCard(trigger).catch(() => {});
+  });
+
+  // ---------------------------------------------------------------------
+  // 留言者小资料卡：只展示公开信息（昵称/简介/头像/加入时间）
+  // ---------------------------------------------------------------------
+  let profileCard = null;
+  let profileAnchor = null;
+
+  function closeProfileCard() {
+    if (!profileCard) return;
+    profileCard.remove();
+    profileCard = null;
+    if (profileAnchor && profileAnchor.isConnected) profileAnchor.focus();
+    profileAnchor = null;
+  }
+
+  async function openProfileCard(button) {
+    const publicId = button.getAttribute("data-public-id");
+    if (!publicId) return;
+    closeProfileCard();
+    profileAnchor = button;
+    const response = await fetch(`/api/visitors/${encodeURIComponent(publicId)}/card`, {
+      headers: { accept: "application/json" },
+    });
+    if (!response.ok) return;
+    const data = await response.json();
+    const profile = data.visitor || data;
+    const card = el("div", {
+      class: "profile-card",
+      role: "dialog",
+      "aria-label": `${profile.nickname || "访客"} 的资料`,
+      tabindex: "-1",
+    });
+    const head = el("div", { class: "profile-head" }, [
+      profile.avatarUrl
+        ? el("img", { class: "profile-avatar", src: profile.avatarUrl, alt: "", loading: "lazy" })
+        : el("span", { class: "profile-avatar is-fallback", text: (profile.nickname || "访").slice(0, 1), "aria-hidden": "true" }),
+      el("div", { class: "profile-meta" }, [
+        el("strong", { class: "profile-nick", text: profile.nickname || "访客" }),
+        el("span", {
+          class: "small muted",
+          text: profile.createdAt ? `${formatDate(profile.createdAt)} 加入` : "拾用访客",
+        }),
+      ]),
+    ]);
+    const bio = el("p", { class: "profile-bio", text: profile.bio || "这个人很安静，还没有写简介。" });
+    const close = el("button", {
+      type: "button",
+      class: "profile-close",
+      "aria-label": "关闭资料卡",
+      text: "×",
+      onclick: () => closeProfileCard(),
+    });
+    card.append(head, bio, close);
+    const rect = button.getBoundingClientRect();
+    card.style.left = `${Math.max(12, Math.min(window.innerWidth - 300, rect.left))}px`;
+    card.style.top = `${Math.min(window.innerHeight - 40, rect.bottom + 8)}px`;
+    document.body.append(card);
+    profileCard = card;
+    card.focus();
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && profileCard) {
+      event.preventDefault();
+      closeProfileCard();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (!profileCard) return;
+    if (profileCard.contains(event.target)) return;
+    const trigger = event.target.closest && event.target.closest(".comment-avatar-btn");
+    if (trigger) return;
+    closeProfileCard();
+  });
 
   async function ensureToken(force) {
     if (token && !force) return token;

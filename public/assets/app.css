@@ -4921,3 +4921,19 @@ select.select-native {
   .identity-name{display:none}
   .identity-btn{padding:0 6px}
 }
+
+/* 留言者小资料卡（V5） */
+.comment-avatar-btn { border: 0; padding: 0; background: none; cursor: pointer; border-radius: 50%; line-height: 0; }
+.comment-avatar-btn:hover .comment-avatar,
+.comment-avatar-btn:focus-visible .comment-avatar { box-shadow: 0 0 0 3px var(--accent-soft); }
+.comment-avatar-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.profile-card { position: fixed; z-index: 60; width: 280px; max-width: calc(100vw - 24px); padding: 18px 18px 16px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); box-shadow: 0 24px 60px -30px rgba(11, 29, 58, 0.5); }
+.profile-card:focus { outline: none; }
+.profile-head { display: flex; align-items: center; gap: 12px; }
+.profile-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--soft); }
+.profile-avatar.is-fallback { display: grid; place-items: center; color: var(--muted); font-weight: 700; }
+.profile-meta { display: grid; gap: 3px; min-width: 0; }
+.profile-nick { color: var(--ink); font-size: 15px; overflow-wrap: anywhere; }
+.profile-bio { margin: 12px 2px 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+.profile-close { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+.profile-close:hover { background: var(--soft); color: var(--ink); }

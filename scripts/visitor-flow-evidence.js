@@ -160,10 +160,15 @@ async function main() {
 
     await step('导航右上角出现「进入」入口，且保留原导航链接', async () => {
       await page.goto(homeUrl);
-      const info = await page.eval(`(() => {
-        const btn = document.querySelector('#identity-btn');
+      const info = await page.eval(`(async () => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         const nav = document.querySelector('.nav-side');
         const links = Array.from(document.querySelectorAll('.nav-links a')).map((a) => a.textContent.trim());
+        for (let i = 0; i < 80; i += 1) {
+          if (document.querySelector('#identity-btn')) break;
+          await wait(100);
+        }
+        const btn = document.querySelector('#identity-btn');
         return {
           hasBtn: Boolean(btn),
           label: btn ? btn.textContent.trim() : '',
@@ -405,6 +410,64 @@ async function main() {
       return shown;
     });
 
+    await step('点击留言头像打开小资料卡，Escape 关闭并回到原按钮', async () => {
+      await page.goto(detailUrl);
+      const card = await page.eval(`(async () => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        for (let i = 0; i < 60; i += 1) {
+          if (document.querySelector('.comment-avatar-btn')) break;
+          await wait(100);
+        }
+        const btn = document.querySelector('.comment-avatar-btn');
+        if (!btn) return { error: 'no-avatar-btn' };
+        btn.click();
+        for (let i = 0; i < 60; i += 1) {
+          if (document.querySelector('.profile-card')) break;
+          await wait(100);
+        }
+        const card = document.querySelector('.profile-card');
+        const open = Boolean(card);
+        const nick = card ? ((card.querySelector('.profile-nick') || {}).textContent || '') : '';
+        const bio = card ? ((card.querySelector('.profile-bio') || {}).textContent || '') : '';
+        const focused = card ? document.activeElement === card : false;
+        if (card) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        await wait(120);
+        return {
+          open,
+          nick,
+          bio,
+          focused,
+          closed: !document.querySelector('.profile-card'),
+          refocused: document.activeElement === btn,
+        };
+      })()`);
+      must(!card.error, '找不到可点的留言头像');
+      must(card.open, '点开头像后没有出现资料卡');
+      must(card.nick.trim() === nickname, `资料卡昵称不符：${card.nick}`);
+      must(card.bio.includes('效率工具'), '资料卡未展示简介');
+      must(card.focused, '资料卡应获得焦点');
+      must(card.closed, 'Escape 后资料卡应关闭');
+      must(card.refocused, '关闭后焦点应回到头像按钮');
+      await page.goto(detailUrl);
+      const reopened = await page.eval(`(async () => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        for (let i = 0; i < 60; i += 1) {
+          if (document.querySelector('.comment-avatar-btn')) break;
+          await wait(100);
+        }
+        const btn = document.querySelector('.comment-avatar-btn');
+        if (btn) btn.click();
+        for (let i = 0; i < 60; i += 1) {
+          if (document.querySelector('.profile-card')) break;
+          await wait(100);
+        }
+        return { open: Boolean(document.querySelector('.profile-card')) };
+      })()`);
+      must(reopened.open, '重新打开资料卡失败（截图用）');
+      await page.shot('12-profile-card-1440.png');
+      return card;
+    });
+
     await step('后台访客管理：可见昵称/简介/留言数，封禁后留言被拒', async () => {
       await page.goto(`${args.base}/admin`);
       const banned = await page.eval(`(async () => {
@@ -541,6 +604,38 @@ async function main() {
       must(m.scrollWidth <= m.width && m.bodyScroll <= m.width, `390 溢出：${JSON.stringify(m)}`);
       await page.shot('08-nav-390.png');
       return m;
+    });
+
+    await page.viewport(768, 1024);
+    await step('768 宽度：导航、身份入口与详情页无横向溢出', async () => {
+      await page.goto(homeUrl);
+      const home = await page.eval(`(async () => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        await wait(400);
+        return {
+          width: window.innerWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+          bodyScroll: document.body.scrollWidth,
+          btn: Boolean(document.querySelector("#identity-btn")),
+        };
+      })()`);
+      must(home.btn, '768 下身份入口消失');
+      must(home.scrollWidth <= home.width && home.bodyScroll <= home.width, `768 首页溢出：${JSON.stringify(home)}`);
+      await page.goto(detailUrl);
+      const detail = await page.eval(`(async () => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        await wait(400);
+        return {
+          width: window.innerWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+          bodyScroll: document.body.scrollWidth,
+          form: Boolean(document.querySelector("#comment-form")),
+        };
+      })()`);
+      must(detail.form, '768 详情页缺少留言表单');
+      must(detail.scrollWidth <= detail.width && detail.bodyScroll <= detail.width, `768 详情页溢出：${JSON.stringify(detail)}`);
+      await page.shot('13-nav-768.png');
+      return { home, detail };
     });
 
     await page.viewport(320, 720);

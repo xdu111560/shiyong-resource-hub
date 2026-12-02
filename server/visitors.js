@@ -573,13 +573,50 @@ function avatarForVisitor(row) {
   return null;
 }
 
+// 头像目录的磁盘占用（文件数 + 总字节），用于配额判断
+function avatarUsage() {
+  ensureAvatarDirs();
+  let count = 0;
+  let bytes = 0;
+  const root = avatarRoot();
+  for (const name of fs.readdirSync(root)) {
+    if (!safeAvatarFile(name)) continue;
+    try {
+      const stat = fs.statSync(path.join(root, name));
+      if (!stat.isFile()) continue;
+      count += 1;
+      bytes += stat.size;
+    } catch {
+      /* 忽略读不到的文件 */
+    }
+  }
+  return { count, bytes };
+}
+
+// 磁盘配额：文件数与总字节都受配置约束，超限拒绝而不是继续写入
+function assertAvatarQuota(incomingBytes) {
+  const usage = avatarUsage();
+  const maxFiles = config.visitorAvatarMaxFiles;
+  const maxBytes = config.visitorAvatarMaxStorageMb * 1024 * 1024;
+  if (usage.count >= maxFiles || usage.bytes + incomingBytes > maxBytes) {
+    throw httpError(507, 'AVATAR_STORAGE_FULL', '头像存储空间已满，请稍后再试或联系站长', {
+      files: usage.count,
+      maxFiles,
+      bytes: usage.bytes,
+      maxBytes,
+    });
+  }
+}
+
 function bindUploadedAvatar(visitorId, token, scope, owner) {
   const stage = readAvatarStage(token, scope, owner);
   const targetName = `${randomToken(16)}.webp`;
   const target = path.join(avatarRoot(), targetName);
   ensureAvatarDirs();
+  assertAvatarQuota(Number(stage.bytes || 0));
   fs.copyFileSync(path.join(avatarStagingDir(), stage.file_name), target);
   const previous = q.get('SELECT avatar_file FROM visitors WHERE id = ?', visitorId);
+  try {
   q.run(
     `UPDATE visitors SET avatar_kind = 'upload', avatar_key = '', avatar_file = ?, avatar_mime = ?,
        avatar_sha256 = ?, avatar_updated_at = ?, updated_at = ? WHERE id = ?`,
@@ -590,6 +627,15 @@ function bindUploadedAvatar(visitorId, token, scope, owner) {
     new Date().toISOString(),
     visitorId
   );
+  } catch (err) {
+    // 写库失败：回收刚复制的文件，保留旧头像
+    try {
+      if (fs.existsSync(target)) fs.rmSync(target, { force: true });
+    } catch {
+      /* 忽略 */
+    }
+    throw err;
+  }
   removeAvatarStageFiles(token);
   consumeAvatarStage(token);
   if (previous && previous.avatar_file && previous.avatar_file !== targetName) {
@@ -893,7 +939,8 @@ function resetVisitorProfile(rawId, action, { actor } = {}) {
   }
   const nowIso = new Date().toISOString();
   const safeActor = String(actor || 'admin').slice(0, 80);
-  return transaction(() => {
+  const oldAvatarFile = action === 'avatar' ? row.avatar_file : '';
+  const updated = transaction(() => {
     if (action === 'avatar') {
       q.run(
         `UPDATE visitors SET avatar_kind = 'auto', avatar_key = '', avatar_file = '', avatar_mime = '',
@@ -902,7 +949,6 @@ function resetVisitorProfile(rawId, action, { actor } = {}) {
         nowIso,
         row.id
       );
-      if (row.avatar_file) removeAvatarFileIfUnused(row.avatar_file);
     } else {
       q.run('UPDATE visitors SET bio = ?, updated_at = ? WHERE id = ?', '', nowIso, row.id);
     }
@@ -916,6 +962,9 @@ function resetVisitorProfile(rawId, action, { actor } = {}) {
     });
     return toAdminVisitor(q.get('SELECT * FROM visitors WHERE id = ?', row.id));
   });
+  // 旧头像文件在事务提交后再删：提交失败时保留旧图
+  if (action === 'avatar' && oldAvatarFile) removeAvatarFileIfUnused(oldAvatarFile);
+  return updated;
 }
 
 function renameVisitor(rawId, rawNickname, { actor } = {}) {
