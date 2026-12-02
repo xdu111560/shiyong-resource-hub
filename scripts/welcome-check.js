@@ -337,6 +337,34 @@ async function main() {
     assert.equal(state.openClass, false, 'sy-welcome-open 未移除');
   });
 
+  await check('W1 关闭时先播约 240ms 淡出（data-phase=closing）再移除', async () => {
+    const nick = `平滑退场${String(Date.now()).slice(-4)}`;
+    await nav(`${BASE}/`);
+    await waitFor('Boolean(window.SY && SY.visitor)', '访客身份脚本');
+    await createIdentity(nick);
+    await dismissRecovery();
+    await waitFor(WELCOME_SELECTOR, '欢迎层出现');
+    await delay(1300);
+    const phase = await evaluate(`(() => {
+      const dialog = document.querySelector('dialog#sy-welcome');
+      const skip = dialog && dialog.querySelector('.sy-welcome-skip');
+      if (skip) skip.click();
+      return dialog ? dialog.dataset.phase : null;
+    })()`);
+    assert.equal(phase, 'closing', `关闭时应先进入 closing 阶段，实际 ${phase}`);
+    assert.equal(
+      await evaluate(`Boolean(document.querySelector('dialog#sy-welcome'))`),
+      true,
+      'closing 阶段对话框应暂时保留，等淡出结束再移除',
+    );
+    await delay(600);
+    assert.equal(
+      await evaluate(`Boolean(document.querySelector('dialog#sy-welcome'))`),
+      false,
+      '淡出结束后应移除对话框',
+    );
+  });
+
   await check('W5 刷新后同一身份不再播放欢迎', async () => {
     await nav(`${BASE}/`);
     await waitFor('Boolean(window.SY && SY.visitor)', '访客身份脚本');

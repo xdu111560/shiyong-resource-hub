@@ -21,9 +21,9 @@
 const CSS_HREF = '/assets/welcome.css';
 const ISLAND_URL = '/assets/effects/welcome.js';
 const AUTO_CLOSE_MS = 5000;
+const CLOSE_MS = 240;
 const PHASE2_MS = 400;
 const PHASE3_MS = 1100;
-const REACT_TIMEOUT_MS = 1800;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ARROW_PATH =
@@ -220,12 +220,8 @@ export async function start(options = {}) {
     while (timers.length) clearTimeout(timers.pop());
   }
 
-  function close(reason) {
-    if (closed) return;
-    closed = true;
-    if (window.__syWelcomeDebug) window.__syWelcomeDebug.step = 'close-entered:' + (reason || 'close');
+  function teardownWelcome(reason) {
     try {
-      clearTimers();
       document.removeEventListener('keydown', onKeydown, true);
       document.removeEventListener('pointermove', onPointerMove);
       if (rootUnmount) {
@@ -257,6 +253,22 @@ export async function start(options = {}) {
     started = false;
     teardown = null;
     document.dispatchEvent(new CustomEvent('sy-welcome-toggle', { detail: { open: false, reason: reason || 'close' } }));
+  }
+
+  function close(reason) {
+    if (closed) return;
+    closed = true;
+    if (window.__syWelcomeDebug) window.__syWelcomeDebug.step = 'close-entered:' + (reason || 'close');
+    clearTimers();
+    document.removeEventListener('keydown', onKeydown, true);
+    document.removeEventListener('pointermove', onPointerMove);
+    // 低动效/未真正打开时立即撤场；否则先播约 240ms 的淡出再移除，避免硬切。
+    if (reduceMotion || !dlg.open || !dlg.isConnected) {
+      teardownWelcome(reason);
+      return;
+    }
+    dlg.dataset.phase = 'closing';
+    timers.push(setTimeout(() => teardownWelcome(reason), CLOSE_MS));
   }
 
   function onKeydown(event) {

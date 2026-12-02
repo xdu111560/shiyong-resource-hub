@@ -42,6 +42,28 @@ dialog.sy-welcome[open] {
 
 dialog.sy-welcome::backdrop {
   background: rgba(4, 8, 14, 0.94);
+  transition: opacity 0.24s ease;
+}
+
+/* 平滑退场（约 240ms）：背景与卡片一起淡出，随后 JS 移除 dialog。 */
+.sy-welcome[data-phase="closing"] .sy-welcome-bg {
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.sy-welcome[data-phase="closing"] .sy-welcome-stage {
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.sy-welcome[data-phase="closing"] .sy-welcome-skip {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.sy-welcome[data-phase="closing"]::backdrop {
+  opacity: 0;
 }
 
 /* ------------------------------------------------------------------ 背景 */
