@@ -19,8 +19,11 @@ const { spawn } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const EVIDENCE = path.join(ROOT, 'evidence', 'visual-interactions');
-const SHOTS = path.join(EVIDENCE, 'shots');
 const args = process.argv.slice(2);
+const shotsIndex = args.indexOf('--shots');
+const SHOTS = shotsIndex >= 0
+  ? path.resolve(ROOT, args[shotsIndex + 1])
+  : path.join(EVIDENCE, 'shots');
 const baseIndex = args.indexOf('--base');
 const BASE = (baseIndex >= 0 ? args[baseIndex + 1] : 'http://127.0.0.1:4173').replace(/\/$/, '');
 
@@ -581,7 +584,7 @@ async function main() {
   check('PERF-1', '首页互动升级新增资源总量可控（未压缩 < 900KB）', totalEffects > 0 && totalEffects < 900 * 1024, `${Math.round(totalEffects / 1024)}KB ${JSON.stringify(perf.entries)}`);
   check('PERF-2', '首页 load 事件在 5s 内完成', perf.load > 0 && perf.load < 5000, `${perf.load}ms`);
 
-  fs.writeFileSync(path.join(EVIDENCE, 'report.json'), JSON.stringify({
+  fs.writeFileSync(path.join(SHOTS, 'report.json'), JSON.stringify({
     base: BASE,
     generatedAt: new Date().toISOString(),
     results,
