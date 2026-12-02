@@ -383,6 +383,37 @@ async function toggleStatus(item, button) {
     const type = $('#res-type').value;
     $('#field-url').hidden = type !== 'website';
     $('#field-software').hidden = type !== 'software';
+    syncResourceRequired();
+  }
+
+  /* F2/F3：条件必填星号。星号是视觉提示，真正的必填仍由服务端校验决定。 */
+  function setStar(id, on) {
+    const star = document.getElementById(id);
+    if (star) star.hidden = !on;
+  }
+
+  function setAriaRequired(id, on) {
+    const field = document.getElementById(id);
+    if (!field) return;
+    if (on) field.setAttribute('aria-required', 'true');
+    else field.removeAttribute('aria-required');
+  }
+
+  function syncResourceRequired() {
+    const type = $('#res-type').value;
+    const status = $('#res-status').value;
+    const verification = $('#res-verification-state').value;
+    const verifiedNeeded = verification === 'verified' || verification === 'partial';
+    setStar('res-url-star', type === 'website' && status === 'published');
+    setStar('res-official-star', type === 'software');
+    setStar('res-verified-at-star', verifiedNeeded);
+    setStar('res-platform-star', type === 'software');
+    setStar('res-sources-star', verifiedNeeded);
+    setAriaRequired('res-url', type === 'website' && status === 'published');
+    setAriaRequired('res-official', type === 'software');
+    setAriaRequired('res-platform', type === 'software');
+    setAriaRequired('res-verified-at', verifiedNeeded);
+    setAriaRequired('res-sources', verifiedNeeded);
   }
 
   function pickValue(id) {
@@ -698,6 +729,8 @@ async function toggleStatus(item, button) {
   });
 
   $('#res-type').addEventListener('change', syncTypeFields);
+  $('#res-status').addEventListener('change', syncResourceRequired);
+  $('#res-verification-state').addEventListener('change', syncResourceRequired);
   $('#btn-new-resource').addEventListener('click', () => openResourceModal(null));
   for (const id of ['filter-status', 'filter-type', 'filter-category', 'filter-icon', 'filter-page-size']) {
     $('#' + id).addEventListener('change', () => {
@@ -1066,6 +1099,9 @@ async function toggleStatus(item, button) {
     const platformRow = $('#sub-edit-platform-row');
     if (urlRow) urlRow.hidden = !isWebsite;
     if (platformRow) platformRow.hidden = isWebsite;
+    setStar('sub-edit-platform-star', !isWebsite);
+    setStar('sub-edit-note-star', false);
+    setAriaRequired('sub-edit-note', false);
 
     const locked = item.status !== 'pending';
     for (const id of ['#sub-edit-name', '#sub-edit-summary', '#sub-edit-description', '#sub-edit-url', '#sub-edit-version', '#sub-edit-platform', '#sub-edit-tags', '#sub-edit-note', '#sub-edit-category']) {
@@ -1103,6 +1139,15 @@ async function toggleStatus(item, button) {
     };
   }
 
+  /* F3：拒绝时审核备注必填、批准时选填——按即将执行的操作同步星号。 */
+  function syncSubmissionNoteRequired(rejecting) {
+    setStar('sub-edit-note-star', rejecting);
+    setAriaRequired('sub-edit-note', rejecting);
+  }
+
+  $('#submission-reject').addEventListener('focus', () => syncSubmissionNoteRequired(true));
+  $('#submission-approve').addEventListener('focus', () => syncSubmissionNoteRequired(false));
+
   $('#submission-approve').addEventListener('click', async () => {
     if (!currentSubmission) return;
     submissionError.hidden = true;
@@ -1120,6 +1165,7 @@ async function toggleStatus(item, button) {
 
   $('#submission-reject').addEventListener('click', async () => {
     if (!currentSubmission) return;
+    syncSubmissionNoteRequired(true);
     const note = $('#sub-edit-note').value.trim();
     submissionError.hidden = true;
     if (!note) {

@@ -29,6 +29,8 @@ evidence/*
 !evidence/visitor-identities/**
 !evidence/visual-interactions/
 !evidence/visual-interactions/**
+!evidence/required-field-markers/
+!evidence/required-field-markers/**
 .playwright-cli/
 browser-profile/
 

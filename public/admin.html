@@ -25,13 +25,14 @@
         <h1>管理后台</h1>
         <p class="sub">用部署时初始化的管理员账号登录。忘记密码可在服务器上执行 init-admin 脚本重置。</p>
         <form id="login-form" novalidate>
+          <p class="req-legend">标 <span class="req-star" aria-hidden="true">*</span> 为必填项</p>
           <div class="form-grid">
             <div class="field">
-              <label for="login-username">用户名</label>
-              <input class="input" id="login-username" name="username" type="text" autocomplete="username" required maxlength="40" />
+              <label for="login-username">用户名<span class="req-star" aria-hidden="true">*</span></label>
+              <input class="input" id="login-username" name="username" type="text" autocomplete="username" required aria-required="true" maxlength="40" />
             </div>
             <div class="field">
-              <label for="login-password">密码</label>
+              <label for="login-password">密码<span class="req-star" aria-hidden="true">*</span></label>
               <div class="password-wrap">
                 <input class="input" id="login-password" name="password" type="password" autocomplete="current-password" required minlength="10" />
                 <button type="button" class="pw-toggle" data-pw-toggle="login-password" data-pw-label="登录密码" aria-controls="login-password" aria-label="显示登录密码" aria-pressed="false" title="显示登录密码">
@@ -335,8 +336,9 @@
             </div>
             <div class="modal-body">
               <p class="muted small" id="visitor-rename-hint"></p>
+              <p class="req-legend">标 <span class="req-star" aria-hidden="true">*</span> 为必填项</p>
               <label class="field">
-                <span>新昵称（2–20 字，全站唯一）</span>
+                <span>新昵称（2–20 字，全站唯一）<span class="req-star" aria-hidden="true">*</span></span>
                 <input class="input" id="visitor-rename-input" maxlength="20" autocomplete="off" required />
               </label>
               <p class="form-error" id="visitor-rename-error" role="alert" hidden></p>
@@ -352,10 +354,11 @@
           <div class="panel">
             <div class="panel-head"><h2>站点信息</h2></div>
             <form id="settings-form" novalidate>
+              <p class="req-legend">标 <span class="req-star" aria-hidden="true">*</span> 为必填项</p>
               <div class="form-grid">
                 <div class="field">
-                  <label for="set-siteName">站名</label>
-                  <input class="input" id="set-siteName" name="siteName" maxlength="40" required />
+                  <label for="set-siteName">站名<span class="req-star" aria-hidden="true">*</span></label>
+                  <input class="input" id="set-siteName" name="siteName" maxlength="40" required aria-required="true" />
                 </div>
                 <div class="field">
                   <label for="set-tagline">副标题</label>
@@ -390,21 +393,22 @@
       </div>
       <div class="modal-body">
         <p class="mono small muted" id="submission-code">—</p>
+        <p class="req-legend">标 <span class="req-star" aria-hidden="true">*</span> 为必填项（拒绝理由仅在拒绝时需要）</p>
         <div class="field">
-          <label class="label" for="sub-edit-name">名称</label>
+          <label class="label" for="sub-edit-name">名称<span class="req-star" aria-hidden="true">*</span></label>
           <input class="input" id="sub-edit-name" maxlength="80" />
         </div>
         <div class="field">
-          <label class="label" for="sub-edit-summary">一句话简介</label>
+          <label class="label" for="sub-edit-summary">一句话简介<span class="req-star" aria-hidden="true">*</span></label>
           <input class="input" id="sub-edit-summary" maxlength="200" />
         </div>
         <div class="field">
-          <label class="label" for="sub-edit-description">详细介绍</label>
+          <label class="label" for="sub-edit-description">详细介绍<span class="req-star" aria-hidden="true">*</span></label>
           <textarea class="textarea" id="sub-edit-description" rows="5" maxlength="4000"></textarea>
         </div>
         <div class="field-row" id="sub-edit-url-row">
           <div class="field">
-            <label class="label" for="sub-edit-url">网址</label>
+            <label class="label" for="sub-edit-url">网址<span class="req-star" aria-hidden="true">*</span></label>
             <input class="input" id="sub-edit-url" maxlength="500" />
           </div>
           <div class="field">
@@ -414,7 +418,7 @@
         </div>
         <div class="field-row" id="sub-edit-platform-row">
           <div class="field">
-            <label class="label" for="sub-edit-platform">平台</label>
+            <label class="label" for="sub-edit-platform">平台<span class="req-star" id="sub-edit-platform-star" aria-hidden="true" hidden>*</span></label>
             <select class="input" id="sub-edit-platform">
               <option value="android">Android</option>
               <option value="windows">Windows</option>
@@ -433,7 +437,7 @@
         <p class="small muted" id="submission-contact">联系方式：未填写</p>
         <p class="small muted" id="submission-review">审核记录：—</p>
         <div class="field">
-          <label class="label" for="sub-edit-note">审核备注 / 拒绝理由</label>
+          <label class="label" for="sub-edit-note">审核备注 / 拒绝理由（拒绝时必填）<span class="req-star" id="sub-edit-note-star" aria-hidden="true" hidden>*</span></label>
           <textarea class="textarea" id="sub-edit-note" rows="3" maxlength="500" placeholder="拒绝时必填，会记录在审核记录里。"></textarea>
         </div>
         <div class="form-error" id="submission-error" role="alert" hidden></div>
@@ -453,6 +457,7 @@
           <button type="button" class="icon-btn" data-close aria-label="关闭">✕</button>
         </div>
         <div class="modal-body">
+          <p class="req-legend">标 <span class="req-star" aria-hidden="true">*</span> 为必填项（网址随发布状态、核验日期与来源随核验状态、平台与官方下载地址随类型变化）</p>
           <div class="form-grid">
             <div class="field">
               <label for="res-type">类型</label>
@@ -462,8 +467,8 @@
               </select>
             </div>
             <div class="field">
-              <label for="res-name">名称</label>
-              <input class="input" id="res-name" name="name" maxlength="80" required />
+              <label for="res-name">名称<span class="req-star" aria-hidden="true">*</span></label>
+              <input class="input" id="res-name" name="name" maxlength="80" required aria-required="true" />
             </div>
             <div class="field field-icon">
               <span class="field-label" id="res-icon-label">资源图标</span>
@@ -491,8 +496,8 @@
               </div>
             </div>
             <div class="field">
-              <label for="res-summary">一句话简介</label>
-              <input class="input" id="res-summary" name="summary" maxlength="200" required />
+              <label for="res-summary">一句话简介<span class="req-star" aria-hidden="true">*</span></label>
+              <input class="input" id="res-summary" name="summary" maxlength="200" required aria-required="true" />
             </div>
             <div class="field">
               <label for="res-description">详细介绍（纯文本）</label>
@@ -500,12 +505,12 @@
               <span class="hint">按纯文本保存，页面不会把其中的标签当 HTML 解析。</span>
             </div>
             <div class="field" id="field-url">
-              <label for="res-url">网址（http / https）</label>
+              <label for="res-url">网址（http / https）<span class="req-star" id="res-url-star" aria-hidden="true" hidden>*</span></label>
               <input class="input" id="res-url" name="url" type="url" maxlength="2000" placeholder="https://example.com" />
             </div>
             <div class="field-row" id="field-software">
               <div class="field">
-                <label for="res-platform">平台</label>
+                <label for="res-platform">平台<span class="req-star" id="res-platform-star" aria-hidden="true" hidden>*</span></label>
                 <select id="res-platform" name="platform">
                   <option value="android">Android（.apk）</option>
                   <option value="windows">Windows（.exe / .msi）</option>
@@ -582,17 +587,17 @@
                 </select>
               </div>
               <div class="field">
-                <label for="res-verified-at">核验日期（YYYY-MM-DD）</label>
+                <label for="res-verified-at">核验日期（YYYY-MM-DD）<span class="req-star" id="res-verified-at-star" aria-hidden="true" hidden>*</span></label>
                 <input class="input" id="res-verified-at" name="verifiedAt" maxlength="10" placeholder="2026-12-01" />
               </div>
             </div>
             <div class="field">
-              <label for="res-sources">第一方来源（每行一条：标签|https://…，最多 3 条）</label>
+              <label for="res-sources">第一方来源（每行一条：标签|https://…，最多 3 条）<span class="req-star" id="res-sources-star" aria-hidden="true" hidden>*</span></label>
               <textarea class="textarea" id="res-sources" name="sources" rows="2" placeholder="官网价格页|https://example.com/pricing"></textarea>
             </div>
             <div class="field-row">
               <div class="field">
-                <label for="res-official">官方下载地址（http / https）</label>
+                <label for="res-official">官方下载地址（http / https）<span class="req-star" id="res-official-star" aria-hidden="true" hidden>*</span></label>
                 <input class="input" id="res-official" name="officialUrl" maxlength="2000" placeholder="https://example.com/" />
               </div>
               <div class="field">
@@ -644,10 +649,11 @@
           <button type="button" class="icon-btn" data-close aria-label="关闭">✕</button>
         </div>
         <div class="modal-body">
+          <p class="req-legend">标 <span class="req-star" aria-hidden="true">*</span> 为必填项，slug 留空时按名称自动生成</p>
           <div class="form-grid">
             <div class="field">
-              <label for="cat-name">名称</label>
-              <input class="input" id="cat-name" name="name" maxlength="30" required />
+              <label for="cat-name">名称<span class="req-star" aria-hidden="true">*</span></label>
+              <input class="input" id="cat-name" name="name" maxlength="30" required aria-required="true" />
             </div>
             <div class="field">
               <label for="cat-slug">slug（小写字母、数字、连字符）</label>
@@ -675,9 +681,10 @@
           <button type="button" class="icon-btn" data-close aria-label="关闭">✕</button>
         </div>
         <div class="modal-body">
+          <p class="req-legend">标 <span class="req-star" aria-hidden="true">*</span> 为必填项</p>
           <div class="form-grid">
             <div class="field">
-              <label for="pw-current">当前密码</label>
+              <label for="pw-current">当前密码<span class="req-star" aria-hidden="true">*</span></label>
               <div class="password-wrap">
                 <input class="input" id="pw-current" type="password" autocomplete="current-password" required />
                 <button type="button" class="pw-toggle" data-pw-toggle="pw-current" data-pw-label="当前密码" aria-controls="pw-current" aria-label="显示当前密码" aria-pressed="false" title="显示当前密码">
@@ -686,7 +693,7 @@
               </div>
             </div>
             <div class="field">
-              <label for="pw-new">新密码</label>
+              <label for="pw-new">新密码<span class="req-star" aria-hidden="true">*</span></label>
               <div class="password-wrap">
                 <input class="input" id="pw-new" type="password" autocomplete="new-password" minlength="10" required />
                 <button type="button" class="pw-toggle" data-pw-toggle="pw-new" data-pw-label="新密码" aria-controls="pw-new" aria-label="显示新密码" aria-pressed="false" title="显示新密码">
@@ -696,7 +703,7 @@
               <span class="hint">至少 10 位，包含字母和数字。修改成功后所有已登录会话都会失效。</span>
             </div>
             <div class="field">
-              <label for="pw-confirm">再输入一次新密码</label>
+              <label for="pw-confirm">再输入一次新密码<span class="req-star" aria-hidden="true">*</span></label>
               <div class="password-wrap">
                 <input class="input" id="pw-confirm" type="password" autocomplete="new-password" required />
                 <button type="button" class="pw-toggle" data-pw-toggle="pw-confirm" data-pw-label="确认密码" aria-controls="pw-confirm" aria-label="显示确认密码" aria-pressed="false" title="显示确认密码">
@@ -745,10 +752,11 @@
           <button type="button" class="icon-btn" data-close aria-label="关闭">✕</button>
         </div>
         <div class="modal-body">
+          <p class="req-legend">标 <span class="req-star" aria-hidden="true">*</span> 为必填项</p>
           <div class="form-grid">
             <div class="field">
-              <label for="comment-reject-note">拒绝理由（必填，仅管理员可见）</label>
-              <input class="input" id="comment-reject-note" maxlength="200" required />
+              <label for="comment-reject-note">拒绝理由（必填，仅管理员可见）<span class="req-star" aria-hidden="true">*</span></label>
+              <input class="input" id="comment-reject-note" maxlength="200" required aria-required="true" />
             </div>
             <p class="form-error" id="comment-reject-error" role="alert" hidden></p>
           </div>

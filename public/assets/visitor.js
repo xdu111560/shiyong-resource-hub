@@ -266,6 +266,17 @@
   // 通用对话框
   // -------------------------------------------------------------------------
 
+  /* F2：必填星号。星号仅视觉提示，真正必填仍由服务端归一化与校验决定。 */
+  function starMark() {
+    return el('span', { class: 'req-star', 'aria-hidden': 'true', text: '*' });
+  }
+
+  function requiredLabel(text, forId) {
+    const label = el('label', { for: forId });
+    label.append(document.createTextNode(text), starMark());
+    return label;
+  }
+
   function dialog(title, bodyNodes, footerNodes, onClose) {
     const dlg = el('dialog', { class: 'modal identity-modal' });
     const closeBtn = el('button', { type: 'button', class: 'modal-close', 'aria-label': '关闭', text: '×', onclick: () => dlg.close() });
@@ -446,7 +457,8 @@
       '创建我的身份',
       [
         el('p', { class: 'identity-text', text: '免注册：设置昵称、头像和一句简介即可参与交流。昵称创建后不可自行修改。' }),
-        el('div', { class: 'field' }, [el('label', { for: 'identity-nickname', text: '昵称（2–20 字，全站唯一）' }), nickname]),
+        el('p', { class: 'req-legend', text: '标 * 为必填项' }),
+        el('div', { class: 'field' }, [requiredLabel('昵称（2–20 字，全站唯一）', 'identity-nickname'), nickname]),
         el('div', { class: 'field' }, [el('label', { for: 'identity-bio', text: '简介（可选，最多 100 字）' }), bio, bioCount]),
         el('div', { class: 'field' }, [el('span', { class: 'field-label', text: '头像' }), picker]),
         error,
@@ -486,7 +498,8 @@
       '恢复身份',
       [
         el('p', { class: 'identity-text', text: '在两台设备上登录同一身份需要各自恢复凭证：当前设备退出后用凭证回来即可，旧设备的会话仍然有效。' }),
-        el('div', { class: 'field' }, [el('label', { for: 'identity-recovery', text: '恢复凭证' }), input]),
+        el('p', { class: 'req-legend', text: '标 * 为必填项' }),
+        el('div', { class: 'field' }, [requiredLabel('恢复凭证', 'identity-recovery'), input]),
         error,
       ],
       [el('button', { type: 'button', class: 'btn-line', text: '取消', onclick: () => dlg.close() }), submit]

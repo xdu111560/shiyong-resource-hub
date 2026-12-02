@@ -4947,3 +4947,25 @@ select.select-native {
 .profile-bio { margin: 12px 2px 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
 .profile-close { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
 .profile-close:hover { background: var(--soft); color: var(--ink); }
+
+/* 必填项提示（F1–F3）：标签名后的红色星号 + 表单内统一说明 */
+.req-star {
+  margin-left: 4px;
+  color: #c6283d;
+  font-weight: 700;
+  font-size: 0.95em;
+  line-height: 1;
+}
+.req-legend {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.req-legend .req-star {
+  margin-left: 2px;
+}
+.checkbox .req-star,
+label.btn-line .req-star {
+  margin-left: 2px;
+}

@@ -75,25 +75,27 @@
                 <span class="hint">请填公开网页或官方仓库地址；软件只接收官方链接，不接收安装包</span>
               </div>
 
+              <p class="req-legend">标 <span class="req-star" aria-hidden="true">*</span> 为必填项</p>
+
               <div class="field">
-                <label class="label" for="sub-name">名称</label>
+                <label class="label" for="sub-name">名称<span class="req-star" aria-hidden="true">*</span></label>
                 <input class="input" id="sub-name" name="name" maxlength="80" required placeholder="例：极简番茄钟 / 某某输入法" />
               </div>
 
               <div class="field">
-                <label class="label" for="sub-summary">一句话简介</label>
+                <label class="label" for="sub-summary">一句话简介<span class="req-star" aria-hidden="true">*</span></label>
                 <input class="input" id="sub-summary" name="summary" maxlength="200" required placeholder="用一句话说明它适合做什么" />
               </div>
 
               <div class="field">
-                <label class="label" for="sub-description">详细介绍</label>
+                <label class="label" for="sub-description">详细介绍<span class="req-star" aria-hidden="true">*</span></label>
                 <textarea class="textarea" id="sub-description" name="description" rows="6" maxlength="4000" required placeholder="写明适用场景、基本用法与使用条件"></textarea>
                 <span class="hint">按纯文本保存，页面不会把标签当 HTML 解析。</span>
               </div>
 
               <div class="field" data-when="website">
-                <label class="label" for="sub-url">网站地址</label>
-                <input class="input" id="sub-url" name="url" inputmode="url" maxlength="500" placeholder="https://example.com" />
+                <label class="label" for="sub-url">网站地址<span class="req-star" aria-hidden="true">*</span></label>
+                <input class="input" id="sub-url" name="url" inputmode="url" maxlength="500" placeholder="https://example.com" aria-required="true" />
                 <span class="hint">必须是 http 或 https 开头的公开地址。</span>
               </div>
 
@@ -106,14 +108,14 @@
               </div>
 
               <div class="field" data-when="software" hidden>
-                <label class="label" for="sub-version">版本号</label>
-                <input class="input" id="sub-version" name="version" maxlength="40" placeholder="例：1.4.2" />
-                <span class="hint">请填写软件自身的版本号，而不是发布日期；不确定可以留空。</span>
+                <label class="label" for="sub-version">版本号<span class="req-star" aria-hidden="true">*</span></label>
+                <input class="input" id="sub-version" name="version" maxlength="40" placeholder="例：1.4.2" aria-required="true" />
+                <span class="hint">软件投稿需要填写版本号（以官方页面当前版本为准）。</span>
               </div>
 
               <div class="field" data-when="software" hidden>
-                <label class="label" for="sub-url-software">官方页面或仓库地址</label>
-                <input class="input" id="sub-url-software" name="url" inputmode="url" maxlength="500" placeholder="https://soft.example.com/download" />
+                <label class="label" for="sub-url-software">官方页面或仓库地址<span class="req-star" aria-hidden="true">*</span></label>
+                <input class="input" id="sub-url-software" name="url" inputmode="url" maxlength="500" placeholder="https://soft.example.com/download" aria-required="true" />
                 <span class="hint">只接受软件官方域名或官方仓库地址，不接收安装包</span>
               </div>
 
@@ -149,7 +151,7 @@
 
               <label class="checkbox">
                 <input type="checkbox" id="sub-consent" name="consent" required />
-                <span>我确认这条内容是我自己核实过的，可以授权拾用整理、展示并标注来源；我知道投稿需要人工审核，不保证一定发布。</span>
+                <span>我确认这条内容是我自己核实过的，可以授权拾用整理、展示并标注来源；我知道投稿需要人工审核，不保证一定发布。<span class="req-star" aria-hidden="true">*</span></span>
               </label>
 
               <div class="form-error" id="submit-error" role="alert" hidden></div>
