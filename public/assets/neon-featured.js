@@ -94,8 +94,8 @@
     grid.setAttribute('aria-busy', 'false');
     if (note) {
       note.textContent = usedFallback
-        ? '精选暂未开放，先看最近更新'
-        : '从资源库中挑选，点开看用途、费用与留言';
+        ? '先看看最近更新的工具'
+        : '点开了解用途、费用和使用体验';
     }
     if (section) section.hidden = false;
   }

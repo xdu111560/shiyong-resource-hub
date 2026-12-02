@@ -121,20 +121,20 @@ app.get('/favicon.ico', (req, res) => {
 
 const PAGE_META = {
   '/': {
-    title: '拾用 SHIYONG · 值得用的资源，一眼看清',
-    description: '按用途找网站，按平台找软件；先了解，再前往官网。',
+    title: '拾用 · 网站与软件目录',
+    description: '查找网站与 Android、Windows 软件，了解用途，再前往官网',
   },
   '/websites': {
     title: '网站导航 · 拾用',
-    description: '按用途整理的网站导航，标注费用、核验状态与官方入口。',
+    description: '按用途浏览网站，查看介绍和官方链接',
   },
   '/software': {
     title: '软件目录 · 拾用',
-    description: 'Android 与 Windows 软件目录，标注平台、版本与官方页面。',
+    description: '查找 Android 与 Windows 软件，了解用途、版本和官方入口',
   },
   '/about': {
     title: '关于拾用',
-    description: '拾用是收录实用网站与软件的独立导航站。',
+    description: '了解拾用的网站与软件目录、收录标准和联系方式',
   },
 };
 

@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title data-title-home>拾用 · 好用的资源，清楚地呈现</title>
-    <meta name="description" content="按用途找网站，按平台找软件｜先了解，再前往官方页面" />
+    <title data-title-home>拾用 · 网站与软件目录</title>
+    <meta name="description" content="查找网站与 Android、Windows 软件，了解用途，再前往官网" />
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <link rel="stylesheet" href="/assets/app.css" />
-    <!-- 首页 React/Three 组件岛（A1/A2）：只在本页按需加载，其他页面不请求这些文件。 -->
+    <!-- 首页 React/Three 组件岛（A1/A2）：只在本页按需加载，其他页面不请求这些文件 -->
     <link rel="stylesheet" href="/assets/effects/island.css" />
     <link rel="stylesheet" href="/assets/sy-neon.css" />
     <link rel="stylesheet" href="/assets/sy-share.css" />
@@ -69,16 +69,16 @@
       <section class="hero home-hero" id="hero">
         <div class="home-hero-cubes" data-cubes-grid aria-hidden="true"></div>
         <div class="hero-inner wrap">
-          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>网站与软件，收在一处</p>
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>网站与软件目录</p>
           <h1 class="hero-title" id="hero-title">
-            <span class="line"><span class="nowrap"><span data-squiggly-text="值得用">值得用</span>的资源</span></span>
-            <span class="line"><span class="nowrap">一眼看清</span></span>
+            <span class="line"><span class="nowrap">想找个</span></span>
+            <span class="line"><span class="nowrap"><span data-squiggly-text="好用的工具">好用的工具</span>？</span></span>
           </h1>
-          <p class="lede" data-site-description>按用途找网站，按平台找软件｜先了解，再前往官方页面</p>
+          <p class="lede" data-site-description>查找网站与 Android、Windows 软件，了解用途，再前往官网</p>
           <form class="home-search" id="home-search" action="/" method="get" role="search">
-            <label for="home-q">搜索网站和软件</label>
+            <label for="home-q">你想用工具做什么？</label>
             <div class="home-search-row">
-              <input id="home-q" name="q" type="search" maxlength="80" placeholder="输入名称、用途或标签" autocomplete="off" spellcheck="false" />
+              <input id="home-q" name="q" type="search" maxlength="80" placeholder="输入工具名称，或说说你想做什么" autocomplete="off" spellcheck="false" />
               <select id="home-type" name="type" aria-label="类型" data-filter-select="inherit">
                 <option value="">全部</option>
                 <option value="website">网站</option>
@@ -89,7 +89,7 @@
                 <span class="knob"><span class="dot"></span></span>
               </button>
             </div>
-            <p class="home-search-hint">支持名称、简介与标签；例如 Excalidraw、LocalSend</p>
+            <p class="home-search-hint">可以搜名称或用途，例如画流程图、传文件、剪视频</p>
           </form>
           <div class="home-quick" aria-label="快捷入口">
             <a href="/websites">找网站</a>
@@ -108,9 +108,9 @@
           <div class="section-head home-results-head">
             <div>
               <span class="eyebrow">Featured</span>
-              <h2 id="featured-title">精选推荐</h2>
+              <h2 id="featured-title">想先看看这些工具吗？</h2>
             </div>
-            <p class="results-count" id="featured-note">从资源库中挑选，点开看用途、费用与留言</p>
+            <p class="results-count" id="featured-note">点开了解用途、费用和使用体验</p>
           </div>
           <div class="sy-neon-grid" id="featured-grid" aria-busy="true"></div>
         </div>
@@ -121,13 +121,13 @@
           <div class="section-head home-results-head">
             <div>
               <span class="eyebrow">Latest &amp; search</span>
-              <h2 id="results-title">资源</h2>
+              <h2 id="results-title">这里有哪些工具？</h2>
             </div>
             <p class="results-count" id="results-count" role="status" aria-live="polite">正在读取…</p>
           </div>
           <p class="results-note" id="results-note" hidden></p>
           <div class="grid-res" id="latest-list" aria-busy="true" aria-live="polite"><p class="loading-block">正在读取资源库…</p></div>
-          <noscript><p class="results-note">搜索需要启用 JavaScript；也可以直接浏览 <a href="/websites">网站目录</a> 或 <a href="/software">软件目录</a>。</p></noscript>
+          <noscript><p class="results-note">搜索需要启用 JavaScript；也可以直接浏览 <a href="/websites">网站目录</a> 或 <a href="/software">软件目录</a></p></noscript>
           <nav class="pager" id="results-pager" aria-label="结果分页"></nav>
         </div>
       </section>
@@ -135,11 +135,11 @@
       <section class="home-note" aria-labelledby="note-title">
         <div class="wrap sy-home-note-grid">
           <div class="sy-home-note-copy">
-          <h2 id="note-title">收录说明</h2>
-          <p>只收录可公开访问的网站与软件官网，逐条核对用途、平台与官方入口；不托管安装包，不提供破解或激活内容。</p>
+          <h2 id="note-title">这里收录些什么？</h2>
+          <p>网站和软件按用途整理，每个条目提供介绍和官方链接</p>
           <p><a href="/about#standards">了解收录标准</a> · <a href="/submit">推荐资源</a></p>
           </div>
-          <a class="sy-corners-card" href="/submit" aria-label="推荐资源，分享你的发现">推荐资源</a>
+          <a class="sy-corners-card" href="/submit" aria-label="少了你常用的工具？推荐给拾用">少了你常用的工具？</a>
         </div>
       </section>
 
@@ -154,7 +154,7 @@
               <span data-site-name>拾用</span>
               <span class="brand-en">SHIYONG</span>
             </a>
-            <p data-site-tagline>好用的资源，清楚地呈现</p>
+            <p data-site-tagline>网站与软件目录</p>
           </div>
           <div>
             <h4>浏览</h4>

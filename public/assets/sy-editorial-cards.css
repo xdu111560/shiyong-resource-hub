@@ -840,7 +840,7 @@ MIT License, Copyright (c) eslam-hany (Eslam Hany) */
 .sy-corners-card::after { bottom: 0; left: 0; border-radius: 0 100% 0 15px; }
 .sy-corners-card:is(:hover,:focus-visible)::before,
 .sy-corners-card:is(:hover,:focus-visible)::after { width: 100%; height: 100%; border-radius: 15px; transition: all .5s; }
-.sy-corners-card:is(:hover,:focus-visible)::after { content: '分享你的发现'; }
+.sy-corners-card:is(:hover,:focus-visible)::after { content: '推荐给拾用'; }
 
 /* SHIYONG layout adapters: preserve the supplied effects and isolate their surfaces. */
 .sy-editorial-stage { display: grid; place-items: center; min-width: 0; padding: 24px; margin: 0; }
@@ -900,3 +900,9 @@ html[data-sy-cards-hidden] .sy-cyber-container *, html[data-sy-cards-hidden] .sy
 
 /* Preserve the source gradient while raising contrast for the small subtitle. */
 .sy-cyber-highlight { background-image: linear-gradient(90deg,#98a1ff,#d5a5ff); }
+
+/* Longer question labels retain the source card geometry. */
+.sy-corners-card { text-align: center; padding: 24px; line-height: 1.55; text-wrap: balance; }
+.sy-corners-card::after { padding: 20px; }
+.sy-brand-card .sy-brand-bottom-text { font-size: 12px; letter-spacing: 1px; }
+.sy-brand-card:is(:hover,:focus-visible) .sy-brand-bottom-text { letter-spacing: 1px; }

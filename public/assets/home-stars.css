@@ -1159,6 +1159,11 @@ body[data-star-theme] .comments { border-color: rgb(188 211 245 / 22%); }
 @media (prefers-reduced-motion: reduce) {
   .sy-home-stars > div { animation: none; }
 }
+/* Keep the revised supporting copy readable beside the interactive grid. */
+body[data-page="home"] .hero .lede { text-wrap: balance; }
+@media (max-width: 760px) {
+  body[data-page="home"] .home-hero-cubes { opacity: .22; }
+}
 @media print {
   .sy-home-stars { display: none; }
   body[data-star-theme] { background: #fff; }

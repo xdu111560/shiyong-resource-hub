@@ -93,7 +93,7 @@ async function main() {
     assert.ok(await ev("Boolean(document.querySelector('[data-cubes-grid]'))&&Boolean(document.querySelector('#home-stars'))"));
     await ev("document.querySelector('.sy-corners-card').scrollIntoView({block:'center',behavior:'instant'})");await sleep(250);await shot('corners-default-1440.png');
     await hover('.sy-corners-card');
-    assert.equal(await ev("getComputedStyle(document.querySelector('.sy-corners-card'),'::after').content"),'"分享你的发现"');
+    assert.equal(await ev("getComputedStyle(document.querySelector('.sy-corners-card'),'::after').content"),'"推荐给拾用"');
     assert.equal(await ev("document.querySelector('.sy-corners-card').getAttribute('href')"),'/submit');
     await shot('corners-hover-1440.png');
   });

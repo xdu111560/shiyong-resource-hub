@@ -81,7 +81,7 @@
     if (state.type) bits.push(state.type === 'website' ? '网站' : '软件');
     const box = el('div', { class: 'empty empty-wide' }, [
       el('p', { class: 'big', text: bits.length ? '没有找到 ' + bits.join(' · ') : '没有符合条件的资源' }),
-      el('p', { text: '可以换一个关键词，或直接浏览目录。' }),
+      el('p', { text: '换个关键词试试，或直接浏览目录' }),
       el('div', { class: 'cta-row' }, [
         el('a', { class: 'btn sm', href: '/websites' }, [el('span', { text: '浏览网站' }), el('span', { class: 'knob' }, [el('span', { class: 'dot' })])]),
         el('a', { class: 'btn ghost sm', href: '/software' }, [el('span', { text: '浏览软件' }), el('span', { class: 'knob' }, [el('span', { class: 'dot' })])]),

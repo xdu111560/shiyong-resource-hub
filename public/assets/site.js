@@ -130,10 +130,10 @@
   function pageTitle(settingsValue) {
     const siteName = (settingsValue && settingsValue.siteName) || '拾用';
     const body = document.body;
-    if (!body) return `${siteName} · 好用的资源，清楚地呈现`;
+    if (!body) return `${siteName} · 网站与软件目录`;
     const fixed = body.getAttribute('data-page-title');
     if (fixed) return fixed.includes('·') ? fixed : `${fixed} · ${siteName}`;
-    return `${siteName} · 好用的资源，清楚地呈现`;
+    return `${siteName} · 网站与软件目录`;
   }
 
   function applySettings(settingsValue) {

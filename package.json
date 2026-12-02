@@ -15,7 +15,7 @@
     "check:interaction": "node scripts/interaction-check.js",
     "check:f1-f3": "node scripts/f1-f3-check.js --base http://127.0.0.1:4173",
     "check:home": "node scripts/home-redesign-check.js --base http://127.0.0.1:4173",
-    "check:copy": "node scripts/copy-audit.js --base http://127.0.0.1:4173",
+    "check:copy": "node scripts/question-copy-check.js",
     "check:visual": "node scripts/visual-check.js",
     "import:websites": "node scripts/import-websites.js",
     "check:richness": "node scripts/visual-richness-check.js",

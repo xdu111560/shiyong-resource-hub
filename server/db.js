@@ -326,8 +326,8 @@ function migrateCommentColumns() {
 
 const DEFAULT_SETTINGS = {
   siteName: '拾用',
-  tagline: '好用的资源，清楚地呈现',
-  description: '按用途找网站，按平台找软件｜先了解，再前往官方页面',
+  tagline: '网站与软件目录',
+  description: '查找网站与 Android、Windows 软件，了解用途，再前往官网',
   announcement: '',
 };
 
