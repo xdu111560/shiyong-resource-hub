@@ -459,6 +459,17 @@
   }
 
   function init() {
+    // Load the small brand interaction independently of page-specific effects and identity UI.
+    if (document.querySelector('header[data-nav] .brand > img, header.nav .brand > img') && !document.querySelector('script[data-logo-interaction]')) {
+      const logoStyle = document.createElement('link');
+      logoStyle.rel = 'stylesheet';
+      logoStyle.href = '/assets/logo-interaction.css';
+      document.head.append(logoStyle);
+      const logoScript = document.createElement('script');
+      logoScript.src = '/assets/logo-interaction.js';
+      logoScript.dataset.logoInteraction = '';
+      document.head.append(logoScript);
+    }
     initCardSelectionGuard();
     bootIcons();
     initNav();

@@ -1,0 +1,70 @@
+/* SHIYONG brand interaction. The original SVG and navigation geometry stay intact. */
+.sy-logo-visual {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  pointer-events: none;
+  transform: perspective(220px) translate3d(var(--sy-logo-x, 0px), var(--sy-logo-y, 0px), 0) rotateX(var(--sy-logo-rx, 0deg)) rotateY(var(--sy-logo-ry, 0deg));
+  transition: transform 360ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.sy-logo-visual::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  z-index: -1;
+  border-radius: 13px;
+  background: radial-gradient(circle at var(--sy-logo-light-x, 50%) var(--sy-logo-light-y, 50%), rgb(204 251 241 / 90%), rgb(219 234 254 / 65%) 38%, transparent 74%);
+  box-shadow: 0 5px 14px -6px rgb(30 64 175 / 25%);
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.sy-logo-visual::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 1px solid rgb(96 165 250 / 22%);
+  border-radius: 11px;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.sy-logo-visual > img {
+  display: block;
+  width: 26px;
+  height: 26px;
+}
+
+.sy-logo-link:focus-visible .sy-logo-visual::before,
+.sy-logo-link:focus-visible .sy-logo-visual::after {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .sy-logo-link[data-logo-active] .sy-logo-visual {
+    transition-duration: 120ms;
+  }
+
+  .sy-logo-link[data-logo-active] .sy-logo-visual::before,
+  .sy-logo-link[data-logo-active] .sy-logo-visual::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .sy-logo-visual {
+    transform: none;
+    transition: none;
+  }
+
+  .sy-logo-visual::before,
+  .sy-logo-visual::after {
+    transition: none;
+  }
+}
