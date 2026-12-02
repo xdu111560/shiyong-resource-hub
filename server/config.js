@@ -58,6 +58,21 @@ const config = {
   commentTokenTtlMs: envInt('COMMENT_TOKEN_TTL_MINUTES', 30) * 60 * 1000,
   // 有期 HMAC 限速标识的有效期（略大于窗口，过期行由写入路径清理）。
   commentTagTtlMs: envInt('COMMENT_TAG_TTL_MINUTES', 120) * 60 * 1000,
+  // 免注册访客身份：会话有效期、恢复凭证有效期、头像目录与配额、每身份留言频率。
+  visitorSessionTtlMs: envInt('VISITOR_SESSION_DAYS', 180) * 24 * 60 * 60 * 1000,
+  visitorAvatarDir: path.resolve(
+    process.env.VISITOR_AVATAR_DIR ||
+      path.join(process.env.DATA_DIR || path.join(ROOT, 'data'), 'visitor-avatars')
+  ),
+  visitorAvatarMaxBytes: envInt('VISITOR_AVATAR_MAX_KB', 2048) * 1024,
+  visitorAvatarMaxStaged: envInt('VISITOR_AVATAR_MAX_STAGED', 20),
+  visitorAvatarMaxFiles: envInt('VISITOR_AVATAR_MAX_FILES', 2000),
+  visitorAvatarMaxStorageMb: envInt('VISITOR_AVATAR_MAX_MB', 256),
+  visitorAvatarStageTtlMs: envInt('VISITOR_AVATAR_STAGE_MINUTES', 120) * 60 * 1000,
+  visitorCommentRateMax: envInt('VISITOR_COMMENT_RATE_MAX', 3),
+  visitorCommentRateWindowMs: envInt('VISITOR_COMMENT_RATE_WINDOW_MINUTES', 60) * 60 * 1000,
+  visitorCreateRateMax: envInt('VISITOR_CREATE_RATE_MAX', 5),
+  visitorRestoreRateMax: envInt('VISITOR_RESTORE_RATE_MAX', 10),
   // 可信公开源：只读服务端环境变量，绝不从 Host/X-Forwarded-Host 推导。
   publicOrigin: process.env.PUBLIC_ORIGIN || '',
 };

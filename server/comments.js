@@ -6,6 +6,7 @@ const { q, transaction, getSecret, setSecret } = require('./db');
 const { httpError, notFound } = require('./errors');
 const { intId, positiveInt } = require('./validate');
 const { recordAudit } = require('./audit');
+const { rateByIdentity, avatarUrlFor } = require('./visitors');
 
 /**
  * 资源留言（第九轮 C1–C6 的服务端实现）。
@@ -222,11 +223,27 @@ function assertCommentableResource(rawResourceId) {
 }
 
 function toPublicComment(row) {
+  const hasIdentity = Boolean(row.visitor_id);
   return {
     id: row.id,
-    nickname: row.nickname,
+    // 有身份的留言展示「当前昵称/头像/简介」；旧匿名留言保留原署名并标记为历史访客
+    nickname: hasIdentity && row.visitor_nickname ? row.visitor_nickname : row.nickname,
     body: row.body,
     createdAt: row.created_at,
+    historical: !hasIdentity,
+    visitor: hasIdentity
+      ? {
+          publicId: row.visitor_public_id || '',
+          nickname: row.visitor_nickname || row.nickname,
+          bio: row.visitor_bio || '',
+          avatarUrl: avatarUrlFor(
+            row.visitor_avatar_kind,
+            row.visitor_avatar_key,
+            row.visitor_avatar_file,
+            row.visitor_public_id
+          ),
+        }
+      : null,
     // 只有已通过审核的留言才带管理员回复；隐藏/删除/待审状态的回复不对外输出
     reply:
       row.status === 'approved' && row.reply_body
@@ -263,7 +280,11 @@ function listPublicComments(rawResourceId, params = {}) {
   ).n;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE_PUBLIC));
   const rows = q.all(
-    "SELECT * FROM comments WHERE resource_id = ? AND status = 'approved' ORDER BY id DESC LIMIT ? OFFSET ?",
+    `SELECT c.*, v.public_id AS visitor_public_id, v.nickname AS visitor_nickname,
+            v.bio AS visitor_bio, v.avatar_kind AS visitor_avatar_kind,
+            v.avatar_key AS visitor_avatar_key, v.avatar_file AS visitor_avatar_file
+       FROM comments c LEFT JOIN visitors v ON v.id = c.visitor_id
+      WHERE c.resource_id = ? AND c.status = 'approved' ORDER BY c.id DESC LIMIT ? OFFSET ?`,
     resource.id,
     PAGE_SIZE_PUBLIC,
     (page - 1) * PAGE_SIZE_PUBLIC
@@ -292,13 +313,37 @@ function duplicateExists(resourceId, body, now = Date.now()) {
   return Boolean(row);
 }
 
-function createComment(rawResourceId, payload, req) {
+/**
+ * 提交留言：身份只能来自服务端会话。
+ * - 没有会话 → 401 AUTH_REQUIRED（游客/未进入）
+ * - 被封禁 → 403 VISITOR_BANNED
+ * - nickname 一律取身份当前昵称，请求体里的 nickname/visitorId 全部忽略
+ */
+function createComment(rawResourceId, payload, req, visitor) {
   const resource = assertCommentableResource(rawResourceId);
-  const nickname = normalizeNickname(payload && payload.nickname);
+  if (!visitor) {
+    throw httpError(401, 'AUTH_REQUIRED', '创建昵称身份后即可参与交流');
+  }
+  if (visitor.status === 'banned') {
+    throw httpError(403, 'VISITOR_BANNED', '该身份已被限制留言');
+  }
   const body = normalizeBody(payload && payload.body);
   const now = Date.now();
   const iso = new Date(now).toISOString();
   const tag = ipTag(req);
+
+  // 每身份限频：换 IP 也不能绕过（按 visitor_id 计数，重启后依然有效）
+  const identityLimit = rateByIdentity(
+    visitor.id,
+    'comment',
+    config.visitorCommentRateMax,
+    config.visitorCommentRateWindowMs
+  );
+  if (identityLimit.blocked) {
+    throw httpError(429, 'VISITOR_RATE_LIMITED', '留言太频繁了，请稍后再试', {
+      retryAfterMs: identityLimit.retryAfterMs,
+    });
+  }
 
   return transaction(() => {
     const pending = pendingCount();
@@ -309,10 +354,11 @@ function createComment(rawResourceId, payload, req) {
       throw httpError(409, 'COMMENT_DUPLICATE', '这条留言刚刚提交过，请等待审核');
     }
     const result = q.run(
-      `INSERT INTO comments (resource_id, nickname, body, status, ip_tag, created_at, updated_at)
-       VALUES (?, ?, ?, 'pending', ?, ?, ?)`,
+      `INSERT INTO comments (resource_id, visitor_id, nickname, body, status, ip_tag, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'pending', ?, ?, ?)`,
       resource.id,
-      nickname,
+      visitor.id,
+      visitor.nickname,
       body,
       tag,
       iso,

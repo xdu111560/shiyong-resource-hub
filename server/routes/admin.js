@@ -34,6 +34,12 @@ const {
 } = require('../resources');
 const { listAudit } = require('../audit');
 const { listAdminComments, reviewComment, setCommentReply } = require('../comments');
+const {
+  listAdminVisitors,
+  setVisitorStatus,
+  resetVisitorProfile,
+  renameVisitor,
+} = require('../visitors');
 const { saveUpload, publicFileMeta, diskPathFor } = require('../files');
 const {
   listSubmissions,
@@ -298,6 +304,35 @@ router.post('/comments/:id/status', (req, res) => {
 router.post('/comments/:id/reply', (req, res) => {
   const comment = setCommentReply(req.params.id, (req.body || {}).reply, { actor: req.admin.username });
   res.json({ comment });
+});
+
+// ----- visitors（V7：访客管理）-----
+router.get('/visitors', (req, res) => {
+  res.json(listAdminVisitors(req.query));
+});
+
+router.post('/visitors/:id/status', (req, res) => {
+  const body = req.body || {};
+  const action = body.action === 'ban' ? 'ban' : body.action === 'unban' ? 'unban' : null;
+  if (!action) throw httpError(400, 'VALIDATION_ERROR', 'action 只能是 ban 或 unban', { field: 'action' });
+  const visitor = setVisitorStatus(req.params.id, action, {
+    actor: req.admin.username,
+    note: body.note,
+  });
+  res.json({ visitor });
+});
+
+router.post('/visitors/:id/reset', (req, res) => {
+  const body = req.body || {};
+  const field = body.field === 'avatar' ? 'avatar' : body.field === 'bio' ? 'bio' : null;
+  if (!field) throw httpError(400, 'VALIDATION_ERROR', 'field 只能是 avatar 或 bio', { field: 'field' });
+  const visitor = resetVisitorProfile(req.params.id, field, { actor: req.admin.username, note: body.note });
+  res.json({ visitor });
+});
+
+router.post('/visitors/:id/rename', (req, res) => {
+  const visitor = renameVisitor(req.params.id, (req.body || {}).nickname, { actor: req.admin.username });
+  res.json({ visitor });
 });
 
 // ----- categories -----

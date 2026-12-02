@@ -93,6 +93,7 @@
     categories: '分类管理',
     submissions: '投稿审核',
     comments: '留言管理',
+    visitors: '访客管理',
     settings: '站点设置',
   };
 
@@ -120,6 +121,7 @@
       if (button.dataset.tab === 'categories') loadCategories();
       if (button.dataset.tab === 'submissions') { loadSubmissions(); loadSubmissionCounts(); }
       if (button.dataset.tab === 'comments') loadComments();
+      if (button.dataset.tab === 'visitors') loadVisitors();
       if (button.dataset.tab === 'audit') loadAudit();
       if (button.dataset.tab === 'settings') loadSettings();
     });
@@ -1455,6 +1457,190 @@ async function toggleStatus(item, button) {
       error.hidden = false;
     } finally {
       submit.disabled = false;
+    }
+  });
+
+
+  // ---------- visitors（V7：访客管理）----------
+  const VISITOR_STATUS_LABELS = { active: '正常', banned: '已封禁' };
+  const visitorState = { page: 1, pageSize: 20, totalPages: 1 };
+
+  function visitorStatusBadge(status) {
+    const label = VISITOR_STATUS_LABELS[status] || status;
+    return el('span', { class: `badge-status is-${status}`, text: label });
+  }
+
+  function renderVisitors(result) {
+    visitorState.page = result.page;
+    visitorState.totalPages = result.totalPages;
+    const body = $('#visitors-body');
+    body.textContent = '';
+    if (!result.items.length) {
+      body.append(el('tr', {}, [el('td', { colspan: '6', class: 'muted' }, ['还没有访客身份。'])]));
+    }
+    for (const item of result.items) {
+      const avatar = el('span', { class: 'v-avatar v-avatar-sm' });
+      if (item.avatarUrl) avatar.append(el('img', { src: item.avatarUrl, alt: '', loading: 'lazy' }));
+      else avatar.append(el('span', { class: 'v-avatar-fallback', text: '游' }));
+      const who = el('div', { class: 'cell-name' }, [
+        el('div', { class: 'visitor-cell' }, [
+          avatar,
+          el('div', {}, [
+            el('strong', { text: item.nickname }),
+            el('p', { class: 'small muted', text: item.publicId }),
+          ]),
+        ]),
+      ]);
+      const actions = el('div', { class: 'row-actions' }, [
+        el('button', {
+          type: 'button',
+          class: 'mini',
+          text: item.status === 'banned' ? '解封' : '封禁',
+          onclick: async () => {
+            const next = item.status === 'banned' ? 'unban' : 'ban';
+            try {
+              await adminFetch(`/visitors/${item.id}/status`, { method: 'POST', body: { action: next } });
+              toast(next === 'ban' ? '已封禁该访客' : '已解封该访客');
+              loadVisitors();
+            } catch (err) {
+              toast(errorText(err));
+            }
+          },
+        }),
+        el('button', {
+          type: 'button',
+          class: 'mini',
+          text: '重置头像',
+          onclick: async () => {
+            try {
+              await adminFetch(`/visitors/${item.id}/reset`, { method: 'POST', body: { field: 'avatar' } });
+              toast('已重置为默认头像');
+              loadVisitors();
+            } catch (err) {
+              toast(errorText(err));
+            }
+          },
+        }),
+        el('button', {
+          type: 'button',
+          class: 'mini',
+          text: '清空简介',
+          onclick: async () => {
+            try {
+              await adminFetch(`/visitors/${item.id}/reset`, { method: 'POST', body: { field: 'bio' } });
+              toast('已清空简介');
+              loadVisitors();
+            } catch (err) {
+              toast(errorText(err));
+            }
+          },
+        }),
+        el('button', { type: 'button', class: 'mini', text: '更正昵称', onclick: () => openVisitorRename(item) }),
+      ]);
+      body.append(
+        el('tr', {}, [
+          el('td', {}, [who]),
+          el('td', { class: 'small' }, [item.bio || '—']),
+          el('td', { class: 'small' }, [String(item.commentCount || 0)]),
+          el('td', {}, [visitorStatusBadge(item.status)]),
+          el('td', { class: 'small muted' }, [formatDate(item.createdAt)]),
+          el('td', {}, [actions]),
+        ])
+      );
+    }
+    $('#visitors-page').textContent = `第 ${result.page} / ${result.totalPages} 页`;
+    $('#visitors-prev').disabled = result.page <= 1;
+    $('#visitors-next').disabled = result.page >= result.totalPages;
+  }
+
+  async function loadVisitors() {
+    const params = new URLSearchParams({
+      page: String(visitorState.page),
+      pageSize: String(visitorState.pageSize),
+      status: $('#visitor-status').value,
+    });
+    const q = $('#visitor-q').value.trim();
+    if (q) params.set('q', q);
+    const note = $('#visitors-note');
+    try {
+      const result = await adminFetch(`/visitors?${params.toString()}`);
+      renderVisitors(result);
+      note.textContent = `访客身份免注册，昵称全站唯一。当前共 ${result.counts.all} 个身份，其中已封禁 ${result.counts.banned} 个；这里不展示恢复凭证与会话明文。`;
+    } catch (err) {
+      note.textContent = errorText(err);
+    }
+  }
+
+  function openVisitorRename(item) {
+    const modal = $('#visitor-rename-modal');
+    const input = $('#visitor-rename-input');
+    const error = $('#visitor-rename-error');
+    error.hidden = true;
+    input.value = item.nickname;
+    $('#visitor-rename-hint').textContent = `当前昵称：${item.nickname}。更正后历史留言会显示新昵称；不能改成冒名或与他人重复的昵称。`;
+    modal.dataset.visitorId = String(item.id);
+    modal.showModal();
+    input.focus();
+    input.select();
+  }
+
+  $('#visitor-rename-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const modal = $('#visitor-rename-modal');
+    const error = $('#visitor-rename-error');
+    const id = modal.dataset.visitorId;
+    const nickname = $('#visitor-rename-input').value.trim();
+    const submit = $('#visitor-rename-submit');
+    error.hidden = true;
+    submit.disabled = true;
+    try {
+      await adminFetch(`/visitors/${id}/rename`, { method: 'POST', body: { nickname } });
+      modal.close();
+      toast('昵称已更正');
+      loadVisitors();
+    } catch (err) {
+      error.textContent = errorText(err);
+      error.hidden = false;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  for (const close of document.querySelectorAll('#visitor-rename-modal [data-close]')) {
+    close.addEventListener('click', () => $('#visitor-rename-modal').close());
+  }
+
+  $('#btn-refresh-visitors').addEventListener('click', () => {
+    visitorState.page = 1;
+    loadVisitors();
+  });
+  $('#visitor-status').addEventListener('change', () => {
+    visitorState.page = 1;
+    loadVisitors();
+  });
+  $('#visitor-page-size').addEventListener('change', () => {
+    visitorState.pageSize = Number($('#visitor-page-size').value) || 20;
+    visitorState.page = 1;
+    loadVisitors();
+  });
+  let visitorQueryTimer = null;
+  $('#visitor-q').addEventListener('input', () => {
+    clearTimeout(visitorQueryTimer);
+    visitorQueryTimer = setTimeout(() => {
+      visitorState.page = 1;
+      loadVisitors();
+    }, 220);
+  });
+  $('#visitors-prev').addEventListener('click', () => {
+    if (visitorState.page > 1) {
+      visitorState.page -= 1;
+      loadVisitors();
+    }
+  });
+  $('#visitors-next').addEventListener('click', () => {
+    if (visitorState.page < visitorState.totalPages) {
+      visitorState.page += 1;
+      loadVisitors();
     }
   });
 

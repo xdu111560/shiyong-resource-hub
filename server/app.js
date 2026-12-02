@@ -70,6 +70,34 @@ app.get('/media/icons/:file', (req, res) => {
   res.sendFile(filePath);
 });
 
+// 访客头像：只暴露已保存到正式目录的图片，文件名随机且不可枚举。
+app.get('/media/visitors/:file', (req, res) => {
+  const file = String(req.params.file || '');
+  if (!/^[0-9a-f]{32}\.(webp|png|jpe?g)$/.test(file)) {
+    res.status(404).type('text/plain; charset=utf-8').send('Not Found');
+    return;
+  }
+  const hit = q.get(
+    'SELECT avatar_mime AS mime FROM visitors WHERE avatar_kind = ? AND avatar_file = ?',
+    'upload',
+    file
+  );
+  if (!hit) {
+    res.status(404).type('text/plain; charset=utf-8').send('Not Found');
+    return;
+  }
+  const filePath = path.join(config.visitorAvatarDir, file);
+  if (!fs.existsSync(filePath)) {
+    res.status(404).type('text/plain; charset=utf-8').send('Not Found');
+    return;
+  }
+  // 头像可随时替换，因此用短缓存 + 强校验，避免换图后长期显示旧图。
+  res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+  res.setHeader('ETag', `"${file}"`);
+  res.type(hit.mime || 'image/webp');
+  res.sendFile(filePath);
+});
+
 const PAGE_FILES = new Map([
   ['/', 'index.html'],
   ['/websites', 'websites.html'],

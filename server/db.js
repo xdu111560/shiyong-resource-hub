@@ -118,7 +118,7 @@ CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status, created
 `;
 
 // 添加式迁移：只加表/索引/列，不删列不改老表，老库升级后原管理员、资源、附件都保持原样。
-const SCHEMA_VERSION = 10;
+const SCHEMA_VERSION = 11;
 
 // 本轮新增的资源列：官网与 B 站教程资料。老库用 ALTER TABLE 逐列补齐，可重复执行。
 const RESOURCE_EXTRA_COLUMNS = [
@@ -231,6 +231,80 @@ function migrateResourceColumns() {
   db.exec('CREATE INDEX IF NOT EXISTS idx_resources_deleted ON resources(deleted_at);');
 }
 
+/**
+ * 免注册访客身份（第十轮）。
+ * - visitors：一条身份一行。nickname 是展示名（也是留言署名），nickname_key 是 NFKC + 大小写折叠 +
+ *   空白压缩后的唯一键；public_id 是对外的随机标识（与自增 id 分离）。
+ * - visitor_sessions：浏览器会话，cookie 里只放 256 位随机值，表里存 sha256。
+ * - visitor_credentials：恢复凭证的哈希（一条身份最多一条有效记录，再生成即覆盖 = 旧凭证失效）。
+ * - visitor_avatar_stage：头像暂存，token 绑定创建流程或当前会话，有期。
+ * 全部只新增，老库升级后既有资源/管理员/投稿/公告/旧留言保持原样。
+ */
+function createVisitorsTable() {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS visitors (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      public_id TEXT NOT NULL UNIQUE,
+      nickname TEXT NOT NULL,
+      nickname_key TEXT NOT NULL UNIQUE,
+      bio TEXT NOT NULL DEFAULT '',
+      avatar_kind TEXT NOT NULL DEFAULT 'auto' CHECK (avatar_kind IN ('auto','builtin','upload')),
+      avatar_key TEXT NOT NULL DEFAULT '',
+      avatar_file TEXT NOT NULL DEFAULT '',
+      avatar_mime TEXT NOT NULL DEFAULT '',
+      avatar_sha256 TEXT NOT NULL DEFAULT '',
+      avatar_updated_at TEXT,
+      status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','banned')),
+      ban_reason TEXT NOT NULL DEFAULT '',
+      banned_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_visitors_status ON visitors(status, id DESC);
+
+    CREATE TABLE IF NOT EXISTS visitor_sessions (
+      id TEXT PRIMARY KEY,
+      visitor_id INTEGER NOT NULL,
+      csrf TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL,
+      ip_tag TEXT NOT NULL DEFAULT '',
+      FOREIGN KEY (visitor_id) REFERENCES visitors(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_visitor_sessions_visitor ON visitor_sessions(visitor_id);
+
+    CREATE TABLE IF NOT EXISTS visitor_credentials (
+      visitor_id INTEGER PRIMARY KEY,
+      hash TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      FOREIGN KEY (visitor_id) REFERENCES visitors(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS visitor_avatar_stage (
+      token TEXT PRIMARY KEY,
+      scope TEXT NOT NULL CHECK (scope IN ('create','session')),
+      owner TEXT NOT NULL,
+      file_name TEXT NOT NULL,
+      mime TEXT NOT NULL,
+      bytes INTEGER NOT NULL,
+      width INTEGER NOT NULL,
+      height INTEGER NOT NULL,
+      sha256 TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_visitor_avatar_stage_expiry ON visitor_avatar_stage(expires_at);
+  `);
+}
+
+/** 留言表补 visitor_id：老匿名留言留空，永不被认领。 */
+function migrateCommentColumns() {
+  const columns = new Set(db.prepare('PRAGMA table_info(comments)').all().map((row) => row.name));
+  if (!columns.has('visitor_id')) db.exec('ALTER TABLE comments ADD COLUMN visitor_id INTEGER;');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_comments_visitor ON comments(visitor_id, id DESC);');
+}
+
 const DEFAULT_SETTINGS = {
   siteName: '拾用',
   tagline: '好用的资源，清楚地呈现',
@@ -270,6 +344,8 @@ function initDb(options = {}) {
   migrateResourceColumns();
   createResourceIconsTable();
   createCommentsTable();
+  createVisitorsTable();
+  migrateCommentColumns();
   db.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`);
   seedDefaults();
   return db;

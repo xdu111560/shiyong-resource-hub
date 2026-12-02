@@ -53,6 +53,16 @@ const ACTIONS = new Set([
   'comment.restore',
   'comment.reply',
   'comment.unreply',
+  // 第十一轮：访客身份（见 server/visitors.js）
+  'visitor.create',
+  'visitor.profile',
+  'visitor.recovery',
+  'visitor.logout',
+  'visitor.ban',
+  'visitor.unban',
+  'visitor.rename',
+  'visitor.resetBio',
+  'visitor.resetAvatar',
 ]);
 const SOURCES = new Set(['admin', 'submission', 'cli', 'system']);
 

@@ -63,6 +63,7 @@
           <button type="button" data-tab="categories" aria-selected="false">分类</button>
           <button type="button" data-tab="submissions" aria-selected="false">投稿审核 <span class="tab-badge" id="pending-count" hidden>0</span></button>
         <button type="button" data-tab="comments" aria-selected="false">留言管理 <span class="tab-badge" id="comment-count" hidden>0</span></button>
+        <button type="button" data-tab="visitors" aria-selected="false">访客管理</button>
         <button type="button" data-tab="audit" aria-selected="false">修改记录</button>
           <button type="button" data-tab="settings" aria-selected="false">站点设置</button>
         </nav>
@@ -286,6 +287,66 @@
             </div>
           </div>
         </section>
+
+        <section data-panel="visitors" aria-label="访客管理" class="hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>访客管理</h2>
+              <div class="upload-row">
+                <label class="sr-only" for="visitor-q">关键词</label>
+                <input class="input input-compact" id="visitor-q" type="search" placeholder="昵称 / 简介 / 公开 ID" />
+                <label class="sr-only" for="visitor-status">状态筛选</label>
+                <select id="visitor-status" class="select select-compact" data-filter-select>
+                  <option value="all">全部</option>
+                  <option value="active">正常</option>
+                  <option value="banned">已封禁</option>
+                </select>
+                <label class="sr-only" for="visitor-page-size">每页数量</label>
+                <select id="visitor-page-size" class="select select-compact" data-filter-select>
+                  <option value="10">10 / 页</option>
+                  <option value="20" selected>20 / 页</option>
+                  <option value="50">50 / 页</option>
+                </select>
+                <button type="button" class="mini" id="btn-refresh-visitors">刷新</button>
+              </div>
+            </div>
+            <p class="muted small" id="visitors-note">访客身份免注册，昵称全站唯一。这里可以封禁/解封、重置违规头像或简介、受控更正昵称；系统不会展示恢复凭证或会话明文，也不能删除已审核留言（走留言管理隐藏）。</p>
+            <div class="table-wrap mt-14">
+              <table class="table">
+                <thead>
+                  <tr><th>访客</th><th>简介</th><th>留言</th><th>状态</th><th>创建时间</th><th>操作</th></tr>
+                </thead>
+                <tbody id="visitors-body"></tbody>
+              </table>
+            </div>
+            <div class="cta-row mt-14">
+              <button type="button" class="mini" id="visitors-prev">上一页</button>
+              <span class="small muted" id="visitors-page">第 1 / 1 页</span>
+              <button type="button" class="mini" id="visitors-next">下一页</button>
+            </div>
+          </div>
+        </section>
+
+        <dialog class="modal" id="visitor-rename-modal" aria-labelledby="visitor-rename-title">
+          <form class="modal-form" id="visitor-rename-form" method="dialog" novalidate>
+            <div class="modal-head">
+              <h2 id="visitor-rename-title">更正昵称</h2>
+              <button type="button" class="modal-close" data-close aria-label="关闭">×</button>
+            </div>
+            <div class="modal-body">
+              <p class="muted small" id="visitor-rename-hint"></p>
+              <label class="field">
+                <span>新昵称（2–20 字，全站唯一）</span>
+                <input class="input" id="visitor-rename-input" maxlength="20" autocomplete="off" required />
+              </label>
+              <p class="form-error" id="visitor-rename-error" role="alert" hidden></p>
+            </div>
+            <div class="modal-foot">
+              <button type="button" class="btn-line" data-close>取消</button>
+              <button type="submit" class="btn-solid" id="visitor-rename-submit">保存</button>
+            </div>
+          </form>
+        </dialog>
 
         <section data-panel="settings" aria-label="站点设置" class="hidden">
           <div class="panel">

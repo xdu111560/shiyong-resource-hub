@@ -1,14 +1,16 @@
 'use strict';
 
 /**
- * 资源详情页的留言区（C1/C2）。
+ * 资源详情页的留言区（C1/C2 + V5）。
  *
  * - 只渲染已通过审核的留言；字段由服务端白名单决定，这里一律用 textContent。
+ * - 留言身份完全由服务端会话决定：游客只能看到提示，创建身份后表单才可用。
  * - 提交前先取一次性凭证（与资源绑定），成功后只显示「已提交待审核」。
  * - 不做链接自动识别、不插入 HTML：留言永远是纯文本。
  */
 (function () {
-  const { el, formatDate } = window.SY || {};
+  const SY = (window.SY = window.SY || {});
+  const { el, formatDate } = SY;
   if (!el) return;
 
   const section = document.getElementById('comments');
@@ -22,11 +24,12 @@
   const prev = document.getElementById('comments-prev');
   const next = document.getElementById('comments-next');
   const form = document.getElementById('comment-form');
-  const nicknameInput = document.getElementById('comment-nickname');
   const bodyInput = document.getElementById('comment-body');
   const errorText = document.getElementById('comment-error');
   const receipt = document.getElementById('comment-receipt');
   const submit = document.getElementById('comment-submit');
+  const identityText = document.getElementById('comment-identity-text');
+  const enterBtn = document.getElementById('comment-enter');
 
   const match = /^\/resources\/(\d+)/.exec(window.location.pathname);
   if (!match) return;
@@ -45,9 +48,21 @@
     errorText.hidden = !message;
   }
 
+  function visitorAvatar(comment) {
+    const visitor = comment.visitor;
+    if (visitor && visitor.avatarUrl) {
+      return el('img', { class: 'comment-avatar', src: visitor.avatarUrl, alt: '', loading: 'lazy' });
+    }
+    return el('span', { class: 'comment-avatar is-fallback', text: comment.historical ? '史' : '游', 'aria-hidden': 'true' });
+  }
+
   function renderItem(item) {
+    const name = item.nickname || '访客';
+    const nick = el('span', { class: 'comment-nick', text: name });
+    const badge = item.historical ? el('span', { class: 'comment-tag', text: '历史访客' }) : null;
     const meta = el('div', { class: 'comment-meta' }, [
-      el('span', { class: 'comment-nick', text: item.nickname }),
+      nick,
+      badge,
       el('time', { class: 'small muted', datetime: item.createdAt, text: formatDate(item.createdAt) }),
     ]);
     const body = el('p', { class: 'comment-body', text: item.body });
@@ -57,7 +72,10 @@
           el('p', { class: 'comment-body', text: item.reply.body }),
         ])
       : null;
-    return el('li', { class: 'comment-item' }, [meta, body, reply]);
+    const bio = item.visitor && item.visitor.bio ? el('p', { class: 'comment-bio', text: item.visitor.bio }) : null;
+    return el('li', { class: 'comment-item' }, [
+      el('div', { class: 'comment-line' }, [visitorAvatar(item), el('div', { class: 'comment-main' }, [meta, bio, body, reply])]),
+    ]);
   }
 
   async function loadComments() {
@@ -88,6 +106,33 @@
     return token;
   }
 
+  /* 身份状态变化时同步表单：游客只能看，创建身份后才能提交。 */
+  function syncIdentity(visitor) {
+    if (!visitor) {
+      identityText.textContent = '以游客身份浏览，创建昵称身份后即可留言';
+      enterBtn.hidden = false;
+      bodyInput.disabled = true;
+      submit.disabled = true;
+      submit.setAttribute('aria-disabled', 'true');
+      receipt.hidden = true;
+      return;
+    }
+    identityText.textContent = `以「${visitor.nickname}」的身份留言`;
+    enterBtn.hidden = true;
+    bodyInput.disabled = false;
+    submit.disabled = false;
+    submit.removeAttribute('aria-disabled');
+  }
+
+  enterBtn.addEventListener('click', () => {
+    if (SY.visitor && SY.visitor.openCreate) SY.visitor.openCreate();
+  });
+
+  if (SY.visitor) {
+    SY.visitor.onChange(syncIdentity);
+    syncIdentity(SY.visitor.current());
+  }
+
   prev.addEventListener('click', () => {
     if (page > 1) {
       page -= 1;
@@ -102,13 +147,10 @@
   });
 
   /* maxlength 按 UTF-16 计数（一个 emoji 算 2），所以这里按码点自己计数与提示。 */
-  const nickCount = document.getElementById('comment-nickname-count');
   const bodyCount = document.getElementById('comment-body-count');
   const refreshCounts = () => {
-    if (nickCount) nickCount.textContent = `${codeLength(nicknameInput.value.trim())} / 20 字（按字符计，emoji 算一个字）`;
     if (bodyCount) bodyCount.textContent = `${codeLength(bodyInput.value.trim())} / 500 字（按字符计，emoji 算一个字）`;
   };
-  nicknameInput.addEventListener('input', refreshCounts);
   bodyInput.addEventListener('input', refreshCounts);
   refreshCounts();
 
@@ -116,9 +158,13 @@
     event.preventDefault();
     showError('');
     receipt.hidden = true;
-    const nickname = nicknameInput.value.trim();
+    const visitor = SY.visitor && SY.visitor.current();
+    if (!visitor) {
+      if (SY.visitor && SY.visitor.requireIdentity) SY.visitor.requireIdentity();
+      else showError('创建昵称身份后即可留言');
+      return;
+    }
     const body = bodyInput.value.trim();
-    if (!codeLength(nickname) || codeLength(nickname) > 20) return showError('昵称需要 1–20 个字');
     if (!codeLength(body) || codeLength(body) > 500) return showError('留言内容需要 1–500 个字');
 
     submit.disabled = true;
@@ -131,7 +177,7 @@
           accept: 'application/json',
           'x-comment-token': fresh,
         },
-        body: JSON.stringify({ nickname, body }),
+        body: JSON.stringify({ body }),
       });
       const text = await response.text();
       let data = null;
@@ -144,15 +190,23 @@
         /* 成功后立刻换一张凭证：每张凭证只用于一次提交。 */
         token = '';
         bodyInput.value = '';
+        refreshCounts();
         receipt.textContent = (data && data.receipt) || '留言已提交，审核通过后会显示在下方。';
         receipt.hidden = false;
         return;
       }
       const message = (data && data.error && data.error.message) || `提交失败（${response.status}）`;
-      if (response.status === 429) {
+      const code = data && data.error && data.error.code;
+      if (response.status === 401 || code === 'AUTH_REQUIRED') {
+        SY.visitor && SY.visitor.refresh && SY.visitor.refresh();
+        if (SY.visitor && SY.visitor.requireIdentity) SY.visitor.requireIdentity('这个身份已失效，请重新创建或恢复后再留言。');
+        else showError('会话已失效，请刷新页面后重试');
+      } else if (response.status === 403 && code === 'VISITOR_BANNED') {
+        showError('这个身份已被限制留言');
+      } else if (response.status === 429) {
         const retry = response.headers.get('retry-after');
         showError(retry ? `${message}（约 ${retry} 秒后可以再试）` : message);
-      } else if (response.status === 400 && data && data.error && data.error.code === 'COMMENT_TOKEN_INVALID') {
+      } else if (response.status === 400 && code === 'COMMENT_TOKEN_INVALID') {
         token = '';
         showError('页面停留太久，凭证已过期，请再点一次提交。');
       } else {
@@ -161,7 +215,8 @@
     } catch (error) {
       showError(error && error.message ? error.message : '提交失败，请稍后再试');
     } finally {
-      submit.disabled = false;
+      /* 被禁用时保持禁用：游客不该看到可点的提交按钮。 */
+      if (SY.visitor && SY.visitor.current()) submit.disabled = false;
     }
   });
 

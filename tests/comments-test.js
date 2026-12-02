@@ -19,6 +19,10 @@ process.env.UPLOADS_DIR = path.join(TMP, 'uploads');
 process.env.PRIVATE_ICONS_DIR = path.join(TMP, 'private-icons');
 /* 让测试可以用 X-Forwarded-For 模拟不同来源 IP（生产由反向代理提供）。 */
 process.env.TRUST_PROXY = '1';
+process.env.VISITOR_COMMENT_RATE_MAX = '50';
+// 本文件要反复创建身份来验证留言；创建限频在 visitors-test 与生产配置覆盖。
+process.env.VISITOR_CREATE_RATE_MAX = '500';
+process.env.VISITOR_RESTORE_RATE_MAX = '500';
 
 const { initDb, q, closeDb, transaction } = require('../server/db');
 const config = require('../server/config');
@@ -100,12 +104,13 @@ let csrf = '';
 
 async function api(method, url, body, options = {}) {
   const headers = Object.assign({ 'content-type': 'application/json' }, options.headers || {});
-  if (cookie && !options.anonymous) headers.cookie = cookie;
+  const requestCookie = options.cookie !== undefined ? options.cookie : cookie;
+  if (requestCookie && !options.anonymous && !headers.cookie) headers.cookie = requestCookie;
   if (csrf && !options.anonymous) headers['x-csrf-token'] = csrf;
   const res = await fetch(base() + url, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : Buffer.isBuffer(body) || typeof body === 'string' ? body : JSON.stringify(body),
   });
   const text = await res.text();
   let json = null;
@@ -141,18 +146,50 @@ async function fetchToken(resourceId = R_PUBLISHED, ip = nextIp()) {
   return { token: res.json.token, ip };
 }
 
-async function postComment({ resourceId = R_PUBLISHED, token, ip, nickname = '小林', body = '这个工具用起来很顺手。', origin }) {
-  const headers = { 'x-forwarded-for': ip, 'x-comment-token': token };
+const identityCache = new Map();
+
+/** 创建（或复用）一个访客身份，返回它的 cookie 与 csrf。 */
+async function identity(nickname = '小林') {
+  if (identityCache.has(nickname)) {
+    const cached = identityCache.get(nickname);
+    /* 有的用例会主动退出/封禁/切换会话，缓存的 cookie 可能已失效；用恢复凭证换一个新会话。 */
+    const alive = await api('GET', '/api/visitor/session', undefined, { cookie: cached.cookie, csrf: '' });
+    if (alive.json && alive.json.visitor) return cached;
+    const restored = await api('POST', '/api/visitor/restore', { recovery: cached.recovery }, { cookie: '', csrf: '' });
+    if (restored.status !== 201 && restored.status !== 200) {
+      identityCache.delete(nickname);
+      return identity(nickname);
+    }
+    const rawRestored = restored.setCookies.find((item) => item.startsWith('visitor_sid=')) || '';
+    const next = { ...cached, cookie: rawRestored.split(';')[0], csrf: restored.json.csrf, recovery: cached.recovery };
+    identityCache.set(nickname, next);
+    return next;
+  }
+  const res = await api('POST', '/api/visitor/identities', { nickname, bio: '' });
+  if (res.status !== 201) throw new Error(`创建访客身份失败 ${res.status} ${res.text.slice(0, 200)}`);
+  const raw = res.setCookies.find((item) => item.startsWith('visitor_sid=')) || '';
+  const cookie = raw.split(';')[0];
+  const out = { cookie, csrf: res.json.csrf, nickname, recovery: res.json.recovery };
+  identityCache.set(nickname, out);
+  return out;
+}
+
+async function postComment({ resourceId = R_PUBLISHED, token, ip, nickname = '小林', body = '这个工具用起来很顺手。', origin, spoofNickname }) {
+  const who = await identity(nickname);
+  const headers = { 'x-forwarded-for': ip, 'x-comment-token': token, cookie: who.cookie };
   if (origin !== undefined) headers.origin = origin;
-  return api('POST', `/api/resources/${resourceId}/comments`, { nickname, body }, { headers });
+  const payload = { body };
+  if (spoofNickname) payload.nickname = spoofNickname;
+  const out = await api('POST', `/api/resources/${resourceId}/comments`, payload, { headers });
+  return out;
 }
 
 (async () => {
   await listening;
 
-  await check('迁移后 schema 为 v10 且留言表、限速表与内部密钥表存在', async () => {
+  await check('迁移后 schema 为 v11 且留言表、限速表、内部密钥表与访客表存在', async () => {
     const version = q.get('PRAGMA user_version').user_version;
-    assertEqual(version, 10, 'user_version');
+    assertEqual(version, 11, 'user_version');
     const tables = q
       .all("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
       .map((row) => row.name);
@@ -183,8 +220,9 @@ async function postComment({ resourceId = R_PUBLISHED, token, ip, nickname = '�
 
   await check('缺少凭证提交被拒绝，并下发新凭证', async () => {
     const ip = nextIp();
-    const res = await api('POST', `/api/resources/${R_PUBLISHED}/comments`, { nickname: '路人', body: '你好' }, {
-      headers: { 'x-forwarded-for': ip },
+    const who = await identity('路人');
+    const res = await api('POST', `/api/resources/${R_PUBLISHED}/comments`, { body: '你好' }, {
+      headers: { 'x-forwarded-for': ip, cookie: who.cookie, 'x-csrf-token': who.csrf },
     });
     assertEqual(res.status, 400, '状态');
     assertEqual(errCode(res), 'COMMENT_TOKEN_INVALID', '错误码');
@@ -216,21 +254,25 @@ async function postComment({ resourceId = R_PUBLISHED, token, ip, nickname = '�
     assertEqual(list.json.total, 0, '待审留言不应公开');
   });
 
-  await check('昵称与正文字段校验：空、超长、纯空白都被拒绝', async () => {
+  await check('正文校验：空、纯空白、超长都被拒绝，且昵称不由请求体决定', async () => {
     const cases = [
-      { nickname: '', body: '正文', field: 'nickname' },
-      { nickname: '   ', body: '正文', field: 'nickname' },
-      { nickname: 'a'.repeat(21), body: '正文', field: 'nickname' },
-      { nickname: '小林', body: '', field: 'body' },
-      { nickname: '小林', body: '   ', field: 'body' },
-      { nickname: '小林', body: 'b'.repeat(501), field: 'body' },
+      { body: '', field: 'body' },
+      { body: '   ', field: 'body' },
+      { body: 'b'.repeat(501), field: 'body' },
     ];
     for (const item of cases) {
       const { token, ip } = await fetchToken();
-      const res = await postComment({ token, ip, nickname: item.nickname, body: item.body });
-      assertEqual(res.status, 400, `用例 ${JSON.stringify(item.nickname).slice(0, 12)}/${item.field}`);
+      const res = await postComment({ token, ip, body: item.body });
+      assertEqual(res.status, 400, `用例 ${JSON.stringify(item.body).slice(0, 12)}/${item.field}`);
       assertEqual(detailField(res), item.field, '错误字段');
     }
+    /* 请求体带别人的昵称也不能冒充：署名永远来自服务端会话。 */
+    const { token, ip } = await fetchToken();
+    const spoofed = await postComment({ token, ip, nickname: '小林', body: '尝试冒充署名的留言。', spoofNickname: '站长' });
+    assertEqual(spoofed.status, 201, '仍应正常提交');
+    const row = q.get('SELECT nickname, visitor_id FROM comments WHERE id = ?', spoofed.json.id);
+    assertEqual(row.nickname, '小林', '昵称应取自身份，而不是请求体');
+    assert(row.visitor_id, '留言应绑定访客身份');
   });
 
   await check('Unicode 按码点计数：20 个昵称字符、500 个正文 emoji 可提交', async () => {
@@ -401,7 +443,7 @@ async function postComment({ resourceId = R_PUBLISHED, token, ip, nickname = '�
     const list = await api('GET', `/api/resources/${R_PUBLISHED}/comments`);
     const item = list.json.items[0];
     const keys = Object.keys(item).sort().join(',');
-    assertEqual(keys, 'body,createdAt,id,nickname,reply', '公开字段白名单');
+    assertEqual(keys, 'body,createdAt,historical,id,nickname,reply,visitor', '公开字段白名单');
     assert(!('ipTag' in item) && !('reviewedBy' in item) && !('status' in item), '不得含内部字段');
   });
 
@@ -615,6 +657,7 @@ async function postComment({ resourceId = R_PUBLISHED, token, ip, nickname = '�
 
   await check('服务端字段白名单：status/reply/actor 等隐藏字段无效', async () => {
     const rid = insertResource('留言白名单资源', 'published', null);
+    const who = await identity('白名单');
     const tokenRes = await api('GET', `/api/resources/${rid}/comments/token`);
     const res = await api('POST', `/api/resources/${rid}/comments`, {
       nickname: '白名单',
@@ -623,7 +666,7 @@ async function postComment({ resourceId = R_PUBLISHED, token, ip, nickname = '�
       reply: '伪造回复',
       resource_id: 1,
       actor: 'attacker',
-    }, { headers: { 'x-comment-token': tokenRes.json.token, origin: ORIGIN(), 'x-forwarded-for': '203.0.113.11' } });
+    }, { headers: { cookie: who.cookie, 'x-comment-token': tokenRes.json.token, origin: ORIGIN(), 'x-forwarded-for': '203.0.113.11' } });
     assertEqual(res.status, 201, '应接受');
     const row = q.get('SELECT status, reply_body, resource_id FROM comments WHERE id = ?', res.json.id);
     assertEqual(row.status, 'pending', '状态必须是 pending');
@@ -653,12 +696,14 @@ async function postComment({ resourceId = R_PUBLISHED, token, ip, nickname = '�
     const rid = insertResource('留言 emoji 资源', 'published', null);
     const tokenRes = await api('GET', `/api/resources/${rid}/comments/token`);
     const nickname = '🙂'.repeat(20);
-    const res = await api('POST', `/api/resources/${rid}/comments`, { nickname, body: '😀'.repeat(500) }, {
-      headers: { 'x-comment-token': tokenRes.json.token, origin: ORIGIN(), 'x-forwarded-for': '203.0.113.12' },
+    const who = await identity(nickname);
+    const res = await api('POST', `/api/resources/${rid}/comments`, { nickname: '冒充', body: '😀'.repeat(500) }, {
+      headers: { 'x-comment-token': tokenRes.json.token, origin: ORIGIN(), 'x-forwarded-for': '203.0.113.12', cookie: who.cookie },
     });
     assertEqual(res.status, 201, '20 emoji 昵称 + 500 emoji 正文应通过');
     const row = q.get('SELECT nickname, body FROM comments WHERE id = ?', res.json.id);
     assertEqual(Array.from(row.nickname).length, 20, '昵称码点数为 20');
+    assertEqual(row.nickname, nickname, '署名来自身份而非请求体');
     assertEqual(Array.from(row.body).length, 500, '正文码点数为 500');
   });
 

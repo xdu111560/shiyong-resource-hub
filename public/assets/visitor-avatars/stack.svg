@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="头像">
+  <defs><linearGradient id="av-stack" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2eefb"/><stop offset="1" stop-color="#ddd2f6"/></linearGradient></defs>
+  <rect width="64" height="64" rx="18" fill="url(#av-stack)"/>
+  <g fill="#5a3d9e" stroke="none"><rect x="14" y="18" width="36" height="9" rx="4.5"/><rect x="14" y="30" width="36" height="9" rx="4.5" opacity=".6"/><rect x="14" y="42" width="36" height="9" rx="4.5" opacity=".32"/></g>
+</svg>

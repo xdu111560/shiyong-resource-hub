@@ -1,0 +1,691 @@
+'use strict';
+
+/**
+ * 访客身份前端（V1–V6）
+ *
+ * 身份状态完全来自服务端 /api/visitor/session：
+ * - 没有任何会话 = 游客（可读不可留言），「进入」菜单里可创建身份或恢复身份
+ * - 有会话 = 已进入，右上角显示头像 + 昵称，可改资料 / 备份凭证 / 切换为游客
+ *
+ * 这里不保存恢复凭证到 localStorage，只在创建成功的那一次把明文显示在对话框里，
+ * 让用户自己复制或下载；关闭对话框后明文不再出现在页面上。
+ */
+(function () {
+  const SY = (window.SY = window.SY || {});
+  const GUEST_FLAG = 'shiyong.visitor.guest';
+  const BUILTIN = ['orbit', 'grid', 'wave', 'prism', 'leaf', 'spark', 'ring', 'stack'];
+  const BIO_MAX = 100;
+  const NICKNAME_MIN = 2;
+  const NICKNAME_MAX = 20;
+
+  const state = {
+    session: null, // { visitor, csrf, expiresAt } | null
+    loading: true,
+    guest: false,
+    listeners: [],
+  };
+
+  const listeners = {
+    add(fn) {
+      state.listeners.push(fn);
+      return () => {
+        state.listeners = state.listeners.filter((item) => item !== fn);
+      };
+    },
+    emit() {
+      for (const fn of state.listeners.slice()) {
+        try {
+          fn(state.session ? state.session.visitor : null);
+        } catch (err) {
+          /* 订阅方出错不影响身份 UI */
+        }
+      }
+    },
+  };
+
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const key of Object.keys(attrs)) {
+        const value = attrs[key];
+        if (value === undefined || value === null || value === false) continue;
+        if (key === 'class') node.className = value;
+        else if (key === 'text') node.textContent = value;
+        else if (key === 'dataset') Object.assign(node.dataset, value);
+        else if (key.startsWith('on') && typeof value === 'function') node.addEventListener(key.slice(2), value);
+        else node.setAttribute(key, value === true ? '' : String(value));
+      }
+    }
+    const list = Array.isArray(children) ? children : children ? [children] : [];
+    for (const child of list) {
+      if (child === null || child === undefined) continue;
+      node.append(child.nodeType ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+
+  async function request(path, options) {
+    const opts = Object.assign({ credentials: 'same-origin' }, options || {});
+    opts.headers = Object.assign({}, opts.headers || {});
+    if (opts.body !== undefined && typeof opts.body !== 'string' && !(opts.body instanceof Blob)) {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(opts.body);
+    }
+    const res = await fetch(path, opts);
+    const isJson = (res.headers.get('content-type') || '').includes('application/json');
+    const data = isJson ? await res.json().catch(() => ({})) : {};
+    if (!res.ok) {
+      const error = (data && data.error) || {};
+      error.status = res.status;
+      error.retryAfter = res.headers.get('retry-after');
+      throw error;
+    }
+    return data;
+  }
+
+  function csrfHeader() {
+    return state.session && state.session.csrf ? { 'x-csrf-token': state.session.csrf } : {};
+  }
+
+  // -------------------------------------------------------------------------
+  // 状态
+  // -------------------------------------------------------------------------
+
+  async function refresh() {
+    try {
+      const data = await request('/api/visitor/session');
+      state.session = data.visitor ? data : null;
+    } catch (err) {
+      state.session = null;
+    }
+    state.loading = false;
+    renderHeader();
+    listeners.emit();
+    return state.session;
+  }
+
+  function current() {
+    return state.session ? state.session.visitor : null;
+  }
+
+  function isGuestMode() {
+    try {
+      return localStorage.getItem(GUEST_FLAG) === '1';
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function setGuestMode(on) {
+    try {
+      if (on) localStorage.setItem(GUEST_FLAG, '1');
+      else localStorage.removeItem(GUEST_FLAG);
+    } catch (err) {
+      /* 隐私模式下忽略 */
+    }
+    state.guest = on && !state.session;
+  }
+
+  function avatarNode(visitor, size) {
+    const box = el('span', { class: `v-avatar v-avatar-${size || 'md'}` });
+    const url = visitor && visitor.avatarUrl ? visitor.avatarUrl : '';
+    if (url) box.append(el('img', { src: url, alt: '', loading: 'lazy' }));
+    else box.append(el('span', { class: 'v-avatar-fallback', text: '游' }));
+    return box;
+  }
+
+  // -------------------------------------------------------------------------
+  // 右上角入口
+  // -------------------------------------------------------------------------
+
+  let popover = null;
+  let entryButton = null;
+
+  function closePopover() {
+    if (!popover) return;
+    popover.hidden = true;
+    if (entryButton) entryButton.setAttribute('aria-expanded', 'false');
+  }
+
+  function menuItem(label, hint, onClick) {
+    return el(
+      'button',
+      {
+        type: 'button',
+        class: 'identity-item',
+        role: 'menuitem',
+        onclick: () => {
+          closePopover();
+          onClick();
+        },
+        onkeydown: (event) => {
+          if (event.key === 'Escape') {
+            closePopover();
+            if (entryButton) entryButton.focus();
+          }
+        },
+      },
+      [el('span', { class: 'identity-item-label', text: label }), hint ? el('span', { class: 'identity-item-hint', text: hint }) : null]
+    );
+  }
+
+  function buildPopover() {
+    if (popover) return popover;
+    popover = el('div', { class: 'identity-pop', id: 'identity-pop', role: 'menu', 'aria-label': '进入方式', hidden: true });
+    document.body.append(popover);
+    document.addEventListener('pointerdown', (event) => {
+      if (!popover || popover.hidden) return;
+      if (popover.contains(event.target) || (entryButton && entryButton.contains(event.target))) return;
+      closePopover();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closePopover();
+    });
+    return popover;
+  }
+
+  function openPopover() {
+    const pop = buildPopover();
+    const visitor = current();
+    pop.textContent = '';
+    if (visitor) {
+      const card = el('div', { class: 'identity-card' }, [
+        avatarNode(visitor, 'lg'),
+        el('div', { class: 'identity-card-text' }, [
+          el('strong', { text: visitor.nickname }),
+          el('span', { class: 'identity-card-bio', text: visitor.bio || '还没有填写简介' }),
+        ]),
+      ]);
+      pop.append(card);
+      pop.append(menuItem('编辑资料与头像', '昵称锁定，可改简介和头像', openProfile));
+      pop.append(menuItem('备份 / 恢复凭证', '换设备时用它找回身份', openBackup));
+      pop.append(
+        menuItem('切换为游客', '只退出本浏览器，不删除资料与留言', () => {
+          confirmDialog('切换为游客？', '当前浏览器会退出这个身份，资料与已提交的留言都会保留。换回来需要恢复凭证。', '切换为游客', async () => {
+            await request('/api/visitor/logout', { method: 'POST', headers: csrfHeader(), body: {} });
+            setGuestMode(true);
+            await refresh();
+            toast('已切换为游客');
+          });
+        })
+      );
+    } else {
+      pop.append(menuItem('游客进入', '只能浏览，创建身份后才能留言', async () => {
+        setGuestMode(true);
+        renderHeader();
+        toast('以游客身份浏览');
+      }));
+      pop.append(menuItem('创建我的身份', '设置昵称、头像与简介，免注册', openCreate));
+      pop.append(menuItem('恢复身份', '粘贴之前备份的恢复凭证', openRestore));
+    }
+    pop.hidden = false;
+    if (entryButton) entryButton.setAttribute('aria-expanded', 'true');
+    const first = pop.querySelector('button, [tabindex]');
+    if (first) first.focus();
+  }
+
+  function renderHeader() {
+    const side = document.querySelector('.nav-side');
+    if (!side) return;
+    const visitor = current();
+    if (!entryButton) {
+      entryButton = el('button', {
+        type: 'button',
+        class: 'identity-btn',
+        id: 'identity-btn',
+        'aria-haspopup': 'menu',
+        'aria-controls': 'identity-pop',
+        'aria-expanded': 'false',
+        onclick: () => {
+          if (popover && !popover.hidden) closePopover();
+          else openPopover();
+        },
+      });
+      const holder = el('div', { class: 'nav-identity' }, [entryButton]);
+      side.insertBefore(holder, side.firstChild);
+    }
+    entryButton.textContent = '';
+    entryButton.classList.toggle('is-identified', Boolean(visitor));
+    if (visitor) {
+      entryButton.append(avatarNode(visitor, 'sm'));
+      entryButton.append(el('span', { class: 'identity-name', text: visitor.nickname }));
+      entryButton.setAttribute('aria-label', `${visitor.nickname}，打开身份菜单`);
+    } else if (isGuestMode()) {
+      // 游客态只显示文案：再加一个「游」头像会和「游客」叠成「游游客」
+      entryButton.append(el('span', { class: 'identity-name', text: '游客' }));
+      entryButton.setAttribute('aria-label', '游客身份，打开进入菜单');
+    } else {
+      // 未进入：不显示头像，避免与「进入」文案叠成一个字
+      entryButton.append(el('span', { class: 'identity-name', text: '进入' }));
+      entryButton.setAttribute('aria-label', '进入，选择游客、创建或恢复身份');
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 通用对话框
+  // -------------------------------------------------------------------------
+
+  function dialog(title, bodyNodes, footerNodes, onClose) {
+    const dlg = el('dialog', { class: 'modal identity-modal' });
+    const closeBtn = el('button', { type: 'button', class: 'modal-close', 'aria-label': '关闭', text: '×', onclick: () => dlg.close() });
+    const head = el('div', { class: 'modal-head' }, [el('h2', { text: title }), closeBtn]);
+    const body = el('div', { class: 'modal-body' }, bodyNodes);
+    const foot = el('div', { class: 'modal-foot' }, footerNodes || []);
+    dlg.append(head, body, foot);
+    dlg.addEventListener('close', () => {
+      dlg.remove();
+      if (typeof onClose === 'function') onClose();
+    });
+    document.body.append(dlg);
+    dlg.showModal();
+    return dlg;
+  }
+
+  function confirmDialog(title, text, okLabel, onOk) {
+    const error = el('p', { class: 'form-error', hidden: true });
+    const ok = el('button', {
+      type: 'button',
+      class: 'btn-solid',
+      text: okLabel,
+      onclick: async () => {
+        ok.disabled = true;
+        try {
+          await onOk();
+          dlg.close();
+        } catch (err) {
+          error.hidden = false;
+          error.textContent = err.message || '操作失败，请稍后再试';
+        } finally {
+          ok.disabled = false;
+        }
+      },
+    });
+    const dlg = dialog(title, [el('p', { class: 'identity-text', text }), error], [
+      el('button', { type: 'button', class: 'btn-line', text: '取消', onclick: () => dlg.close() }),
+      ok,
+    ]);
+    return dlg;
+  }
+
+  function toast(message) {
+    if (SY.toast) SY.toast(message);
+    else {
+      const tip = el('div', { class: 'identity-toast', role: 'status', text: message });
+      document.body.append(tip);
+      setTimeout(() => tip.remove(), 2600);
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 头像选择器
+  // -------------------------------------------------------------------------
+
+  function avatarPicker(picked, onChange) {
+    const wrap = el('div', { class: 'avatar-picker' });
+    const grid = el('div', { class: 'avatar-grid', role: 'radiogroup', 'aria-label': '选择头像' });
+    for (const key of BUILTIN) {
+      const btn = el('button', {
+        type: 'button',
+        class: 'avatar-choice',
+        role: 'radio',
+        'aria-checked': String(picked.kind === 'builtin' && picked.key === key),
+        'aria-label': `头像 ${key}`,
+        onclick: () => {
+          onChange({ kind: 'builtin', key });
+          for (const other of grid.querySelectorAll('.avatar-choice')) other.setAttribute('aria-checked', 'false');
+          btn.setAttribute('aria-checked', 'true');
+          preview.textContent = '';
+          preview.append(el('img', { src: `/assets/visitor-avatars/${key}.svg`, alt: '' }));
+        },
+      }, [el('img', { src: `/assets/visitor-avatars/${key}.svg`, alt: '', loading: 'lazy' })]);
+      grid.append(btn);
+    }
+    const preview = el('div', { class: 'avatar-preview' });
+    preview.append(
+      el('img', {
+        src: picked.previewUrl || (picked.kind === 'builtin' ? `/assets/visitor-avatars/${picked.key || BUILTIN[0]}.svg` : ''),
+        alt: '',
+      })
+    );
+    const input = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', class: 'sr-only', id: 'avatar-file' });
+    const status = el('p', { class: 'hint', text: 'PNG / JPEG / WebP 单帧图片，不超过 2MB，建议 256×256。' });
+    const uploadRow = el('div', { class: 'avatar-upload' }, [
+      el('label', { class: 'btn-line sm', for: 'avatar-file', text: '上传图片' }),
+      input,
+      el('span', { class: 'hint', text: '选择后会先预览，保存后才生效' }),
+    ]);
+    input.addEventListener('change', async () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+        status.textContent = '只支持 PNG、JPEG、WebP 图片。';
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        status.textContent = '图片不能超过 2MB。';
+        return;
+      }
+      status.textContent = '正在处理图片…';
+      try {
+        const result = await uploadAvatarFile(file);
+        onChange({ kind: 'upload', token: result.token, previewUrl: result.previewUrl });
+        preview.textContent = '';
+        preview.append(el('img', { src: result.previewUrl, alt: '' }));
+        status.textContent = '已就绪，保存后生效。';
+        for (const other of grid.querySelectorAll('.avatar-choice')) other.setAttribute('aria-checked', 'false');
+      } catch (err) {
+        status.textContent = err.message || '上传失败，请重试。';
+      }
+    });
+    wrap.append(preview, grid, uploadRow, status);
+    return wrap;
+  }
+
+  async function uploadAvatarFile(file) {
+    const raw = await file.arrayBuffer();
+    const headers = { 'Content-Type': file.type };
+    if (state.session && state.session.csrf) headers['x-csrf-token'] = state.session.csrf;
+    else await request('/api/visitor/avatar-ticket', { method: 'POST', body: {} });
+    return request('/api/visitor/avatar', { method: 'POST', headers, body: raw });
+  }
+
+  // -------------------------------------------------------------------------
+  // 创建 / 恢复 / 资料 / 备份
+  // -------------------------------------------------------------------------
+
+  function openCreate() {
+    const nickname = el('input', { id: 'identity-nickname', name: 'nickname', maxlength: String(NICKNAME_MAX), autocomplete: 'off', placeholder: '例如：夜航船' });
+    const bio = el('textarea', { id: 'identity-bio', name: 'bio', maxlength: String(BIO_MAX), rows: '2', placeholder: '一句话介绍（最多 100 字）' });
+    const bioCount = el('span', { class: 'field-count', text: `0 / ${BIO_MAX}` });
+    bio.addEventListener('input', () => {
+      bioCount.textContent = `${Array.from(bio.value).length} / ${BIO_MAX}`;
+    });
+    const picked = { kind: 'builtin', key: BUILTIN[0] };
+    const picker = avatarPicker(picked, (next) => Object.assign(picked, next, { kind: next.kind, key: next.key, token: next.token, previewUrl: next.previewUrl }));
+    const error = el('p', { class: 'form-error', hidden: true });
+    const submit = el('button', {
+      type: 'button',
+      class: 'btn-solid',
+      text: '创建身份',
+      onclick: async () => {
+        error.hidden = true;
+        const name = nickname.value.trim();
+        const codePoints = Array.from(name).length;
+        if (codePoints < NICKNAME_MIN || codePoints > NICKNAME_MAX) {
+          error.hidden = false;
+          error.textContent = `昵称需要 ${NICKNAME_MIN}–${NICKNAME_MAX} 个字`;
+          nickname.focus();
+          return;
+        }
+        submit.disabled = true;
+        try {
+          const payload = {
+            nickname: name,
+            bio: bio.value.trim(),
+            avatarKind: picked.kind,
+          };
+          if (picked.kind === 'builtin') payload.avatarKey = picked.key;
+          else payload.avatarToken = picked.token;
+          const data = await request('/api/visitor/identities', { method: 'POST', body: payload });
+          state.session = { visitor: data.visitor, csrf: data.csrf, expiresAt: data.expiresAt };
+          setGuestMode(false);
+          renderHeader();
+          listeners.emit();
+          dlg.close();
+          showRecovery(data.recovery, true);
+        } catch (err) {
+          error.hidden = false;
+          error.textContent = err.message || '创建失败，请稍后再试';
+        } finally {
+          submit.disabled = false;
+        }
+      },
+    });
+    const dlg = dialog(
+      '创建我的身份',
+      [
+        el('p', { class: 'identity-text', text: '免注册：设置昵称、头像和一句简介即可参与交流。昵称创建后不可自行修改。' }),
+        el('div', { class: 'field' }, [el('label', { for: 'identity-nickname', text: '昵称（2–20 字，全站唯一）' }), nickname]),
+        el('div', { class: 'field' }, [el('label', { for: 'identity-bio', text: '简介（可选，最多 100 字）' }), bio, bioCount]),
+        el('div', { class: 'field' }, [el('span', { class: 'field-label', text: '头像' }), picker]),
+        error,
+      ],
+      [el('button', { type: 'button', class: 'btn-line', text: '取消', onclick: () => dlg.close() }), submit]
+    );
+    nickname.focus();
+  }
+
+  function openRestore() {
+    const input = el('textarea', { id: 'identity-recovery', rows: '3', placeholder: '粘贴恢复凭证，例如：xxxx-xxxx-xxxx-…', class: 'recovery-input' });
+    const error = el('p', { class: 'form-error', hidden: true });
+    const submit = el('button', {
+      type: 'button',
+      class: 'btn-solid',
+      text: '恢复身份',
+      onclick: async () => {
+        error.hidden = true;
+        submit.disabled = true;
+        try {
+          const data = await request('/api/visitor/restore', { method: 'POST', body: { recovery: input.value } });
+          state.session = { visitor: data.visitor, csrf: data.csrf, expiresAt: data.expiresAt };
+          setGuestMode(false);
+          renderHeader();
+          listeners.emit();
+          dlg.close();
+          toast(`已恢复身份：${data.visitor.nickname}`);
+        } catch (err) {
+          error.hidden = false;
+          error.textContent = err.message || '恢复凭证无效，请检查后重试';
+        } finally {
+          submit.disabled = false;
+        }
+      },
+    });
+    const dlg = dialog(
+      '恢复身份',
+      [
+        el('p', { class: 'identity-text', text: '在两台设备上登录同一身份需要各自恢复凭证：当前设备退出后用凭证回来即可，旧设备的会话仍然有效。' }),
+        el('div', { class: 'field' }, [el('label', { for: 'identity-recovery', text: '恢复凭证' }), input]),
+        error,
+      ],
+      [el('button', { type: 'button', class: 'btn-line', text: '取消', onclick: () => dlg.close() }), submit]
+    );
+    input.focus();
+  }
+
+  function openProfile() {
+    const visitor = current();
+    if (!visitor) return;
+    const bio = el('textarea', { id: 'profile-bio', rows: '2', maxlength: String(BIO_MAX), value: visitor.bio || '' });
+    const count = el('span', { class: 'field-count', text: `${Array.from(visitor.bio || '').length} / ${BIO_MAX}` });
+    bio.addEventListener('input', () => {
+      count.textContent = `${Array.from(bio.value).length} / ${BIO_MAX}`;
+    });
+    const picked = { kind: 'builtin', key: BUILTIN[0], previewUrl: visitor.avatarUrl };
+    if (visitor.avatarUrl && visitor.avatarUrl.includes('/assets/visitor-avatars/')) {
+      picked.kind = 'builtin';
+      picked.key = visitor.avatarUrl.split('/').pop().replace('.svg', '');
+    }
+    const picker = avatarPicker(picked, (next) => Object.assign(picked, next));
+    const error = el('p', { class: 'form-error', hidden: true });
+    const save = el('button', {
+      type: 'button',
+      class: 'btn-solid',
+      text: '保存资料',
+      onclick: async () => {
+        error.hidden = true;
+        save.disabled = true;
+        try {
+          const payload = { bio: bio.value.trim() };
+          if (picked.kind === 'upload' && picked.token) {
+            payload.avatarKind = 'upload';
+            payload.avatarToken = picked.token;
+          } else if (picked.kind === 'builtin' && picked.key) {
+            payload.avatarKind = 'builtin';
+            payload.avatarKey = picked.key;
+          }
+          const data = await request('/api/visitor/profile', {
+            method: 'PATCH',
+            headers: csrfHeader(),
+            body: payload,
+          });
+          state.session.visitor = data.visitor;
+          renderHeader();
+          listeners.emit();
+          dlg.close();
+          toast('资料已更新');
+        } catch (err) {
+          error.hidden = false;
+          error.textContent = err.message || '保存失败，请重试';
+        } finally {
+          save.disabled = false;
+        }
+      },
+    });
+    const dlg = dialog(
+      '我的资料',
+      [
+        el('div', { class: 'identity-head' }, [avatarNode(visitor, 'lg'), el('div', {}, [el('strong', { text: visitor.nickname }), el('p', { class: 'hint', text: '昵称创建后不可自行修改；如需更正请联系站长。' })])]),
+        el('div', { class: 'field' }, [el('label', { for: 'profile-bio', text: '简介' }), bio, count]),
+        el('div', { class: 'field' }, [el('span', { class: 'field-label', text: '头像' }), picker]),
+        error,
+      ],
+      [
+        el('button', { type: 'button', class: 'btn-line', text: '备份凭证', onclick: () => openBackup() }),
+        el('button', { type: 'button', class: 'btn-line', text: '取消', onclick: () => dlg.close() }),
+        save,
+      ]
+    );
+  }
+
+  function openBackup() {
+    const visitor = current();
+    if (!visitor) return;
+    const status = el('p', { class: 'hint', text: '恢复凭证只在生成时显示一次，请保存到安全的地方。' });
+    const box = el('div', { class: 'recovery-box', hidden: true });
+    const regen = el('button', {
+      type: 'button',
+      class: 'btn-solid',
+      text: '生成新的恢复凭证',
+      onclick: () => {
+        confirmDialog(
+          '生成新的恢复凭证？',
+          '生成后，之前备份的恢复凭证会立即失效；已经进入这个身份的设备不受影响。',
+          '生成新凭证',
+          async () => {
+            const data = await request('/api/visitor/recovery', { method: 'POST', headers: csrfHeader(), body: {} });
+            showRecoveryInto(box, data.recovery, false);
+            box.hidden = false;
+            status.textContent = '新凭证已生成，旧凭证从现在起失效。';
+          }
+        );
+      },
+    });
+    const dlg = dialog(
+      '备份 / 恢复凭证',
+      [
+        el('p', { class: 'identity-text', text: `当前身份：${visitor.nickname}` }),
+        el('p', { class: 'identity-text', text: '换设备或清除浏览器数据后，用恢复凭证可以找回这个身份（昵称、头像、简介和历史留言）。凭证等同于钥匙，不要发给别人。' }),
+        status,
+        box,
+        el('p', { class: 'identity-note', text: '多设备可以各自用恢复凭证回来；旧设备不会自动退出。' }),
+      ],
+      [el('button', { type: 'button', class: 'btn-line', text: '关闭', onclick: () => dlg.close() }), regen]
+    );
+  }
+
+  function recoveryText(value) {
+    return String(value || '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+      .replace(/(.{8})(?=.)/g, '$1-');
+  }
+
+  function showRecoveryInto(container, recovery, firstTime) {
+    container.textContent = '';
+    const text = recoveryText(recovery);
+    const field = el('textarea', { class: 'recovery-input', rows: '2', readonly: true, 'aria-label': '恢复凭证' });
+    field.value = text;
+    const copy = el('button', {
+      type: 'button',
+      class: 'btn-line sm',
+      text: '复制',
+      onclick: async () => {
+        field.select();
+        try {
+          await navigator.clipboard.writeText(field.value);
+          toast('恢复凭证已复制');
+        } catch (err) {
+          document.execCommand('copy');
+          toast('恢复凭证已复制');
+        }
+      },
+    });
+    const download = el('button', {
+      type: 'button',
+      class: 'btn-line sm',
+      text: '下载 .txt',
+      onclick: () => {
+        const blob = new Blob([`拾用 · 访客身份恢复凭证\n\n${field.value}\n\n请妥善保存；生成新凭证后此凭证失效。\n`], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = el('a', { href: url, download: 'shiyong-recovery.txt' });
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      },
+    });
+    container.append(
+      el('p', { class: 'recovery-warn', text: firstTime ? '这是唯一一次显示，请立刻保存。关闭后无法再次查看。' : '请保存新凭证；旧凭证已失效。' }),
+      field,
+      el('div', { class: 'recovery-actions' }, [copy, download])
+    );
+  }
+
+  function showRecovery(recovery, firstTime) {
+    const box = el('div', { class: 'recovery-box' });
+    showRecoveryInto(box, recovery, firstTime);
+    dialog('保存你的恢复凭证', [
+      el('p', { class: 'identity-text', text: '以后换设备、清除浏览器数据时，用它找回同一个身份。' }),
+      box,
+    ], [el('button', { type: 'button', class: 'btn-solid', text: '我已保存', onclick: () => dlg.close() })]);
+  }
+
+  // -------------------------------------------------------------------------
+  // 对外接口
+  // -------------------------------------------------------------------------
+
+  SY.visitor = {
+    state,
+    current,
+    refresh,
+    isGuestMode,
+    setGuestMode,
+    openCreate,
+    openRestore,
+    openProfile,
+    openBackup,
+    avatarNode,
+    onChange: (fn) => listeners.add(fn),
+    requireIdentity(promptText) {
+      if (current()) return true;
+      const box = dialog(
+        '先创建昵称身份',
+        [
+          el('p', { class: 'identity-text', text: promptText || '创建昵称身份后即可参与交流：不需要邮箱或手机号，右上角随时可以创建或恢复。' }),
+        ],
+        [
+          el('button', { type: 'button', class: 'btn-line', text: '恢复身份', onclick: () => { box.close(); openRestore(); } }),
+          el('button', { type: 'button', class: 'btn-solid', text: '创建身份', onclick: () => { box.close(); openCreate(); } }),
+        ]
+      );
+      return false;
+    },
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => refresh());
+  } else {
+    refresh();
+  }
+})();

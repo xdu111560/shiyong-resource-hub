@@ -24,6 +24,8 @@ evidence/*
 !evidence/admin-filter-dropdown/**
 !evidence/resource-comments/
 !evidence/resource-comments/**
+!evidence/visitor-identities/
+!evidence/visitor-identities/**
 .playwright-cli/
 browser-profile/
 
