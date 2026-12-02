@@ -8,8 +8,8 @@
 组件岛（`public/assets/effects/island.js` 与懒加载 chunk），服务端仍是 Express 静态托管；不使用 CDN、不加载远程脚本。
 
 - 资源卡高光、首页分类入口倾斜、首页标题逐字入场：**本站自写**，未复制第三方组件代码（实现说明见 `UI-SOURCES.md`）。
-- 立方加载器、描边按钮扫光、浮动标签输入框、霓虹精选卡、分享按钮：来自 Uiverse 公开组件，许可为 **MIT**，保留作者版权与许可文本。
-- Squiggly Text、Background Cubes Grid：来自 **Aceternity UI**（MIT），由官方 shadcn registry 命令真实生成，保留作者版权与许可文本。
+- 立方加载器、描边按钮扫光、浮动标签输入框、霓虹精选卡、分享按钮、欢迎层赛博背景卡、弯箭头主按钮：来自 Uiverse 公开组件，许可为 **MIT**，保留作者版权与许可文本。
+- Squiggly Text、Background Cubes Grid、3D Card（欢迎层中央卡）：来自 **Aceternity UI**（MIT），由官方 shadcn registry 命令真实生成，保留作者版权与许可文本。
 - 资源卡图标：**本站自制 SVG**，不含任何厂商商标或产品标志。
 - 字体：全部使用系统字体栈（Segoe UI / 微软雅黑 / PingFang SC / system-ui），**不再自托管任何字体文件**；
   早期版本的猫啃珠圆体子集已随 A1 提交移除。
@@ -100,7 +100,39 @@ SOFTWARE.
 - 本站用途：首页「分享网站」与资源详情「分享资源」的紫蓝胶囊按钮、浮层与社交入口；
   原两行署名原样保留在 `public/assets/share-ui.js`、`public/assets/sy-share.css` 顶部注释
 
-### 第 4–7 项共同适用的 MIT 文本
+## 8. Aceternity UI · 3d-card-demo（新身份欢迎层中央 3D 卡）
+
+- 来源：https://ui.aceternity.com/components/3d-card
+- 获取方式：`npx shadcn@latest add @aceternity/3d-card-demo`
+  （registry `https://ui.aceternity.com/registry/3d-card-demo.json`，shadcn CLI 4.23.1，
+  生成 `effects/src/components/3d-card-demo.tsx` 与 `effects/src/components/ui/3d-card.tsx`，
+  日志见 `evidence/first-identity-welcome/cli/w3-shadcn-add-3d-card-demo.log`）
+- 作者：Manu Arora / Aceternity UI
+- 许可：MIT
+- 本站改动：仅给 `CardContainer` 增加一个可选的 `rotateFactor` 参数（默认 25，与上游行为一致），
+  欢迎层传 50 得到约 ±5° 的轻微倾斜；`CardContainer`/`CardBody`/`CardItem` 组件本体按 CLI 生成内容使用
+- 本站用途：`effects/src/welcome.tsx`，只在符合欢迎条件时懒加载，不进入首页/后台默认加载路径
+
+## 9. Uiverse · 00Kubi/cowardly-eagle-56（欢迎层赛博背景装饰）
+
+- 来源：https://uiverse.io/00Kubi/cowardly-eagle-56
+- 作者：00Kubi（原始署名亦记录 kennyotsu / kotsu）
+- 许可：MIT
+- 本站用途：欢迎层的深色渐变、cyber-lines、card-glare、glowing-elements、particles、
+  corner-elements、scan-line 视觉语言；类名统一改为 `sy-welcome-*` 并限定在欢迎层内，
+  背景层 `pointer-events:none` 不挡操作；
+  原两行署名原样保留在 `public/assets/welcome.css`、`public/assets/welcome.js` 顶部注释
+
+## 10. Uiverse · vinodjangid07/curly-crab-71（欢迎层弯箭头主按钮）
+
+- 来源：https://uiverse.io/vinodjangid07/curly-crab-71
+- 作者：vinodjangid07（Vinod Jangid）
+- 许可：MIT
+- 本站用途：欢迎层「开始探索」主按钮（`#006aff` 底、8px `#c0dfff` 边、50px 圆角、
+  hover 变亮 + jello 抖动），保留原 SVG 箭头路径；
+  原两行署名原样保留在 `public/assets/welcome.css` 顶部注释
+
+### 第 4–10 项共同适用的 MIT 文本
 
 ```
 MIT License
@@ -108,6 +140,8 @@ MIT License
 Copyright (c) Manu Arora（Aceternity UI）
 Copyright (c) gharsh11032000、Pravins01（odd-fly-66）
 Copyright (c) Mohammad-Rahme-576（hard-starfish-64）
+Copyright (c) kennyotsu (kotsu)、00Kubi（cowardly-eagle-56）
+Copyright (c) vinodjangid07（Vinod Jangid）（curly-crab-71）
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -128,7 +162,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## 8. 首页互动岛的前端构建依赖（仅首页按需加载）
+## 11. 首页互动岛的前端构建依赖（仅首页按需加载）
 
 | 依赖 | 许可 | 说明 |
 | --- | --- | --- |

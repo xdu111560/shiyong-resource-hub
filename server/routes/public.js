@@ -172,6 +172,23 @@ router.post('/visitor/restore', visitorJson, (req, res, next) => {
   }
 });
 
+/**
+ * 领取「新身份首次欢迎」：同源 + 会话 CSRF + 原子 UPDATE，只有第一次 granted。
+ * 不返回恢复凭证，也不接收任何客户端身份参数。
+ */
+router.post('/visitor/welcome/claim', visitorJson, (req, res, next) => {
+  try {
+    const current = visitors.getVisitorSession(req);
+    if (!current) throw httpError(401, 'AUTH_REQUIRED', '会话已失效，请先恢复身份');
+    visitors.requireSameOrigin(req);
+    const out = visitors.claimWelcome(req, current.session, current.visitor);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(out);
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.post('/visitor/logout', visitorJson, (req, res, next) => {
   try {
     const current = visitors.getVisitorSession(req);

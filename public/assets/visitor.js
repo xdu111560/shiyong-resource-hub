@@ -444,7 +444,7 @@
           renderHeader();
           listeners.emit();
           dlg.close();
-          showRecovery(data.recovery, true);
+          showRecovery(data.recovery, true, () => maybeWelcome());
         } catch (err) {
           error.hidden = false;
           error.textContent = err.message || '创建失败，请稍后再试';
@@ -656,13 +656,40 @@
     );
   }
 
-  function showRecovery(recovery, firstTime) {
+  function showRecovery(recovery, firstTime, onClosed) {
     const box = el('div', { class: 'recovery-box' });
     showRecoveryInto(box, recovery, firstTime);
-    dialog('保存你的恢复凭证', [
+    const dlg = dialog('保存你的恢复凭证', [
       el('p', { class: 'identity-text', text: '以后换设备、清除浏览器数据时，用它找回同一个身份。' }),
       box,
     ], [el('button', { type: 'button', class: 'btn-solid', text: '我已保存', onclick: () => dlg.close() })]);
+    // W5：欢迎层必须等恢复凭证界面关闭后再出现，绝不叠开。
+    if (typeof onClosed === 'function') {
+      dlg.addEventListener('close', () => onClosed(), { once: true });
+    }
+    return dlg;
+  }
+
+  /**
+   * 新身份首次欢迎（W1/W5）。
+   *
+   * 只有服务器把这个身份标记为 `welcomePending` 时才加载独立的欢迎岛；
+   * 游客、老账号、恢复身份之后 welcomePending 都是 false，因此不会播放。
+   * 加载失败只记一条警告，不影响页面与其他交互（不出现死罩）。
+   */
+  let welcomeRequested = false;
+
+  function maybeWelcome() {
+    if (welcomeRequested) return;
+    const viewer = current();
+    if (!viewer || !viewer.welcomePending) return;
+    if (!state.session || !state.session.csrf) return;
+    welcomeRequested = true;
+    import('/assets/welcome.js')
+      .then((mod) => mod.start({ visitor: viewer, csrf: state.session.csrf }))
+      .catch((err) => {
+        if (window.console) console.warn('[visitor] welcome island unavailable', err);
+      });
   }
 
   // -------------------------------------------------------------------------

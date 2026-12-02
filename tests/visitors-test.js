@@ -181,7 +181,7 @@ async function pngFile(size = 64) {
   await listening;
 
   await check('迁移后 schema 为 v11，访客三表、暂存表与留言 visitor_id 列存在', async () => {
-    assertEqual(q.get('PRAGMA user_version').user_version, 11, 'user_version');
+    assertEqual(q.get('PRAGMA user_version').user_version, 12, 'user_version');
     const tables = q.all("SELECT name FROM sqlite_master WHERE type = 'table'").map((row) => row.name);
     for (const name of ['visitors', 'visitor_sessions', 'visitor_credentials', 'visitor_avatar_stage']) {
       assert(tables.includes(name), `应有 ${name} 表`);
@@ -743,6 +743,54 @@ async function pngFile(size = 64) {
     fs.rmSync(path.join(config.visitorAvatarDir, orphan), { force: true });
     const traversal = await fetch(`${base()}/media/visitors/..%2F..%2Fetc%2Fpasswd`);
     assertEqual(traversal.status, 404, '路径穿越应 404');
+  });
+
+  await check('新身份带 welcomePending=true，游客领取欢迎返回 401', async () => {
+    const created = await createIdentity({ nickname: '欢迎首播' });
+    assertEqual(created.res.status, 201, '创建身份');
+    assertEqual(created.visitor.welcomePending, true, '新身份 welcomePending');
+    const columns = q.all('PRAGMA table_info(visitors)').map((row) => row.name);
+    assert(columns.includes('welcome_pending'), 'visitors 需要 welcome_pending 列');
+    assert(columns.includes('welcome_claimed_at'), 'visitors 需要 welcome_claimed_at 列');
+    const guest = await api('POST', '/api/visitor/welcome/claim', {}, { cookie: '', csrf: '' });
+    assertEqual(guest.status, 401, '游客不能领取欢迎');
+  });
+
+  await check('欢迎领取必须带 CSRF，且只能成功一次（原子幂等）', async () => {
+    const created = await createIdentity({ nickname: '欢迎幂等' });
+    const cookie = created.cookie;
+    const csrf = created.res.json.csrf;
+    const noCsrf = await api('POST', '/api/visitor/welcome/claim', {}, { cookie, csrf: '' });
+    assertEqual(noCsrf.status, 403, '无 CSRF 应拒绝');
+    const first = await api('POST', '/api/visitor/welcome/claim', {}, { cookie, csrf });
+    assertEqual(first.status, 200, '首次领取');
+    assertEqual(first.json.granted, true, '首次应授予');
+    assertEqual(first.json.visitor.welcomePending, false, '领取后 welcomePending 应为 false');
+    const second = await api('POST', '/api/visitor/welcome/claim', {}, { cookie, csrf });
+    assertEqual(second.status, 200, '重复领取接口仍可用');
+    assertEqual(second.json.granted, false, '重复领取不应再授予');
+    const session = await api('GET', '/api/visitor/session', undefined, { cookie, csrf: '' });
+    assertEqual(session.json.visitor.welcomePending, false, '会话里 welcomePending 应为 false');
+    const row = q.get('SELECT welcome_pending, welcome_claimed_at FROM visitors WHERE nickname = ?', '欢迎幂等');
+    assertEqual(row.welcome_pending, 0, '库内标记应清零');
+    assert(row.welcome_claimed_at, '应记录领取时间');
+  });
+
+  await check('老身份（welcome_pending=0）不会被补播欢迎', async () => {
+    const created = await createIdentity({ nickname: '老身份不播' });
+    q.run('UPDATE visitors SET welcome_pending = 0 WHERE nickname = ?', '老身份不播');
+    const session = await api('GET', '/api/visitor/session', undefined, { cookie: created.cookie, csrf: '' });
+    assertEqual(session.json.visitor.welcomePending, false, '老身份 welcomePending 应为 false');
+    const claim = await api('POST', '/api/visitor/welcome/claim', {}, { cookie: created.cookie, csrf: created.res.json.csrf });
+    assertEqual(claim.json.granted, false, '老身份不应被授予欢迎');
+  });
+
+  await check('恢复凭证找回的老账号不触发欢迎', async () => {
+    const created = await createIdentity({ nickname: '恢复不播' });
+    q.run('UPDATE visitors SET welcome_pending = 0 WHERE nickname = ?', '恢复不播');
+    const restored = await api('POST', '/api/visitor/restore', { recovery: created.recovery }, { cookie: '', csrf: '' });
+    assertEqual(restored.status, 201, '恢复身份');
+    assertEqual(restored.json.visitor.welcomePending, false, '恢复后不应 welcomePending');
   });
 
   console.log(`\n== 结果：${checks - failures}/${checks} 通过，${failures} 失败 ==`);

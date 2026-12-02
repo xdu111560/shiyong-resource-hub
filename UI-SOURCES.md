@@ -21,6 +21,9 @@
 | 10 | 首页精选霓虹资源卡（A4） | https://uiverse.io/Pravins01/odd-fly-66 | Pravins01（Harsh Gupta / gharsh11032000） | MIT | `.sy-neon-grid` / `.sy-neon-resource` | `public/assets/neon-featured.js`、`public/assets/sy-neon.css` |
 | 11 | 分享按钮与浮层（A5） | https://uiverse.io/Mohammad-Rahme-576/hard-starfish-64 | Mohammad-Rahme-576 | MIT | `.sy-share` / `[data-sy-share]` | `public/assets/share-ui.js`、`public/assets/sy-share.css` |
 | 12 | 资源卡图标 | 本站自写生成脚本 | 本站 | 随项目许可 | `.res-icon-img` | `public/assets/icons/*.svg`、`scripts/build-icons.js`、`scripts/build-app-icons.js` |
+| 13 | 新身份欢迎层 3D 卡（W3） | https://ui.aceternity.com/components/3d-card | Manu Arora / Aceternity UI | MIT | `#sy-welcome-card` + `.sy-welcome-card-*` | `effects/src/welcome.tsx`、`effects/src/components/ui/3d-card.tsx`、`effects/src/components/3d-card-demo.tsx`、`public/assets/effects/welcome.js` |
+| 14 | 欢迎层赛博背景装饰（W2） | https://uiverse.io/00Kubi/cowardly-eagle-56 | 00Kubi（kennyotsu / kotsu） | MIT | `.sy-welcome-bg` 及其 `sy-welcome-*` 子元素 | `public/assets/welcome.css`、`public/assets/welcome.js` |
+| 15 | 欢迎层弯箭头主按钮（W4） | https://uiverse.io/vinodjangid07/curly-crab-71 | vinodjangid07（Vinod Jangid） | MIT | `.sy-welcome-cta` / `.sy-welcome-cta-svg` | `public/assets/welcome.css`、`effects/src/welcome.tsx`（原 SVG 路径） |
 
 ## 源码获取记录
 
@@ -33,6 +36,9 @@
 | Aceternity Background Cubes Grid | https://ui.aceternity.com/components/background-cubes-grid | `npx shadcn@latest add @aceternity/background-cubes-grid` → `effects/src/components/ui/background-cubes-grid.tsx`（日志 `evidence/visual-interactions/cli/a2-shadcn-add-background-cubes-grid.log`） | MIT（Aceternity UI） | 2026-12-02 |
 | Uiverse 霓虹资源卡 | https://uiverse.io/Pravins01/odd-fly-66 | 组件页源码（MIT），两行署名原样保留在 `public/assets/neon-featured.js`、`public/assets/sy-neon.css` 顶部注释 | 同页（MIT，Copyright (c) gharsh11032000、Pravins01） | 2026-12-02 |
 | Uiverse 分享按钮 | https://uiverse.io/Mohammad-Rahme-576/hard-starfish-64 | 组件页源码（MIT），两行署名原样保留在 `public/assets/share-ui.js`、`public/assets/sy-share.css` 顶部注释 | 同页（MIT，Copyright (c) Mohammad-Rahme-576） | 2026-12-02 |
+| Aceternity 3D Card | https://ui.aceternity.com/components/3d-card | `npx shadcn@latest add @aceternity/3d-card-demo` → `effects/src/components/3d-card-demo.tsx`、`effects/src/components/ui/3d-card.tsx`（registry `https://ui.aceternity.com/registry/3d-card-demo.json`，日志 `evidence/first-identity-welcome/cli/w3-shadcn-add-3d-card-demo.log`） | MIT（Aceternity UI，作者 Manu Arora） | 2026-12-02 |
+| Uiverse 欢迎层赛博背景卡 | https://uiverse.io/00Kubi/cowardly-eagle-56 | 用户提供的组件源码（MIT），两行署名原样保留在 `public/assets/welcome.css`、`public/assets/welcome.js` 顶部注释 | 同页（MIT，Copyright (c) kennyotsu (kotsu), 00Kubi (Kubi)） | 2026-12-02 |
+| Uiverse 弯箭头主按钮 | https://uiverse.io/vinodjangid07/curly-crab-71 | 用户提供的组件源码（MIT），两行署名原样保留在 `public/assets/welcome.css` 顶部注释，原 SVG 路径在 `effects/src/welcome.tsx` | 同页（MIT，Copyright (c) vinodjangid07 (Vinod Jangid)） | 2026-12-02 |
 
 ## 关于早期版本的说明
 
@@ -81,3 +87,23 @@
 依赖：`effects/` 子工程（React 18、three、motion、clsx、tailwind-merge，均 **MIT**）只在**首页**按需加载，
 构建产物在 `public/assets/effects/`（`island.js` 3.44KB、`island.css` 3.34KB，`chunk-cubes.js` 496.7KB 懒加载），
 全部自托管，无 CDN。构建入口 `npm run build:effects`，依赖版本锁定在 `effects/package-lock.json`。
+
+## 12. 新身份首次欢迎层（W1–W6，2026-12-02）
+
+三处均为**真实组件源码**落地，不是自写近似：
+
+- **W3 中央 3D 卡**：由 `npx shadcn@latest add @aceternity/3d-card-demo` 生成
+  `effects/src/components/3d-card-demo.tsx` 与 `effects/src/components/ui/3d-card.tsx`（registry `3d-card-demo.json`，
+  shadcn CLI 4.23.1，日志 `evidence/first-identity-welcome/cli/w3-shadcn-add-3d-card-demo.log`）。
+  `effects/src/welcome.tsx` 直接复用 `CardContainer`/`CardBody`/`CardItem`，只为「轻微倾斜」给 `CardContainer`
+  增加可选 `rotateFactor`（默认 25 = 上游行为，欢迎层传 50 ≈ ±5°）；头像/昵称/按钮用不同 `translateZ` 分层。
+- **W2 赛博背景装饰**：取自 Uiverse `00Kubi/cowardly-eagle-56`（深色渐变、cyber-lines、card-glare、
+  glowing-elements、particles、corner-elements、scan-line），类名统一改为 `sy-welcome-*` 且只在欢迎层内生效，
+  背景层 `pointer-events:none`，不遮挡卡片与按钮。
+- **W4 主按钮**：取自 Uiverse `vinodjangid07/curly-crab-71`，保留 `#006aff` 底、8px `#c0dfff` 边、50px 圆角、
+  hover 变亮 + jello 抖动与原始 SVG 弯箭头路径。
+
+运行时：`public/assets/welcome.js` 是 ES module，只有在服务器确认「这个身份还没看过欢迎」
+（`GET /api/visitor/session` 的 `welcomePending`）且恢复凭证提示已关闭后才动态 import；
+领取由 `POST /api/visitor/welcome/claim` 原子完成（`UPDATE … WHERE welcome_pending = 1`，多标签只有一个成功）。
+普通首页、游客、老账号、恢复身份都不加载欢迎脚本；React 岛失败时退回同结构静态卡，跳过/Escape 始终可用。

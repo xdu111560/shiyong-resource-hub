@@ -118,7 +118,7 @@ CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status, created
 `;
 
 // 添加式迁移：只加表/索引/列，不删列不改老表，老库升级后原管理员、资源、附件都保持原样。
-const SCHEMA_VERSION = 11;
+const SCHEMA_VERSION = 12;
 
 // 本轮新增的资源列：官网与 B 站教程资料。老库用 ALTER TABLE 逐列补齐，可重复执行。
 const RESOURCE_EXTRA_COLUMNS = [
@@ -257,6 +257,10 @@ function createVisitorsTable() {
       status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','banned')),
       ban_reason TEXT NOT NULL DEFAULT '',
       banned_at TEXT,
+      -- 第十二轮：新身份首次欢迎。创建时写 1，由欢迎层原子领取后清零。
+      -- 老库升级时该列默认 0，既有访客自动视为已展示，不会补播。
+      welcome_pending INTEGER NOT NULL DEFAULT 0,
+      welcome_claimed_at TEXT,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -296,6 +300,21 @@ function createVisitorsTable() {
     );
     CREATE INDEX IF NOT EXISTS idx_visitor_avatar_stage_expiry ON visitor_avatar_stage(expires_at);
   `);
+}
+
+/**
+ * 访客表补「首次欢迎」列（第十二轮）。
+ * 只加列、带默认值：老库升级后既有访客的 welcome_pending = 0（= 已展示），
+ * 不会被补播欢迎；可重复执行。
+ */
+function migrateVisitorWelcomeColumns() {
+  const columns = new Set(db.prepare('PRAGMA table_info(visitors)').all().map((row) => row.name));
+  if (!columns.has('welcome_pending')) {
+    db.exec('ALTER TABLE visitors ADD COLUMN welcome_pending INTEGER NOT NULL DEFAULT 0;');
+  }
+  if (!columns.has('welcome_claimed_at')) {
+    db.exec('ALTER TABLE visitors ADD COLUMN welcome_claimed_at TEXT;');
+  }
 }
 
 /** 留言表补 visitor_id：老匿名留言留空，永不被认领。 */
@@ -345,6 +364,7 @@ function initDb(options = {}) {
   createResourceIconsTable();
   createCommentsTable();
   createVisitorsTable();
+  migrateVisitorWelcomeColumns();
   migrateCommentColumns();
   db.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`);
   seedDefaults();

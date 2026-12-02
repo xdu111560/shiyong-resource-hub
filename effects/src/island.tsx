@@ -159,11 +159,19 @@ function initCubes() {
 
   const visible = () => document.visibilityState === "visible";
   let inView = true;
+  // W6: the first-identity welcome layer pauses the hero scene while it is open.
+  let welcomeOpen = false;
 
   const sync = () => {
-    if (inView && visible()) mount();
+    if (!welcomeOpen && inView && visible()) mount();
     else unmount();
   };
+
+  document.addEventListener("sy-welcome-toggle", (event) => {
+    const detail = (event as CustomEvent<{ open?: boolean }>).detail;
+    welcomeOpen = Boolean(detail && detail.open);
+    sync();
+  });
 
   const hero = document.getElementById("hero") || host;
   if ("IntersectionObserver" in window) {

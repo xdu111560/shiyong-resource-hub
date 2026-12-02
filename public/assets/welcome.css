@@ -1,0 +1,528 @@
+/**
+ * 新身份首次欢迎层样式（第十二轮 W1/W2/W4）。
+ *
+ * 背景装饰的视觉语言取自用户提供的 Uiverse 组件（深色渐变 / cyber-lines /
+ * card-glare / glowing-elements / particles / corner-elements / scan-line），
+ * 所有类名统一加 sy-welcome- 前缀并限定在欢迎层内，避免污染站点样式。
+ * 主按钮取自 Uiverse 弯箭头按钮，保留原颜色、圆角、边框与 jello 动画。
+ *
+ * 来源与许可（原样保留）：
+ *   From Uiverse.io by 00Kubi - https://uiverse.io/00Kubi/cowardly-eagle-56
+ *   MIT License, Copyright (c) kennyotsu (kotsu), 00Kubi (Kubi)
+ *   From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/curly-crab-71
+ *   MIT License, Copyright (c) vinodjangid07 (Vinod Jangid)
+ */
+
+html.sy-welcome-open,
+html.sy-welcome-open body {
+  overflow: hidden;
+}
+
+dialog.sy-welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #e8eef7;
+  overflow: hidden;
+}
+
+dialog.sy-welcome[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+dialog.sy-welcome::backdrop {
+  background: rgba(4, 8, 14, 0.94);
+}
+
+/* ------------------------------------------------------------------ 背景 */
+
+.sy-welcome-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 26%, #16222f 0%, #0d141c 46%, #070b10 100%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.sy-welcome[data-phase="1"] .sy-welcome-bg,
+.sy-welcome[data-phase="2"] .sy-welcome-bg {
+  opacity: 1;
+}
+
+.sy-welcome-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(0, 255, 170, 0.08), transparent 46%),
+    radial-gradient(circle at 82% 76%, rgba(92, 103, 255, 0.1), transparent 48%);
+  transform: translate3d(var(--sy-bg-dx, 0px), var(--sy-bg-dy, 0px), 0);
+  transition: transform 0.5s ease-out;
+}
+
+.sy-welcome-bg-lines span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(92, 103, 255, 0.22), transparent);
+  transform: scaleX(0);
+  opacity: 0;
+  animation: sy-welcome-lineGrow 3s linear infinite;
+}
+
+.sy-welcome-bg-lines span:nth-child(1) {
+  top: 22%;
+  transform-origin: left;
+}
+
+.sy-welcome-bg-lines span:nth-child(2) {
+  top: 42%;
+  transform-origin: right;
+  animation-delay: 1s;
+}
+
+.sy-welcome-bg-lines span:nth-child(3) {
+  top: 62%;
+  transform-origin: left;
+  animation-delay: 2s;
+}
+
+.sy-welcome-bg-lines span:nth-child(4) {
+  top: 80%;
+  transform-origin: right;
+  animation-delay: 1.5s;
+}
+
+.sy-welcome-bg-glows div {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(0, 255, 170, 0.16) 0%, rgba(0, 255, 170, 0) 70%);
+  filter: blur(30px);
+  animation: sy-welcome-glowPulse 6s ease-in-out infinite;
+}
+
+.sy-welcome-bg-glow-1 {
+  top: -60px;
+  left: -40px;
+}
+
+.sy-welcome-bg-glow-2 {
+  top: 46%;
+  right: -90px;
+  background: radial-gradient(circle at center, rgba(92, 103, 255, 0.2) 0%, rgba(92, 103, 255, 0) 70%);
+  animation-delay: 1.4s;
+}
+
+.sy-welcome-bg-glow-3 {
+  bottom: -80px;
+  left: 32%;
+  animation-delay: 2.6s;
+}
+
+.sy-welcome-bg-particles span {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #00ffaa;
+  opacity: 0;
+  box-shadow: 0 0 6px rgba(0, 255, 170, 0.8);
+  animation: sy-welcome-particleFloat 5.5s ease-in-out infinite;
+}
+
+.sy-welcome-bg-particles span:nth-child(1) { --x: 1; --y: -1; top: 38%; left: 16%; animation-delay: 0.2s; }
+.sy-welcome-bg-particles span:nth-child(2) { --x: -1; --y: -1; top: 62%; right: 18%; animation-delay: 0.9s; }
+.sy-welcome-bg-particles span:nth-child(3) { --x: 0.5; --y: 1; top: 20%; left: 42%; animation-delay: 1.6s; }
+.sy-welcome-bg-particles span:nth-child(4) { --x: -0.5; --y: 1; top: 78%; right: 38%; animation-delay: 2.3s; }
+.sy-welcome-bg-particles span:nth-child(5) { --x: 1; --y: 0.5; top: 28%; left: 68%; animation-delay: 3s; }
+.sy-welcome-bg-particles span:nth-child(6) { --x: -1; --y: 0.5; top: 72%; right: 62%; animation-delay: 3.6s; }
+
+.sy-welcome-bg-corners span {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(92, 103, 255, 0.32);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.sy-welcome-bg-corners span:nth-child(1) { top: 22px; left: 22px; border-right: 0; border-bottom: 0; }
+.sy-welcome-bg-corners span:nth-child(2) { top: 22px; right: 22px; border-left: 0; border-bottom: 0; }
+.sy-welcome-bg-corners span:nth-child(3) { bottom: 22px; left: 22px; border-right: 0; border-top: 0; }
+.sy-welcome-bg-corners span:nth-child(4) { bottom: 22px; right: 22px; border-left: 0; border-top: 0; }
+
+.sy-welcome-bg-scan {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent, rgba(92, 103, 255, 0.1), transparent);
+  transform: translateY(-100%);
+  animation: sy-welcome-scan 3.4s linear infinite;
+}
+
+.sy-welcome-bg-glare {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.04) 45%,
+    rgba(255, 255, 255, 0.07) 50%,
+    rgba(255, 255, 255, 0.04) 55%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* ------------------------------------------------------------------ 场景 */
+
+.sy-welcome-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+}
+
+.sy-welcome-skip {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  z-index: 5;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(10, 18, 28, 0.62);
+  color: #d7e6f2;
+  font-size: 13px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.sy-welcome-skip:hover,
+.sy-welcome-skip:focus-visible {
+  background: rgba(20, 34, 48, 0.9);
+  border-color: rgba(0, 255, 170, 0.5);
+  color: #ffffff;
+}
+
+.sy-welcome-skip:focus-visible,
+.sy-welcome-cta:focus-visible {
+  outline: 2px solid #00ffaa;
+  outline-offset: 3px;
+}
+
+/* Aceternity CardContainer 自带 py-20 / 固定尺寸工具类，这里按欢迎卡尺寸覆盖 */
+.sy-welcome-card-persp {
+  padding: 0 !important;
+  perspective: 1000px;
+}
+
+.sy-welcome-card-rotor {
+  transition: transform 0.25s ease-out;
+}
+
+.sy-welcome-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(520px, calc(100vw - 32px));
+  height: auto !important;
+  padding: 30px 28px 26px;
+  border-radius: 20px;
+  border: 1px solid rgba(0, 255, 170, 0.18);
+  background: linear-gradient(45deg, #111820, #1a2531);
+  box-shadow:
+    0 0 30px rgba(0, 0, 0, 0.45),
+    inset 0 0 24px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sy-welcome[data-phase="1"] .sy-welcome-card,
+.sy-welcome[data-phase="2"] .sy-welcome-card {
+  opacity: 1;
+  transform: none;
+}
+
+.sy-welcome-card::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background: radial-gradient(circle at center, rgba(0, 255, 170, 0.1) 0%, rgba(0, 162, 255, 0.05) 50%, transparent 70%);
+  filter: blur(22px);
+  pointer-events: none;
+}
+
+.sy-welcome-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #9fb4c6;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.sy-welcome-logo {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+
+.sy-welcome-avatar {
+  margin-top: 6px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(135deg, rgba(0, 255, 170, 0.6), rgba(92, 103, 255, 0.7));
+  box-shadow: 0 0 24px rgba(0, 255, 170, 0.25);
+}
+
+.sy-welcome-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+  object-fit: cover;
+  background: #0d141c;
+}
+
+.sy-welcome-name {
+  margin: 6px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #ffffff;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.sy-welcome-title {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-align: center;
+  background: linear-gradient(45deg, #00ffaa, #00a2ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 12px rgba(0, 255, 170, 0.25));
+}
+
+.sy-welcome-sub {
+  margin: 0 0 14px;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  color: rgba(216, 232, 244, 0.72);
+  text-align: center;
+}
+
+.sy-welcome-name,
+.sy-welcome-title,
+.sy-welcome-sub,
+.sy-welcome-cta-wrap {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.sy-welcome[data-phase="2"] .sy-welcome-name,
+.sy-welcome[data-phase="2"] .sy-welcome-title,
+.sy-welcome[data-phase="2"] .sy-welcome-sub,
+.sy-welcome[data-phase="2"] .sy-welcome-cta-wrap {
+  opacity: 1;
+}
+
+/* --------------------------------------------------- 主按钮（弯箭头 / jello） */
+
+.sy-welcome-cta-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+  margin-top: 4px;
+}
+
+.sy-welcome-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 32px;
+  background-color: #006aff;
+  border: 8px solid #c0dfff;
+  border-radius: 50px;
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.sy-welcome-cta-text {
+  font-size: 1.05em;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.sy-welcome-cta-svg {
+  padding-top: 5px;
+  height: 100%;
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+}
+
+.sy-welcome-cta-svg svg {
+  width: 44px;
+  height: 26px;
+}
+
+.sy-welcome-cta:hover {
+  border-color: #b1d8ff;
+  background-color: #1b7aff;
+}
+
+.sy-welcome-cta:active {
+  border-width: 5px;
+  border-color: #c0dfff;
+}
+
+.sy-welcome-cta:hover .sy-welcome-cta-svg svg {
+  animation: sy-welcome-jello 0.9s both;
+  transform-origin: left;
+}
+
+/* ------------------------------------------------------------- 关键帧 */
+
+@keyframes sy-welcome-lineGrow {
+  0% { transform: scaleX(0); opacity: 0; }
+  50% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+
+@keyframes sy-welcome-scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+@keyframes sy-welcome-glowPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes sy-welcome-particleFloat {
+  0% { transform: translate(0, 0); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translate(calc(var(--x, 0) * 30px), calc(var(--y, 0) * 30px)); opacity: 0; }
+}
+
+@keyframes sy-welcome-jello {
+  0% { transform: scale3d(1, 1, 1); }
+  30% { transform: scale3d(0.75, 1.25, 1); }
+  40% { transform: scale3d(1.25, 0.75, 1); }
+  50% { transform: scale3d(0.85, 1.15, 1); }
+  65% { transform: scale3d(1.05, 0.95, 1); }
+  75% { transform: scale3d(0.95, 1.05, 1); }
+  100% { transform: scale3d(1, 1, 1); }
+}
+
+/* --------------------------------------------------------- 响应式 / 低动效 */
+
+@media (max-width: 480px) {
+  .sy-welcome-stage {
+    padding: 20px 16px;
+  }
+
+  .sy-welcome-card {
+    padding: 24px 18px 20px;
+  }
+
+  .sy-welcome-skip {
+    top: 16px;
+    right: 16px;
+    padding: 7px 14px;
+  }
+
+  .sy-welcome-cta {
+    padding: 12px 22px;
+    border-width: 6px;
+  }
+
+  .sy-welcome-cta-text {
+    font-size: 1em;
+  }
+
+  .sy-welcome-cta-svg svg {
+    width: 36px;
+    height: 22px;
+  }
+
+  .sy-welcome-title {
+    font-size: 18px;
+    letter-spacing: 2px;
+  }
+
+  .sy-welcome-avatar {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+.sy-welcome[data-reduced="1"] .sy-welcome-card,
+.sy-welcome[data-reduced="1"] .sy-welcome-name,
+.sy-welcome[data-reduced="1"] .sy-welcome-title,
+.sy-welcome[data-reduced="1"] .sy-welcome-sub,
+.sy-welcome[data-reduced="1"] .sy-welcome-cta-wrap {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.sy-welcome[data-reduced="1"] .sy-welcome-bg {
+  opacity: 1;
+  transition: none;
+}
+
+.sy-welcome[data-reduced="1"] .sy-welcome-bg-lines span,
+.sy-welcome[data-reduced="1"] .sy-welcome-bg-glows div,
+.sy-welcome[data-reduced="1"] .sy-welcome-bg-particles span,
+.sy-welcome[data-reduced="1"] .sy-welcome-bg-scan {
+  animation: none;
+  opacity: 0.5;
+  transform: none;
+}
+
+.sy-welcome[data-reduced="1"] .sy-welcome-card-rotor {
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sy-welcome-cta:hover .sy-welcome-cta-svg svg {
+    animation: none;
+  }
+}

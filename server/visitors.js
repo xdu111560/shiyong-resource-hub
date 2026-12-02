@@ -209,6 +209,8 @@ function visitorSelf(row) {
   return {
     ...visitorPublicCard(row),
     status: row.status,
+    // 第十二轮：新身份首次欢迎是否仍待展示。老身份恒为 false。
+    welcomePending: Number(row.welcome_pending || 0) === 1,
   };
 }
 
@@ -710,8 +712,8 @@ function createVisitor(payload = {}, req) {
       throw httpError(409, 'NICKNAME_TAKEN', '这个昵称已经被使用了，请换一个');
     }
     const result = q.run(
-      `INSERT INTO visitors (public_id, nickname, nickname_key, bio, avatar_kind, avatar_key, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO visitors (public_id, nickname, nickname_key, bio, avatar_kind, avatar_key, welcome_pending, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)`,
       publicId,
       display,
       key,
@@ -872,6 +874,29 @@ function updateProfile(req, session, visitor, payload = {}) {
   if (previousFile) removeAvatarFileIfUnused(previousFile);
   const row = q.get('SELECT * FROM visitors WHERE id = ?', visitor.id);
   return visitorSelf(row);
+}
+
+/**
+ * 第十二轮：原子领取「新身份首次欢迎」。
+ *
+ * UPDATE ... WHERE welcome_pending = 1 让同一身份的多标签页并发请求里只有一个
+ * 拿到 changes = 1（真正的幂等领取），其余请求直接得到 granted = false，
+ * 因此同一账号最多少一次播放机会，不会因刷新而重复。
+ * 只写 welcome_pending / welcome_claimed_at，不动资料与 updated_at。
+ */
+function claimWelcome(req, session, visitor) {
+  ensureActive(visitor);
+  if (!session) throw httpError(401, 'AUTH_REQUIRED', '会话已失效，请先恢复身份');
+  requireVisitorCsrf(req, session);
+  const nowIso = new Date().toISOString();
+  const result = q.run(
+    'UPDATE visitors SET welcome_pending = 0, welcome_claimed_at = ? WHERE id = ? AND welcome_pending = 1',
+    nowIso,
+    visitor.id
+  );
+  const granted = Number(result.changes) === 1;
+  const row = q.get('SELECT * FROM visitors WHERE id = ?', visitor.id);
+  return { granted, welcomedAt: granted ? nowIso : row.welcome_claimed_at || null, visitor: visitorSelf(row) };
 }
 
 function switchToGuest(req, session, visitor) {
@@ -1126,6 +1151,7 @@ module.exports = {
   requireSameOrigin,
   requireVisitorCsrf,
   createVisitor,
+  claimWelcome,
   restoreVisitor,
   regenerateRecovery,
   updateProfile,

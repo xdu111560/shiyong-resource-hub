@@ -3,6 +3,8 @@
 本站的插图、图标全部本地自托管：SVG 原创、无外部 CDN、不用 emoji 充当图标；全站文字使用系统字体栈，
 不再加载任何第三方字体文件（早期使用的猫啃珠圆体子集已随 A1 移除）。首页另按需加载一个自托管的
 React + Three 组件岛（立体方块背景与标题 Squiggly 位移），其余页面不加载该岛。
+新身份首次欢迎层是独立的懒加载资源（`assets/welcome.css`、`assets/welcome.js`、`assets/effects/welcome.js`），
+只有服务器确认「该身份还没看过欢迎」时才会请求，普通访问不加载。
 
 ## 1. 页头视觉（`public/assets/art/` + DOM 工作台）
 

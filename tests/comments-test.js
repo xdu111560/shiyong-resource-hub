@@ -189,7 +189,7 @@ async function postComment({ resourceId = R_PUBLISHED, token, ip, nickname = '�
 
   await check('迁移后 schema 为 v11 且留言表、限速表、内部密钥表与访客表存在', async () => {
     const version = q.get('PRAGMA user_version').user_version;
-    assertEqual(version, 11, 'user_version');
+    assertEqual(version, 12, 'user_version');
     const tables = q
       .all("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
       .map((row) => row.name);

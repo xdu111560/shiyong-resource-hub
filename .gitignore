@@ -54,3 +54,6 @@ Thumbs.db
 
 # 图标资产包（跨库导入导出产物，含图片字节，不进公开仓库）
 var/
+!evidence/first-identity-welcome/
+!evidence/first-identity-welcome/**
+!evidence/first-identity-welcome/**/*.log
