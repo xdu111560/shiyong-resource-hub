@@ -100,6 +100,7 @@ async function main() {
       assert.ok(await ev('document.documentElement.scrollWidth<=innerWidth'),'overflow '+width);
       const rect=await ev("(()=>{const r=document.querySelector('#home-search').getBoundingClientRect();return {width:r.width}})()");assert.ok(rect.width<=680);
       assert.equal(await ev("getComputedStyle(document.querySelector('#home-q')).height"),'56px');
+      assert.ok(await ev("(()=>{const a=document.querySelector('.sy-search-poda').getBoundingClientRect(),b=document.querySelector('.sy-search-submit').getBoundingClientRect(),c=document.querySelector('.sy-search-filter-icon').getBoundingClientRect();return b.left>=a.left&&b.right<=a.right&&b.top>=a.top&&b.bottom<=a.bottom&&c.right<=b.left})()"));
       if(width<700){
         const pt=await ev("(()=>{const r=document.querySelector('.sy-search-filter-icon .select-trigger').getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()");
         await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...pt,radiusX:1,radiusY:1}]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});

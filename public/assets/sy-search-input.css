@@ -358,3 +358,20 @@ body:has(#home-stars[data-paused=true]) .sy-search-filterBorder::before { animat
 @media (prefers-reduced-motion: reduce) {
   .sy-search-poda *, .sy-search-poda *::before { animation: none !important; transition: none !important; }
 }
+
+/* Input, type filter and submit share one glowing bar at every viewport. */
+body[data-page=home] #home-search .home-search-row { flex-wrap: nowrap; gap: 0; }
+.sy-search-poda { flex-basis: 100%; }
+body[data-page=home] #home-search #home-q { padding-right: 232px; }
+.sy-search-poda .sy-search-filter-icon { right: 120px; }
+.sy-search-poda .sy-search-filterBorder { right: 119px; }
+body[data-page=home] #home-search button.sy-search-submit { position: absolute; right: 6px; top: 6px; height: 44px; min-width: 104px; width: 104px; margin: 0; padding: 0 20px; }
+@media (max-width:520px) {
+  body[data-page=home] #home-search #home-q { padding-left: 40px; padding-right: 146px; }
+  .sy-search-poda .sy-search-search-icon { left: 12px; }
+  .sy-search-poda .sy-search-filter-icon { right: 78px; width: 56px; }
+  .sy-search-poda .sy-search-filterBorder { right: 77px; width: 58px; }
+  .sy-search-poda .sy-search-filter-icon > svg { width: 19px; height: 22px; left: 5px; }
+  body[data-page=home] #home-search .sy-search-poda .sy-search-filter-icon :is(select,.select-trigger) { padding-left: 25px; padding-right: 3px; font-size: 12px; }
+  body[data-page=home] #home-search button.sy-search-submit { min-width: 64px; width: 64px; font-size: 14px; padding: 0 12px; }
+}
