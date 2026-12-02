@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="/assets/effects/island.css" />
     <link rel="stylesheet" href="/assets/sy-neon.css" />
     <link rel="stylesheet" href="/assets/sy-share.css" />
+    <link rel="stylesheet" href="/assets/home-stars.css" />
     <script src="/assets/site.js" defer></script>
     <script src="/assets/filter-select.js" defer></script>
     <script src="/assets/visitor.js" defer></script>
@@ -18,11 +19,17 @@
     <script src="/assets/home.js" defer></script>
     <script src="/assets/neon-featured.js" defer></script>
     <script src="/assets/share-ui.js" defer></script>
+    <script src="/assets/home-stars.js" defer></script>
     <script type="module" src="/assets/effects/island.js"></script>
   </head>
   <body data-page="home">
     <a class="skip-link" href="#main">跳到主要内容</a>
     <div class="atmo" aria-hidden="true"><canvas id="hero-canvas" width="96" height="60"></canvas></div>
+    <div class="sy-home-stars" id="home-stars" aria-hidden="true">
+      <div class="sy-home-stars__near"></div>
+      <div class="sy-home-stars__middle"></div>
+      <div class="sy-home-stars__far"></div>
+    </div>
 
     <header class="nav" data-nav>
       <a class="brand" href="/">
@@ -89,7 +96,10 @@
             <a href="/software?platform=windows">Windows</a>
           </div>
           <!-- A5：分享网站（Uiverse hard-starfish-64）挂载点 -->
-          <div class="home-share-slot" data-sy-share="site"></div>
+          <div class="home-scene-actions">
+            <div class="home-share-slot" data-sy-share="site"></div>
+            <button class="sy-star-motion" id="home-stars-motion" type="button" aria-controls="home-stars" aria-pressed="false" hidden>暂停星空</button>
+          </div>
         </div>
       </section>
 

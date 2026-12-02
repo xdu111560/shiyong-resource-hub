@@ -8,7 +8,7 @@
 组件岛（`public/assets/effects/island.js` 与懒加载 chunk），服务端仍是 Express 静态托管；不使用 CDN、不加载远程脚本。
 
 - 资源卡高光、首页分类入口倾斜、首页标题逐字入场：**本站自写**，未复制第三方组件代码（实现说明见 `UI-SOURCES.md`）。
-- 立方加载器、描边按钮扫光、浮动标签输入框、霓虹精选卡、分享按钮、欢迎层赛博背景卡、弯箭头主按钮：来自 Uiverse 公开组件，许可为 **MIT**，保留作者版权与许可文本。
+- 立方加载器、描边按钮扫光、浮动标签输入框、霓虹精选卡、分享按钮、欢迎层赛博背景卡、弯箭头主按钮、首页星空背景：来自 Uiverse 公开组件，许可为 **MIT**，保留作者版权与许可文本。
 - Squiggly Text、Background Cubes Grid、3D Card（欢迎层中央卡）：来自 **Aceternity UI**（MIT），由官方 shadcn registry 命令真实生成，保留作者版权与许可文本。
 - 资源卡图标：**本站自制 SVG**，不含任何厂商商标或产品标志。
 - 字体：全部使用系统字体栈（Segoe UI / 微软雅黑 / PingFang SC / system-ui），**不再自托管任何字体文件**；
@@ -176,6 +176,14 @@ SOFTWARE.
 
 ---
 
+## 12. Uiverse · amir_6539/red-duck-82（首页三层星空背景）
+
+- 来源：https://uiverse.io/amir_6539/red-duck-82 （用户提供完整HTML/CSS）
+- Copyright (c) amir_6539 (Amir_Code_09)
+- 许可：MIT；适用上文第4–10项共同列出的MIT许可全文。
+- 实现：`public/assets/home-stars.css`、`public/assets/home-stars.js`；代码顶部保留原作者要求的来源与版权注释。
+- 保留原有星点数据、尺寸、滚动节奏与渐变，重复段复用相同box-shadow；仅增加命名空间、可访问性、暂停/低动效和首页配色适配。原Aceternity方块网格仍保留，不移除其源码或许可。
+
 ## 站内其它第三方资源
 
 | 资源 | 许可/说明 |
@@ -202,4 +210,4 @@ SOFTWARE.
   已在公开仓库准备时全部移除，改为 `scripts/build-app-icons.js` 生成的抽象图标。
 - 运行环境可选加载「私有真实图标包」：真实产品图标只存放在部署机器的仓库外目录（`PRIVATE_ICONS_DIR`），
   不随本仓库分发；其版权与再分发许可仍归各厂商，部署方需自行确认使用权，本站不对此类图标授予任何许可。
-- Uiverse 五项组件与 Aceternity 两项组件均以 MIT 许可随本站源码一并提供，若再分发本站源码，请保留本文件与其中的版权声明。
+- Uiverse 八项组件与 Aceternity 三项组件均以 MIT 许可随本站源码一并提供，若再分发本站源码，请保留本文件与其中的版权声明。
