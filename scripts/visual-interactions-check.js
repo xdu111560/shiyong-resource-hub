@@ -540,6 +540,8 @@ async function main() {
     check(`A4-11-${width}`, `${width}px 下精选卡不溢出（页面/卡片/文本）`,
       responsive.doc[0] <= responsive.doc[1] + 1 && responsive.cardOverflow <= 1 && responsive.tagOverflow <= 1,
       JSON.stringify(responsive));
+    const mobileRatioOk = Math.abs(responsive.card[0] / responsive.card[1] - 190 / 254) < 0.035;
+    check(`A4-12-${width}`, `${width}px 下精选卡仍保持 190×254 等比（±3.5%）`, mobileRatioOk, JSON.stringify(responsive.card));
     await shot(`a4-responsive-${width}`);
   }
 

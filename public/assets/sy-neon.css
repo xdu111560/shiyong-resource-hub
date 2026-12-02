@@ -67,12 +67,12 @@
   pointer-events: none;
 }
 
-/* Keep the original 190×254 portrait proportion once the grid gives cards
-   enough room; below that the card grows with its text instead of clipping it. */
-@media (min-width: 1100px) {
-  .sy-neon-card {
-    aspect-ratio: 190 / 254;
-  }
+/* Keep the original 190×254 portrait proportion at every breakpoint.
+   The grid drops to two columns (≤1024px) and one column (≤640px), but each
+   card keeps the same ratio; the summary is line-clamped so text never
+   overflows the fixed-height surface. */
+.sy-neon-card {
+  aspect-ratio: 190 / 254;
 }
 
 .sy-neon-card:hover,
@@ -175,6 +175,10 @@
 }
 
 .sy-neon-card-summary {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: calc(1.6em * 6);
+  overflow: hidden;
   margin: 0;
   font-size: 14px;
   line-height: 1.6;
