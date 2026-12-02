@@ -1,0 +1,902 @@
+/* From Uiverse.io by 00Kubi - https://uiverse.io/00Kubi/cowardly-eagle-56
+MIT License, Copyright (c) kennyotsu (kotsu), 00Kubi (Kubi) */
+.sy-cyber-container {
+  position: relative;
+  width: 190px;
+  height: 254px;
+  transition: 200ms;
+}
+
+.sy-cyber-container:active {
+  width: 180px;
+  height: 245px;
+}
+
+.sy-cyber-card {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 20px;
+  transition: 700ms;
+  background: linear-gradient(45deg, #1a1a1a, #262626);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  box-shadow:
+    0 0 20px rgba(0, 0, 0, 0.3),
+    inset 0 0 20px rgba(0, 0, 0, 0.2);
+}
+
+.sy-cyber-card-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.sy-cyber-prompt {
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  transition: 300ms ease-in-out;
+  position: absolute;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.7);
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+.sy-cyber-title {
+  opacity: 0;
+  transition: 300ms ease-in-out;
+  position: absolute;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  text-align: center;
+  width: 100%;
+  padding-top: 20px;
+  background: linear-gradient(45deg, #00ffaa, #00a2ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 15px rgba(0, 255, 170, 0.3));
+  text-shadow:
+    0 0 10px rgba(92, 103, 255, 0.5),
+    0 0 20px rgba(92, 103, 255, 0.3);
+}
+
+.sy-cyber-subtitle {
+  position: absolute;
+  bottom: 40px;
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 2px;
+  transform: translateY(30px);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.sy-cyber-highlight {
+  color: #00ffaa;
+  margin-left: 5px;
+  background: linear-gradient(90deg, #5c67ff, #ad51ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: bold;
+}
+
+.sy-cyber-glowing-elements {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sy-cyber-glow-1,
+.sy-cyber-glow-2,
+.sy-cyber-glow-3 {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at center,
+    rgba(0, 255, 170, 0.3) 0%,
+    rgba(0, 255, 170, 0) 70%
+  );
+  filter: blur(15px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.sy-cyber-glow-1 {
+  top: -20px;
+  left: -20px;
+}
+.sy-cyber-glow-2 {
+  top: 50%;
+  right: -30px;
+  transform: translateY(-50%);
+}
+.sy-cyber-glow-3 {
+  bottom: -20px;
+  left: 30%;
+}
+
+.sy-cyber-card-particles span {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #00ffaa;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.sy-cyber-tracker:hover ~ .sy-cyber-card .sy-cyber-title {
+  opacity: 1;
+  transform: translateY(-10px);
+}
+
+.sy-cyber-tracker:hover ~ .sy-cyber-card .sy-cyber-glowing-elements div {
+  opacity: 1;
+}
+
+.sy-cyber-tracker:hover ~ .sy-cyber-card .sy-cyber-card-particles span {
+  animation: sy-cyber-particleFloat 2s infinite;
+}
+
+@keyframes sy-cyber-particleFloat {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(var(--x, 0) * 30px), calc(var(--y, 0) * 30px));
+    opacity: 0;
+  }
+}
+
+.sy-cyber-card-particles span:nth-child(1) {
+  --x: 1;
+  --y: -1;
+  top: 40%;
+  left: 20%;
+}
+.sy-cyber-card-particles span:nth-child(2) {
+  --x: -1;
+  --y: -1;
+  top: 60%;
+  right: 20%;
+}
+.sy-cyber-card-particles span:nth-child(3) {
+  --x: 0.5;
+  --y: 1;
+  top: 20%;
+  left: 40%;
+}
+.sy-cyber-card-particles span:nth-child(4) {
+  --x: -0.5;
+  --y: 1;
+  top: 80%;
+  right: 40%;
+}
+.sy-cyber-card-particles span:nth-child(5) {
+  --x: 1;
+  --y: 0.5;
+  top: 30%;
+  left: 60%;
+}
+.sy-cyber-card-particles span:nth-child(6) {
+  --x: -1;
+  --y: 0.5;
+  top: 70%;
+  right: 60%;
+}
+
+.sy-cyber-card::before {
+  content: "";
+  background: radial-gradient(
+    circle at center,
+    rgba(0, 255, 170, 0.1) 0%,
+    rgba(0, 162, 255, 0.05) 50%,
+    transparent 100%
+  );
+  filter: blur(20px);
+  opacity: 0;
+  width: 150%;
+  height: 150%;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s ease;
+}
+
+.sy-cyber-tracker:hover ~ .sy-cyber-card::before {
+  opacity: 1;
+}
+
+.sy-cyber-tracker {
+  position: absolute;
+  z-index: 200;
+  width: 100%;
+  height: 100%;
+}
+
+.sy-cyber-tracker:hover {
+  cursor: pointer;
+}
+
+.sy-cyber-tracker:hover ~ .sy-cyber-card .sy-cyber-prompt {
+  opacity: 0;
+}
+
+.sy-cyber-tracker:hover ~ .sy-cyber-card {
+  transition: 300ms;
+  filter: brightness(1.1);
+}
+
+.sy-cyber-container:is(:hover, :focus-visible) .sy-cyber-card::before {
+  transition: 200ms;
+  content: "";
+  opacity: 80%;
+}
+
+.sy-cyber-canvas {
+  perspective: 800px;
+  inset: 0;
+  z-index: 200;
+  position: absolute;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr 1fr 1fr;
+  gap: 0px 0px;
+  grid-template-areas:
+    "tr-1 tr-2 tr-3 tr-4 tr-5"
+    "tr-6 tr-7 tr-8 tr-9 tr-10"
+    "tr-11 tr-12 tr-13 tr-14 tr-15"
+    "tr-16 tr-17 tr-18 tr-19 tr-20"
+    "tr-21 tr-22 tr-23 tr-24 tr-25";
+}
+
+.sy-cyber-tr-1 {
+  grid-area: tr-1;
+}
+
+.sy-cyber-tr-2 {
+  grid-area: tr-2;
+}
+
+.sy-cyber-tr-3 {
+  grid-area: tr-3;
+}
+
+.sy-cyber-tr-4 {
+  grid-area: tr-4;
+}
+
+.sy-cyber-tr-5 {
+  grid-area: tr-5;
+}
+
+.sy-cyber-tr-6 {
+  grid-area: tr-6;
+}
+
+.sy-cyber-tr-7 {
+  grid-area: tr-7;
+}
+
+.sy-cyber-tr-8 {
+  grid-area: tr-8;
+}
+
+.sy-cyber-tr-9 {
+  grid-area: tr-9;
+}
+
+.sy-cyber-tr-10 {
+  grid-area: tr-10;
+}
+
+.sy-cyber-tr-11 {
+  grid-area: tr-11;
+}
+
+.sy-cyber-tr-12 {
+  grid-area: tr-12;
+}
+
+.sy-cyber-tr-13 {
+  grid-area: tr-13;
+}
+
+.sy-cyber-tr-14 {
+  grid-area: tr-14;
+}
+
+.sy-cyber-tr-15 {
+  grid-area: tr-15;
+}
+
+.sy-cyber-tr-16 {
+  grid-area: tr-16;
+}
+
+.sy-cyber-tr-17 {
+  grid-area: tr-17;
+}
+
+.sy-cyber-tr-18 {
+  grid-area: tr-18;
+}
+
+.sy-cyber-tr-19 {
+  grid-area: tr-19;
+}
+
+.sy-cyber-tr-20 {
+  grid-area: tr-20;
+}
+
+.sy-cyber-tr-21 {
+  grid-area: tr-21;
+}
+
+.sy-cyber-tr-22 {
+  grid-area: tr-22;
+}
+
+.sy-cyber-tr-23 {
+  grid-area: tr-23;
+}
+
+.sy-cyber-tr-24 {
+  grid-area: tr-24;
+}
+
+.sy-cyber-tr-25 {
+  grid-area: tr-25;
+}
+
+.sy-cyber-tr-1:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(20deg) rotateY(-10deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-2:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(20deg) rotateY(-5deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-3:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(20deg) rotateY(0deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-4:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(20deg) rotateY(5deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-5:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(20deg) rotateY(10deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-6:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(10deg) rotateY(-10deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-7:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(10deg) rotateY(-5deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-8:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(10deg) rotateY(0deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-9:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(10deg) rotateY(5deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-10:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(10deg) rotateY(10deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-11:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(0deg) rotateY(-10deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-12:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(0deg) rotateY(-5deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-13:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-14:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(0deg) rotateY(5deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-15:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(0deg) rotateY(10deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-16:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(-10deg) rotateY(-10deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-17:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(-10deg) rotateY(-5deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-18:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(-10deg) rotateY(0deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-19:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(-10deg) rotateY(5deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-20:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(-10deg) rotateY(10deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-21:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(-20deg) rotateY(-10deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-22:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(-20deg) rotateY(-5deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-23:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(-20deg) rotateY(0deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-24:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(-20deg) rotateY(5deg) rotateZ(0deg);
+}
+
+.sy-cyber-tr-25:hover ~ .sy-cyber-card {
+  transition: 125ms ease-in-out;
+  transform: rotateX(-20deg) rotateY(10deg) rotateZ(0deg);
+}
+
+.sy-cyber-noselect {
+  -webkit-touch-callout: none;
+
+  -webkit-user-select: none;
+
+  -moz-user-select: none;
+
+  -ms-user-select: none;
+
+  user-select: none;
+
+}
+
+.sy-cyber-card-glare {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.05) 45%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.05) 55%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  opacity: 0;
+  transition: opacity 300ms;
+}
+
+.sy-cyber-cyber-lines span {
+  position: absolute;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(92, 103, 255, 0.2),
+    transparent
+  );
+}
+
+.sy-cyber-cyber-lines span:nth-child(1) {
+  top: 20%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: sy-cyber-lineGrow 3s linear infinite;
+}
+
+.sy-cyber-cyber-lines span:nth-child(2) {
+  top: 40%;
+  right: 0;
+  width: 100%;
+  height: 1px;
+  transform: scaleX(0);
+  transform-origin: right;
+  animation: sy-cyber-lineGrow 3s linear infinite 1s;
+}
+
+.sy-cyber-cyber-lines span:nth-child(3) {
+  top: 60%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: sy-cyber-lineGrow 3s linear infinite 2s;
+}
+
+.sy-cyber-cyber-lines span:nth-child(4) {
+  top: 80%;
+  right: 0;
+  width: 100%;
+  height: 1px;
+  transform: scaleX(0);
+  transform-origin: right;
+  animation: sy-cyber-lineGrow 3s linear infinite 1.5s;
+}
+
+.sy-cyber-corner-elements span {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(92, 103, 255, 0.3);
+}
+
+.sy-cyber-corner-elements span:nth-child(1) {
+  top: 10px;
+  left: 10px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.sy-cyber-corner-elements span:nth-child(2) {
+  top: 10px;
+  right: 10px;
+  border-left: 0;
+  border-bottom: 0;
+}
+
+.sy-cyber-corner-elements span:nth-child(3) {
+  bottom: 10px;
+  left: 10px;
+  border-right: 0;
+  border-top: 0;
+}
+
+.sy-cyber-corner-elements span:nth-child(4) {
+  bottom: 10px;
+  right: 10px;
+  border-left: 0;
+  border-top: 0;
+}
+
+.sy-cyber-scan-line {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(92, 103, 255, 0.1),
+    transparent
+  );
+  transform: translateY(-100%);
+  animation: sy-cyber-scanMove 2s linear infinite;
+}
+
+@keyframes sy-cyber-lineGrow {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
+@keyframes sy-cyber-scanMove {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+.sy-cyber-card:hover .sy-cyber-card-glare {
+  opacity: 1;
+}
+
+.sy-cyber-corner-elements span {
+  transition: all 0.3s ease;
+}
+
+.sy-cyber-card:hover .sy-cyber-corner-elements span {
+  border-color: rgba(92, 103, 255, 0.8);
+  box-shadow: 0 0 10px rgba(92, 103, 255, 0.5);
+}
+
+/* From Uiverse.io by Smit-Prajapati - https://uiverse.io/Smit-Prajapati/spicy-rat-83
+MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati) */
+.sy-brand-card {
+  width: 300px;
+  height: 200px;
+  background: #243137;
+  position: relative;
+  display: grid;
+  place-content: center;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: all 0.5s ease-in-out;
+}
+
+.sy-brand-logo-main, .sy-brand-logo-second {
+  height: 100%;
+}
+
+.sy-brand-logo-main {
+  fill: #bd9f67;
+}
+
+.sy-brand-logo-second {
+  padding-bottom: 10px;
+  fill: none;
+  stroke: #bd9f67;
+  stroke-width: 1px;
+}
+
+.sy-brand-border {
+  position: absolute;
+  inset: 0px;
+  border: 2px solid #bd9f67;
+  sy-brand-opacity: 0;
+  transform: rotate(10deg);
+  transition: all 0.5s ease-in-out;
+}
+
+.sy-brand-bottom-text {
+  position: absolute;
+  left: 50%;
+  bottom: 13px;
+  transform: translateX(-50%);
+  font-size: 6px;
+  text-transform: uppercase;
+  padding: 0px 5px 0px 8px;
+  color: #bd9f67;
+  background: #243137;
+  sy-brand-opacity: 0;
+  letter-spacing: 7px;
+  transition: all 0.5s ease-in-out;
+}
+
+.sy-brand-content {
+  transition: all 0.5s ease-in-out;
+}
+
+.sy-brand-content .sy-brand-logo {
+  height: 35px;
+  position: relative;
+  width: 33px;
+  overflow: hidden;
+  transition: all 1s ease-in-out;
+}
+
+.sy-brand-content .sy-brand-logo .sy-brand-logo1 {
+  height: 33px;
+  position: absolute;
+  left: 0;
+}
+
+.sy-brand-content .sy-brand-logo .sy-brand-logo2 {
+  height: 33px;
+  position: absolute;
+  left: 33px;
+}
+
+.sy-brand-content .sy-brand-logo .sy-brand-sy-brand-trail {
+  position: absolute;
+  right: 0;
+  height: 100%;
+  width: 100%;
+  sy-brand-opacity: 0;
+}
+
+.sy-brand-content .sy-brand-logo-bottom-text {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin-top: 30px;
+  color: #bd9f67;
+  padding-left: 8px;
+  font-size: 11px;
+  sy-brand-opacity: 0;
+  letter-spacing: none;
+  transition: all 0.5s ease-in-out 0.5s;
+}
+
+.sy-brand-card:is(:hover, :focus-visible) {
+  border-radius: 0;
+  transform: scale(1.1);
+}
+
+.sy-brand-card:is(:hover, :focus-visible) .sy-brand-logo {
+  width: 134px;
+  animation: sy-brand-opacity 1s ease-in-out;
+}
+
+.sy-brand-card:is(:hover, :focus-visible) .sy-brand-border {
+  inset: 15px;
+  sy-brand-opacity: 1;
+  transform: rotate(0);
+}
+
+.sy-brand-card:is(:hover, :focus-visible) .sy-brand-bottom-text {
+  letter-spacing: 3px;
+  sy-brand-opacity: 1;
+  transform: translateX(-50%);
+}
+
+.sy-brand-card:is(:hover, :focus-visible) .sy-brand-content .sy-brand-logo-bottom-text {
+  sy-brand-opacity: 1;
+  letter-spacing: 9.5px;
+}
+
+.sy-brand-card:is(:hover, :focus-visible) .sy-brand-sy-brand-trail {
+  animation: sy-brand-trail 1s ease-in-out;
+}
+
+@keyframes sy-brand-opacity {
+  0% {
+    border-right: 1px solid transparent;
+  }
+
+  10% {
+    border-right: 1px solid #bd9f67;
+  }
+
+  80% {
+    border-right: 1px solid #bd9f67;
+  }
+
+  100% {
+    border-right: 1px solid transparent;
+  }
+}
+
+@keyframes sy-brand-trail {
+  0% {
+    background: linear-gradient(90deg, rgba(189, 159, 103, 0) 90%, rgb(189, 159, 103) 100%);
+    sy-brand-opacity: 0;
+  }
+
+  30% {
+    background: linear-gradient(90deg, rgba(189, 159, 103, 0) 70%, rgb(189, 159, 103) 100%);
+    sy-brand-opacity: 1;
+  }
+
+  70% {
+    background: linear-gradient(90deg, rgba(189, 159, 103, 0) 70%, rgb(189, 159, 103) 100%);
+    sy-brand-opacity: 1;
+  }
+
+  95% {
+    background: linear-gradient(90deg, rgba(189, 159, 103, 0) 90%, rgb(189, 159, 103) 100%);
+    sy-brand-opacity: 0;
+  }
+}
+
+/* From Uiverse.io by eslam-hany - https://uiverse.io/eslam-hany/nasty-zebra-54
+MIT License, Copyright (c) eslam-hany (Eslam Hany) */
+.sy-corners-card {
+  position: relative; width: 220px; height: 320px; background: mediumturquoise;
+  display: flex; align-items: center; justify-content: center; font-size: 25px;
+  font-weight: bold; border-radius: 15px; cursor: pointer; color: #0b1d3a; text-decoration: none;
+}
+.sy-corners-card::before, .sy-corners-card::after {
+  position: absolute; content: ''; width: 20%; height: 20%; display: flex;
+  align-items: center; justify-content: center; font-size: 25px; font-weight: bold;
+  background-color: lightblue; transition: all .5s; pointer-events: none;
+}
+.sy-corners-card::before { top: 0; right: 0; border-radius: 0 15px 0 100%; }
+.sy-corners-card::after { bottom: 0; left: 0; border-radius: 0 100% 0 15px; }
+.sy-corners-card:is(:hover,:focus-visible)::before,
+.sy-corners-card:is(:hover,:focus-visible)::after { width: 100%; height: 100%; border-radius: 15px; transition: all .5s; }
+.sy-corners-card:is(:hover,:focus-visible)::after { content: '分享你的发现'; }
+
+/* SHIYONG layout adapters: preserve the supplied effects and isolate their surfaces. */
+.sy-editorial-stage { display: grid; place-items: center; min-width: 0; padding: 24px; margin: 0; }
+.sy-editorial-stage--brand { position: sticky; top: 124px; }
+.sy-cyber-container { display: block; color: #fff; text-decoration: none; width: min(100%,320px); height: 400px; }
+.sy-cyber-container:active { width: min(100%,320px); height: 400px; }
+.sy-cyber-container :is(.sy-cyber-prompt,.sy-cyber-subtitle) { color: #d8e4e7; }
+.sy-cyber-prompt { width: 90%; bottom: auto; top: 40%; line-height: 1.6; font-size: 23px; letter-spacing: 1px; }
+.sy-cyber-title { top: 26%; font-size: 36px; line-height: 1.45; }
+.sy-cyber-subtitle { bottom: 64px; transform: none; font-size: 12px; letter-spacing: 1px; }
+.sy-cyber-canvas { pointer-events: none; }
+.sy-cyber-tracker { pointer-events: auto; }
+.sy-cyber-container:focus-visible .sy-cyber-prompt { opacity: 0; }
+.sy-cyber-container:focus-visible .sy-cyber-title { opacity: 1; transform: translateY(-10px); }
+.sy-cyber-container:focus-visible .sy-cyber-card { transform: rotateX(5deg) rotateY(-5deg); }
+.sy-cyber-container:focus-visible .sy-cyber-glowing-elements div { opacity: 1; }
+.sy-cyber-container:focus-visible .sy-cyber-card-particles span { animation: sy-cyber-particleFloat 2s infinite; }
+.sy-brand-card { width: min(100%,400px); height: auto; aspect-ratio: 3/2; text-decoration: none; color: #bd9f67; }
+.sy-brand-content .sy-brand-logo { width: 33px; }
+.sy-brand-card .sy-brand-mark { width: 33px; height: 33px; display: block; }
+.sy-brand-name { color: #bd9f67; font-size: 28px; line-height: 33px; font-weight: 700; white-space: nowrap; }
+.sy-brand-content .sy-brand-logo2 { left: 43px; }
+.sy-brand-card .sy-brand-bottom-text { font-size: 10px; white-space: nowrap; letter-spacing: 2px; bottom: 22px; }
+.sy-brand-card .sy-brand-logo-bottom-text { font-size: 11px; letter-spacing: 4px; }
+.sy-brand-card:is(:hover,:focus-visible) .sy-brand-logo { width: 110px; }
+.sy-brand-card:is(:hover,:focus-visible) .sy-brand-content .sy-brand-logo-bottom-text { letter-spacing: 4px; }
+.sy-home-note-grid { display: grid; grid-template-columns: minmax(0,1fr) 220px; gap: 56px; align-items: center; }
+body[data-page=home] .home-note .sy-corners-card { color: #0b1d3a; }
+.sy-home-note-copy { max-width: 66ch; }
+.sy-home-note-copy p { max-width: 60ch; }
+.sy-cyber-container:focus-visible, .sy-brand-card:focus-visible, .sy-corners-card:focus-visible { outline: 3px solid #a8c9ff; outline-offset: 8px; }
+.sy-cyber-container *, .sy-cyber-container *::before, .sy-cyber-container *::after { animation-play-state: paused; }
+.sy-cyber-container:is(:hover,:focus-visible) *, .sy-cyber-container:is(:hover,:focus-visible) *::before { animation-play-state: running; }
+html[data-sy-cards-hidden] .sy-cyber-container *, html[data-sy-cards-hidden] .sy-cyber-container *::before { animation-play-state: paused; }
+@media (max-width:900px) {
+  .sy-editorial-stage--brand { position: static; }
+  .sy-editorial-stage { padding: 24px 12px; }
+}
+@media (max-width:620px) {
+  .sy-home-note-grid { grid-template-columns: minmax(0,1fr); gap: 28px; }
+  .sy-corners-card { justify-self: center; width: min(220px,100%); }
+  .sy-cyber-container, .sy-cyber-container:active { height: 340px; }
+}
+@media (hover:none), (pointer:coarse) {
+  .sy-cyber-prompt { opacity: 0; }
+  .sy-cyber-title { opacity: 1; }
+  .sy-cyber-container .sy-cyber-card { transform: none; }
+  .sy-brand-card .sy-brand-logo { width: 110px; }
+  .sy-brand-card .sy-brand-content .sy-brand-logo-bottom-text,
+  .sy-brand-card .sy-brand-bottom-text { opacity: 1; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .sy-cyber-container *, .sy-cyber-container *::before, .sy-cyber-container *::after,
+  .sy-brand-card *, .sy-brand-card, .sy-corners-card::before, .sy-corners-card::after { animation: none !important; transition: none !important; }
+  .sy-cyber-container .sy-cyber-card, .sy-brand-card:is(:hover,:focus-visible) { transform: none; }
+}
+
+/* Preserve the source gradient while raising contrast for the small subtitle. */
+.sy-cyber-highlight { background-image: linear-gradient(90deg,#98a1ff,#d5a5ff); }

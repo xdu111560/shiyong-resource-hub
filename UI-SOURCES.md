@@ -110,3 +110,13 @@
 （`GET /api/visitor/session` 的 `welcomePending`）且恢复凭证提示已关闭后才动态 import；
 领取由 `POST /api/visitor/welcome/claim` 原子完成（`UPDATE … WHERE welcome_pending = 1`，多标签只有一个成功）。
 普通首页、游客、老账号、恢复身份都不加载欢迎脚本；React 岛失败时退回同结构静态卡，跳过/Escape 始终可用。
+
+## 前台交互卡片替换（2026-12-03）
+
+| 放置位置 | 来源 | 署名 | 实现 |
+|---|---|---|---|
+| 推荐资源页，替换 ill-submit 插画 | https://uiverse.io/00Kubi/cowardly-eagle-56 | MIT, Copyright (c) kennyotsu (kotsu), 00Kubi (Kubi) | sy-cyber-*，补齐25个区域，保留扫描、粒子和倾斜，点击聚焦表单 |
+| 关于拾用页，替换 ill-about 插画 | https://uiverse.io/Smit-Prajapati/spicy-rat-83 | MIT, Copyright (c) Smit-Prajapati (Smit Prajapati) | sy-brand-*，保留金边展开，使用原拾用Logo，点击收录标准 |
+| 首页收录说明旁，推荐资源入口 | https://uiverse.io/eslam-hany/nasty-zebra-54 | MIT, Copyright (c) eslam-hany (Eslam Hany) | sy-corners-*，保留原青色双角覆盖500ms效果，跳转/submit |
+
+代码 public/assets/sy-editorial-cards.css 各分区顶部均保留精确来源版权；原始源码来自用户附件。文案本地化，尺寸响应式适配；键盘焦点等效、触屏默认可读、减少动态与隐藏页面暂停，无框架新增。三个组件用途明确，旧首屏立方网格与星空保持。

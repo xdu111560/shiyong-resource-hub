@@ -211,3 +211,34 @@ SOFTWARE.
 - 运行环境可选加载「私有真实图标包」：真实产品图标只存放在部署机器的仓库外目录（`PRIVATE_ICONS_DIR`），
   不随本仓库分发；其版权与再分发许可仍归各厂商，部署方需自行确认使用权，本站不对此类图标授予任何许可。
 - Uiverse 八项组件与 Aceternity 三项组件均以 MIT 许可随本站源码一并提供，若再分发本站源码，请保留本文件与其中的版权声明。
+
+## 前台交互卡片新增使用（2026-12-03）
+
+来源与实现：
+- https://uiverse.io/00Kubi/cowardly-eagle-56 — public/assets/sy-editorial-cards.css 的 sy-cyber-*，推荐资源页
+- https://uiverse.io/Smit-Prajapati/spicy-rat-83 — 同文件 sy-brand-*，关于页
+- https://uiverse.io/eslam-hany/nasty-zebra-54 — 同文件 sy-corners-*，首页收录说明
+
+MIT License
+
+Copyright (c) kennyotsu (kotsu), 00Kubi (Kubi)
+Copyright (c) Smit-Prajapati (Smit Prajapati)
+Copyright (c) eslam-hany (Eslam Hany)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
