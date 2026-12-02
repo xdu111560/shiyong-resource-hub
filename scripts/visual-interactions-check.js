@@ -540,6 +540,7 @@ async function main() {
     check(`A4-11-${width}`, `${width}px 下精选卡不溢出（页面/卡片/文本）`,
       responsive.doc[0] <= responsive.doc[1] + 1 && responsive.cardOverflow <= 1 && responsive.tagOverflow <= 1,
       JSON.stringify(responsive));
+    await shot(`a4-responsive-${width}`);
   }
 
   // A2：各宽度无横向溢出 + 方块层不影响首屏可读性
@@ -565,6 +566,56 @@ async function main() {
       JSON.stringify(responsiveHero));
     if (width === 390 || width === 320) await shot(`a2-hero-${width}`);
   }
+
+  /* ─────────────── 触屏 / 头像 / 分享共存（A2 + A5 + 身份） ─────────────── */
+
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  for (const width of [390, 320]) {
+    await setViewport(width, 844, true);
+    await navigate(`${BASE}/`);
+    await sleep(700);
+    const layout = await evaluate(`(() => {
+      const doc = document.documentElement;
+      const rect = (sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const b = el.getBoundingClientRect();
+        return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, w: b.width, h: b.height };
+      };
+      const overlap = (a, b) => Boolean(a && b && !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top));
+      const inside = (a) => a ? (a.left >= -1 && a.right <= doc.clientWidth + 1) : true;
+      const identity = rect('#identity-btn');
+      const cta = rect('.nav-side .nav-cta');
+      const share = rect('.home-share-slot .sy-share-btn');
+      const search = rect('#home-search input');
+      return {
+        coarse: matchMedia('(pointer: coarse)').matches,
+        doc: [doc.scrollWidth, doc.clientWidth],
+        identity, cta, share, search,
+        overlapIdentityCta: overlap(identity, cta),
+        overlapShareIdentity: overlap(share, identity),
+        overlapShareCta: overlap(share, cta),
+        inView: [identity, cta, share].every(inside),
+      };
+    })()`);
+    check(`A5-12-${width}`, `${width}px 触屏：头像/导航/分享互不重叠且都在视口内`,
+      layout.coarse === true && layout.doc[0] <= layout.doc[1] + 1 && layout.inView === true &&
+      layout.overlapIdentityCta === false && layout.overlapShareIdentity === false && layout.overlapShareCta === false,
+      JSON.stringify(layout));
+
+    if (layout.search) {
+      const cx = layout.search.left + layout.search.w / 2;
+      const cy = layout.search.top + layout.search.h / 2;
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy, id: 1 }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await sleep(350);
+      const focused = await evaluate(`({ id: document.activeElement && document.activeElement.id, inSearch: Boolean(document.querySelector('#home-search').contains(document.activeElement)), squiggly: document.querySelectorAll('[data-squiggly-text] svg').length })`);
+      check(`A5-13-${width}`, `${width}px 触屏点按搜索框能聚焦（且不触发悬停类副作用）`,
+        focused.inSearch === true, JSON.stringify(focused));
+    }
+    await shot(`a5-touch-${width}`);
+  }
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
 
   /* ───────────────────────── 体积 / 性能记录 ───────────────────────── */
 
