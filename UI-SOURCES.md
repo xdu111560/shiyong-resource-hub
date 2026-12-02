@@ -24,11 +24,11 @@
 | 13 | 新身份欢迎层 3D 卡（W3） | https://ui.aceternity.com/components/3d-card | Manu Arora / Aceternity UI | MIT | `#sy-welcome-card` + `.sy-welcome-card-*` | `effects/src/welcome.tsx`、`effects/src/components/ui/3d-card.tsx`、`effects/src/components/3d-card-demo.tsx`、`public/assets/effects/welcome.js` |
 | 14 | 欢迎层赛博背景装饰（W2） | https://uiverse.io/00Kubi/cowardly-eagle-56 | 00Kubi（kennyotsu / kotsu） | MIT | `.sy-welcome-bg` 及其 `sy-welcome-*` 子元素 | `public/assets/welcome.css`、`public/assets/welcome.js` |
 | 15 | 欢迎层弯箭头主按钮（W4） | https://uiverse.io/vinodjangid07/curly-crab-71 | vinodjangid07（Vinod Jangid） | MIT | `.sy-welcome-cta` / `.sy-welcome-cta-svg` | `public/assets/welcome.css`、`effects/src/welcome.tsx`（原 SVG 路径） |
-| 16 | 首页追加三层星空 | https://uiverse.io/amir_6539/red-duck-82 | amir_6539（Amir_Code_09） | MIT | `.sy-home-stars` 及其三层星点 | `public/assets/home-stars.css`、`public/assets/home-stars.js` |
+| 16 | 前台共享三层星空 | https://uiverse.io/amir_6539/red-duck-82 | amir_6539（Amir_Code_09） | MIT | `.sy-home-stars` 及其三层星点 | `public/assets/home-stars.css`、`public/assets/home-stars.js` |
 
 ## 源码获取记录
 
-首页星空取自用户提供的原始HTML/CSS。700/200/100个星点坐标、1/2/3px尺寸及50/100/150秒上移动画原样保留；重复拼接段通过`box-shadow: inherit`复用同一组坐标。选择器与动画名称已限定，未采用示例中未使用的`#title`字体/入场动画。作为新增底层与原Aceternity方块网格叠加，原网格组件、DOM和互动保留；只有首页引用新CSS/JS。低动效静态、标签页隐藏及欢迎层打开时暂停，提供手动暂停与本地偏好，无新增服务器请求或依赖。
+首页星空取自用户提供的原始HTML/CSS。700/200/100个星点坐标、1/2/3px尺寸及50/100/150秒上移动画原样保留；重复拼接段通过`box-shadow: inherit`复用同一组坐标。选择器与动画名称已限定，未采用示例中未使用的`#title`字体/入场动画。作为新增底层与原Aceternity方块网格叠加，原网格组件、DOM和互动保留；首页、网站、软件、关于、推荐资源与详情页共享CSS/JS；浅色卡片保留深色文字。低动效静态、标签页隐藏及欢迎层打开时暂停；无手动暂停按钮，清理旧暂停偏好，无新增服务器请求或依赖。
 
 | 组件 | 组件页 | 源码文件 | 许可文件 | 获取时间 |
 | --- | --- | --- | --- | --- |

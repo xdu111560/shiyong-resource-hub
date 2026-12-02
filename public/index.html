@@ -22,7 +22,7 @@
     <script src="/assets/home-stars.js" defer></script>
     <script type="module" src="/assets/effects/island.js"></script>
   </head>
-  <body data-page="home">
+  <body data-star-theme data-page="home">
     <a class="skip-link" href="#main">跳到主要内容</a>
     <div class="atmo" aria-hidden="true"><canvas id="hero-canvas" width="96" height="60"></canvas></div>
     <div class="sy-home-stars" id="home-stars" aria-hidden="true">
@@ -96,10 +96,7 @@
             <a href="/software?platform=windows">Windows</a>
           </div>
           <!-- A5：分享网站（Uiverse hard-starfish-64）挂载点 -->
-          <div class="home-scene-actions">
-            <div class="home-share-slot" data-sy-share="site"></div>
-            <button class="sy-star-motion" id="home-stars-motion" type="button" aria-controls="home-stars" aria-pressed="false" hidden>暂停星空</button>
-          </div>
+          <div class="home-share-slot" data-sy-share="site"></div>
         </div>
       </section>
 

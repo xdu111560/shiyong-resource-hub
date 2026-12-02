@@ -176,7 +176,7 @@ SOFTWARE.
 
 ---
 
-## 12. Uiverse · amir_6539/red-duck-82（首页三层星空背景）
+## 12. Uiverse · amir_6539/red-duck-82（前台三层星空背景）
 
 - 来源：https://uiverse.io/amir_6539/red-duck-82 （用户提供完整HTML/CSS）
 - Copyright (c) amir_6539 (Amir_Code_09)

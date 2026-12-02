@@ -5,7 +5,7 @@ const cp = require('node:child_process');
 const assert = require('node:assert/strict');
 const base = process.argv[2] || 'http://127.0.0.1:4173';
 const root = path.resolve(__dirname, '..');
-const out = path.join(root, 'evidence/home-star-background', process.argv[3] || 'local');
+const out = path.join(root, 'evidence/shared-star-background', process.argv[3] || 'local');
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const results = [], pending = new Map(), writes = [];
 let libraryTotal = 0;
@@ -54,15 +54,15 @@ async function main() {
     assert.equal(await ev("getComputedStyle(document.querySelector('#home-stars')).pointerEvents"), 'none');
     assert.deepEqual(await ev("Array.from(document.querySelector('#home-stars').children,n=>({w:getComputedStyle(n).width,d:getComputedStyle(n).animationDuration}))"), [{w:'1px',d:'50s'},{w:'2px',d:'100s'},{w:'3px',d:'150s'}]);
   });
-  await check('Star movement is live and the control pauses/resumes only the stars', async () => {
+  await check('Stars animate without manual control; old preference is retired', async () => {
+    assert.equal(await ev("document.querySelector('#home-stars-motion')"), null);
     const a = await ev(`${layer}.transform`); await sleep(400); assert.notEqual(await ev(`${layer}.transform`), a);
-    await ev("document.querySelector('#home-stars-motion').click()"); assert.equal(await ev(`${layer}.animationPlayState`), 'paused');
-    await sleep(100); // Let the compositor finish its already queued frame before measuring a pause.
-    const b = await ev(`${layer}.transform`); await sleep(350); assert.equal(await ev(`${layer}.transform`), b);
-    await send('Page.reload', { ignoreCache: true }); await until("document.querySelector('#home-stars')?.dataset.ready==='true'");
-    assert.equal(await ev(`${layer}.animationPlayState`), 'paused');
-    assert.equal(await ev("document.querySelector('#home-stars-motion').textContent"), '播放星空');
-    await ev("document.querySelector('#home-stars-motion').click()"); assert.equal(await ev(`${layer}.animationPlayState`), 'running');
+    await ev("localStorage.setItem('sy.homeStars.paused','1')");
+    await send('Page.reload', { ignoreCache:true }); await until("document.querySelector('#home-stars')?.dataset.ready==='true'");
+    assert.equal(await ev("localStorage.getItem('sy.homeStars.paused')"), null);
+    assert.equal(await ev(`${layer}.animationPlayState`), 'running');
+    assert.equal(await ev("getComputedStyle(document.querySelector('[data-cubes-grid]')).maskComposite.split(',')[0]"), 'intersect');
+    assert.ok((await ev("getComputedStyle(document.querySelector('[data-cubes-grid]')).maskImage")).includes('linear-gradient'));
   });
   await check('Welcome and page-visibility events pause and restore the stars', async () => {
     await ev("document.dispatchEvent(new CustomEvent('sy-welcome-toggle',{detail:{open:true}}))"); assert.equal(await ev(`${layer}.animationPlayState`), 'paused');
@@ -100,20 +100,14 @@ async function main() {
   await check('Reduced motion is static and mobile has no horizontal overflow', async () => {
     await send('Emulation.setEmulatedMedia', { features: [{name:'prefers-reduced-motion',value:'reduce'}] });
     assert.equal(await ev(`${layer}.animationName`), 'none');
-    await until("document.querySelector('#home-stars-motion').disabled");
+    await until("document.querySelector('#home-stars').dataset.paused==='true'");
     await send('Emulation.setEmulatedMedia', { features: [{name:'prefers-reduced-motion',value:'no-preference'}] });
-    await until("!document.querySelector('#home-stars-motion').disabled");
+    await until("document.querySelector('#home-stars').dataset.paused==='false'");
     await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
     for (const width of [390,320]) {
       await send('Emulation.setDeviceMetricsOverride', {width,height:844,deviceScaleFactor:1,mobile:true}); await sleep(150);
       assert.ok(await ev('document.documentElement.scrollWidth<=innerWidth'));
       assert.equal(await ev("Boolean(document.querySelector('[data-cubes-grid]'))"), true);
-      await ev("document.querySelector('#home-stars-motion').scrollIntoView({block:'center',behavior:'instant'})");
-      const point = await ev("(()=>{const r=document.querySelector('#home-stars-motion').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");
-      await send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[{...point,radiusX:1,radiusY:1}]});
-      await send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
-      await until("document.querySelector('#home-stars').dataset.paused==='true'");
-      await ev("document.querySelector('#home-stars-motion').click();scrollTo({top:0,behavior:'instant'})");
       await shot(`home-${width}.png`);
     }
   });
@@ -121,14 +115,43 @@ async function main() {
     await send('Emulation.setScriptExecutionDisabled', {value:true}); await send('Page.navigate', {url:base+'/'}); await sleep(1400);
     await send('Emulation.setScriptExecutionDisabled', {value:false});
     assert.equal(await ev("Boolean(document.querySelector('#home-stars'))"), true);
-    assert.equal(await ev("getComputedStyle(document.querySelector('#home-stars-motion')).display"), 'none');
+    assert.equal(await ev("document.querySelector('#home-stars-motion')"), null);
     assert.equal(await ev("Boolean(document.querySelector('[data-cubes-grid]'))"), true);
   });
-  await check('Other pages do not load the new background and no server writes occurred', async () => {
-    await go(base + '/websites');
-    assert.equal(await ev("document.querySelectorAll('#home-stars,script[src*=\"home-stars\"],link[href*=\"home-stars\"]').length"), 0);
-    assert.equal(await ev("Boolean(document.querySelector('link[href=\"/assets/stage.css\"]'))"), true);
-    assert.deepEqual(writes, []);
+  await check('All public pages share stars, readable headings and mobile navigation', async () => {
+    const data = await (await fetch(base + '/api/resources?pageSize=1')).json();
+    const routes=['/websites','/software','/about','/submit'];
+    if(data.items.length) routes.push('/resource/'+data.items[0].id);
+    for(const route of routes){
+      await send('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false});
+      await go(base+route); await until("document.querySelector('#home-stars')?.dataset.ready==='true'");
+      assert.equal(await ev("document.querySelector('#home-stars').children.length"),3);
+      assert.equal(await ev("document.querySelector('#home-stars-motion')"),null);
+      assert.equal(await ev("getComputedStyle(document.querySelector('h1')).color"),'rgb(244, 247, 252)');
+      assert.equal(await ev("getComputedStyle(document.querySelector('main'),'::before').display"),'none');
+      if(route==='/websites'||route==='/software') {
+        const expected=await (await fetch(base+'/api/resources?type='+(route==='/websites'?'website':'software')+'&q=Excalidraw&pageSize=12')).json();
+        await ev("document.querySelector('input[name=q]').value='Excalidraw';document.querySelector('input[name=q]').form.requestSubmit()");
+        await until("location.search.includes('q=Excalidraw') && !document.querySelector('#list-status').textContent.includes('正在')");
+        await until("document.querySelector('#results').textContent.includes('Excalidraw')||Boolean(document.querySelector('#results .empty'))");
+        assert.equal(await ev("document.querySelectorAll('#results .res').length"),expected.items.length);
+        await go(base+route);await until("document.querySelector('#home-stars')?.dataset.ready==='true'");
+      }
+      await sleep(450); await shot(route.replaceAll('/','-')+'-1440.png');
+      if(route==='/about') assert.equal(await ev("getComputedStyle(document.querySelector('.article p')).color"),'rgb(208, 219, 234)');
+      if(route==='/submit') assert.equal(await ev("getComputedStyle(document.querySelector('.submit-form label')).color"),'rgb(11, 29, 58)');
+      for(const width of [390,320]){
+        await send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});await sleep(150);
+        assert.ok(await ev('document.documentElement.scrollWidth<=innerWidth'),route+' overflow at '+width);
+        await ev("document.querySelector('.nav-toggle').click()");
+        assert.equal(await ev("document.querySelector('.nav-toggle').getAttribute('aria-expanded')"),'true');
+        await ev("document.querySelector('.nav-toggle').click()");
+        await shot(route.replaceAll('/','-')+'-'+width+'.png');
+      }
+    }
+    const admin=await (await fetch(base+'/admin/')).text();
+    assert.ok(!admin.includes('home-stars.css')&&!admin.includes('id="home-stars"'));
+    assert.deepEqual(writes,[]);
   });
   fs.writeFileSync(path.join(out,'browser-check.json'), JSON.stringify({base,libraryTotal,checks:results,writes,visibilityEventSimulated:true},null,2));
   console.log(`${results.length} checks passed, original cube preserved, zero write requests`);
