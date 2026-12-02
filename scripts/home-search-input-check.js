@@ -61,6 +61,16 @@ async function main() {
     assert.equal(await ev("getComputedStyle(document.querySelector('.sy-search-poda')).outlineWidth"),'2px');
     await shot('focus-1440.png');
   });
+  await check('New submit button keeps the source diagonal wipe and text movement',async()=>{
+    await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});await ev("document.activeElement.blur()");await sleep(300);
+    await shot('button-default-1440.png');
+    const p=await ev("(()=>{const r=document.querySelector('.sy-search-submit').getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2}})()");
+    await send('Input.dispatchMouseEvent',{type:'mouseMoved',...p});await sleep(350);
+    assert.equal(await ev("getComputedStyle(document.querySelector('.sy-search-submit'),'::before').getPropertyValue('--progress').trim()"),'100%');
+    assert.equal(await ev("getComputedStyle(document.querySelector('.sy-search-submit-text')).animationName"),'sy-search-move-up-alternate');
+    assert.equal(await ev("getComputedStyle(document.querySelector('.sy-search-submit-container')).mixBlendMode"),'difference');
+    await shot('button-hover-1440.png');
+  });
   await check('Typing, Enter, type menu, search button, URL back and clear retain real results',async()=>{
     const expected=await(await fetch(base+'/api/resources?q=Excalidraw&pageSize=6')).json();
     await ev("document.querySelector('#home-q').focus()");await send('Input.insertText',{text:'Excalidraw'});
@@ -105,6 +115,7 @@ async function main() {
     assert.equal(await ev("document.querySelector('.sy-search-filter-icon .select-trigger').getAttribute('aria-expanded')"),'false');
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     assert.equal(await ev("getComputedStyle(document.querySelector('.sy-search-filterBorder'),'::before').animationName"),'none');
+    assert.equal(await ev("getComputedStyle(document.querySelector('.sy-search-submit-text')).animationName"),'none');
     await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
     await send('Emulation.setScriptExecutionDisabled',{value:true});await send('Page.navigate',{url:base+'/'});await sleep(1600);await send('Emulation.setScriptExecutionDisabled',{value:false});
     assert.ok(await ev("document.querySelector('#home-type').getBoundingClientRect().width>40"));

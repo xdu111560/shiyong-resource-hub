@@ -129,3 +129,5 @@ From Uiverse.io by Lakshay-art - https://uiverse.io/Lakshay-art/curvy-earwig-22
 MIT License, Copyright (c) Lakshay-art (Lakshay Gupta)
 
 实现：public/assets/sy-search-input.css、public/index.html。保留黑底、紫粉conic边框、六层装饰、hover/focus旋转过渡、粉色光晕、原放大镜与漏斗图形。仅首页引用；不导入原示例800px网格。宽度适配首页680px搜索区，输入56px高、16px字体；手机另行换行搜索按钮。漏斗容纳原类型select及现有站内自绘下拉，显示当前类型，非装饰按钮。保留q/type/表单ID和GET协议。所有新增类名/动画/SVG渐变ID限定sy-search-，没有新增依赖。清理源码无效//注释；输入后隐藏示例遮罩以免遮住用户文字。低动效静态，隐藏页面或欢迎层打开时停止筛选按钮装饰旋转。
+
+首页搜索按钮同时适配 https://uiverse.io/doniaskima/wicked-eagle-30：From Uiverse.io by doniaskima - https://uiverse.io/doniaskima/wicked-eagle-30；MIT License, Copyright (c) doniaskima (doniaskima)。public/assets/sy-search-submit.css 保留原黑白胶囊、双斜面滑入、difference文字和300ms上下翻动；文字“搜索”，真实type=submit，名称/动画限定sy-search-submit-*，尺寸与输入区适配；键盘焦点等效触发，减少动态时静态。

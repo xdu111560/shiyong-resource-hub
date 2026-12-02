@@ -9,3 +9,6 @@
       验证：浏览器焦点/选项/触控，无JS仍有原生select和GET表单
 - [ ] R5 回归、推送精确SHA部署与线上验收
       验证：npm test、搜索浏览器检查、文件哈希、数据计数；保留用户自有未提交文件
+
+- [ ] R6 用户追加：搜索按钮替换doniaskima/wicked-eagle-30
+      验证：精确版权、黑白胶囊、斜面滑入和文字300ms翻动，hover/focus/mobile/reduced-motion，点击/Enter真正提交；与新输入框共同部署

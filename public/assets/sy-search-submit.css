@@ -1,0 +1,65 @@
+/* From Uiverse.io by doniaskima - https://uiverse.io/doniaskima/wicked-eagle-30
+MIT License, Copyright (c) doniaskima (doniaskima) */
+.sy-search-submit,
+.sy-search-submit *,
+.sy-search-submit :after,
+.sy-search-submit :before,
+.sy-search-submit:after,
+.sy-search-submit:before { border: 0 solid; box-sizing: border-box; }
+.sy-search-submit {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-appearance: button;
+  background-color: #000;
+  background-image: none;
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 100%;
+  font-weight: 900;
+  line-height: 1.5;
+  margin: 0;
+  -webkit-mask-image: -webkit-radial-gradient(#000, #fff);
+  padding: 0;
+  text-transform: uppercase;
+}
+.sy-search-submit:disabled { cursor: default; }
+.sy-search-submit:-moz-focusring { outline: auto; }
+.sy-search-submit svg { display: block; vertical-align: middle; }
+.sy-search-submit [hidden] { display: none; }
+.sy-search-submit { border-radius: 99rem; border-width: 2px; padding: .8rem 3rem; z-index: 0; }
+.sy-search-submit,
+.sy-search-submit .sy-search-submit-container { overflow: hidden; position: relative; }
+.sy-search-submit .sy-search-submit-container { display: block; mix-blend-mode: difference; }
+.sy-search-submit .sy-search-submit-text { display: block; position: relative; }
+.sy-search-submit:is(:hover,:focus-visible) .sy-search-submit-text { animation: sy-search-move-up-alternate .3s forwards; }
+@keyframes sy-search-move-up-alternate {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(80%); }
+  51% { transform: translateY(-80%); }
+  to { transform: translateY(0); }
+}
+.sy-search-submit:after,
+.sy-search-submit:before {
+  --skew: .2;
+  background: #fff;
+  content: '';
+  display: block;
+  height: 102%;
+  left: calc(-50% - 50% * var(--skew));
+  pointer-events: none;
+  position: absolute;
+  top: -104%;
+  transform: skew(calc(150deg * var(--skew))) translateY(var(--progress,0));
+  transition: transform .2s ease;
+  width: 100%;
+}
+.sy-search-submit:after { --progress: 0%; left: calc(50% + 50% * var(--skew)); top: 102%; z-index: -1; }
+.sy-search-submit:is(:hover,:focus-visible):before { --progress: 100%; }
+.sy-search-submit:is(:hover,:focus-visible):after { --progress: -102%; }
+/* Keep the source movement and blend while matching the search field dimensions. */
+body[data-page=home] #home-search .sy-search-submit { display: inline-flex; align-items: center; justify-content: center; min-width: 104px; padding: 0 28px; font-size: 16px; }
+.sy-search-submit:focus-visible { outline: 2px solid #dfa2da; outline-offset: 4px; }
+@media (max-width:520px) { body[data-page=home] #home-search .sy-search-submit { min-width: 104px; } }
+@media (prefers-reduced-motion:reduce) {
+  .sy-search-submit *, .sy-search-submit::before, .sy-search-submit::after { animation: none !important; transition: none !important; }
+}
