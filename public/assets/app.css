@@ -4970,3 +4970,54 @@ select.select-native {
 label.btn-line .req-star {
   margin-left: 2px;
 }
+
+/* Codex: identity-dialog close control. Scoped to leave other modal buttons intact. */
+.identity-modal .modal-close {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #dfe7f3;
+  border-radius: 50%;
+  appearance: none;
+  color: #536783;
+  background: #f6f8fc;
+  box-shadow: 0 1px 2px rgb(11 29 58 / 3%);
+  font-size: 0;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.identity-modal .modal-close::before,
+.identity-modal .modal-close::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 15px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  pointer-events: none;
+}
+
+.identity-modal .modal-close::before { transform: translate(-50%, -50%) rotate(45deg); }
+.identity-modal .modal-close::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.identity-modal .modal-close:hover { color: #0b1d3a; background-color: #edf3fc; border-color: #cbd8ec; }
+.identity-modal .modal-close:active { background-color: #e4edfa; }
+.identity-modal .modal-close:focus-visible { outline: 2px solid #5b7cf0; outline-offset: 3px; }
+
+@media (pointer: coarse) {
+  .identity-modal .modal-close { width: 44px; height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .identity-modal .modal-close { transition: none; }
+}
