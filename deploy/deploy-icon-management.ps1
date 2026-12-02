@@ -28,6 +28,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
+$schemaSource = Join-Path $repo 'server\db.js'
+$schemaMatch = [regex]::Match([System.IO.File]::ReadAllText($schemaSource), 'SCHEMA_VERSION = (\d+)')
+if (-not $schemaMatch.Success) { throw "无法从 $schemaSource 读取 SCHEMA_VERSION" }
+$Schema = [int]$schemaMatch.Groups[1].Value
 $logDir = Join-Path $repo $EvidenceDir
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $logFile = Join-Path $logDir 'deploy-log.txt'
@@ -198,7 +202,7 @@ const pub = icons.publicLegacyFiles().size;
 const out = { resources: r.n, websites: w.n, software: s.n, admins: a.n, submissions: u.n, user_version: v.user_version, icons: ic.n, originals: io.n, legacyPublic: pub, migrated: migrated.migrated };
 console.log('REHEARSAL=' + JSON.stringify(out));
 db.closeDb();
-if (out.user_version !== 8) { console.error('演练失败：schema 版本不是 8'); process.exit(3); }
+if (out.user_version !== $($Schema)) { console.error('演练失败：schema 版本不是 $($Schema)'); process.exit(3); }
 "
 echo "REHDONE"
 rm -rf "`$REH"
@@ -213,8 +217,8 @@ rm -rf "`$REH"
       Fail "演练后 $key 计数变化：$($beforeJson.$key) → $($reh.$key)（已中止，未覆盖线上代码）"
     }
   }
-  if ([int]$reh.user_version -ne 8) { Fail "演练后 schema 版本 $($reh.user_version) 不是 8（已中止）" }
-  Say "隔离演练通过：新代码在备份副本上完成 v8 迁移，资源/软件/管理员/投稿计数不变，图标 $($reh.icons) 条、原有 $($reh.originals) 条、可公开旧图 $($reh.legacyPublic) 个"
+  if ([int]$reh.user_version -ne $Schema) { Fail "演练后 schema 版本 $($reh.user_version) 不是 $Schema（已中止）" }
+  Say "隔离演练通过：新代码在备份副本上完成 v$Schema 迁移，资源/软件/管理员/投稿计数不变，图标 $($reh.icons) 条、原有 $($reh.originals) 条、可公开旧图 $($reh.legacyPublic) 个"
 
   # ---------- 覆盖代码 ----------
   Remote @"
@@ -271,13 +275,13 @@ $NodePath -e "const s=require('sharp'); console.log('sharp ok vips=' + s.version
     $after = $jsonLine
     if ($jsonLine) {
       try { $afterJson = $jsonLine | ConvertFrom-Json } catch { $afterJson = $null }
-      if ($afterJson -and [int]$afterJson.user_version -eq 8 -and $afterJson.icons -ne $null -and [int]$afterJson.icons -gt 0) { break }
+      if ($afterJson -and [int]$afterJson.user_version -eq $Schema -and $afterJson.icons -ne $null -and [int]$afterJson.icons -gt 0) { break }
     }
     Start-Sleep -Seconds 3
   }
   Say "部署后计数：$after"
   if (-not $afterJson) { Fail '部署后无法读取计数（线上状态需人工确认）' }
-  if ([int]$afterJson.user_version -ne 8) { Fail "部署后 schema 版本 $($afterJson.user_version) 不是 8" }
+  if ([int]$afterJson.user_version -ne $Schema) { Fail "部署后 schema 版本 $($afterJson.user_version) 不是 $Schema" }
   if ([int]$afterJson.icons -lt 1) { Fail "部署后资源图标表为空（icons=$($afterJson.icons)），旧图迁移未完成" }
   foreach ($key in @('resources', 'websites', 'software', 'admins', 'submissions')) {
     if ([int]$afterJson.$key -ne [int]$beforeJson.$key) {
