@@ -26,6 +26,6 @@ SOFTWARE.
 
 - 字体：早期版本曾使用「猫啃珠圆体」子集（SIL OFL 1.1），该字体及其许可文件已随
   A1（Squiggly Text 视觉升级）移除，当前仓库不包含任何第三方字体文件。
-- Uiverse 三个交互组件（MIT）：完整版权声明见 `THIRD_PARTY_NOTICES.md`。
+- Uiverse 五个交互组件（MIT）：完整版权声明见 `THIRD_PARTY_NOTICES.md`。
 - 站内图标与插画为本项目自制，随本仓库按 MIT 许可发布。
 - 站内收录的第三方网站名称、链接与截图由各站方保留权利，仅作导航与介绍用途。
