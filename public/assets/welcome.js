@@ -192,9 +192,8 @@ export async function start(options = {}) {
   const safeVisitor = claimed.visitor || visitor;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const logoUrl = document.querySelector('link[rel="icon"]')
-    ? '/assets/logo.svg'
-    : '/assets/logo.svg';
+  // 站点 Logo 固定使用原始字节（public/assets/logo.svg），不做任何替换或重绘。
+  const logoUrl = '/assets/logo.svg';
 
   const dlg = el('dialog', 'sy-welcome');
   dlg.id = 'sy-welcome';
