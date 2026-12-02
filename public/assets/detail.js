@@ -140,6 +140,10 @@
         })
       );
     }
+    // A5：分享资源（Uiverse hard-starfish-64）挂载点，脚本自动增强为分享按钮
+    side.appendChild(
+      el('div', { class: 'sy-share-slot', dataset: { syShare: 'resource', syTitle: resource.name } })
+    );
     return side;
   }
 

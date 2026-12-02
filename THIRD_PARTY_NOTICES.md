@@ -2,14 +2,17 @@
 
 > 首页片头（Anime.js / Magic UI）已在提交 `bb8f233` 一并移除，相关声明不再适用；本文件其余来源与许可继续有效。
 
-本站公开界面里有少数交互/字体实现受开源社区作品启发，均为把思路用本站原生代码重写后本地自托管
-（`public/assets/effects.js`、`public/assets/site.js`、`public/assets/app.css`），运行时没有加载 React、Three、
-WebGL 或任何远程脚本。
+本站公开界面里有少数交互实现来自开源社区组件，均已把源码落地到仓库并本地自托管
+（`public/assets/effects/`、`public/assets/neon-featured.js`、`public/assets/sy-neon.css`、
+`public/assets/share-ui.js`、`public/assets/sy-share.css`）。**只有首页**会按需加载 React 18 / three.js / motion
+组件岛（`public/assets/effects/island.js` 与懒加载 chunk），服务端仍是 Express 静态托管；不使用 CDN、不加载远程脚本。
 
 - 资源卡高光、首页分类入口倾斜、首页标题逐字入场：**本站自写**，未复制第三方组件代码（实现说明见 `UI-SOURCES.md`）。
-- 立方加载器、描边按钮扫光、浮动标签输入框：改编自 Uiverse 公开组件，许可为 **MIT**，保留作者版权与许可文本。
-- 猫啃珠圆体子集：**SIL OFL 1.1**，保留原始版权与许可文本。
+- 立方加载器、描边按钮扫光、浮动标签输入框、霓虹精选卡、分享按钮：来自 Uiverse 公开组件，许可为 **MIT**，保留作者版权与许可文本。
+- Squiggly Text、Background Cubes Grid：来自 **Aceternity UI**（MIT），由官方 shadcn registry 命令真实生成，保留作者版权与许可文本。
 - 资源卡图标：**本站自制 SVG**，不含任何厂商商标或产品标志。
+- 字体：全部使用系统字体栈（Segoe UI / 微软雅黑 / PingFang SC / system-ui），**不再自托管任何字体文件**；
+  早期版本的猫啃珠圆体子集已随 A1 提交移除。
 
 逐个组件的落地位置、改动说明见 `UI-SOURCES.md`。
 
@@ -65,14 +68,77 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## 4. 猫啃珠圆体（MaokenZhuyuanTi）子集
+## 4. Aceternity UI · squiggly-text（首页标题 Squiggly Text）
 
-- 来源：用户提供的 `猫啃珠圆体_猫啃网.zip`；项目主页 https://www.maoken.com
-- 版权：Copyright 2023 MaokenZhuyuanTi（https://www.maoken.com）；Copyright 2020 RocknRoll One Project Authors
-- 许可：**SIL Open Font License 1.1**；完整许可文本见 `public/assets/fonts/OFL-MaokenZhuyuanTi.txt`
-- 本站改动：使用 fonttools 子集化为 WOFF2，仅保留首页标题所需 13 个字符（3132 字节），
-  文件为 `public/assets/fonts/maoken-zhuyuan-subset.woff2`；仅用于短标题，正文使用系统中文字体栈。
-  该子集不单独售卖或再分发，保留原始版权与许可文本。
+- 来源：https://ui.aceternity.com/components/squiggly-text
+- 获取方式：`npx shadcn@latest add @aceternity/squiggly-text`（registry `https://ui.aceternity.com/registry/squiggly-text.json`，shadcn CLI 4.23.1，日志见 `evidence/visual-interactions/cli/a1-shadcn-add-squiggly-text.log`）
+- 作者：Manu Arora / Aceternity UI
+- 许可：MIT
+- 本站用途：首页主标题「值得用」的短时 SVG 位移效果（`effects/src/components/ui/squiggly-text.tsx`），不参与字体设置
+
+## 5. Aceternity UI · background-cubes-grid（首屏立体方块网格）
+
+- 来源：https://ui.aceternity.com/components/background-cubes-grid
+- 获取方式：`npx shadcn@latest add @aceternity/background-cubes-grid`（日志 `evidence/visual-interactions/cli/a2-shadcn-add-background-cubes-grid.log`）
+- 作者：Manu Arora / Aceternity UI
+- 许可：MIT
+- 本站用途：首页首屏右侧等距方块网格（three.js 实例化几何 + 自定义着色器），无 WebGL/低动效时静态回退
+
+## 6. Uiverse · Pravins01/odd-fly-66（首页精选霓虹资源卡）
+
+- 来源：https://uiverse.io/Pravins01/odd-fly-66
+- 作者：Pravins01（原始署名亦记录 gharsh11032000 / Harsh Gupta）
+- 许可：MIT
+- 本站用途：首页「精选推荐」最多 6 张资源卡，黑底紫青渐变框与 hover 边框旋转；
+  原两行署名原样保留在 `public/assets/neon-featured.js`、`public/assets/sy-neon.css` 顶部注释
+
+## 7. Uiverse · Mohammad-Rahme-576/hard-starfish-64（分享按钮与浮层）
+
+- 来源：https://uiverse.io/Mohammad-Rahme-576/hard-starfish-64
+- 作者：Mohammad-Rahme-576
+- 许可：MIT
+- 本站用途：首页「分享网站」与资源详情「分享资源」的紫蓝胶囊按钮、浮层与社交入口；
+  原两行署名原样保留在 `public/assets/share-ui.js`、`public/assets/sy-share.css` 顶部注释
+
+### 第 4–7 项共同适用的 MIT 文本
+
+```
+MIT License
+
+Copyright (c) Manu Arora（Aceternity UI）
+Copyright (c) gharsh11032000、Pravins01（odd-fly-66）
+Copyright (c) Mohammad-Rahme-576（hard-starfish-64）
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## 8. 首页互动岛的前端构建依赖（仅首页按需加载）
+
+| 依赖 | 许可 | 说明 |
+| --- | --- | --- |
+| react / react-dom 18.3.1 | MIT | 首页组件岛运行时 |
+| three 0.170.0 | MIT | 首屏方块网格 WebGL 渲染 |
+| motion 12.x | MIT | Squiggly Text 的逐帧位移驱动 |
+| clsx / tailwind-merge | MIT | 组件 className 合并工具 |
+| vite / tailwindcss（devDependencies） | MIT | 构建 `public/assets/effects/`，不随运行时分发 |
+
+源码与锁文件在 `effects/package.json`、`effects/package-lock.json`；构建入口 `npm run build:effects`。
 
 ---
 
@@ -83,7 +149,7 @@ SOFTWARE.
 | 站点 Logo（`public/assets/logo.svg`、`logo-mono.svg`、`favicon.svg`） | 本站原创 SVG，无第三方来源 |
 | 资源图标（`public/assets/icons/*.svg`） | 本站自制抽象图形，不含任何厂商商标；脚本见 `scripts/build-icons.js`、`scripts/build-app-icons.js` |
 | 图标来源映射（`public/assets/icons/manifest.json`） | 仅按条目名称索引到站内文件，不引用第三方图片 |
-| 字体 | 仅首页短标题自托管猫啃珠圆体子集（OFL 1.1，见第 4 项）；其余使用系统字体栈（Segoe UI / 微软雅黑 / system-ui） |
+| 字体 | 不再自托管字体文件：标题与正文统一使用系统字体栈（Segoe UI / 微软雅黑 / PingFang SC / system-ui） |
 | 站点收录的资源条目 | 版权归各自厂商与作者，本站只做介绍并指向官方页面，不托管安装包；许可与授权以厂商条款为准 |
 | 站点收录的网站 | 仅收录链接与简介，内容版权归各站所有 |
 
@@ -102,4 +168,4 @@ SOFTWARE.
   已在公开仓库准备时全部移除，改为 `scripts/build-app-icons.js` 生成的抽象图标。
 - 运行环境可选加载「私有真实图标包」：真实产品图标只存放在部署机器的仓库外目录（`PRIVATE_ICONS_DIR`），
   不随本仓库分发；其版权与再分发许可仍归各厂商，部署方需自行确认使用权，本站不对此类图标授予任何许可。
-- Uiverse 三项组件以 MIT 许可随本站源码一并提供，若再分发本站源码，请保留本文件与其中的版权声明。
+- Uiverse 五项组件与 Aceternity 两项组件均以 MIT 许可随本站源码一并提供，若再分发本站源码，请保留本文件与其中的版权声明。

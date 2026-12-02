@@ -1,0 +1,28 @@
+{
+  "name": "shiyong-effects-island",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Isolated React component island for the SHIYONG home page (Aceternity squiggly-text + background-cubes-grid). Build output is served from public/assets/effects/.",
+  "scripts": {
+    "build": "vite build",
+    "preview:build": "vite build --mode development"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "motion": "^12.23.12",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^2.5.4",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.170.0",
+    "tailwindcss": "^4.1.11",
+    "@tailwindcss/vite": "^4.1.11",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  }
+}

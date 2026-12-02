@@ -1,0 +1,97 @@
+/*
+ * SHIYONG effects island — home page only.
+ * Tailwind v4 is imported WITHOUT preflight: the site keeps its own design
+ * system, and only the utilities the Aceternity components actually use are
+ * generated. Site CSS is unlayered, so it always wins over these layers.
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@source "./";
+
+/* --- home hero cubes layer (A2) ------------------------------------------ */
+.home-hero-cubes {
+  position: absolute;
+  z-index: 0;
+  top: 72px;
+  right: -3%;
+  width: min(60%, 720px);
+  height: calc(100% - 96px);
+  min-height: 320px;
+  pointer-events: none;
+  border-radius: 26px;
+  overflow: hidden;
+  opacity: 0.92;
+  -webkit-mask-image: radial-gradient(120% 96% at 72% 42%, #000 46%, transparent 80%);
+  mask-image: radial-gradient(120% 96% at 72% 42%, #000 46%, transparent 80%);
+}
+
+.home-hero-cubes > div,
+.home-hero-cubes canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Soft white wash on the text side, so the headline never sits on a dark face. */
+.home-hero-cubes::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    #fff 6%,
+    rgba(255, 255, 255, 0.72) 34%,
+    rgba(255, 255, 255, 0) 72%
+  );
+}
+
+/* Static fallback: CSS grid of soft blue tiles (no WebGL / reduced motion). */
+.home-hero-cubes.is-static {
+  background:
+    linear-gradient(rgba(64, 120, 200, 0.14) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(64, 120, 200, 0.14) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(135deg, #dbeafe 0%, #eaf3ff 55%, #d8fbf7 100%);
+  background-color: #e8f1ff;
+}
+
+.home-hero-cubes.is-failed {
+  opacity: 0.55;
+}
+
+@media (max-width: 900px) {
+  .home-hero-cubes {
+    top: auto;
+    bottom: -18px;
+    right: -6%;
+    width: min(88%, 560px);
+    height: 46%;
+    min-height: 210px;
+    opacity: 0.66;
+  }
+}
+
+/* --- squiggly headline (A1) ---------------------------------------------- */
+.home-hero .hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+[data-squiggly-text] {
+  display: inline-block;
+}
+
+.sy-squiggle {
+  position: relative;
+}
+
+.sy-squiggle > span {
+  will-change: filter;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-cubes {
+    opacity: 0.5;
+  }
+}

@@ -19,7 +19,9 @@
     "check:visual": "node scripts/visual-check.js",
     "import:websites": "node scripts/import-websites.js",
     "check:richness": "node scripts/visual-richness-check.js",
-    "check:richness:formal": "node scripts/visual-richness-check.js --base http://127.0.0.1:4173"
+    "check:richness:formal": "node scripts/visual-richness-check.js --base http://127.0.0.1:4173",
+    "effects:install": "npm --prefix effects install --no-audit --no-fund",
+    "build:effects": "npm --prefix effects run build"
   },
   "dependencies": {
     "busboy": "^1.6.0",

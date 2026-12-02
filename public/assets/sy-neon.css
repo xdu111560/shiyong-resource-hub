@@ -1,0 +1,269 @@
+/* Card design: "odd-fly-66" by Pravins01 — Uiverse.io — https://uiverse.io/Pravins01/odd-fly-66 */
+/* Reused under Uiverse's terms; layout adapted for the SHIYONG resource grid. */
+/* From Uiverse.io by Pravins01 - https://uiverse.io/Pravins01/odd-fly-66
+   MIT License, Copyright (c) gharsh11032000, gharsh11032000 (Harsh Gupta), Pravins01 */
+
+/* A4 — homepage featured resources, namespace: sy-neon-*
+   Only this page loads the file (index.html). The glow layers live inside an
+   isolated stacking context so they can never escape behind the rest of the page. */
+
+.sy-neon-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 26px);
+  margin-top: 6px;
+}
+
+@media (max-width: 1024px) {
+  .sy-neon-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .sy-neon-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+.sy-neon-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.5px;
+  border-radius: 10px;
+  background: transparent;
+  color: #f6f6ff;
+  transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* 1) rotating gradient frame — behind the black surface, inside the isolated card */
+.sy-neon-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(-45deg, #e81cff, #40c9ff);
+  transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  pointer-events: none;
+}
+
+/* 2) soft outer glow — blurred duplicate, still trapped by isolation */
+.sy-neon-card::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -2;
+  border-radius: inherit;
+  background: linear-gradient(-45deg, #fc00ff, #00dbde);
+  filter: blur(22px);
+  opacity: 0.62;
+  transform: scale(0.95);
+  transition: filter 0.6s ease, opacity 0.6s ease, transform 0.6s ease;
+  pointer-events: none;
+}
+
+/* Keep the original 190×254 portrait proportion once the grid gives cards
+   enough room; below that the card grows with its text instead of clipping it. */
+@media (min-width: 1100px) {
+  .sy-neon-card {
+    aspect-ratio: 190 / 254;
+  }
+}
+
+.sy-neon-card:hover,
+.sy-neon-card:focus-within {
+  transform: translateY(-3px);
+}
+
+.sy-neon-card:hover::before,
+.sy-neon-card:focus-within::before {
+  transform: rotate(-90deg) scaleX(1.34) scaleY(0.77);
+}
+
+.sy-neon-card:hover::after,
+.sy-neon-card:focus-within::after {
+  filter: blur(30px);
+  opacity: 0.8;
+  transform: scale(1);
+}
+
+.sy-neon-card-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 14px 12px;
+  border-radius: 9px 9px 0 0;
+  background: #0b0b12;
+  color: inherit;
+  text-decoration: none;
+}
+
+.sy-neon-card-main:focus-visible,
+.sy-neon-card-comments:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+.sy-neon-card-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.sy-neon-card-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.sy-neon-card-icon-img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.sy-neon-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+}
+
+.sy-neon-card-badge {
+  padding: 1px 7px;
+  border: 1px solid rgba(168, 85, 247, 0.5);
+  border-radius: 999px;
+  color: #d8b4fe;
+}
+
+.sy-neon-card-cat {
+  color: #8f93b3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sy-neon-card-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.sy-neon-card-summary {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #b9b9cc;
+  overflow-wrap: anywhere;
+}
+
+.sy-neon-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #e81cff;
+}
+
+.sy-neon-card-verify {
+  color: #8f93b3;
+  font-weight: 500;
+}
+
+.sy-neon-card-comments {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px 11px;
+  border-radius: 0 0 9px 9px;
+  border-top: 1px solid rgba(168, 85, 247, 0.22);
+  background: #0b0b12;
+  color: #e81cff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sy-neon-card-comments:hover {
+  color: #f5a8ff;
+}
+
+.sy-neon-card-comments > span[aria-hidden="true"] {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+/* Touch screens: never rely on hover for information, keep the frame static. */
+@media (hover: none) {
+  .sy-neon-card:hover {
+    transform: none;
+  }
+
+  .sy-neon-card:hover::before {
+    transform: none;
+  }
+
+  .sy-neon-card:hover::after {
+    filter: blur(22px);
+    opacity: 0.62;
+    transform: scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sy-neon-card,
+  .sy-neon-card::before,
+  .sy-neon-card::after {
+    transition: none;
+    animation: none;
+  }
+
+  .sy-neon-card:hover,
+  .sy-neon-card:focus-within {
+    transform: none;
+  }
+
+  .sy-neon-card:hover::before,
+  .sy-neon-card:focus-within::before,
+  .sy-neon-card:hover::after,
+  .sy-neon-card:focus-within::after {
+    transform: none;
+    filter: blur(22px);
+  }
+
+  .sy-neon-card:hover::after,
+  .sy-neon-card:focus-within::after {
+    opacity: 0.62;
+  }
+}

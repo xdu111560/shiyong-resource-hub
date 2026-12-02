@@ -25,7 +25,10 @@ evidence/*
 !evidence/resource-comments/
 !evidence/resource-comments/**
 !evidence/visitor-identities/
+!evidence/visitor-identities/
 !evidence/visitor-identities/**
+!evidence/visual-interactions/
+!evidence/visual-interactions/**
 .playwright-cli/
 browser-profile/
 
@@ -37,8 +40,9 @@ node_modules/
 .env.*
 !.env.example
 
-# 日志
+# 日志（例外：视觉交互升级的 CLI 日志作为验收证据保留）
 *.log
+!evidence/visual-interactions/**/*.log
 
 # 编辑器与系统文件
 .DS_Store

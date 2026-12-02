@@ -604,13 +604,7 @@ main {
   scroll-margin-top: 96px;
 }
 
-@font-face {
-  font-family: "Maoken Zhuyuan";
-  src: url("/assets/fonts/maoken-zhuyuan-subset.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+
 
 .statement {
   position: relative;
@@ -690,7 +684,7 @@ main {
 .stmt {
   margin: 26px 0 0;
   max-width: 12em;
-  font-family: "Maoken Zhuyuan", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-family: "Inter Tight", "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
   font-size: clamp(34px, 5.1vw, 76px);
   font-weight: 400;
   line-height: 1.22;
@@ -4118,6 +4112,8 @@ body[data-page="resource"] .detail-main {
   min-height: 0;
   padding: 130px 0 34px;
   justify-content: flex-start;
+  /* A2：首屏立体方块层完全裁在 hero 内，避免负偏移造成横向滚动 */
+  overflow: hidden;
 }
 
 .home-hero .hero-title {
