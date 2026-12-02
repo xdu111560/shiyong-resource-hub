@@ -150,6 +150,9 @@ db.close();
 tar -czf "`$DIR/app-predeploy-`$TS.tar.gz" -C $AppDir --exclude=backups --exclude=data --exclude=uploads .
 [ -d $DataDir/private-icons ] && tar -czf "`$DIR/private-icons.tar.gz" -C $DataDir private-icons || true
 [ -d $DataDir/resource-icons ] && tar -czf "`$DIR/resource-icons.tar.gz" -C $DataDir resource-icons || true
+# 投稿附件与访客头像同样是用户数据：存在就一起备份，缺失时跳过（老版本目录结构里可能没有）。
+[ -d $DataDir/private-submissions ] && tar -czf "`$DIR/private-submissions.tar.gz" -C $DataDir private-submissions || true
+[ -d $DataDir/visitor-avatars ] && tar -czf "`$DIR/visitor-avatars.tar.gz" -C $DataDir visitor-avatars || true
 cd "`$DIR"
 ls | grep -v '^SHA256SUMS$' | xargs -r sha256sum > SHA256SUMS
 chown -R ${AppUser}:${AppUser} "`$DIR"
