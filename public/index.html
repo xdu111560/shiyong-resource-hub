@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/assets/sy-neon.css" />
     <link rel="stylesheet" href="/assets/sy-share.css" />
     <link rel="stylesheet" href="/assets/home-stars.css" />
+    <link rel="stylesheet" href="/assets/sy-search-input.css" />
     <script src="/assets/site.js" defer></script>
     <script src="/assets/filter-select.js" defer></script>
     <script src="/assets/visitor.js" defer></script>
@@ -77,17 +78,77 @@
           <p class="lede" data-site-description>查找网站与 Android、Windows 软件，了解用途，再前往官网</p>
           <form class="home-search" id="home-search" action="/" method="get" role="search">
             <label for="home-q">你想用工具做什么？</label>
+            <!-- From Uiverse.io by Lakshay-art - https://uiverse.io/Lakshay-art/curvy-earwig-22
+                 MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) -->
             <div class="home-search-row">
-              <input id="home-q" name="q" type="search" maxlength="80" placeholder="输入工具名称，或说说你想做什么" autocomplete="off" spellcheck="false" />
-              <select id="home-type" name="type" aria-label="类型" data-filter-select="inherit">
-                <option value="">全部</option>
-                <option value="website">网站</option>
-                <option value="software">软件</option>
-              </select>
-              <button class="btn sm" type="submit">
-                <span>搜索</span>
-                <span class="knob"><span class="dot"></span></span>
-              </button>
+              <div class="sy-search-poda">
+                <div class="sy-search-glow" aria-hidden="true"></div>
+                <div class="sy-search-darkBorderBg" aria-hidden="true"></div>
+                <div class="sy-search-darkBorderBg" aria-hidden="true"></div>
+                <div class="sy-search-darkBorderBg" aria-hidden="true"></div>
+                <div class="sy-search-white" aria-hidden="true"></div>
+                <div class="sy-search-border" aria-hidden="true"></div>
+                <div class="sy-search-main">
+                  <input class="sy-search-input" id="home-q" name="q" type="search" maxlength="80" placeholder="搜索名称或用途" autocomplete="off" spellcheck="false" />
+                  <div class="sy-search-input-mask" aria-hidden="true"></div>
+                  <div class="sy-search-pink-mask" aria-hidden="true"></div>
+                  <div class="sy-search-filterBorder" aria-hidden="true"></div>
+                  <div class="sy-search-filter-icon">
+                    <svg aria-hidden="true"
+        preserveAspectRatio="none"
+        height="27"
+        width="27"
+        viewBox="4.8 4.56 14.832 15.408"
+        fill="none"
+      >
+        <path
+          d="M8.16 6.65002H15.83C16.47 6.65002 16.99 7.17002 16.99 7.81002V9.09002C16.99 9.56002 16.7 10.14 16.41 10.43L13.91 12.64C13.56 12.93 13.33 13.51 13.33 13.98V16.48C13.33 16.83 13.1 17.29 12.81 17.47L12 17.98C11.24 18.45 10.2 17.92 10.2 16.99V13.91C10.2 13.5 9.97 12.98 9.73 12.69L7.52 10.36C7.23 10.08 7 9.55002 7 9.20002V7.87002C7 7.17002 7.52 6.65002 8.16 6.65002Z"
+          stroke="#d6d6e6"
+          stroke-width="1"
+          stroke-miterlimit="10"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ></path>
+      </svg>
+                    <select id="home-type" name="type" aria-label="搜索类型" data-filter-select>
+                      <option value="">全部</option>
+                      <option value="website">网站</option>
+                      <option value="software">软件</option>
+                    </select>
+                  </div>
+                  <div class="sy-search-search-icon" aria-hidden="true"><svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        viewBox="0 0 24 24"
+        stroke-width="2"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+        height="24"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle stroke="url(#sy-search-stroke)" r="8" cy="11" cx="11"></circle>
+        <line
+          stroke="url(#sy-search-stroke-line)"
+          y2="16.65"
+          y1="22"
+          x2="16.65"
+          x1="22"
+        ></line>
+        <defs>
+          <linearGradient gradientTransform="rotate(50)" id="sy-search-stroke">
+            <stop stop-color="#f8e7f8" offset="0%"></stop>
+            <stop stop-color="#b6a9b7" offset="50%"></stop>
+          </linearGradient>
+          <linearGradient id="sy-search-stroke-line">
+            <stop stop-color="#b6a9b7" offset="0%"></stop>
+            <stop stop-color="#837484" offset="50%"></stop>
+          </linearGradient>
+        </defs>
+      </svg></div>
+                </div>
+              </div>
+              <button class="btn sm" type="submit"><span>搜索</span><span class="knob"><span class="dot"></span></span></button>
             </div>
             <p class="home-search-hint">可以搜名称或用途，例如画流程图、传文件、剪视频</p>
           </form>

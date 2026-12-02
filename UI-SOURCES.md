@@ -120,3 +120,12 @@
 | 首页收录说明旁，推荐资源入口 | https://uiverse.io/eslam-hany/nasty-zebra-54 | MIT, Copyright (c) eslam-hany (Eslam Hany) | sy-corners-*，保留原青色双角覆盖500ms效果，跳转/submit |
 
 代码 public/assets/sy-editorial-cards.css 各分区顶部均保留精确来源版权；原始源码来自用户附件。文案本地化，尺寸响应式适配；键盘焦点等效、触屏默认可读、减少动态与隐藏页面暂停，无框架新增。三个组件用途明确，旧首屏立方网格与星空保持。
+
+## 首页搜索输入框（2026-12-03）
+
+来源：https://uiverse.io/Lakshay-art/curvy-earwig-22
+
+From Uiverse.io by Lakshay-art - https://uiverse.io/Lakshay-art/curvy-earwig-22
+MIT License, Copyright (c) Lakshay-art (Lakshay Gupta)
+
+实现：public/assets/sy-search-input.css、public/index.html。保留黑底、紫粉conic边框、六层装饰、hover/focus旋转过渡、粉色光晕、原放大镜与漏斗图形。仅首页引用；不导入原示例800px网格。宽度适配首页680px搜索区，输入56px高、16px字体；手机另行换行搜索按钮。漏斗容纳原类型select及现有站内自绘下拉，显示当前类型，非装饰按钮。保留q/type/表单ID和GET协议。所有新增类名/动画/SVG渐变ID限定sy-search-，没有新增依赖。清理源码无效//注释；输入后隐藏示例遮罩以免遮住用户文字。低动效静态，隐藏页面或欢迎层打开时停止筛选按钮装饰旋转。

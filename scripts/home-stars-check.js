@@ -72,7 +72,7 @@ async function main() {
   });
   await check('Home title and controls stay readable with cube/star layers present', async () => {
     assert.equal(await ev("getComputedStyle(document.querySelector('.hero-title')).color"), 'rgb(244, 247, 252)');
-    assert.equal(await ev("getComputedStyle(document.querySelector('#home-q')).color"), 'rgb(11, 29, 58)');
+    assert.equal(await ev("getComputedStyle(document.querySelector('#home-q')).color"), 'rgb(255, 255, 255)');
     if (libraryTotal > 0) await until("document.querySelectorAll('.sy-neon-card').length>0");
     else await until("Boolean(document.querySelector('#latest-list .empty'))");
     await sleep(900); await shot('home-1440.png');
