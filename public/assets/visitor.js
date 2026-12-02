@@ -246,12 +246,13 @@
     }
     entryButton.textContent = '';
     entryButton.classList.toggle('is-identified', Boolean(visitor));
+    entryButton.classList.toggle('has-avatar', Boolean(visitor) || isGuestMode());
     if (visitor) {
       entryButton.append(avatarNode(visitor, 'sm'));
       entryButton.append(el('span', { class: 'identity-name', text: visitor.nickname }));
       entryButton.setAttribute('aria-label', `${visitor.nickname}，打开身份菜单`);
     } else if (isGuestMode()) {
-      // 游客态只显示文案：再加一个「游」头像会和「游客」叠成「游游客」
+      entryButton.append(el('span', { class: 'v-avatar sm is-fallback', text: '游', 'aria-hidden': 'true' }));
       entryButton.append(el('span', { class: 'identity-name', text: '游客' }));
       entryButton.setAttribute('aria-label', '游客身份，打开进入菜单');
     } else {

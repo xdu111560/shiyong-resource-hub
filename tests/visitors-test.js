@@ -395,6 +395,56 @@ async function pngFile(size = 64) {
     }
   });
 
+  await check('创建身份时可上传自定义头像（创建票据绑定，保存后生效）', async () => {
+    const ticketRes = await api('POST', '/api/visitor/avatar-ticket', {}, { cookie: '', csrf: '' });
+    assertEqual(ticketRes.status, 200, '票据状态');
+    const ticket = cookieOf(ticketRes, 'visitor_avatar_ticket');
+    assert(ticket, '应下发创建票据');
+    const staged = await api('POST', '/api/visitor/avatar', await pngFile(110), {
+      cookie: ticket,
+      csrf: '',
+      headers: { 'content-type': 'image/png' },
+    });
+    assertEqual(staged.status, 201, '暂存状态');
+    const created = await api(
+      'POST',
+      '/api/visitor/identities',
+      { nickname: '创建头像', avatarKind: 'upload', avatarToken: staged.json.token, bio: '带头像创建' },
+      { cookie: ticket, csrf: '' }
+    );
+    assertEqual(created.status, 201, '创建状态');
+    assert(/^\/media\/visitors\/[0-9a-f]{32}\.webp$/.test(created.json.visitor.avatarUrl), '创建时即可带上上传头像');
+    const img = await fetch(base() + created.json.visitor.avatarUrl);
+    assertEqual(img.status, 200, '头像应可公开读取');
+    assertEqual(img.headers.get('content-type'), 'image/webp', '重编码为 webp');
+  });
+
+  await check('头像上传保存时审计失败：不留孤儿文件、旧图与 DB 都保持', async () => {
+    const { res, cookie } = await createIdentity({ nickname: '头像回滚' });
+    const csrf = res.json.csrf;
+    const staged = await api('POST', '/api/visitor/avatar', await pngFile(96), {
+      cookie,
+      csrf,
+      headers: { 'content-type': 'image/png' },
+    });
+    assertEqual(staged.status, 201, '暂存状态');
+    const beforeFiles = fs.readdirSync(config.visitorAvatarDir).filter((name) => /\.webp$/.test(name));
+    const audit = require('../server/audit');
+    audit.ACTIONS.delete('visitor.profile');
+    try {
+      const failed = await api('PATCH', '/api/visitor/profile', { avatarKind: 'upload', avatarToken: staged.json.token }, { cookie, csrf });
+      assert(failed.status >= 500, `审计失败应整体报错（实际 ${failed.status}）`);
+      const afterFiles = fs.readdirSync(config.visitorAvatarDir).filter((name) => /\.webp$/.test(name));
+      assertEqual(afterFiles.length, beforeFiles.length, '事务回滚后不应遗留新复制文件');
+      const row = q.get('SELECT avatar_file FROM visitors WHERE nickname = ?', '头像回滚');
+      assertEqual(row.avatar_file, '', '数据库不应指向新文件');
+    } finally {
+      audit.ACTIONS.add('visitor.profile');
+      q.run('UPDATE visitor_avatar_stage SET expires_at = ? WHERE token = ?', Date.now() - 1000, staged.json.token);
+      visitors.sweepAvatarStaging();
+    }
+  });
+
   await check('重置头像的事务失败时保留旧图（文件在提交后才删）', async () => {
     const { res, cookie } = await createIdentity({ nickname: '回滚测试' });
     const csrf = res.json.csrf;

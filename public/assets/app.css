@@ -4927,6 +4927,13 @@ select.select-native {
   /* 手机上也必须看得见入口：收窄文案，但不隐藏（V1） */
   .identity-name{max-width:64px;font-size:12px}
   .identity-btn{padding:0 8px 0 4px;min-height:34px}
+  /* 已识别身份（或游客）在手机上只显示头像，昵称保留为可访问名称（V1） */
+  .identity-btn.has-avatar{padding:0 4px}
+  .identity-btn.has-avatar .identity-name{
+    position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+    clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;
+  }
+  .identity-btn.has-avatar .v-avatar.sm{width:30px;height:30px}
 }
 
 /* 留言者小资料卡（V5） */

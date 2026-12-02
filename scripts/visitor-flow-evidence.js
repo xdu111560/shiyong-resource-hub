@@ -279,7 +279,7 @@ async function main() {
         const header = document.querySelector('#identity-btn');
         return {
           title: title ? title.textContent.trim() : '',
-          headerText: header ? header.textContent.trim() : '',
+          headerText: (() => { const n = header && header.querySelector('.identity-name'); return n ? n.textContent.trim() : (header ? header.textContent.trim() : ''); })(),
           hasAvatar: Boolean(header && header.querySelector('.v-avatar')),
           recoveryShown: Boolean(box && box.value),
           recoveryFormat: box ? /^([A-Z0-9]{8}-){7}[A-Z0-9]{8}$/.test(box.value) : false,
@@ -541,10 +541,11 @@ async function main() {
         if (confirm) confirm.click();
         for (let i = 0; i < 40; i += 1) {
           await wait(150);
-          if (document.querySelector('#identity-btn').textContent.trim() === '游客') break;
+          const label = document.querySelector('#identity-btn .identity-name');
+          if (label && label.textContent.trim() === '游客') break;
         }
         return {
-          header: document.querySelector('#identity-btn').textContent.trim(),
+          header: (() => { const n = document.querySelector('#identity-btn .identity-name'); return n ? n.textContent.trim() : ''; })(),
           session: await (await fetch('/api/visitor/session', { credentials: 'include' })).json(),
         };
       })()`);
@@ -600,12 +601,23 @@ async function main() {
           btn: Boolean(document.querySelector('#identity-btn')),
           btnWidth: (document.querySelector('#identity-btn') || { getBoundingClientRect: () => ({ width: 0 }) }).getBoundingClientRect().width,
           btnText: ((document.querySelector('#identity-btn') || {}).textContent || '').trim(),
+      nameHidden: (() => {
+        const n = document.querySelector('#identity-btn .identity-name');
+        return n ? n.getBoundingClientRect().width <= 1 : true;
+      })(),
+      hasAvatar: Boolean(document.querySelector('#identity-btn .v-avatar')),
+      nameHidden: (() => {
+        const n = document.querySelector('#identity-btn .identity-name');
+        return n ? n.getBoundingClientRect().width <= 1 : true;
+      })(),
+      hasAvatar: Boolean(document.querySelector('#identity-btn .v-avatar')),
           opened: (() => { const el = document.querySelector('#identity-btn'); if (!el) return false; el.click(); return Boolean(document.querySelector('.identity-pop')); })(),
         };
       })()`);
       must(m.btn, '窄屏下身份入口消失');
       must(m.btnWidth > 0, `390 身份入口尺寸为 0：${JSON.stringify(m)}`);
       must(m.btnText.length > 0, '390 身份入口没有可读文案');
+    must(m.hasAvatar && m.nameHidden, '390 身份入口应只显示头像（昵称仅作为可访问名称）');
       must(m.opened, '390 点击身份入口没有打开菜单');
       must(m.scrollWidth <= m.width && m.bodyScroll <= m.width, `390 溢出：${JSON.stringify(m)}`);
       await page.shot('08-nav-390.png');
@@ -655,12 +667,18 @@ async function main() {
           bodyScroll: document.body.scrollWidth,
           btnWidth: (document.querySelector('#identity-btn') || { getBoundingClientRect: () => ({ width: 0 }) }).getBoundingClientRect().width,
           btnText: ((document.querySelector('#identity-btn') || {}).textContent || '').trim(),
+          nameHidden: (() => {
+            const n = document.querySelector('#identity-btn .identity-name');
+            return n ? n.getBoundingClientRect().width <= 1 : true;
+          })(),
+          hasAvatar: Boolean(document.querySelector('#identity-btn .v-avatar')),
           opened: (() => { const el = document.querySelector('#identity-btn'); if (!el) return false; el.click(); return Boolean(document.querySelector('.identity-pop')); })(),
         };
       })()`);
       must(m.scrollWidth <= m.width && m.bodyScroll <= m.width, `320 溢出：${JSON.stringify(m)}`);
       must(m.btnWidth > 0, `320 身份入口尺寸为 0：${JSON.stringify(m)}`);
       must(m.btnText.length > 0, '320 身份入口没有可读文案');
+    must(m.hasAvatar && m.nameHidden, '320 身份入口应只显示头像（昵称仅作为可访问名称）');
       must(m.opened, '320 点击身份入口没有打开菜单');
       await page.shot('14-identity-menu-320.png');
       await page.shot('09-nav-320.png');

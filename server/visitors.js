@@ -829,9 +829,12 @@ function updateProfile(req, session, visitor, payload = {}) {
   const nowIso = new Date().toISOString();
 
   let previousFile = '';
-  transaction(() => {
+  let createdFile = '';
+  try {
+    transaction(() => {
     if (avatar.kind === 'upload') {
       const bound = bindUploadedAvatar(visitor.id, avatar.token, 'session', visitor.public_id);
+      createdFile = bound.file || '';
       if (bound.previousFile) previousFile = bound.previousFile;
       if (payload.bio !== undefined) {
         q.run('UPDATE visitors SET bio = ?, updated_at = ? WHERE id = ?', bio, nowIso, visitor.id);
@@ -859,7 +862,12 @@ function updateProfile(req, session, visitor, payload = {}) {
       action: 'visitor.profile',
       changes: { publicId: visitor.public_id, avatar: avatar.kind, bioLength: codePointLength(bio) },
     });
-  });
+    });
+  } catch (err) {
+    // 事务回滚：DB 仍指向旧图，这次复制进来的新文件无人引用，直接清掉
+    if (createdFile) removeAvatarFileIfUnused(createdFile);
+    throw err;
+  }
 
   if (previousFile) removeAvatarFileIfUnused(previousFile);
   const row = q.get('SELECT * FROM visitors WHERE id = ?', visitor.id);
@@ -1054,14 +1062,16 @@ function avatarFileFor(publicId) {
 }
 
 function uploadAvatarFor(req, session, visitor, rawBuffer, kind) {
-  ensureActive(visitor);
   if (kind === 'create') {
+    // 创建流程还没有身份；已有身份（已登录但走 create 分支）不允许绕过封禁
+    if (visitor) ensureActive(visitor);
     // 还没有身份：归属创建票据（cookie），不能由请求体指定 owner
     const ticket = avatarTicketOf(req);
     if (!ticket) throw httpError(403, 'AVATAR_TICKET_REQUIRED', '请先刷新页面再选择头像');
     ensureAvatarDirs();
     return stageAvatar(rawBuffer, { scope: 'create', owner: ticket });
   }
+  ensureActive(visitor);
   requireVisitorCsrf(req, session);
   ensureAvatarDirs();
   return stageAvatar(rawBuffer, { scope: 'session', owner: visitor.public_id });

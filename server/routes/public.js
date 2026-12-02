@@ -139,13 +139,15 @@ router.get('/visitor/session', (req, res) => {
 });
 
 /** 创建头像暂存票据：创建流程还没有身份，头像暂存归属这张票据。 */
-router.post('/visitor/avatar-ticket', (req, res) => {
+router.post('/visitor/avatar-ticket', (req, res, next) => {
   try {
+    visitors.requireSameOrigin(req);
     const ticket = visitors.createAvatarTicket(req);
     res.setHeader('Set-Cookie', ticket.cookie);
     res.setHeader('Cache-Control', 'no-store');
     res.json({ ok: true });
   } catch (err) {
+    if (err && err.status) return next(err);
     res.status(500).json({ error: { code: 'AVATAR_TICKET_FAILED', message: '暂时无法准备头像上传' } });
   }
 });
