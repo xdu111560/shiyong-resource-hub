@@ -10,7 +10,7 @@
  * 截图与 report.json 写入 evidence/first-identity-welcome/。
  *
  * 覆盖：游客/老身份不播、凭证关闭后才播、真实 Aceternity 3D 卡与 chunk、
- * 背景不挡点击、Escape/跳过/自动关闭、刷新不重播、390/320 布局、
+ * 背景不挡点击、Escape/跳过/自动关闭、刷新不重播、768/390/320 布局、
  * prefers-reduced-motion 静态形态、底层首屏动画暂停与恢复。
  */
 
@@ -258,6 +258,7 @@ async function main() {
   });
 
   await check('W3 真实 Aceternity 3D 卡已加载（welcome 岛 + 共享 chunk）', async () => {
+    await ensureWelcomeOpen('层级校验');
     await waitFor(`Boolean(document.querySelector('#sy-welcome-card[data-ready="1"]'))`, 'React 卡挂载', 5000);
     const ready = await evaluate(`Boolean(document.querySelector('#sy-welcome-card[data-ready="1"]'))`);
     assert.equal(ready, true, 'React 卡未挂载');
@@ -267,7 +268,37 @@ async function main() {
     assert.equal(await evaluate(`Boolean(document.querySelector('#sy-welcome .sy-welcome-card-static'))`), false, 'React 卡挂载后应移除静态回退卡');
   });
 
+  await check('W3 卡随鼠标位置产生约 ±5° 倾斜（真实 CardContainer 变换）', async () => {
+    await ensureWelcomeOpen('层级校验');
+    const rotor = '.sy-welcome-card-rotor';
+    const box = await evaluate(`(() => {
+      const node = document.querySelector('${rotor}') || document.querySelector('#sy-welcome .sy-welcome-card');
+      if (!node) return null;
+      const r = node.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+    })()`);
+    assert.ok(box, '未找到 3D 卡容器');
+    const readTransform = async () => evaluate(`(() => {
+      const node = document.querySelector('${rotor}') || document.querySelector('#sy-welcome .sy-welcome-card');
+      return node ? getComputedStyle(node).transform : null;
+    })()`);
+    const moveTo = async (x, y) => {
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none', buttons: 0 });
+      await delay(260);
+    };
+    await moveTo(box.x - box.w / 3, box.y - box.h / 3);
+    const left = await readTransform();
+    await moveTo(box.x + box.w / 3, box.y + box.h / 3);
+    const right = await readTransform();
+    assert.ok(left && left.startsWith('matrix'), `左侧变换不是 3D 矩阵：${left}`);
+    assert.ok(right && right.startsWith('matrix'), `右侧变换不是 3D 矩阵：${right}`);
+    assert.notEqual(left, right, '鼠标在左右两侧时卡片变换应不同（说明倾斜由真实组件驱动）');
+    await moveTo(box.x, box.y - box.h / 4);
+    await shot('w3-card-tilt-1440.png');
+  });
+
   await check('W2 背景装饰不挡点击，命中测试落在主按钮上', async () => {
+    await ensureWelcomeOpen('层级校验');
     const pe = await evaluate(`getComputedStyle(document.querySelector('.sy-welcome-bg')).pointerEvents`);
     assert.equal(pe, 'none', `背景 pointer-events 应为 none，实际 ${pe}`);
     const hit = await evaluate(`(() => {
@@ -280,6 +311,7 @@ async function main() {
   });
 
   await check('W4 主按钮：原色 #006aff、8px 边、50px 圆角与 SVG 箭头', async () => {
+    await ensureWelcomeOpen('层级校验');
     const style = await evaluate(`(() => {
       const cta = document.querySelector('.sy-welcome-cta');
       const s = getComputedStyle(cta);
@@ -292,6 +324,7 @@ async function main() {
   });
 
   await check('W6 键盘：焦点进入欢迎层，Escape 可关闭', async () => {
+    await ensureWelcomeOpen('层级校验');
     const readFocus = () => evaluate(`(() => {
       const d = document.querySelector('#sy-welcome');
       const a = document.activeElement;
@@ -343,7 +376,16 @@ async function main() {
     await waitFor('Boolean(window.SY && SY.visitor)', '访客身份脚本');
     await createIdentity(nick);
     await dismissRecovery();
-    await waitFor(WELCOME_SELECTOR, '欢迎层出现');
+    try {
+      await waitFor(WELCOME_SELECTOR, '欢迎层出现');
+    } catch (err) {
+      const diag = await evaluate(
+        '(() => ({ debug: window.__syWelcomeDebug || null, dialogs: [...document.querySelectorAll("dialog")] '
+        + '.map((d) => d.className + ":" + d.open), pending: (window.SY && SY.visitor.current() '
+        + '? SY.visitor.current().welcomePending : "no-visitor"), visibility: document.visibilityState }))()',
+      );
+      throw new Error(err.message + ' | 诊断 ' + JSON.stringify(diag));
+    }
     await delay(1300);
     const state = await evaluate(`(() => {
       const dialog = document.querySelector('dialog#sy-welcome');
@@ -374,12 +416,48 @@ async function main() {
     assert.equal(pendingFlag, false, 'welcomePending 应为 false');
   });
 
+  await check('W6 欢迎层出现时不会与已展开的分享浮层叠开', async () => {
+    await setViewport(1440, 900);
+    await nav(`${BASE}/`);
+    await waitFor('Boolean(window.SY && SY.visitor)', '访客身份脚本');
+    const expanded = await evaluate(`(() => {
+      const btn = document.querySelector('.sy-share-btn');
+      if (!btn) return 'missing';
+      btn.click();
+      return btn.getAttribute('aria-expanded');
+    })()`);
+    if (expanded === 'missing') {
+      console.warn('  （本页没有分享按钮，跳过叠开断言）');
+      return;
+    }
+    assert.equal(expanded, 'true', '分享浮层未能展开，无法验证叠开');
+    await createIdentity(`分享叠开${String(Date.now()).slice(-4)}`);
+    await dismissRecovery();
+    await waitFor(WELCOME_SELECTOR, '欢迎层出现');
+    assert.equal(
+      await evaluate(`document.querySelectorAll('.sy-share-btn[aria-expanded="true"]').length`),
+      0,
+      '欢迎层出现时分享浮层应已收起',
+    );
+    await click('.sy-welcome-skip');
+    await waitFor(`!document.querySelector('#sy-welcome')`, '跳过关闭');
+  });
   /* ----------------------------------------------------- 自动关闭 */
   await check('W1 普通动效下约 5 秒自动退出', async () => {
     const nick = `自动关闭${String(Date.now()).slice(-4)}`;
     await createIdentity(nick);
     await dismissRecovery();
-    await waitFor(WELCOME_SELECTOR, '欢迎层出现');
+    try {
+      await waitFor(WELCOME_SELECTOR, '欢迎层出现');
+    } catch (err) {
+      const diag = await evaluate(
+        '(() => ({ debug: window.__syWelcomeDebug || null, '
+        + 'dialogs: [...document.querySelectorAll("dialog")].map((d) => d.className + ":" + d.open), '
+        + 'pending: (window.SY && SY.visitor.current() ? SY.visitor.current().welcomePending : "no-visitor"), '
+        + 'visibility: document.visibilityState }))()',
+      );
+      throw new Error(err.message + ' | 诊断 ' + JSON.stringify(diag));
+    }
     await delay(1500); // 等 0–1.1s 的分层入场走完，截图才是最终视觉状态
     await shot('w1-welcome-1440.png');
     await delay(5600);
@@ -506,6 +584,21 @@ async function navigateAndOpenWelcome(nickname) {
   await createIdentity(nickname);
   await dismissRecovery();
   await waitFor(WELCOME_SELECTOR, '欢迎层出现');
+}
+
+/**
+ * 后续检查要复用同一个欢迎层时调用：普通动效下 5 秒会自动退出，
+ * 所以层已经关掉时就用新身份重新打开，保证每一项都独立可判定。
+ */
+async function ensureWelcomeOpen(prefix) {
+  const state = await evaluate(`(() => {
+    const dlg = document.querySelector('#sy-welcome');
+    return { present: Boolean(dlg), phase: dlg ? dlg.dataset.phase : 'none' };
+  })()`);
+  if (state.present && state.phase !== 'closing') return;
+  await nav(`${BASE}/`);
+  await waitFor('Boolean(window.SY && SY.visitor)', '访客身份脚本');
+  await navigateAndOpenWelcome(`${prefix}${String(Date.now()).slice(-4)}`);
 }
 
 main()

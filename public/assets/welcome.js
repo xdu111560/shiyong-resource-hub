@@ -340,6 +340,9 @@ export async function start(options = {}) {
     openedAt: Date.now(),
   };
 
+  // SPEC W6：分享浮层不能和欢迎层叠开——先收起已展开的分享面板（只点它自己的按钮，不改分享组件）。
+  document.querySelectorAll('.sy-share-btn[aria-expanded="true"]').forEach((btn) => btn.click());
+
   dlg.showModal();
   open = true;
   teardown = () => close('teardown');

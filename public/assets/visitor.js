@@ -679,6 +679,16 @@
    */
   let welcomeRequested = false;
 
+  // 欢迎层关闭（或没打开）后解除 gate：同一页面里再建身份时仍能欢迎，
+  // 是否真的再播一次仍由服务端 welcome_pending 决定（幂等）。
+  function onWelcomeToggle(event) {
+    if (!event.detail || !event.detail.open) welcomeRequested = false;
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('sy-welcome-toggle', onWelcomeToggle);
+  }
+
   function maybeWelcome() {
     if (welcomeRequested) return;
     const viewer = current();
@@ -687,7 +697,11 @@
     welcomeRequested = true;
     import('/assets/welcome.js')
       .then((mod) => mod.start({ visitor: viewer, csrf: state.session.csrf }))
+      .then((shown) => {
+        if (!shown) welcomeRequested = false;
+      })
       .catch((err) => {
+        welcomeRequested = false;
         if (window.console) console.warn('[visitor] welcome island unavailable', err);
       });
   }
