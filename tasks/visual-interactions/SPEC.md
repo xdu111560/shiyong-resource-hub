@@ -1,6 +1,6 @@
 # 五项视觉与互动升级（身份功能完成后执行）
 
-先完成tasks/visitor-identities/SPEC.md V1–V9并交付验收证据，再执行本阶段。用户授权Codex实现其中一项：#3 Logo鼠标互动由Codex负责，DSH负责#1/#2/#4/#5和最终整合发布。不得跨文件覆盖Codex尚未提交工作。保留访客/游客权限、恢复、留言/审核、图标管理、下拉菜单、资源/搜索、Logo图像字节与无开场状态。
+先完成tasks/visitor-identities/SPEC.md V1–V9并交付验收证据，再执行本阶段。用户已追加授权Codex实现两项：#3 Logo鼠标互动和#5分享由Codex负责，DSH负责#1/#2/#4和最终整合发布。不得跨文件覆盖Codex尚未提交工作。保留访客/游客权限、恢复、留言/审核、图标管理、下拉菜单、资源/搜索、Logo图像字节与无开场状态。
 
 ## 设计与分阶段验收
 
@@ -16,7 +16,7 @@
       MIT License, Copyright (c) gharsh11032000, gharsh11032000 (Harsh Gupta), Pravins01
       原源码关键参数用于忠实核对：黑底padding12 gap12 radius8；before外框linear-gradient(-45deg,#e81cff,#40c9ff)、transition .6s cubic-bezier(.175,.885,.32,1.275)，hover rotate(-90deg) scaleX(1.34) scaleY(.77)；after linear-gradient(-45deg,#fc00ff,#00dbde) scale(.95) blur20→hover30；heading20/700，正文14，末行#e81cff/600。源HTML有三个p，示例文案可换真实资源内容。DSH需查看用户给的URL核对原source，只做必要scope/响应/语义/可访问性适配，不改成普通白色卡片。reduced-motion允许静止但保留外观。
       验证：同源截图对照/hover前后、原样credit/许可证/来源记录、真实推荐内容/留言入口/32条资源仍在、窄屏布局/文字对比度/层叠无破图。
-- [ ] A5 DSH：用户分享组件https://uiverse.io/Mohammad-Rahme-576/hard-starfish-64用于首页主视觉操作区“分享网站”和资源详情操作区“分享资源”，不挤占右上角头像/昵称，不在后台或身份恢复面板出现。保留原紫蓝渐变胶囊/分享SVG旋转/hover升起、pulse/ripple、白色小浮层及3个圆形社交入口的外观行为，全部scope为sy-share-*，keyframes加前缀，字体跟本站系统栈。原placeholder href=#替换有效X/Facebook/LinkedIn分享链接，另提供复制链接（桌面必须可用）、支持时系统分享（只由用户点击调用，取消无错误提示）；不实现假“微信直发”或第三方脚本追踪。分享首页canonical站点URL或当前公开资源规范URL及纯文本title，不分享管理员路径、恢复/会话token、敏感query/hash；文本URL参数正确encode。window.open安全noopener/noreferrer，Clipboard失败提供可选中文本链接并有清楚反馈。
+- [ ] A5 Codex：用户分享组件https://uiverse.io/Mohammad-Rahme-576/hard-starfish-64用于首页主视觉操作区“分享网站”和资源详情操作区“分享资源”，不挤占右上角头像/昵称，不在后台或身份恢复面板出现。保留原紫蓝渐变胶囊/分享SVG旋转/hover升起、pulse/ripple、白色小浮层及3个圆形社交入口的外观行为，全部scope为sy-share-*，keyframes加前缀，字体跟本站系统栈。原placeholder href=#替换有效X/Facebook/LinkedIn分享链接，另提供复制链接（桌面必须可用）、支持时系统分享（只由用户点击调用，取消无错误提示）；不实现假“微信直发”或第三方脚本追踪。分享首页canonical站点URL或当前公开资源规范URL及纯文本title，不分享管理员路径、恢复/会话token、敏感query/hash；文本URL参数正确encode。window.open安全noopener/noreferrer，Clipboard失败提供可选中文本链接并有清楚反馈。
       支持hover保持可移入浮层，button+aria-expanded、focus-within/点击触屏开关、Escape/点击外部关闭/边缘翻转，浮层隐藏不可Tab进，不挡资料面板，320宽不越界。保留用户CSS的reduced-motion与print隐藏，新增active ripple也须停动。源组件可见社交图标必须真的分享，不能只演示动画。
       新增代码顶部必须原样保留：
       From Uiverse.io by Mohammad-Rahme-576 - https://uiverse.io/Mohammad-Rahme-576/hard-starfish-64
@@ -30,4 +30,8 @@
 - [ ] A8 集成Codex A3后按推送的精确SHA备份DB+访客头像+resource-icons/private-icons+应用，同一既有合法SSH通道部署（不改DNS/SSH，不绕拦截），生产不造访客或留言测试数据、不改数据库清单或覆盖本地库。核对实时资源/管理员/投稿/图标/访客/留言数量保留合法新增、health200/admin401/静态发布文件hash与SHA。无新功能迁移则不强加DB迁移，只备份保护。更新本地4173同版。禁止提交用户README.md修改/旧docs/local-online-operations.md和tasks/local-online-maintenance-guide、真实图标、私钥/凭据。文档证据提交与功能部署SHA明确区分。
       验证：部署包/文件hash/备份路径/数量/页面/媒体/实际构建JS与CSS可访问，生产公开浏览器截图，不把未部署说上线。
 
-交给 DeepSeek Harness 去做（A3由Codex按用户授权实现）
+## 最新分工（用户追加授权）
+
+Codex现在负责A3 Logo与A5分享两项；DSH仅实现A1/A2/A4，其余A6–A8协同验收发布。A5已有DSH草稿，Codex接管现有`public/assets/share-ui.js`和`sy-share.css`及独立`scripts/share-widget-check.js`、`evidence/share-widget/`，不新造第二套组件。DSH保持index/resource/detail中的既有data-sy-share槽、JS/CSS接入，勿覆盖Codex负责文件，最终包含已交付的两项代码再部署。
+
+交给 DeepSeek Harness 去做（A3、A5由Codex按用户授权实现）
