@@ -73,14 +73,16 @@
 
             <form class="comment-form" id="comment-form" novalidate>
               <h3>写下你的使用体验</h3>
-              <p class="hint">不需要注册。留言会在审核通过后显示；请勿留下密码、联系方式等个人敏感信息，也不要在留言里粘贴下载链接。</p>
+              <p class="hint">不需要注册。欢迎写下使用体验、问题反馈、替代推荐；留言会在审核通过后显示。请勿留下密码、联系方式等个人敏感信息，也不要在留言里粘贴下载链接。</p>
               <div class="field">
                 <label for="comment-nickname">昵称（1–20 字）</label>
-                <input class="input" id="comment-nickname" name="nickname" maxlength="20" required autocomplete="nickname" />
+                <input class="input" id="comment-nickname" name="nickname" required autocomplete="nickname" aria-describedby="comment-nickname-count" />
+                <p class="hint" id="comment-nickname-count">0 / 20 字（按字符计，emoji 算一个字）</p>
               </div>
               <div class="field">
                 <label for="comment-body">留言内容（1–500 字）</label>
-                <textarea class="input" id="comment-body" name="body" rows="4" maxlength="500" required></textarea>
+                <textarea class="input" id="comment-body" name="body" rows="4" required aria-describedby="comment-body-count"></textarea>
+                <p class="hint" id="comment-body-count">0 / 500 字（按字符计，emoji 算一个字）</p>
               </div>
               <p class="form-error" id="comment-error" role="alert" hidden></p>
               <p class="comment-receipt" id="comment-receipt" role="status" hidden></p>

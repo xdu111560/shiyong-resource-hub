@@ -359,7 +359,7 @@
     const foot = el('div', { class: 'res-foot' }, [
       el('a', { class: 'res-comments', href: commentHref }, [
         el('span', { class: 'res-comments-icon', 'aria-hidden': 'true', text: '💬' }),
-        el('span', { text: count > 0 ? `留言 · ${count}` : '留言' }),
+        el('span', { text: `留言 · ${count}` }),
       ]),
     ]);
     return el('article', { class: 'res', 'data-res-id': String(item.id) }, [link, foot]);

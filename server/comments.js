@@ -2,7 +2,7 @@
 
 const crypto = require('node:crypto');
 const config = require('./config');
-const { q, transaction, getSettings, setSettings } = require('./db');
+const { q, transaction, getSecret, setSecret } = require('./db');
 const { httpError, notFound } = require('./errors');
 const { intId, positiveInt } = require('./validate');
 const { recordAudit } = require('./audit');
@@ -52,15 +52,24 @@ function codePointLength(text) {
 
 let cachedSecret = null;
 
+/**
+ * 留言签名密钥（C5 秘密隔离）。
+ *
+ * 只存在 internal_secrets 表，不进 settings：settings 会被设置接口整表返回，
+ * 早期版本把密钥写在 settings.commentSecret，曾被公开接口泄漏。
+ * 这里顺手删掉旧副本并重新生成（旧 token / 旧限速键随之作废，属预期轮换）。
+ */
 function commentSecret() {
   if (cachedSecret) return cachedSecret;
-  const row = q.get("SELECT value FROM settings WHERE key = 'commentSecret'");
-  if (row && row.value) {
-    cachedSecret = row.value;
+  const stored = getSecret('commentSecret');
+  if (stored) {
+    cachedSecret = stored;
+    q.run("DELETE FROM settings WHERE key = 'commentSecret'");
     return cachedSecret;
   }
   const secret = crypto.randomBytes(32).toString('hex');
-  setSettings({ commentSecret: secret });
+  setSecret('commentSecret', secret);
+  q.run("DELETE FROM settings WHERE key = 'commentSecret'");
   cachedSecret = secret;
   return secret;
 }
@@ -88,8 +97,11 @@ function ipTag(req) {
 }
 
 function purgeRateRows(now = Date.now()) {
-  // 有界清理：一次最多删 200 行，避免长事务。
-  q.run('DELETE FROM comment_rate WHERE expires_at < ?', now);
+  // 有界清理：每次最多删 200 行过期记录，避免一次长事务。
+  q.run(
+    'DELETE FROM comment_rate WHERE key IN (SELECT key FROM comment_rate WHERE expires_at < ? LIMIT 200)',
+    now
+  );
 }
 
 function checkCommentRate(req, now = Date.now()) {
@@ -215,9 +227,11 @@ function toPublicComment(row) {
     nickname: row.nickname,
     body: row.body,
     createdAt: row.created_at,
-    reply: row.reply_body
-      ? { body: row.reply_body, at: row.reply_at || '' }
-      : null,
+    // 只有已通过审核的留言才带管理员回复；隐藏/删除/待审状态的回复不对外输出
+    reply:
+      row.status === 'approved' && row.reply_body
+        ? { body: row.reply_body, at: row.reply_at || '' }
+        : null,
   };
 }
 

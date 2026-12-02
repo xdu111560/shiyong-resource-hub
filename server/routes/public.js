@@ -19,8 +19,14 @@ router.get('/health', (req, res) => {
   res.json({ ok: true, site: getSettings().siteName });
 });
 
+/* 公开设置只暴露展示字段：settings 里可能有内部键，绝不整表返回。 */
+const PUBLIC_SETTING_KEYS = ['siteName', 'tagline', 'description', 'announcement'];
+
 router.get('/settings', (req, res) => {
-  res.json({ settings: getSettings() });
+  const all = getSettings();
+  const settings = {};
+  for (const key of PUBLIC_SETTING_KEYS) settings[key] = all[key];
+  res.json({ settings });
 });
 
 router.get('/categories', (req, res) => {

@@ -371,13 +371,22 @@ router.post('/files', filesRetired);
 router.delete('/files/:id', filesRetired);
 
 // ----- settings -----
+/* 后台设置也只回白名单：内部键（如留言签名密钥）不随任何接口外泄。 */
+const ADMIN_SETTING_KEYS = ['siteName', 'tagline', 'description', 'announcement'];
+
+function pickSettings(source) {
+  const out = {};
+  for (const key of ADMIN_SETTING_KEYS) out[key] = source[key];
+  return out;
+}
+
 router.get('/settings', (req, res) => {
-  res.json({ settings: getSettings(), defaults: DEFAULT_SETTINGS });
+  res.json({ settings: pickSettings(getSettings()), defaults: DEFAULT_SETTINGS });
 });
 
 router.put('/settings', (req, res) => {
   const patch = normalizeSettings(req.body || {});
-  res.json({ settings: setSettings(patch) });
+  res.json({ settings: pickSettings(setSettings(patch)) });
 });
 
 // ----- submissions（个人投稿审核） -----

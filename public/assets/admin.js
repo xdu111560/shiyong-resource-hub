@@ -1237,7 +1237,7 @@ async function toggleStatus(item, button) {
   });
 
   // ---------- comments（C4：留言管理）----------
-  const commentState = { page: 1, pageSize: 20, totalPages: 1, status: 'pending', q: '' };
+  const commentState = { page: 1, pageSize: 20, totalPages: 1, status: 'pending', q: '', resource: '' };
   let replyingCommentId = 0;
   let rejectingCommentId = 0;
 
@@ -1315,6 +1315,11 @@ async function toggleStatus(item, button) {
       page: String(commentState.page),
     });
     if (commentState.q) params.set('q', commentState.q);
+    if (commentState.resource.trim()) {
+      const text = commentState.resource.trim();
+      if (/^\d+$/.test(text)) params.set('resourceId', text);
+      else params.set('resource', text);
+    }
     try {
       const result = await adminFetch(`/comments?${params.toString()}`);
       commentState.totalPages = result.totalPages;
@@ -1341,6 +1346,13 @@ async function toggleStatus(item, button) {
     commentState.page = 1;
     loadComments();
   });
+  $('#comment-resource').addEventListener('input', (event) => {
+    commentState.resource = event.target.value;
+    commentState.page = 1;
+    window.clearTimeout(commentState.timer);
+    commentState.timer = window.setTimeout(loadComments, 220);
+  });
+
   $('#comment-q').addEventListener('input', (event) => {
     commentState.q = event.target.value.trim();
     commentState.page = 1;

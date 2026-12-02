@@ -94,6 +94,7 @@ const listening = new Promise((resolve) => {
   });
 });
 const base = () => `http://127.0.0.1:${port}`;
+const ORIGIN = () => `http://127.0.0.1:${port}`;
 let cookie = '';
 let csrf = '';
 
@@ -149,14 +150,15 @@ async function postComment({ resourceId = R_PUBLISHED, token, ip, nickname = '�
 (async () => {
   await listening;
 
-  await check('迁移后 schema 为 v9 且留言表与索引存在', async () => {
+  await check('迁移后 schema 为 v10 且留言表、限速表与内部密钥表存在', async () => {
     const version = q.get('PRAGMA user_version').user_version;
-    assertEqual(version, 9, 'user_version');
+    assertEqual(version, 10, 'user_version');
     const tables = q
       .all("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
       .map((row) => row.name);
     assert(tables.includes('comments'), '应有 comments 表');
     assert(tables.includes('comment_rate'), '应有 comment_rate 表');
+    assert(tables.includes('internal_secrets'), '应有 internal_secrets 表');
     const indexes = q
       .all("SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_comments%'")
       .map((row) => row.name);
@@ -575,6 +577,89 @@ async function postComment({ resourceId = R_PUBLISHED, token, ip, nickname = '�
     );
     const list = await api('GET', `/api/resources/${rid}/comments`);
     assertEqual(list.json.total, 0, '隐藏留言不公开');
+
+    // 即便将来某条非通过状态的留言被列进公开结果，也不能带出管理员回复
+    const hidden = q.get(
+      'SELECT * FROM comments WHERE resource_id = ? ORDER BY id DESC LIMIT 1',
+      rid
+    );
+    assertEqual(hidden.status, 'hidden', '夹具状态');
+    assertEqual(comments.toPublicComment(hidden).reply, null, '非通过状态不输出回复');
+    const approved = { ...hidden, status: 'approved' };
+    assert(comments.toPublicComment(approved).reply, '通过状态带出回复');
+  });
+
+  await check('公开设置接口与设置表都不泄漏留言密钥（P0 回归）', async () => {
+    const res = await api('GET', '/api/settings');
+    assertEqual(res.status, 200, '状态');
+    assert(!('commentSecret' in res.json.settings), '公开设置不能含 commentSecret');
+    assert(!/secret/i.test(Object.keys(res.json.settings).join(',')), '公开设置不能有 secret 类字段');
+    const row = q.get("SELECT value FROM settings WHERE key = 'commentSecret'");
+    assert(!row, 'settings 表不应再存留言密钥');
+    const stored = q.get("SELECT value FROM internal_secrets WHERE key = 'commentSecret'");
+    assert(stored && stored.value.length >= 32, '密钥应在 internal_secrets 表');
+  });
+
+  await check('请求体超过 16KB 返回 413 且不落库', async () => {
+    const rid = insertResource('留言请求体上限资源', 'published', null);
+    const tokenRes = await api('GET', `/api/resources/${rid}/comments/token`);
+    const before = q.get('SELECT COUNT(*) AS n FROM comments WHERE resource_id = ?', rid).n;
+    const huge = 'x'.repeat(20 * 1024);
+    const res = await api('POST', `/api/resources/${rid}/comments`, { nickname: '大体积', body: huge }, {
+      headers: { 'x-comment-token': tokenRes.json.token, origin: ORIGIN(), 'x-forwarded-for': '203.0.113.10' },
+    });
+    assertEqual(res.status, 413, '超限应 413');
+    const after = q.get('SELECT COUNT(*) AS n FROM comments WHERE resource_id = ?', rid).n;
+    assertEqual(after, before, '不能落库');
+  });
+
+  await check('服务端字段白名单：status/reply/actor 等隐藏字段无效', async () => {
+    const rid = insertResource('留言白名单资源', 'published', null);
+    const tokenRes = await api('GET', `/api/resources/${rid}/comments/token`);
+    const res = await api('POST', `/api/resources/${rid}/comments`, {
+      nickname: '白名单',
+      body: '这条留言带着不该生效的字段',
+      status: 'approved',
+      reply: '伪造回复',
+      resource_id: 1,
+      actor: 'attacker',
+    }, { headers: { 'x-comment-token': tokenRes.json.token, origin: ORIGIN(), 'x-forwarded-for': '203.0.113.11' } });
+    assertEqual(res.status, 201, '应接受');
+    const row = q.get('SELECT status, reply_body, resource_id FROM comments WHERE id = ?', res.json.id);
+    assertEqual(row.status, 'pending', '状态必须是 pending');
+    assertEqual(row.reply_body, '', '不能写入回复');
+    assertEqual(row.resource_id, rid, '资源 ID 以 URL 为准');
+  });
+
+  await check('后台可按资源 ID 与资源名称筛选留言', async () => {
+    const rid = insertResource('资源筛选留言条目', 'published', null);
+    const stamp = new Date().toISOString();
+    q.run(
+      `INSERT INTO comments (resource_id, nickname, body, status, ip_tag, created_at, updated_at)
+       VALUES (?, '筛选用户', '按资源筛选测试', 'approved', '', ?, ?)`,
+      rid,
+      stamp,
+      stamp
+    );
+    const byId = await api('GET', `/api/admin/comments?resourceId=${rid}`);
+    assertEqual(byId.status, 200, '状态');
+    assertEqual(byId.json.total, 1, '按 ID 命中 1 条');
+    const byName = await api('GET', '/api/admin/comments?resource=' + encodeURIComponent('资源筛选留言条目'));
+    assert(byName.json.total >= 1, '按名称能命中');
+    assertEqual(byName.json.items[0].resourceId, rid, '命中的是同一条');
+  });
+
+  await check('昵称 20 个 emoji 按码点计可提交（不被 UTF-16 截断）', async () => {
+    const rid = insertResource('留言 emoji 资源', 'published', null);
+    const tokenRes = await api('GET', `/api/resources/${rid}/comments/token`);
+    const nickname = '🙂'.repeat(20);
+    const res = await api('POST', `/api/resources/${rid}/comments`, { nickname, body: '😀'.repeat(500) }, {
+      headers: { 'x-comment-token': tokenRes.json.token, origin: ORIGIN(), 'x-forwarded-for': '203.0.113.12' },
+    });
+    assertEqual(res.status, 201, '20 emoji 昵称 + 500 emoji 正文应通过');
+    const row = q.get('SELECT nickname, body FROM comments WHERE id = ?', res.json.id);
+    assertEqual(Array.from(row.nickname).length, 20, '昵称码点数为 20');
+    assertEqual(Array.from(row.body).length, 500, '正文码点数为 500');
   });
 
   console.log(`\n== 结果：${checks - failures}/${checks} 通过，${failures} 失败 ==`);

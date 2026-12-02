@@ -118,7 +118,7 @@ CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status, created
 `;
 
 // 添加式迁移：只加表/索引/列，不删列不改老表，老库升级后原管理员、资源、附件都保持原样。
-const SCHEMA_VERSION = 9;
+const SCHEMA_VERSION = 10;
 
 // 本轮新增的资源列：官网与 B 站教程资料。老库用 ALTER TABLE 逐列补齐，可重复执行。
 const RESOURCE_EXTRA_COLUMNS = [
@@ -213,6 +213,12 @@ function createCommentsTable() {
       expires_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_comment_rate_expiry ON comment_rate(expires_at);
+    CREATE TABLE IF NOT EXISTS internal_secrets (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
   `);
 }
 
@@ -354,6 +360,23 @@ function getSettings() {
   return out;
 }
 
+function getSecret(key) {
+  const row = q.get('SELECT value FROM internal_secrets WHERE key = ?', key);
+  return row && row.value ? row.value : null;
+}
+
+function setSecret(key, value) {
+  const now = new Date().toISOString();
+  q.run(
+    'INSERT INTO internal_secrets (key, value, created_at, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at',
+    key,
+    value,
+    now,
+    now
+  );
+  return value;
+}
+
 function setSettings(patch) {
   const stmt = handle().prepare(
     'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
@@ -370,6 +393,8 @@ module.exports = {
   q,
   getSettings,
   setSettings,
+  getSecret,
+  setSecret,
   DEFAULT_SETTINGS,
   DEFAULT_CATEGORIES,
 };

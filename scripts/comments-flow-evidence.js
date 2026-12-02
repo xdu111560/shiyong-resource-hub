@@ -242,6 +242,7 @@ async function main() {
         };
       })()`);
       if (!info.hasFoot) throw new Error('卡片底部没有留言入口');
+      if (!/留言 · \d+$/.test(info.text)) throw new Error(`卡片入口文案应始终带计数：${info.text}`);
       if (info.nestedInsideLink) throw new Error('留言入口被嵌套在整卡链接里');
       await page.shot('01-cards-comment-entry-1440.png');
       return info;
@@ -263,15 +264,35 @@ async function main() {
           empty: (document.getElementById('comments-empty') || {}).textContent || '',
           emptyVisible: !(document.getElementById('comments-empty') || {}).hidden,
           items: document.querySelectorAll('#comment-list li').length,
-          nicknameMax: (document.getElementById('comment-nickname') || {}).maxLength,
-          bodyMax: (document.getElementById('comment-body') || {}).maxLength,
+          nicknameMaxAttr: (document.getElementById('comment-nickname') || {}).hasAttribute('maxlength'),
+          bodyMaxAttr: (document.getElementById('comment-body') || {}).hasAttribute('maxlength'),
+          nicknameCount: (document.getElementById('comment-nickname-count') || {}).textContent || '',
+          bodyCount: (document.getElementById('comment-body-count') || {}).textContent || '',
           hint: (document.querySelector('.comment-form .hint') || {}).textContent || '',
         };
       })()`);
       if (!info.visible) throw new Error('留言区没有显示');
       if (!info.emptyVisible) throw new Error('空态文案没有显示');
       if (!/还没有留言/.test(info.empty)) throw new Error(`空态文案不对：${info.empty}`);
-      if (info.nicknameMax !== 20 || info.bodyMax !== 500) throw new Error('昵称/正文长度限制不对');
+      if (info.nicknameMaxAttr || info.bodyMaxAttr) throw new Error('不应再用 UTF-16 的 maxlength 限制长度');
+      if (!/0 \/ 20 字/.test(info.nicknameCount)) throw new Error(`昵称计数提示不对：${info.nicknameCount}`);
+      if (!/0 \/ 500 字/.test(info.bodyCount)) throw new Error(`正文计数提示不对：${info.bodyCount}`);
+      if (!/使用体验/.test(info.hint) || !/问题反馈/.test(info.hint) || !/替代推荐/.test(info.hint)) {
+        throw new Error(`引导文案缺少使用体验/问题反馈/替代推荐：${info.hint}`);
+      }
+      const emoji = await page.eval(`(async () => {
+        const input = document.getElementById('comment-nickname');
+        input.value = '🙂'.repeat(20);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await new Promise((r) => setTimeout(r, 120));
+        return {
+          count: (document.getElementById('comment-nickname-count') || {}).textContent || '',
+          length: input.value.length,
+        };
+      })()`);
+      if (!/20 \/ 20 字/.test(emoji.count)) throw new Error(`20 个 emoji 应显示 20/20，实际：${emoji.count}`);
+      if (emoji.length !== 40) throw new Error('测试前提有误：20 个 emoji 的 UTF-16 长度应为 40');
+      await page.eval(`(() => { const i = document.getElementById('comment-nickname'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
       await shotComments('02-detail-comment-empty-1440.png');
       return info;
     });
@@ -453,6 +474,7 @@ async function main() {
         return { reply: reply ? reply.textContent.trim() : '', hasTag: !!document.querySelector('.comment-reply-tag') };
       })()`);
       if (!/感谢反馈/.test(check.reply)) throw new Error(`公开页没有显示管理员回复：${check.reply}`);
+      if (!/拾用回复/.test(check.reply)) throw new Error(`回复标签应为「拾用回复」：${check.reply}`);
       await shotComments('07-detail-comment-reply-1440.png');
       return check;
     });

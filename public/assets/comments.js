@@ -53,7 +53,7 @@
     const body = el('p', { class: 'comment-body', text: item.body });
     const reply = item.reply
       ? el('div', { class: 'comment-reply' }, [
-          el('span', { class: 'comment-reply-tag', text: '站长回复' }),
+          el('span', { class: 'comment-reply-tag', text: '拾用回复' }),
           el('p', { class: 'comment-body', text: item.reply.body }),
         ])
       : null;
@@ -100,6 +100,17 @@
       loadComments().catch((error) => showError(error.message));
     }
   });
+
+  /* maxlength 按 UTF-16 计数（一个 emoji 算 2），所以这里按码点自己计数与提示。 */
+  const nickCount = document.getElementById('comment-nickname-count');
+  const bodyCount = document.getElementById('comment-body-count');
+  const refreshCounts = () => {
+    if (nickCount) nickCount.textContent = `${codeLength(nicknameInput.value.trim())} / 20 字（按字符计，emoji 算一个字）`;
+    if (bodyCount) bodyCount.textContent = `${codeLength(bodyInput.value.trim())} / 500 字（按字符计，emoji 算一个字）`;
+  };
+  nicknameInput.addEventListener('input', refreshCounts);
+  bodyInput.addEventListener('input', refreshCounts);
+  refreshCounts();
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
