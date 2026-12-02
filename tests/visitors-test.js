@@ -30,6 +30,7 @@ const config = require('../server/config');
 const { hashPassword } = require('../server/security');
 const app = require('../server/app');
 const sharp = require('sharp');
+const visitors = require('../server/visitors');
 
 let checks = 0;
 let failures = 0;
@@ -354,6 +355,43 @@ async function pngFile(size = 64) {
       assertEqual(after.length, before.length, '被拒后不应多出文件');
     } finally {
       config.visitorAvatarMaxFiles = originalMax;
+    }
+  });
+
+  await check('暂存头像过期后 sweep 会同时清掉文件与记录', async () => {
+    const { res, cookie } = await createIdentity({ nickname: '过期测试' });
+    const csrf = res.json.csrf;
+    const staged = await api('POST', '/api/visitor/avatar', await pngFile(88), { cookie, csrf, headers: { 'content-type': 'image/png' } });
+    assertEqual(staged.status, 201, '暂存状态');
+    const token = staged.json.token;
+    const stagingDir = path.join(config.visitorAvatarDir, 'staging');
+    const file = path.join(stagingDir, `${token}.webp`);
+    assert(fs.existsSync(file), '暂存文件应存在');
+    // 人为把过期时间调到过去，再触发真实 sweep
+    q.run('UPDATE visitor_avatar_stage SET expires_at = ? WHERE token = ?', Date.now() - 1000, token);
+    visitors.sweepAvatarStaging();
+    assert(!fs.existsSync(file), '过期暂存文件应被删除');
+    assert(!q.get('SELECT 1 AS x FROM visitor_avatar_stage WHERE token = ?', token), '过期暂存记录应被删除');
+  });
+
+  await check('资料更新审计失败时旧头像与 DB 都保持原样（文件提交后才删）', async () => {
+    const { res, cookie } = await createIdentity({ nickname: '资料回滚' });
+    const csrf = res.json.csrf;
+    const staged = await api('POST', '/api/visitor/avatar', await pngFile(100), { cookie, csrf, headers: { 'content-type': 'image/png' } });
+    const saved = await api('PATCH', '/api/visitor/profile', { avatarKind: 'upload', avatarToken: staged.json.token }, { cookie, csrf });
+    assertEqual(saved.status, 200, '先保存头像');
+    const oldFile = saved.json.visitor.avatarUrl.split('/').pop();
+    const row = q.get('SELECT id FROM visitors WHERE nickname = ?', '资料回滚');
+
+    const audit = require('../server/audit');
+    audit.ACTIONS.delete('visitor.profile');
+    try {
+      const failed = await api('PATCH', '/api/visitor/profile', { avatarKind: 'builtin', avatarKey: 'grid' }, { cookie, csrf });
+      assert(failed.status >= 500, `审计失败应整体报错（实际 ${failed.status}）`);
+      assert(fs.existsSync(path.join(config.visitorAvatarDir, oldFile)), '失败时旧头像文件不能被删');
+      assertEqual(q.get('SELECT avatar_file FROM visitors WHERE id = ?', row.id).avatar_file, oldFile, '失败时数据库仍指向旧图');
+    } finally {
+      audit.ACTIONS.add('visitor.profile');
     }
   });
 

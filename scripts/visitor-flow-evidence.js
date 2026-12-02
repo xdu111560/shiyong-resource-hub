@@ -598,9 +598,15 @@ async function main() {
           scrollWidth: document.documentElement.scrollWidth,
           bodyScroll: document.body.scrollWidth,
           btn: Boolean(document.querySelector('#identity-btn')),
+          btnWidth: (document.querySelector('#identity-btn') || { getBoundingClientRect: () => ({ width: 0 }) }).getBoundingClientRect().width,
+          btnText: ((document.querySelector('#identity-btn') || {}).textContent || '').trim(),
+          opened: (() => { const el = document.querySelector('#identity-btn'); if (!el) return false; el.click(); return Boolean(document.querySelector('.identity-pop')); })(),
         };
       })()`);
       must(m.btn, '窄屏下身份入口消失');
+      must(m.btnWidth > 0, `390 身份入口尺寸为 0：${JSON.stringify(m)}`);
+      must(m.btnText.length > 0, '390 身份入口没有可读文案');
+      must(m.opened, '390 点击身份入口没有打开菜单');
       must(m.scrollWidth <= m.width && m.bodyScroll <= m.width, `390 溢出：${JSON.stringify(m)}`);
       await page.shot('08-nav-390.png');
       return m;
@@ -647,9 +653,16 @@ async function main() {
           width: window.innerWidth,
           scrollWidth: document.documentElement.scrollWidth,
           bodyScroll: document.body.scrollWidth,
+          btnWidth: (document.querySelector('#identity-btn') || { getBoundingClientRect: () => ({ width: 0 }) }).getBoundingClientRect().width,
+          btnText: ((document.querySelector('#identity-btn') || {}).textContent || '').trim(),
+          opened: (() => { const el = document.querySelector('#identity-btn'); if (!el) return false; el.click(); return Boolean(document.querySelector('.identity-pop')); })(),
         };
       })()`);
       must(m.scrollWidth <= m.width && m.bodyScroll <= m.width, `320 溢出：${JSON.stringify(m)}`);
+      must(m.btnWidth > 0, `320 身份入口尺寸为 0：${JSON.stringify(m)}`);
+      must(m.btnText.length > 0, '320 身份入口没有可读文案');
+      must(m.opened, '320 点击身份入口没有打开菜单');
+      await page.shot('14-identity-menu-320.png');
       await page.shot('09-nav-320.png');
       return m;
     });

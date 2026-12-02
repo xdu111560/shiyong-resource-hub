@@ -455,7 +455,12 @@ const AVATAR_STAGE_QUOTA = {
 };
 
 function sweepAvatarStaging(now = Date.now()) {
-  q.run('DELETE FROM visitor_avatar_stage WHERE expires_at <= ?', now);
+  // 先按过期时间清文件与行：过期暂存既占磁盘也会让 token 失效
+  const expired = q.all('SELECT token FROM visitor_avatar_stage WHERE expires_at <= ?', now);
+  for (const row of expired) {
+    removeAvatarStageFiles(row.token);
+    q.run('DELETE FROM visitor_avatar_stage WHERE token = ?', row.token);
+  }
   const rows = q.all('SELECT token FROM visitor_avatar_stage ORDER BY created_at DESC');
   for (const row of rows.slice(AVATAR_STAGE_QUOTA.maxRows)) {
     removeAvatarStageFiles(row.token);
@@ -463,11 +468,28 @@ function sweepAvatarStaging(now = Date.now()) {
   }
 }
 
+function isRealFile(file) {
+  try {
+    const stat = fs.lstatSync(file);
+    return stat.isFile();
+  } catch {
+    return false;
+  }
+}
+
 function removeAvatarStageFiles(token) {
   try {
+    const dir = avatarStagingDir();
     for (const suffix of ['', '.json', '.part']) {
-      const file = path.join(avatarStagingDir(), `${token}${suffix}`);
-      if (fs.existsSync(file)) fs.rmSync(file, { force: true });
+      const file = path.join(dir, `${token}${suffix}`);
+      if (isRealFile(file)) fs.rmSync(file, { force: true });
+    }
+    // 实际暂存文件是 <token>.<ext>（webp/png/jpeg），不能只按后缀白名单删
+    for (const name of fs.readdirSync(dir)) {
+      if (!name.startsWith(`${token}.`) && !name.startsWith(token)) continue;
+      if (!/^[a-f0-9]{32}.[a-z0-9]+$/.test(name) && name !== token) continue;
+      const file = path.join(dir, name);
+      if (isRealFile(file)) fs.rmSync(file, { force: true });
     }
   } catch {
     /* 清理失败不影响主流程 */
@@ -558,7 +580,7 @@ function stagedAvatarFile(token) {
   const row = q.get('SELECT file_name FROM visitor_avatar_stage WHERE token = ?', token);
   if (!row) return null;
   const file = path.join(avatarStagingDir(), row.file_name);
-  return fs.existsSync(file) ? { file, mime: 'image/webp' } : null;
+  return isRealFile(file) ? { file, mime: 'image/webp' } : null;
 }
 
 function consumeAvatarStage(token) {
@@ -568,7 +590,7 @@ function consumeAvatarStage(token) {
 function avatarForVisitor(row) {
   if (row.avatar_kind === 'upload' && row.avatar_file) {
     const file = path.join(avatarRoot(), row.avatar_file);
-    if (fs.existsSync(file)) return { file, mime: row.avatar_mime || 'image/webp' };
+    if (isRealFile(file)) return { file, mime: row.avatar_mime || 'image/webp' };
   }
   return null;
 }
@@ -578,16 +600,25 @@ function avatarUsage() {
   ensureAvatarDirs();
   let count = 0;
   let bytes = 0;
-  const root = avatarRoot();
-  for (const name of fs.readdirSync(root)) {
-    if (!safeAvatarFile(name)) continue;
+  const roots = [avatarRoot(), avatarStagingDir()];
+  for (const root of roots) {
+    let names = [];
     try {
-      const stat = fs.statSync(path.join(root, name));
-      if (!stat.isFile()) continue;
-      count += 1;
-      bytes += stat.size;
+      names = fs.readdirSync(root);
     } catch {
-      /* 忽略读不到的文件 */
+      continue;
+    }
+    for (const name of names) {
+      if (!/^[a-z0-9]+(.[a-z0-9]+)?$/i.test(name)) continue;
+      const file = path.join(root, name);
+      try {
+        const stat = fs.lstatSync(file);
+        if (!stat.isFile()) continue;
+        count += 1;
+        bytes += stat.size;
+      } catch {
+        /* 忽略读不到的文件 */
+      }
     }
   }
   return { count, bytes };
@@ -610,11 +641,15 @@ function assertAvatarQuota(incomingBytes) {
 
 function bindUploadedAvatar(visitorId, token, scope, owner) {
   const stage = readAvatarStage(token, scope, owner);
+  const stagedFile = path.join(avatarStagingDir(), stage.file_name);
+  if (!isRealFile(stagedFile)) {
+    throw httpError(400, 'AVATAR_TOKEN_EXPIRED', '头像临时文件已过期，请重新选择');
+  }
   const targetName = `${randomToken(16)}.webp`;
   const target = path.join(avatarRoot(), targetName);
   ensureAvatarDirs();
   assertAvatarQuota(Number(stage.bytes || 0));
-  fs.copyFileSync(path.join(avatarStagingDir(), stage.file_name), target);
+  fs.copyFileSync(stagedFile, target);
   const previous = q.get('SELECT avatar_file FROM visitors WHERE id = ?', visitorId);
   try {
   q.run(
@@ -638,10 +673,7 @@ function bindUploadedAvatar(visitorId, token, scope, owner) {
   }
   removeAvatarStageFiles(token);
   consumeAvatarStage(token);
-  if (previous && previous.avatar_file && previous.avatar_file !== targetName) {
-    removeAvatarFileIfUnused(previous.avatar_file);
-  }
-  return targetName;
+  return { file: targetName, previousFile: previous && previous.avatar_file ? previous.avatar_file : '' };
 }
 
 function removeAvatarFileIfUnused(fileName) {
@@ -669,7 +701,10 @@ function createVisitor(payload = {}, req) {
   const publicId = randomToken(16);
   const nowIso = new Date().toISOString();
 
-  const created = transaction(() => {
+  let createdAvatarFile = '';
+  let created;
+  try {
+    created = transaction(() => {
     const clash = q.get('SELECT id FROM visitors WHERE nickname_key = ?', key);
     if (clash) {
       throw httpError(409, 'NICKNAME_TAKEN', '这个昵称已经被使用了，请换一个');
@@ -691,7 +726,8 @@ function createVisitor(payload = {}, req) {
       // 创建流程的头像暂存归属「创建票据」，令牌无法被其他身份复用
       const ticket = avatarTicketOf(req);
       if (!ticket) throw httpError(400, 'INVALID_AVATAR_TOKEN', '头像凭证无效，请重新选择图片', { field: 'avatarToken' });
-      bindUploadedAvatar(visitorId, avatar.token, 'create', ticket);
+      const bound = bindUploadedAvatar(visitorId, avatar.token, 'create', ticket);
+      createdAvatarFile = bound.file;
     }
     const recovery = issueRecovery(visitorId);
     recordAudit({
@@ -702,8 +738,20 @@ function createVisitor(payload = {}, req) {
       action: 'visitor.create',
       changes: { publicId, nickname: display },
     });
-    return { visitorId, recovery };
-  });
+      return { visitorId, recovery };
+    });
+  } catch (err) {
+    // 事务回滚后 DB 不再引用刚复制的头像，回收避免孤儿文件
+    if (createdAvatarFile) {
+      try {
+        const file = path.join(avatarRoot(), createdAvatarFile);
+        if (isRealFile(file)) fs.rmSync(file, { force: true });
+      } catch {
+        /* 忽略 */
+      }
+    }
+    throw err;
+  }
 
   const session = createVisitorSession(created.visitorId, req);
   const row = q.get('SELECT * FROM visitors WHERE id = ?', created.visitorId);
@@ -780,14 +828,17 @@ function updateProfile(req, session, visitor, payload = {}) {
   const avatar = normalizeAvatarChoice(payload);
   const nowIso = new Date().toISOString();
 
+  let previousFile = '';
   transaction(() => {
     if (avatar.kind === 'upload') {
-      bindUploadedAvatar(visitor.id, avatar.token, 'session', visitor.public_id);
+      const bound = bindUploadedAvatar(visitor.id, avatar.token, 'session', visitor.public_id);
+      if (bound.previousFile) previousFile = bound.previousFile;
       if (payload.bio !== undefined) {
         q.run('UPDATE visitors SET bio = ?, updated_at = ? WHERE id = ?', bio, nowIso, visitor.id);
       }
     } else {
       const previous = visitor.avatar_file || '';
+      previousFile = previous;
       q.run(
         `UPDATE visitors SET bio = ?, avatar_kind = ?, avatar_key = ?, avatar_file = '',
            avatar_mime = '', avatar_sha256 = '', avatar_updated_at = ?, updated_at = ? WHERE id = ?`,
@@ -798,7 +849,7 @@ function updateProfile(req, session, visitor, payload = {}) {
         nowIso,
         visitor.id
       );
-      if (previous) removeAvatarFileIfUnused(previous);
+      /* 旧文件在事务提交后统一清理，避免审计失败回滚后 DB 指向已删文件 */
     }
     recordAudit({
       resourceId: null,
@@ -810,6 +861,7 @@ function updateProfile(req, session, visitor, payload = {}) {
     });
   });
 
+  if (previousFile) removeAvatarFileIfUnused(previousFile);
   const row = q.get('SELECT * FROM visitors WHERE id = ?', visitor.id);
   return visitorSelf(row);
 }
@@ -896,7 +948,7 @@ function adminLoadVisitor(rawId) {
   return row;
 }
 
-function setVisitorStatus(rawId, action, { actor, reason } = {}) {
+function setVisitorStatus(rawId, action, { actor, reason, note } = {}) {
   const row = adminLoadVisitor(rawId);
   const ban = action === 'ban';
   if (!ban && action !== 'unban') {
@@ -906,7 +958,7 @@ function setVisitorStatus(rawId, action, { actor, reason } = {}) {
   if (!ban && row.status !== 'banned') throw httpError(409, 'NOT_BANNED', '该访客当前没有被封禁');
   const nowIso = new Date().toISOString();
   const safeActor = String(actor || 'admin').slice(0, 80);
-  const banReason = ban ? String(reason || '').trim().slice(0, 200) : '';
+  const banReason = ban ? String(reason || note || '').trim().slice(0, 200) : '';
   return transaction(() => {
     q.run(
       'UPDATE visitors SET status = ?, ban_reason = ?, banned_at = ?, updated_at = ? WHERE id = ?',

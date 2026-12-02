@@ -2856,7 +2856,13 @@ dialog.modal::backdrop {
     display: none;
   }
 
+  /* 手机上保留身份入口，只收起「浏览资源」按钮（V1） */
   .nav-side {
+    display: flex;
+    gap: 6px;
+  }
+
+  .nav-side .nav-cta {
     display: none;
   }
 
@@ -4918,8 +4924,9 @@ select.select-native {
   .avatar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (max-width: 420px){
-  .identity-name{display:none}
-  .identity-btn{padding:0 6px}
+  /* 手机上也必须看得见入口：收窄文案，但不隐藏（V1） */
+  .identity-name{max-width:64px;font-size:12px}
+  .identity-btn{padding:0 8px 0 4px;min-height:34px}
 }
 
 /* 留言者小资料卡（V5） */
