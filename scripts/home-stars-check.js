@@ -121,10 +121,11 @@ async function main() {
   await check('All public pages share stars, readable headings and mobile navigation', async () => {
     const data = await (await fetch(base + '/api/resources?pageSize=1')).json();
     const routes=['/websites','/software','/about','/submit'];
-    if(data.items.length) routes.push('/resource/'+data.items[0].id);
+    if(data.items.length) routes.push('/resources/'+data.items[0].id);
     for(const route of routes){
       await send('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false});
       await go(base+route); await until("document.querySelector('#home-stars')?.dataset.ready==='true'");
+      if(route.startsWith('/resources/')) await until("Boolean(document.querySelector('.detail-main'))");
       assert.equal(await ev("document.querySelector('#home-stars').children.length"),3);
       assert.equal(await ev("document.querySelector('#home-stars-motion')"),null);
       assert.equal(await ev("getComputedStyle(document.querySelector('h1')).color"),'rgb(244, 247, 252)');
@@ -148,6 +149,14 @@ async function main() {
         await ev("document.querySelector('.nav-toggle').click()");
         await shot(route.replaceAll('/','-')+'-'+width+'.png');
       }
+    }
+    if(data.items.length){
+      await send('Emulation.setScriptExecutionDisabled',{value:true});
+      await send('Page.navigate',{url:base+'/resources/'+data.items[0].id});await sleep(1800);
+      await send('Emulation.setScriptExecutionDisabled',{value:false});
+      assert.equal(await ev("getComputedStyle(document.querySelector('.detail-static > h1')).color"),'rgb(244, 247, 252)');
+      assert.equal(await ev("getComputedStyle(document.querySelector('.detail-static > .prose')).color"),'rgb(208, 219, 234)');
+      await shot('detail-no-js-320.png');
     }
     const admin=await (await fetch(base+'/admin/')).text();
     assert.ok(!admin.includes('home-stars.css')&&!admin.includes('id="home-stars"'));
