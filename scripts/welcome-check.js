@@ -345,18 +345,17 @@ async function main() {
     await dismissRecovery();
     await waitFor(WELCOME_SELECTOR, '欢迎层出现');
     await delay(1300);
-    const phase = await evaluate(`(() => {
+    const state = await evaluate(`(() => {
       const dialog = document.querySelector('dialog#sy-welcome');
       const skip = dialog && dialog.querySelector('.sy-welcome-skip');
       if (skip) skip.click();
-      return dialog ? dialog.dataset.phase : null;
+      return {
+        phase: dialog ? dialog.dataset.phase : null,
+        still: Boolean(document.querySelector('dialog#sy-welcome')),
+      };
     })()`);
-    assert.equal(phase, 'closing', `关闭时应先进入 closing 阶段，实际 ${phase}`);
-    assert.equal(
-      await evaluate(`Boolean(document.querySelector('dialog#sy-welcome'))`),
-      true,
-      'closing 阶段对话框应暂时保留，等淡出结束再移除',
-    );
+    assert.equal(state.phase, 'closing', `关闭时应先进入 closing 阶段，实际 ${state.phase}`);
+    assert.equal(state.still, true, 'closing 阶段对话框应暂时保留，等淡出结束再移除');
     await delay(600);
     assert.equal(
       await evaluate(`Boolean(document.querySelector('dialog#sy-welcome'))`),
@@ -402,8 +401,41 @@ async function main() {
     assert.ok(after >= 1, '关闭后首屏 Three 场景应恢复');
   });
 
+  await check('W6 页面切到后台时暂停欢迎层动画与自动关闭，回到前台继续', async () => {
+    await setViewport(1440, 900);
+    await nav(`${BASE}/`);
+    await waitFor('Boolean(window.SY && SY.visitor)', '访客身份脚本');
+    await navigateAndOpenWelcome(`后台暂停${String(Date.now()).slice(-4)}`);
+    await delay(700);
+    const paused = await evaluate(`(() => {
+      const dialog = document.querySelector('dialog#sy-welcome');
+      if (!dialog) return { missing: true };
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      const flag = dialog.dataset.paused || null;
+      const animated = [...dialog.querySelectorAll('*')].find(
+        (node) => getComputedStyle(node).animationName !== 'none',
+      );
+      const state = animated ? getComputedStyle(animated).animationPlayState : 'none';
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+      document.dispatchEvent(new Event('visibilitychange'));
+      return {
+        flag,
+        state,
+        resumed: dialog.dataset.paused || null,
+        still: Boolean(document.querySelector('dialog#sy-welcome')),
+      };
+    })()`);
+    assert.equal(paused.flag, '1', '页面隐藏时应标记 data-paused');
+    assert.equal(paused.state, 'paused', `页面隐藏时装饰动画应暂停，实际 ${paused.state}`);
+    assert.equal(paused.resumed, null, '回到前台应移除 data-paused');
+    assert.equal(paused.still, true, '暂停期间不应被自动关闭');
+    await click('.sy-welcome-skip');
+    await waitFor(`!document.querySelector('#sy-welcome')`, '跳过关闭');
+  });
+
   /* ------------------------------------------------------- 响应式 */
-  for (const width of [390, 320]) {
+  for (const width of [768, 390, 320]) {
     await check(`W1 ${width} 宽：欢迎卡完整可见、无横向溢出`, async () => {
       await setViewport(width, 780);
       await nav(`${BASE}/`);

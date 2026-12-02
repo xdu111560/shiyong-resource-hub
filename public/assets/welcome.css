@@ -66,6 +66,12 @@ dialog.sy-welcome::backdrop {
   opacity: 0;
 }
 
+/* 页面切到后台时暂停所有装饰动画，回到前台再继续（不在不可见时空耗电）。 */
+.sy-welcome[data-paused="1"],
+.sy-welcome[data-paused="1"] * {
+  animation-play-state: paused !important;
+}
+
 /* ------------------------------------------------------------------ 背景 */
 
 .sy-welcome-bg {

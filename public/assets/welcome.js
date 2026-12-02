@@ -220,10 +220,41 @@ export async function start(options = {}) {
     while (timers.length) clearTimeout(timers.pop());
   }
 
+  // 自动关闭计时：页面隐藏时暂停，回到前台按剩余时间继续，不在后台空转。
+  let autoTimer = null;
+  let autoDeadline = 0;
+  function scheduleAuto(ms) {
+    autoDeadline = Date.now() + ms;
+    autoTimer = setTimeout(() => close('auto'), ms);
+    timers.push(autoTimer);
+  }
+  function pauseAuto() {
+    if (autoTimer) {
+      clearTimeout(autoTimer);
+      autoTimer = null;
+    }
+  }
+  function resumeAuto() {
+    if (autoTimer || closed) return;
+    const left = Math.max(autoDeadline - Date.now(), 400);
+    scheduleAuto(left);
+  }
+  function onVisibilityChange() {
+    if (closed) return;
+    if (document.hidden) {
+      dlg.dataset.paused = '1';
+      pauseAuto();
+    } else {
+      delete dlg.dataset.paused;
+      resumeAuto();
+    }
+  }
+
   function teardownWelcome(reason) {
     try {
       document.removeEventListener('keydown', onKeydown, true);
       document.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       if (rootUnmount) {
         try {
           rootUnmount();
@@ -262,6 +293,7 @@ export async function start(options = {}) {
     clearTimers();
     document.removeEventListener('keydown', onKeydown, true);
     document.removeEventListener('pointermove', onPointerMove);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
     // 低动效/未真正打开时立即撤场；否则先播约 240ms 的淡出再移除，避免硬切。
     if (reduceMotion || !dlg.open || !dlg.isConnected) {
       teardownWelcome(reason);
@@ -316,6 +348,7 @@ export async function start(options = {}) {
 
   document.addEventListener('keydown', onKeydown, true);
   document.addEventListener('pointermove', onPointerMove, { passive: true });
+  document.addEventListener('visibilitychange', onVisibilityChange);
   document.dispatchEvent(new CustomEvent('sy-welcome-toggle', { detail: { open: true } }));
 
   if (!reduceMotion) {
@@ -324,7 +357,7 @@ export async function start(options = {}) {
   } else {
     dlg.dataset.phase = '2';
   }
-  timers.push(setTimeout(() => close('auto'), AUTO_CLOSE_MS));
+  scheduleAuto(AUTO_CLOSE_MS);
 
   // 真实 Aceternity 3D 卡：懒加载。静态卡先可见，成功的挂载会替换它；
   // 网络慢或失败时静态卡继续可用，不会出现空场或无法关闭的遮罩。
