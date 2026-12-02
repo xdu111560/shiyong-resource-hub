@@ -406,7 +406,7 @@
   // -------------------------------------------------------------------------
 
   function openCreate() {
-    const nickname = el('input', { id: 'identity-nickname', name: 'nickname', maxlength: String(NICKNAME_MAX), autocomplete: 'off', placeholder: '例如：夜航船' });
+    const nickname = el('input', { id: 'identity-nickname', name: 'nickname', maxlength: String(NICKNAME_MAX), autocomplete: 'off', placeholder: '例如：夜航船', 'aria-required': 'true' });
     const bio = el('textarea', { id: 'identity-bio', name: 'bio', maxlength: String(BIO_MAX), rows: '2', placeholder: '一句话介绍（最多 100 字）' });
     const bioCount = el('span', { class: 'field-count', text: `0 / ${BIO_MAX}` });
     bio.addEventListener('input', () => {
@@ -469,7 +469,7 @@
   }
 
   function openRestore() {
-    const input = el('textarea', { id: 'identity-recovery', rows: '3', placeholder: '粘贴恢复凭证，例如：xxxx-xxxx-xxxx-…', class: 'recovery-input' });
+    const input = el('textarea', { id: 'identity-recovery', rows: '3', placeholder: '粘贴恢复凭证，例如：xxxx-xxxx-xxxx-…', class: 'recovery-input', 'aria-required': 'true' });
     const error = el('p', { class: 'form-error', hidden: true });
     const submit = el('button', {
       type: 'button',

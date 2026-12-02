@@ -4,8 +4,10 @@
  * F4：必填星号的真实浏览器验收。
  *
  * 用法：
+ *   $env:REQ_FIELD_ADMIN_PASSWORD = '<隔离实例管理员口令>'
  *   node scripts/required-field-check.js http://127.0.0.1:4180
  *
+ * 口令只从环境变量读取，不写进脚本或证据，避免把凭据留在仓库里。
  * 该脚本只驱动无头 Chrome，对指定实例（建议隔离 DATA_DIR）做前台/后台/身份矩阵巡检，
  * 并把截图与 report.json 写进 evidence/required-field-markers/。
  */
@@ -16,6 +18,8 @@ const cp = require('node:child_process');
 const assert = require('node:assert/strict');
 
 const BASE = process.argv[2] || 'http://127.0.0.1:4180';
+const ADMIN_USER = process.env.REQ_FIELD_ADMIN_USER || 'admin';
+const ADMIN_PASSWORD = process.env.REQ_FIELD_ADMIN_PASSWORD || '';
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'evidence', 'required-field-markers');
 const SHOTS = path.join(OUT, 'shots');
@@ -130,6 +134,10 @@ async function check(name, fn) {
 }
 
 async function main() {
+  if (!ADMIN_PASSWORD) {
+    console.error('缺少 REQ_FIELD_ADMIN_PASSWORD：请先把隔离实例的管理员口令放进环境变量再运行。');
+    process.exit(2);
+  }
   fs.mkdirSync(SHOTS, { recursive: true });
   const profile = fs.mkdtempSync('D:\\Temp\\sy-req-field-');
   browser = cp.spawn(CHROME, ['--headless=new', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=9361', `--user-data-dir=${profile}`, 'about:blank'], { windowsHide: true, stdio: 'ignore' });
@@ -270,6 +278,20 @@ async function main() {
     await evaluate(`[...document.querySelectorAll('#identity-pop .identity-item')].find((n) => n.textContent.includes('恢复身份')).click()`);
     await waitFor('Boolean(document.querySelector("#identity-recovery"))', '恢复身份弹窗');
     assert.equal(await STAR('identity-recovery'), true, '恢复凭证缺少星号');
+    assert.equal(await evaluate('document.getElementById("identity-recovery").getAttribute("aria-required")'), 'true', '恢复凭证缺少 aria-required');
+  });
+
+  await check('F2 身份弹窗 390/320：星号可见、无横向溢出', async () => {
+    for (const width of [390, 320]) {
+      await setViewport(width, 780);
+      await delay(300);
+      const overflow = await evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth');
+      assert.ok(overflow <= 1, `${width}px 出现横向溢出 ${overflow}px`);
+      assert.equal(await STAR('identity-recovery'), true, `${width}px 恢复凭证星号不可见`);
+      await shot(`home-identity-restore-${width}.png`);
+    }
+    await setViewport(1440, 900);
+    await delay(300);
   });
   await shot('home-identity-restore-1440.png');
 
@@ -297,24 +319,39 @@ async function main() {
   });
   await shot('admin-login-1440.png');
 
-  await fill('#login-username', 'admin');
-  await fill('#login-password', 'Req-Field-2026');
+  await fill('#login-username', ADMIN_USER);
+  await fill('#login-password', ADMIN_PASSWORD);
   await click('#login-submit');
   await waitFor('!document.querySelector("#login-form").offsetParent', '后台登录');
 
-  await check('F3 资源弹窗：默认草稿+网站时只显示名称/简介星号', async () => {
+  await check('F1 资源弹窗：草稿+网站时网址同样是必填（与服务端一致）', async () => {
     await click('[data-tab="resources"]');
     await click('#btn-new-resource');
     await waitFor('Boolean(document.querySelector("#resource-modal[open]"))', '资源弹窗');
     assert.equal(await STAR('res-name'), true, '名称缺少星号');
     assert.equal(await STAR('res-summary'), true, '简介缺少星号');
-    assert.equal(await SID('res-url-star'), false, '草稿状态不应显示网址星号');
+    assert.equal(await SID('res-url-star'), true, '网站资源无论状态都应有网址星号（server/resources.js:300-303）');
+    assert.equal(await evaluate('document.getElementById("res-url").getAttribute("aria-required")'), 'true', '网址缺少 aria-required');
     assert.equal(await SID('res-platform-star'), false, '网站类型不应显示平台星号');
     assert.equal(await SID('res-official-star'), false, '网站类型不应显示官方地址星号');
     assert.equal(await SID('res-verified-at-star'), false, '未核验不应显示核验日期星号');
     assert.equal(await SID('res-sources-star'), false, '未核验不应显示来源星号');
   });
   await shot('admin-resource-website-draft-1440.png');
+
+  await check('F4 资源弹窗：草稿网站留空网址保存时报错且不落库', async () => {
+    await fill('#res-name', '星号验收草稿占位');
+    await fill('#res-summary', '仅用于验证网址必填的错误路径');
+    await fill('#res-url', '');
+    await click('#resource-submit');
+    await delay(500);
+    const error = await evaluate('(() => { const e = document.getElementById("resource-error"); return e && !e.hidden ? e.textContent.trim() : ""; })()');
+    assert.ok(error.length > 0, '空网址保存应给出错误提示');
+    assert.equal(await evaluate('Boolean(document.querySelector("#resource-modal[open]"))'), true, '校验失败应停留在弹窗');
+    await evaluate('document.getElementById("resource-error").hidden = true');
+    await fill('#res-name', '');
+    await fill('#res-summary', '');
+  });
 
   await check('F3 资源弹窗：切换软件后平台/官方地址出现星号', async () => {
     await setSelect('#res-type', 'software');
@@ -375,8 +412,8 @@ async function main() {
   /* ---------------- 投稿审核 ---------------- */
   await nav(`${BASE}/admin`);
   await waitFor('Boolean(document.querySelector("#login-username"))', '登录表单');
-  await fill('#login-username', 'admin');
-  await fill('#login-password', 'Req-Field-2026');
+  await fill('#login-username', ADMIN_USER);
+  await fill('#login-password', ADMIN_PASSWORD);
   await click('#login-submit');
   await waitFor('!document.querySelector("#login-form").offsetParent', '后台登录');
 

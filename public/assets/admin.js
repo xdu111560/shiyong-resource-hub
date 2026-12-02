@@ -404,12 +404,12 @@ async function toggleStatus(item, button) {
     const status = $('#res-status').value;
     const verification = $('#res-verification-state').value;
     const verifiedNeeded = verification === 'verified' || verification === 'partial';
-    setStar('res-url-star', type === 'website' && status === 'published');
+    setStar('res-url-star', type === 'website');
     setStar('res-official-star', type === 'software');
     setStar('res-verified-at-star', verifiedNeeded);
     setStar('res-platform-star', type === 'software');
     setStar('res-sources-star', verifiedNeeded);
-    setAriaRequired('res-url', type === 'website' && status === 'published');
+    setAriaRequired('res-url', type === 'website');
     setAriaRequired('res-official', type === 'software');
     setAriaRequired('res-platform', type === 'software');
     setAriaRequired('res-verified-at', verifiedNeeded);

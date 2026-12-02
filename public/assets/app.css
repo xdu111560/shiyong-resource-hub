@@ -4951,6 +4951,7 @@ select.select-native {
 /* 必填项提示（F1–F3）：标签名后的红色星号 + 表单内统一说明 */
 .req-star {
   margin-left: 4px;
+  flex: none;
   color: #c6283d;
   font-weight: 700;
   font-size: 0.95em;
