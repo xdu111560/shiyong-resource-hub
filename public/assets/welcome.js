@@ -250,11 +250,23 @@ export async function start(options = {}) {
     }
   }
 
+  // 焦点回归与监听清理：记住打开前的焦点，关闭时按 SPEC W6 还回去。
+  let opener = null;
+  let focusCleanup = null;
+
   function teardownWelcome(reason) {
     try {
       document.removeEventListener('keydown', onKeydown, true);
       document.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (focusCleanup) {
+        try {
+          focusCleanup();
+        } catch {
+          /* 监听移除失败不影响关闭 */
+        }
+        focusCleanup = null;
+      }
       if (rootUnmount) {
         try {
           rootUnmount();
@@ -273,6 +285,16 @@ export async function start(options = {}) {
       document.documentElement.classList.remove('sy-welcome-open');
       if (dlg.open) dlg.close();
       dlg.remove();
+      // 关闭后把焦点还给打开欢迎层之前的元素（通常是「我已保存」按钮所在的对话框已关闭，则回 body）。
+      const target = opener;
+      opener = null;
+      if (target && target.isConnected && !dlg.contains(target) && typeof target.focus === 'function') {
+        try {
+          target.focus({ preventScroll: true });
+        } catch {
+          /* 目标已不可聚焦时交给浏览器默认行为 */
+        }
+      }
     } catch (error) {
       window.__syWelcomeError = String((error && error.stack) || error);
       if (dlg.parentNode) dlg.remove();
@@ -343,6 +365,7 @@ export async function start(options = {}) {
   // SPEC W6：分享浮层不能和欢迎层叠开——先收起已展开的分享面板（只点它自己的按钮，不改分享组件）。
   document.querySelectorAll('.sy-share-btn[aria-expanded="true"]').forEach((btn) => btn.click());
 
+  opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   dlg.showModal();
   open = true;
   teardown = () => close('teardown');
@@ -392,6 +415,7 @@ export async function start(options = {}) {
         }, 0);
       };
       dlg.addEventListener('focusout', pullFocus);
+      focusCleanup = () => dlg.removeEventListener('focusout', pullFocus);
       // React 渲染是异步的：真实按钮出现前反复补焦点，避免焦点停在 body。
       let poll = 0;
       const ensureFocus = () => {
@@ -404,7 +428,8 @@ export async function start(options = {}) {
         }
         if (poll < 40) {
           poll += 1;
-          setTimeout(ensureFocus, 100);
+          // 登记进 timers：关闭时统一 clear，避免残留回调在关闭后继续跑。
+          timers.push(setTimeout(ensureFocus, 100));
         }
       };
       ensureFocus();

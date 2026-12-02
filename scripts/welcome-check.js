@@ -442,6 +442,29 @@ async function main() {
     await click('.sy-welcome-skip');
     await waitFor(`!document.querySelector('#sy-welcome')`, '跳过关闭');
   });
+  await check('W1 关闭后保留页面路径、hash 与滚动位置', async () => {
+    await setViewport(1440, 900);
+    await nav(`${BASE}/websites#recommend`);
+    await waitFor('Boolean(window.SY && SY.visitor)', '访客身份脚本');
+    const target = await evaluate(
+      '(() => { window.scrollTo({ top: 260, left: 0, behavior: "instant" }); return location.href; })()',
+    );
+    await waitFor('window.scrollY >= 200', '滚动到 260');
+    const before = { url: target, y: await evaluate('window.scrollY') };
+    assert.ok(before.y >= 200, `准备滚动失败，scrollY=${before.y}`);
+    await navigateAndOpenWelcome(`保留现场${String(Date.now()).slice(-4)}`);
+    await click('.sy-welcome-skip');
+    await waitFor(`!document.querySelector('#sy-welcome')`, '跳过关闭');
+    await delay(400);
+    const after = await evaluate(
+      '(() => ({ url: location.href, y: window.scrollY, overflow: document.documentElement.style.overflow, focusInside: Boolean(document.querySelector("#sy-welcome")) }))()',
+    );
+    assert.equal(after.url, before.url, '关闭后 URL/hash 不应变化');
+    assert.ok(Math.abs(after.y - before.y) <= 8, `滚动位置应保持，before=${before.y} after=${after.y}`);
+    assert.equal(after.overflow, '', '关闭后 html overflow 应还原');
+    assert.equal(after.focusInside, false, '关闭后欢迎层应已移除');
+  });
+
   /* ----------------------------------------------------- 自动关闭 */
   await check('W1 普通动效下约 5 秒自动退出', async () => {
     const nick = `自动关闭${String(Date.now()).slice(-4)}`;
