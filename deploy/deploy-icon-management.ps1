@@ -288,7 +288,7 @@ $NodePath -e "const s=require('sharp'); console.log('sharp ok vips=' + s.version
       Fail "部署后 $key 计数变化：$($beforeJson.$key) → $($afterJson.$key)"
     }
   }
-  Say "部署后计数与部署前一致（资源 $($afterJson.resources) / 网站 $($afterJson.websites) / 软件 $($afterJson.software) / 管理员 $($afterJson.admins) / 投稿 $($afterJson.submissions)），schema v8，图标 $($afterJson.icons) 条、原有 $($afterJson.originals) 条"
+  Say "部署后计数与部署前一致（资源 $($afterJson.resources) / 网站 $($afterJson.websites) / 软件 $($afterJson.software) / 管理员 $($afterJson.admins) / 投稿 $($afterJson.submissions)），schema v$Schema，图标 $($afterJson.icons) 条、原有 $($afterJson.originals) 条"
 
   # ---------- 公网核对 ----------
   foreach ($p in @('/api/health', '/', '/websites', '/software', '/admin')) {
