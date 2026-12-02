@@ -57,3 +57,8 @@ var/
 !evidence/first-identity-welcome/
 !evidence/first-identity-welcome/**
 !evidence/first-identity-welcome/**/*.log
+
+# 后台欢迎预览验收证据
+!evidence/admin-welcome-preview/
+!evidence/admin-welcome-preview/**
+!evidence/admin-welcome-preview/**/*.log

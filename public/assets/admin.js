@@ -964,6 +964,29 @@ async function toggleStatus(item, button) {
     }
   });
 
+  // ---------- 欢迎动画预览（仅后台，手动只读） ----------
+  // welcome.js 与 React 岛只在点击时按需加载；预览不会请求 claim、不会写用户记录。
+  const previewWelcomeButton = $('#btn-preview-welcome');
+  if (previewWelcomeButton) {
+    let previewBusy = false;
+    previewWelcomeButton.addEventListener('click', async () => {
+      if (previewBusy) return;
+      // 不设置 disabled：按钮被禁用会先丢焦点，欢迎层关闭时就没法把焦点还回来。
+      previewBusy = true;
+      previewWelcomeButton.setAttribute('aria-busy', 'true');
+      try {
+        const welcome = await import('/assets/welcome.js');
+        const shown = await welcome.preview();
+        if (!shown) toast('预览暂时无法打开，请关闭其他弹窗后重试');
+      } catch {
+        toast('欢迎动画加载失败，请稍后重试', 'error');
+      } finally {
+        previewBusy = false;
+        previewWelcomeButton.removeAttribute('aria-busy');
+      }
+    });
+  }
+
   // ---------- logout ----------
   $('#btn-logout').addEventListener('click', async () => {
     try {

@@ -116,6 +116,9 @@ function staticCard(visitor, logoUrl, onClose) {
   const ctaWrap = el('div', 'sy-welcome-cta-wrap');
   ctaWrap.append(ctaButton('开始探索', onClose));
   card.append(ctaWrap);
+  if (visitor.isPreview) {
+    card.append(el('p', 'sy-welcome-preview-note', '动画预览，不影响用户记录'));
+  }
   return card;
 }
 
@@ -167,7 +170,7 @@ function loadIsland() {
 }
 
 /**
- * 展示欢迎层。
+ * 自动首次播放（前台路径）：条件判断 + 服务器原子 claim 一律不可绕过。
  * @param {{ visitor?: object, csrf?: string }} options
  */
 export async function start(options = {}) {
@@ -189,15 +192,53 @@ export async function start(options = {}) {
     started = false;
     return false;
   }
-  const safeVisitor = claimed.visitor || visitor;
+  return render(claimed.visitor || visitor, { preview: false });
+}
 
+// 预览用的固定虚拟身份：不读取管理员昵称、头像或任何账号信息。
+const PREVIEW_NICKNAME = '预览用户';
+const PREVIEW_AVATAR =
+  'data:image/svg+xml;charset=utf-8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">' +
+      '<rect width="96" height="96" rx="48" fill="#20303c"/>' +
+      '<circle cx="48" cy="38" r="16" fill="#7fe3c4"/>' +
+      '<path d="M20 84c0-15 13-24 28-24s28 9 28 24" fill="#7fe3c4"/>' +
+      '</svg>',
+  );
+
+/**
+ * 后台手动预览：只做客户端渲染。
+ * 不请求 /api/visitor/welcome/claim，不创建/修改 visitor、session、comment、welcomePending。
+ */
+export async function preview() {
+  if (started || open) return false;
+  if (document.querySelector('dialog[open]')) return false;
+  if (document.hidden) return false;
+  started = true;
+  loadIsland();
+  await ensureCss();
+  return render(
+    { nickname: PREVIEW_NICKNAME, avatarUrl: PREVIEW_AVATAR, isPreview: true },
+    { preview: true },
+  );
+}
+
+/**
+ * 渲染欢迎层（自动播放与手动预览共用同一套 DOM/动画/清理）。
+ * @param {{ nickname?: string, avatarUrl?: string }} safeVisitor
+ * @param {{ preview?: boolean }} opts
+ */
+function render(safeVisitor, opts = {}) {
+  const previewMode = Boolean(opts.preview);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 站点 Logo 固定使用原始字节（public/assets/logo.svg），不做任何替换或重绘。
   const logoUrl = '/assets/logo.svg';
 
   const dlg = el('dialog', 'sy-welcome');
   dlg.id = 'sy-welcome';
-  dlg.setAttribute('aria-label', '欢迎加入拾用');
+  dlg.setAttribute('aria-label', previewMode ? '欢迎动画预览' : '欢迎加入拾用');
+  if (previewMode) dlg.dataset.preview = '1';
   dlg.dataset.phase = '0';
   if (reduceMotion) dlg.dataset.reduced = '1';
 
@@ -348,6 +389,11 @@ export async function start(options = {}) {
   });
 
   dlg.append(backdrop(), skip, stage);
+  if (previewMode) {
+    const note = el('p', 'sy-welcome-preview-note', '动画预览，不影响用户记录');
+    note.dataset.previewNote = '1';
+    dlg.append(note);
+  }
   dlg.append(staticCard(safeVisitor, logoUrl, () => close('cta')));
   document.body.append(dlg);
 

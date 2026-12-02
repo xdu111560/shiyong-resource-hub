@@ -559,3 +559,28 @@ dialog.sy-welcome::backdrop {
     animation: none;
   }
 }
+/* --------------------------------------------------- 后台预览提示 */
+/* 只在预览模式出现（dialog[data-preview="1"]），自动首次播放不带这条提示。 */
+
+.sy-welcome-preview-note {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 227, 196, 0.32);
+  background: rgba(10, 20, 27, 0.72);
+  color: #9fe8d2;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .sy-welcome-preview-note {
+    bottom: 18px;
+    font-size: 11px;
+  }
+}
