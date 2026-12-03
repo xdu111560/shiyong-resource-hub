@@ -394,11 +394,11 @@
   }
 
   async function uploadAvatarFile(file) {
-    const raw = await file.arrayBuffer();
     const headers = { 'Content-Type': file.type };
     if (state.session && state.session.csrf) headers['x-csrf-token'] = state.session.csrf;
     else await request('/api/visitor/avatar-ticket', { method: 'POST', body: {} });
-    return request('/api/visitor/avatar', { method: 'POST', headers, body: raw });
+    // File extends Blob: request() sends it as binary instead of JSON-serializing an ArrayBuffer.
+    return request('/api/visitor/avatar', { method: 'POST', headers, body: file });
   }
 
   // -------------------------------------------------------------------------
