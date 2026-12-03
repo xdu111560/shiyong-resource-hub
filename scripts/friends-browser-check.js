@@ -121,7 +121,28 @@ async function main() {
     await ev("document.querySelector('#friends-q').value='没有这个昵称';document.querySelector('#friends-search').requestSubmit()");await until("document.querySelector('#friends-grid').getAttribute('aria-busy')==='false'");assert.equal(await ev("document.querySelectorAll('.friend-card').length"),0);assert.ok(await ev("document.querySelector('#friends-status').textContent.includes('没有找到')"));await shot('empty-320.png');
     await ev("document.querySelector('#friends-clear').click()");await until("document.querySelectorAll('.friend-card').length===12");
   });
-  await check('Retry works after a simulated network error and logout removes all member data',async()=>{
+    await check('Page jump supports Enter, clamps bounds, rejects invalid values and keeps nickname filters',async()=>{
+      await ev("document.querySelector('#friends-page-input').value='2';document.querySelector('#friends-page-input').focus()");
+      await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+      await until("document.querySelectorAll('.friend-card').length===3");
+      assert.equal(await ev("new URLSearchParams(location.search).get('page')"),'2');
+      await ev("document.querySelector('#friends-page-input').value='999';document.querySelector('#friends-jump').requestSubmit()");
+      assert.equal(await ev("document.querySelector('#friends-page-input').value"),'2');
+      await ev("document.querySelector('#friends-page-input').value='';document.querySelector('#friends-jump').requestSubmit()");
+      assert.ok(await ev("document.querySelector('#friends-page-input').validity.customError"));
+      await ev("document.querySelector('#friends-page-input').value='1.5';document.querySelector('#friends-jump').requestSubmit()");
+      assert.ok(await ev("document.querySelector('#friends-page-input').validity.customError"));
+      await ev("document.querySelector('#friends-page-input').value='0';document.querySelector('#friends-jump').requestSubmit()");
+      await until("document.querySelectorAll('.friend-card').length===12");
+      await ev("document.querySelector('#friends-q').value='样本';document.querySelector('#friends-search').requestSubmit()");
+      await until("document.querySelector('#friends-grid').getAttribute('aria-busy')==='false'");
+      await ev("document.querySelector('#friends-page-input').value='2';document.querySelector('#friends-jump-button').click()");
+      await until("document.querySelectorAll('.friend-card').length===1 && document.querySelector('#friends-grid').getAttribute('aria-busy')==='false'");
+      assert.equal(await ev("new URLSearchParams(location.search).get('q')"),'样本');
+      assert.ok(await ev("document.documentElement.scrollWidth<=innerWidth"));await ev("document.querySelector('.friends-pager').scrollIntoView({block:'center',behavior:'instant'})");await shot('page-jump-320.png');
+      await ev("document.querySelector('#friends-clear').click()");await until("document.querySelectorAll('.friend-card').length===12");
+    });
+    await check('Retry works after a simulated network error and logout removes all member data',async()=>{
     await ev("window.friendsActualFetch=window.fetch;window.friendsFailOnce=true;window.fetch=function(url,options){if(String(url).startsWith('/api/visitors?')&&window.friendsFailOnce){window.friendsFailOnce=false;return Promise.resolve(new Response(JSON.stringify({error:{message:'暂时不可用'}}),{status:503,headers:{'Content-Type':'application/json'}}))}return window.friendsActualFetch(url,options)};document.querySelector('#friends-search').requestSubmit()");
     await until("!document.querySelector('#friends-retry').hidden");await shot('retry-320.png');await ev("document.querySelector('#friends-retry').click()");await until("document.querySelectorAll('.friend-card').length===12");await ev("window.fetch=window.friendsActualFetch;delete window.friendsActualFetch;delete window.friendsFailOnce");
     await ev("fetch('/api/visitor/logout',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':SY.visitor.state.session.csrf},body:'{}'}).then(()=>SY.visitor.refresh())");await until("!document.querySelector('#friends-gate').hidden");assert.equal(await ev("document.querySelectorAll('.friend-card').length"),0);await shot('logged-out-320.png');

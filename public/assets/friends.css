@@ -21,7 +21,11 @@
 .friend-self { padding: 2px 7px; border-radius: 999px; color: #3453a7; background: #eef2ff; font-size: 12px; }
 .friend-bio { color: var(--ink-2); line-height: 1.8; font-size: 14px; margin: 18px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .friend-bio.is-empty { color: var(--muted); }
-.friends-pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 32px; }
+.friends-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 24px; margin-top: 32px; }
+.friends-page-controls,.friends-jump { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.friends-jump { margin: 0; color: #c9d6e8; font-size: 14px; }
+.friends-jump input { width: 72px; min-width: 0; height: 42px; padding: 8px; border: 1px solid #dce3f0; border-radius: 10px; background: #fff; color: var(--ink); text-align: center; }
+.friends-jump input:focus-visible { outline: 2px solid #7893ff; outline-offset: 3px; }
 .friends-pager span { color: #c9d6e8; font-size: 14px; }
 .friends-pager button { background: #fff; }
 .friends-page [hidden] { display: none !important; }

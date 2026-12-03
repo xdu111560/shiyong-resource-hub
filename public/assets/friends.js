@@ -11,6 +11,9 @@
   const previous = document.getElementById('friends-prev');
   const next = document.getElementById('friends-next');
   const pageText = document.getElementById('friends-page');
+  const pageInput = document.getElementById('friends-page-input');
+  const jumpButton = document.getElementById('friends-jump-button');
+  let totalPages = 1;
   const retry = document.getElementById('friends-retry');
   const clear = document.getElementById('friends-clear');
   const create = document.getElementById('friends-create');
@@ -67,6 +70,8 @@
     grid.setAttribute('aria-busy', 'true');
     previous.disabled = true;
     next.disabled = true;
+    pageInput.disabled = true;
+    jumpButton.disabled = true;
     retry.hidden = true;
     pageText.textContent = '';
     clear.hidden = !state.q;
@@ -92,6 +97,12 @@
       }
       previous.disabled = data.page <= 1;
       next.disabled = data.page >= data.totalPages;
+      totalPages = data.totalPages;
+      pageInput.max = String(totalPages);
+      pageInput.value = String(data.page);
+      pageInput.setCustomValidity('');
+      pageInput.disabled = !data.total;
+      jumpButton.disabled = !data.total;
       pageText.textContent = '第 ' + data.page + ' / ' + data.totalPages + ' 页';
     } catch (error) {
       if (ticket !== sequence || error.name === 'AbortError') return;
@@ -112,6 +123,24 @@
   clear.addEventListener('click', () => { input.value = ''; state = { q: '', page: 1 }; updateUrl(false); load(); });
   previous.addEventListener('click', () => { state.page = Math.max(1, state.page - 1); updateUrl(false); load(); });
   next.addEventListener('click', () => { state.page += 1; updateUrl(false); load(); });
+  document.getElementById('friends-jump').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!viewer || jumpButton.disabled) return;
+    const value = Number(pageInput.value);
+    if (!pageInput.value.trim() || !Number.isFinite(value) || !Number.isInteger(value)) {
+      pageInput.setCustomValidity('请输入整数页码');
+      pageInput.reportValidity();
+      return;
+    }
+    pageInput.setCustomValidity('');
+    const page = Math.min(totalPages, Math.max(1, value));
+    pageInput.value = String(page);
+    if (page === state.page) return;
+    state.page = page;
+    updateUrl(false);
+    load();
+  });
+  pageInput.addEventListener('input', () => pageInput.setCustomValidity(''));
   retry.addEventListener('click', load);
   create.addEventListener('click', () => SY.visitor.openCreate());
   restore.addEventListener('click', () => SY.visitor.openRestore());

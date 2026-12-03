@@ -78,7 +78,12 @@
           </form>
           <div id="friends-grid" class="friends-grid" aria-busy="false"></div>
           <button type="button" class="btn-line" id="friends-retry" hidden>重新加载</button>
-          <nav class="friends-pager" aria-label="拾友分页"><button type="button" class="btn-line sm" id="friends-prev" disabled>上一页</button><span id="friends-page"></span><button type="button" class="btn-line sm" id="friends-next" disabled>下一页</button></nav>
+          <nav class="friends-pager" aria-label="拾友分页">
+            <div class="friends-page-controls"><button type="button" class="btn-line sm" id="friends-prev" disabled>上一页</button><span id="friends-page"></span><button type="button" class="btn-line sm" id="friends-next" disabled>下一页</button></div>
+            <form id="friends-jump" class="friends-jump" novalidate>
+              <label for="friends-page-input">跳至</label><input id="friends-page-input" type="number" inputmode="numeric" min="1" step="1" aria-label="跳转页码" disabled><span>页</span><button type="submit" class="btn-line sm" id="friends-jump-button" disabled>跳转</button>
+            </form>
+          </nav>
         </div>
         <noscript><p class="friends-status">请启用 JavaScript 后创建或恢复身份，查看拾友名录</p></noscript>
       </section>
