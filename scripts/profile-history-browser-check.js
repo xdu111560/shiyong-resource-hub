@@ -122,6 +122,12 @@ async function main() {
     assert.equal(await ev("document.querySelector('.my-comment-page').textContent"),'第 2 / 2 页');
     await ev("Array.from(document.querySelectorAll('.my-comments-modal button')).find(b=>b.textContent==='上一页').click()");await until("document.querySelectorAll('.my-comment-item').length===10");
     for(const width of [390,320]){await send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});await sleep(200);assert.ok(await ev('document.documentElement.scrollWidth<=innerWidth'));const r=await ev("(()=>{const b=document.querySelector('.my-comments-modal').getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom}})()");assert.ok(r.left>=0&&r.right<=width&&r.top>=0&&r.bottom<=844);await shot('history-'+width+'.png');}
+    await ev("Array.from(document.querySelectorAll('.my-comments-modal button')).find(b=>b.textContent==='下一页').focus()");
+    await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+    await until("document.querySelectorAll('.my-comment-item').length===2");
+    await ev("Array.from(document.querySelectorAll('.my-comments-modal button')).find(b=>b.textContent==='上一页').focus()");
+    await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+    await until("document.querySelectorAll('.my-comment-item').length===10");
     await ev("document.querySelector('.my-comment-head a').click()");await until("location.pathname==='/resources/'+"+resource+" && document.readyState==='complete' && document.querySelector('h1')?.textContent==='测试资源'");
     assert.equal(await ev("document.querySelector('h1').textContent"),'测试资源');
   });
@@ -130,8 +136,9 @@ async function main() {
     await menu('我的留言');await until("document.querySelector('.my-comments-modal').textContent.includes('临时测试故障')");
     assert.equal(await ev("document.querySelectorAll('.my-comment-item').length"),0);await shot('history-retry-error.png');
     await ev("Array.from(document.querySelectorAll('.my-comments-modal button')).find(b=>b.textContent==='重新加载').click()");await until("document.querySelectorAll('.my-comment-item').length===10");
-    await ev("document.querySelector('.my-comments-modal .modal-close').click();window.fetch=window.profileActualFetch;delete window.profileActualFetch;delete window.profileFailOnce");
+    await ev("window.fetch=window.profileActualFetch;delete window.profileActualFetch;delete window.profileFailOnce");
   });
+    await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await until("!document.querySelector('.my-comments-modal')");
   await check('Session logout closes private history and guests cannot reload it',async()=>{
     await menu('我的留言');await until("document.querySelectorAll('.my-comment-item').length===10");
     await ev("fetch('/api/visitor/logout',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':SY.visitor.state.session.csrf},body:'{}'}).then(()=>SY.visitor.refresh())");
