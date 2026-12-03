@@ -198,6 +198,7 @@
       ]);
       pop.append(card);
       pop.append(menuItem('编辑资料与头像', '昵称锁定，可改简介和头像', openProfile));
+      pop.append(menuItem('我的留言', '查看内容、审核状态与回复', openMyComments));
       pop.append(menuItem('备份 / 恢复凭证', '换设备时用它找回身份', openBackup));
       pop.append(
         menuItem('切换为游客', '只退出本浏览器，不删除资料与留言', () => {
@@ -510,12 +511,13 @@
   function openProfile() {
     const visitor = current();
     if (!visitor) return;
-    const bio = el('textarea', { id: 'profile-bio', rows: '2', maxlength: String(BIO_MAX), value: visitor.bio || '' });
+    const bio = el('textarea', { id: 'profile-bio', rows: '2', maxlength: String(BIO_MAX) });
+    bio.value = visitor.bio || '';
     const count = el('span', { class: 'field-count', text: `${Array.from(visitor.bio || '').length} / ${BIO_MAX}` });
     bio.addEventListener('input', () => {
       count.textContent = `${Array.from(bio.value).length} / ${BIO_MAX}`;
     });
-    const picked = { kind: 'builtin', key: BUILTIN[0], previewUrl: visitor.avatarUrl };
+    const picked = { kind: 'keep', previewUrl: visitor.avatarUrl };
     if (visitor.avatarUrl && visitor.avatarUrl.includes('/assets/visitor-avatars/')) {
       picked.kind = 'builtin';
       picked.key = visitor.avatarUrl.split('/').pop().replace('.svg', '');
@@ -570,6 +572,88 @@
         save,
       ]
     );
+  }
+
+  function openMyComments() {
+    const visitor = current();
+    if (!visitor) return;
+    const owner = visitor.publicId;
+    const status = el('p', { class: 'hint', role: 'status', 'aria-live': 'polite', text: '正在读取留言…' });
+    const list = el('ol', { class: 'my-comment-list' });
+    const retry = el('button', { type: 'button', class: 'btn-line sm', hidden: true, text: '重新加载', onclick: () => load(page) });
+    const pageText = el('span', { class: 'my-comment-page' });
+    const previous = el('button', { type: 'button', class: 'btn-line sm', disabled: true, text: '上一页', onclick: () => load(page - 1) });
+    const next = el('button', { type: 'button', class: 'btn-line sm', disabled: true, text: '下一页', onclick: () => load(page + 1) });
+    let page = 1;
+    let sequence = 0;
+    let controller = null;
+    let unsubscribe = () => {};
+    const dlg = dialog('我的留言', [
+      el('p', { class: 'identity-text', text: '这里只显示你发过的留言，其他人看不到这份记录。' }), status, list, retry,
+    ], [previous, pageText, next, el('button', { type: 'button', class: 'btn-line sm', text: '关闭', onclick: () => dlg.close() })], () => {
+      sequence += 1;
+      if (controller) controller.abort();
+      unsubscribe();
+    });
+    dlg.classList.add('my-comments-modal');
+    dlg.setAttribute('aria-label', '我的留言');
+    unsubscribe = listeners.add((value) => {
+      if (!value || value.publicId !== owner) {
+        sequence += 1;
+        if (controller) controller.abort();
+        list.textContent = '';
+        status.textContent = '';
+        pageText.textContent = '';
+        dlg.close();
+      }
+    });
+    const labels = { pending: '待审核', approved: '已通过', rejected: '未通过', hidden: '已隐藏', trashed: '已移入回收站' };
+    function dateLabel(value) {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? '时间未知' : date.toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+    async function load(requestedPage) {
+      const ticket = ++sequence;
+      if (controller) controller.abort();
+      controller = new AbortController();
+      previous.disabled = true;
+      next.disabled = true;
+      retry.hidden = true;
+      list.textContent = '';
+      list.setAttribute('aria-busy', 'true');
+      status.textContent = '正在读取留言…';
+      pageText.textContent = '';
+      try {
+        const data = await request('/api/visitor/comments?page=' + requestedPage, { signal: controller.signal, cache: 'no-store' });
+        if (ticket !== sequence || !dlg.isConnected || !current() || current().publicId !== owner) return;
+        page = data.page;
+        status.textContent = data.total ? '共 ' + data.total + ' 条留言' : '你还没有发过留言，可以在资源详情页分享使用体验。';
+        for (const item of data.items) {
+          const title = el('h3');
+          if (item.resource) title.append(el('a', { href: item.resource.url, text: item.resource.name }));
+          else title.textContent = '资源暂不可用';
+          const entry = el('li', { class: 'my-comment-item' }, [
+            el('div', { class: 'my-comment-head' }, [title, el('span', { class: 'my-comment-status', 'data-status': item.status, text: labels[item.status] || '状态未知' })]),
+            el('p', { class: 'my-comment-body', text: item.body }),
+            el('time', { class: 'my-comment-time', datetime: item.createdAt, text: '提交于 ' + dateLabel(item.createdAt) }),
+          ]);
+          if (item.reply) entry.append(el('div', { class: 'my-comment-reply' }, [el('strong', { text: '管理员回复' }), el('p', { text: item.reply.body })]));
+          list.append(entry);
+        }
+        previous.disabled = page <= 1;
+        next.disabled = page >= data.totalPages;
+        pageText.textContent = '第 ' + page + ' / ' + data.totalPages + ' 页';
+        dlg.querySelector('.modal-body').scrollTop = 0;
+      } catch (err) {
+        if (ticket !== sequence || err.name === 'AbortError' || !dlg.isConnected) return;
+        status.textContent = err.status && err.message ? err.message : '暂时无法读取留言，请重试';
+        retry.hidden = err.status === 401;
+        if (err.status === 401) await refresh();
+      } finally {
+        if (ticket === sequence) list.setAttribute('aria-busy', 'false');
+      }
+    }
+    load(1);
   }
 
   function openBackup() {
@@ -719,6 +803,7 @@
     openCreate,
     openRestore,
     openProfile,
+    openMyComments,
     openBackup,
     avatarNode,
     onChange: (fn) => listeners.add(fn),

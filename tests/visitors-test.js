@@ -793,6 +793,67 @@ async function pngFile(size = 64) {
     assertEqual(restored.json.visitor.welcomePending, false, '恢复后不应 welcomePending');
   });
 
+
+  await check('我的留言：游客和管理员会话不能访问私有历史', async () => {
+    for (const cookie of ['', adminCookie]) {
+      const res = await api('GET', '/api/visitor/comments?visitorId=1', undefined, { cookie, csrf: '' });
+      assertEqual(res.status, 401);
+      assertEqual(res.headers.get('cache-control'), 'no-store');
+    }
+  });
+
+  await check('我的留言：严格按会话归属，包含全部状态且不认领同名匿名留言', async () => {
+    const a = await createIdentity({ nickname: '历史甲' });
+    const b = await createIdentity({ nickname: '历史乙' });
+    const aId = q.get('SELECT id FROM visitors WHERE public_id = ?', a.visitor.publicId).id;
+    const bId = q.get('SELECT id FROM visitors WHERE public_id = ?', b.visitor.publicId).id;
+    const draftId = insertResource('不可泄漏的草稿名称');
+    q.run("UPDATE resources SET status='draft' WHERE id=?", draftId);
+    const statuses = ['pending', 'approved', 'rejected', 'hidden', 'trashed'];
+    for (let i = 0; i < 12; i++) q.run(
+      'INSERT INTO comments(resource_id,nickname,body,status,visitor_id,reply_body,reply_at,reply_by,reject_reason,ip_tag,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+      i === 11 ? draftId : RESOURCE_ID, '历史甲', '甲的留言' + i, statuses[i % 5], aId, i === 11 ? '公开回复' : '', i === 11 ? now : null, 'private-moderator', 'private-reason', 'private-ip-tag', now, now
+    );
+    q.run('INSERT INTO comments(resource_id,nickname,body,status,visitor_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?)', RESOURCE_ID, '历史乙', '乙的私有留言', 'pending', bId, now, now);
+    q.run('INSERT INTO comments(resource_id,nickname,body,status,created_at,updated_at) VALUES(?,?,?,?,?,?)', RESOURCE_ID, '历史甲', '同名旧匿名留言', 'approved', now, now);
+    const first = await api('GET', '/api/visitor/comments?visitorId=' + bId + '&pageSize=999', undefined, { cookie: a.cookie, csrf: '' });
+    assertEqual(first.status, 200); assertEqual(first.json.total, 12); assertEqual(first.json.items.length, 10); assertEqual(first.json.pageSize, 10);
+    assert(first.headers.get('vary').includes('Cookie'));
+    const serialized = JSON.stringify(first.json);
+    for (const secret of ['private-moderator', 'private-reason', 'private-ip-tag', '乙的私有留言', '同名旧匿名留言', '不可泄漏的草稿名称']) assert(!serialized.includes(secret), secret + ' 泄漏');
+    assertEqual(first.json.items[0].resource, null); assertEqual(first.json.items[0].reply.body, '公开回复');
+    assertEqual(new Set(first.json.items.map(item => item.status)).size, 5);
+    for (const item of first.json.items) assertEqual(Object.keys(item).sort().join(','), 'body,createdAt,id,reply,resource,status,updatedAt');
+    const second = await api('GET', '/api/visitor/comments?page=2', undefined, { cookie: a.cookie, csrf: '' });
+    assertEqual(second.json.items.length, 2); assert(first.json.items.at(-1).id > second.json.items[0].id);
+    const other = await api('GET', '/api/visitor/comments', undefined, { cookie: b.cookie, csrf: '' });
+    assertEqual(other.json.total, 1); assertEqual(other.json.items[0].body, '乙的私有留言');
+    for (const [value, expected] of [['-1', 1], ['invalid', 1], ['9'.repeat(400), 1], ['99999', 2]]) {
+      const bounds = await api('GET', '/api/visitor/comments?page=' + value, undefined, { cookie: a.cookie, csrf: '' });
+      assertEqual(bounds.status, 200); assertEqual(bounds.json.page, expected);
+    }
+  });
+
+  await check('仅修改简介时保持上传头像，显式更换头像仍生效', async () => {
+    const own = await createIdentity({ nickname: '简介头像保持', bio: '原简介🙂' });
+    const staged = await api('POST', '/api/visitor/avatar', await pngFile(), { cookie: own.cookie, csrf: own.res.json.csrf, headers: { 'content-type': 'image/png' } });
+    assertEqual(staged.status, 201);
+    const uploaded = await api('PATCH', '/api/visitor/profile', { avatarKind: 'upload', avatarToken: staged.json.token, bio: '原简介🙂' }, { cookie: own.cookie, csrf: own.res.json.csrf });
+    assertEqual(uploaded.status, 200);
+    const originalUrl = uploaded.json.visitor.avatarUrl;
+    const disk = path.join(config.visitorAvatarDir, path.basename(originalUrl));
+    const updated = await api('PATCH', '/api/visitor/profile', { bio: '更新简介🙂' }, { cookie: own.cookie, csrf: own.res.json.csrf });
+    assertEqual(updated.status, 200); assertEqual(updated.json.visitor.avatarUrl, originalUrl); assert(fs.existsSync(disk));
+    const unchanged = await api('PATCH', '/api/visitor/profile', {}, { cookie: own.cookie, csrf: own.res.json.csrf });
+    assertEqual(unchanged.json.visitor.bio, '更新简介🙂'); assertEqual(unchanged.json.visitor.avatarUrl, originalUrl);
+    const clear = await api('PATCH', '/api/visitor/profile', { bio: '' }, { cookie: own.cookie, csrf: own.res.json.csrf });
+    assertEqual(clear.json.visitor.bio, ''); assertEqual(clear.json.visitor.avatarUrl, originalUrl);
+    const builtin = await api('PATCH', '/api/visitor/profile', { avatarKind: 'builtin', avatarKey: 'grid', bio: '站内头像保留' }, { cookie: own.cookie, csrf: own.res.json.csrf });
+    assertEqual(builtin.status, 200);
+    const bioOnly = await api('PATCH', '/api/visitor/profile', { bio: '只更新文字' }, { cookie: own.cookie, csrf: own.res.json.csrf });
+    assertEqual(bioOnly.json.visitor.avatarUrl, builtin.json.visitor.avatarUrl);
+  });
+
   console.log(`\n== 结果：${checks - failures}/${checks} 通过，${failures} 失败 ==`);
   server.close();
   closeDb();

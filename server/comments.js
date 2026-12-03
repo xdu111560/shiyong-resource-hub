@@ -298,6 +298,33 @@ function listPublicComments(rawResourceId, params = {}) {
   };
 }
 
+// Private history: the owner ID comes only from the authenticated visitor session.
+function listVisitorComments(visitorId, params = {}) {
+  const owner = positiveInt(visitorId, 'visitorId');
+  const pageSize = 10;
+  const total = q.get('SELECT COUNT(*) AS n FROM comments WHERE visitor_id = ?', owner).n;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const parsed = Number.parseInt(String(params.page || '1'), 10);
+  const page = Math.min(totalPages, Number.isFinite(parsed) ? Math.max(1, parsed) : 1);
+  const rows = q.all(
+    `SELECT c.id, c.body, c.status, c.created_at, c.updated_at, c.reply_body, c.reply_at,
+            CASE WHEN r.status = 'published' AND r.deleted_at IS NULL THEN r.id END AS resource_id,
+            CASE WHEN r.status = 'published' AND r.deleted_at IS NULL THEN r.name END AS resource_name
+       FROM comments c LEFT JOIN resources r ON r.id = c.resource_id
+      WHERE c.visitor_id = ? ORDER BY c.id DESC LIMIT ? OFFSET ?`,
+    owner, pageSize, (page - 1) * pageSize
+  );
+  return {
+    items: rows.map((row) => ({
+      id: row.id, body: row.body, status: row.status,
+      createdAt: row.created_at, updatedAt: row.updated_at,
+      resource: row.resource_id ? { id: row.resource_id, name: row.resource_name, url: `/resources/${row.resource_id}` } : null,
+      reply: row.reply_body ? { body: row.reply_body, createdAt: row.reply_at } : null,
+    })),
+    total, page, pageSize, totalPages,
+  };
+}
+
 function pendingCount() {
   return q.get("SELECT COUNT(*) AS n FROM comments WHERE status = 'pending'").n;
 }
@@ -553,6 +580,7 @@ module.exports = {
   normalizeReply,
   assertCommentableResource,
   listPublicComments,
+  listVisitorComments,
   listAdminComments,
   commentCounts,
   pendingCount,

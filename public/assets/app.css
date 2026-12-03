@@ -5021,3 +5021,28 @@ label.btn-line .req-star {
 @media (prefers-reduced-motion: reduce) {
   .identity-modal .modal-close { transition: none; }
 }
+
+/* Private visitor comment history, scoped to the existing identity dialog. */
+.my-comments-modal[open] { display: flex; flex-direction: column; width: min(760px,calc(100% - 24px)); max-height: calc(100dvh - 32px); }
+.my-comments-modal .modal-head,.my-comments-modal .modal-foot { flex-shrink: 0; }
+.my-comments-modal .modal-body { min-height: 0; overflow-y: auto; }
+.my-comments-modal .modal-foot { flex-wrap: wrap; gap: 8px; align-items: center; }
+.my-comment-page { flex: 1; color: var(--muted); font-size: 13px; text-align: center; white-space: nowrap; }
+.my-comment-list { display: grid; gap: 12px; padding: 0; margin: 16px 0 0; list-style: none; }
+.my-comment-item { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: #fff; }
+.my-comment-head { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.my-comment-head h3 { margin: 0; font-size: 15px; line-height: 1.5; min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.my-comment-head a { color: var(--ink); text-underline-offset: 3px; }
+.my-comment-status { flex-shrink: 0; padding: 3px 8px; font-size: 12px; border-radius: 999px; background: #eef2fa; color: #405577; }
+.my-comment-status[data-status=approved] { background: #e8f7ef; color: #17643d; }
+.my-comment-status[data-status=rejected] { background: #fff0f0; color: #a12f3e; }
+.my-comment-body { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); margin: 12px 0; font-size: 14px; line-height: 1.8; }
+.my-comment-time { color: var(--muted); font-size: 12px; }
+.my-comment-reply { margin-top: 12px; padding: 12px; border-radius: 10px; background: #f5f8ff; font-size: 13px; }
+.my-comment-reply strong { color: var(--ink); }
+.my-comment-reply p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); }
+@media (max-width:620px) {
+  .my-comments-modal .modal-body { padding: 16px; }
+  .my-comments-modal .modal-foot { padding: 12px; }
+  .my-comments-modal .modal-foot .btn-line { padding: 8px 10px; min-height: 40px; }
+}

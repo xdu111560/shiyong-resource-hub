@@ -138,6 +138,19 @@ router.get('/visitor/session', (req, res) => {
   });
 });
 
+/** 私有留言历史，只根据当前身份确定所有者。 */
+router.get('/visitor/comments', (req, res, next) => {
+  res.set(NO_STORE);
+  res.vary('Cookie');
+  try {
+    const current = visitors.getVisitorSession(req);
+    if (!current) throw httpError(401, 'AUTH_REQUIRED', '请先创建或恢复身份，再查看自己的留言');
+    res.json(comments.listVisitorComments(current.visitor.id, req.query));
+  } catch (err) {
+    next(err);
+  }
+});
+
 /** 创建头像暂存票据：创建流程还没有身份，头像暂存归属这张票据。 */
 router.post('/visitor/avatar-ticket', (req, res, next) => {
   try {

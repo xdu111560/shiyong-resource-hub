@@ -827,14 +827,17 @@ function updateProfile(req, session, visitor, payload = {}) {
   ensureActive(visitor);
   requireVisitorCsrf(req, session);
   const bio = payload.bio === undefined ? visitor.bio || '' : normalizeBio(payload.bio);
-  const avatar = normalizeAvatarChoice(payload);
+  const hasAvatarChange = payload.avatarKind !== undefined || payload.kind !== undefined;
+  const avatar = hasAvatarChange ? normalizeAvatarChoice(payload) : { kind: 'keep' };
   const nowIso = new Date().toISOString();
 
   let previousFile = '';
   let createdFile = '';
   try {
     transaction(() => {
-    if (avatar.kind === 'upload') {
+    if (avatar.kind === 'keep') {
+      if (payload.bio !== undefined) q.run('UPDATE visitors SET bio = ?, updated_at = ? WHERE id = ?', bio, nowIso, visitor.id);
+    } else if (avatar.kind === 'upload') {
       const bound = bindUploadedAvatar(visitor.id, avatar.token, 'session', visitor.public_id);
       createdFile = bound.file || '';
       if (bound.previousFile) previousFile = bound.previousFile;
