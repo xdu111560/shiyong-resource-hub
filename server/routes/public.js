@@ -12,6 +12,7 @@ const comments = require('../comments');
 const visitors = require('../visitors');
 
 const router = express.Router();
+router.use('/visitor', (_req,res,next) => { res.set('Cache-Control','no-store'); next(); });
 
 /* 留言 JSON 体单独限制在 16KB，避免和整站默认上限混用。 */
 const commentJson = express.json({ limit: config.commentMaxJsonBytes });

@@ -65,6 +65,7 @@
           <button type="button" data-tab="submissions" aria-selected="false">投稿审核 <span class="tab-badge" id="pending-count" hidden>0</span></button>
         <button type="button" data-tab="comments" aria-selected="false">留言管理 <span class="tab-badge" id="comment-count" hidden>0</span></button>
         <button type="button" data-tab="reports" aria-selected="false">资源纠错</button>
+        <button type="button" data-tab="maintenance" aria-selected="false">维护检查</button>
         <button type="button" data-tab="visitors" aria-selected="false">访客管理</button>
         <button type="button" data-tab="audit" aria-selected="false">修改记录</button>
           <button type="button" data-tab="settings" aria-selected="false">站点设置</button>
@@ -778,5 +779,17 @@
       </form>
     </dialog>
 
+    <section class="hidden maintenance-panel" data-panel="maintenance" id="maintenance-panel">
+      <h2>维护检查</h2>
+      <p>查看最近的备份、恢复演练、服务检查和资源巡检结果</p>
+      <button class="btn-line" id="maintenance-refresh" type="button">刷新记录</button>
+      <p id="maintenance-message" role="status" aria-live="polite"></p>
+      <dl id="maintenance-summary"></dl>
+      <p class="hint">连续三次健康检查失败会记录异常，恢复后记录恢复时间。当前提醒保存在服务器日志和本页，尚未配置邮件或手机推送。</p>
+      <h3>需要复核的资源</h3>
+      <p class="hint">403、429和连接超时可能来自访问限制。请人工复核后修改资源，不会自动删除或下架。</p>
+      <div id="maintenance-quality"></div>
+    </section>
+    <script src="/assets/admin-maintenance.js" defer></script>
   </body>
 </html>

@@ -474,6 +474,20 @@
   function openRestore() {
     const input = el('textarea', { id: 'identity-recovery', rows: '3', placeholder: '粘贴恢复凭证，例如：xxxx-xxxx-xxxx-…', class: 'recovery-input', 'aria-required': 'true' });
     const error = el('p', { class: 'form-error', hidden: true });
+    error.setAttribute('role', 'alert');
+    const file = el('input', { type: 'file', accept: '.txt,text/plain', id: 'identity-recovery-file' });
+    file.addEventListener('change', async () => {
+      error.hidden = true;
+      try {
+        const selected = file.files[0];
+        if (!selected) return;
+        if (selected.size > 16384 || !/\.txt$/i.test(selected.name)) throw Error('请选择最多16 KB的 .txt 恢复凭证文件');
+        if (!window.SYRecoveryFile) throw Error('凭证工具未加载，请刷新页面后重试');
+        input.value = window.SYRecoveryFile.parse(await selected.text());
+        input.focus();
+      } catch (err) { error.textContent = err.message; error.hidden = false; }
+      finally { file.value = ''; }
+    });
     const submit = el('button', {
       type: 'button',
       class: 'btn-solid',
@@ -500,9 +514,11 @@
     const dlg = dialog(
       '恢复身份',
       [
-        el('p', { class: 'identity-text', text: '在两台设备上登录同一身份需要各自恢复凭证：当前设备退出后用凭证回来即可，旧设备的会话仍然有效。' }),
+        el('p', { class: 'identity-text', text: '用保存的凭证找回昵称、头像、简介、收藏、留言和反馈。每台设备都可以恢复同一身份，原设备不会退出。' }),
         el('p', { class: 'req-legend', text: '标 * 为必填项' }),
         el('div', { class: 'field' }, [requiredLabel('恢复凭证', 'identity-recovery'), input]),
+        el('div', { class: 'field' }, [el('label', { for: 'identity-recovery-file', text: '或导入恢复文件（.txt）' }), file, el('p', { class: 'hint', text: '文件只在当前浏览器读取，点击“恢复身份”后才验证凭证' })]),
+        el('details', { class: 'identity-note' }, [el('summary', { text: '找不到恢复凭证？' }), el('p', { text: '若还有设备保持登录，请在那台设备右上角打开“备份 / 恢复凭证”，生成并保存新凭证。若所有设备都已退出且没有备份，无法凭昵称找回身份，也无法合并到新身份。' })]),
         error,
       ],
       [el('button', { type: 'button', class: 'btn-line', text: '取消', onclick: () => dlg.close() }), submit]
@@ -687,7 +703,7 @@
       '备份 / 恢复凭证',
       [
         el('p', { class: 'identity-text', text: `当前身份：${visitor.nickname}` }),
-        el('p', { class: 'identity-text', text: '换设备或清除浏览器数据后，用恢复凭证可以找回这个身份（昵称、头像、简介和历史留言）。凭证等同于钥匙，不要发给别人。' }),
+        el('p', { class: 'identity-text', text: '换设备或清除浏览器数据后，用恢复凭证找回昵称、头像、简介、收藏、留言和反馈。凭证等同于钥匙，不要发给别人。' }),
         status,
         box,
         el('p', { class: 'identity-note', text: '多设备可以各自用恢复凭证回来；旧设备不会自动退出。' }),
@@ -718,8 +734,8 @@
           await navigator.clipboard.writeText(field.value);
           toast('恢复凭证已复制');
         } catch (err) {
-          document.execCommand('copy');
-          toast('恢复凭证已复制');
+          const copied = document.execCommand('copy');
+          toast(copied ? '恢复凭证已复制' : '复制未成功，请长按凭证复制，或下载恢复文件');
         }
       },
     });
@@ -728,7 +744,7 @@
       class: 'btn-line sm',
       text: '下载 .txt',
       onclick: () => {
-        const blob = new Blob([`拾用 · 访客身份恢复凭证\n\n${field.value}\n\n请妥善保存；生成新凭证后此凭证失效。\n`], { type: 'text/plain;charset=utf-8' });
+        const blob = new Blob([`拾用 · 访客身份恢复凭证\n网站：${location.origin}\n昵称：${current()?.nickname || ''}\n\n${field.value}\n\n在网站右上角选择“恢复身份”，可导入本文件或粘贴凭证。\n凭证可访问此身份的资料、收藏、留言和反馈，请保存在密码管理器或私人备份中，不要分享。\n生成新凭证后此凭证立即失效；丢失凭证且没有已登录设备时无法找回身份。\n`], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const link = el('a', { href: url, download: 'shiyong-recovery.txt' });
         document.body.append(link);
@@ -748,7 +764,7 @@
     const box = el('div', { class: 'recovery-box' });
     showRecoveryInto(box, recovery, firstTime);
     const dlg = dialog('保存你的恢复凭证', [
-      el('p', { class: 'identity-text', text: '以后换设备、清除浏览器数据时，用它找回同一个身份。' }),
+      el('p', { class: 'identity-text', text: '以后换设备、清除浏览器数据时，用它找回同一个身份及收藏、留言和反馈。建议下载一份私人备份；所有设备退出后，没有凭证就无法找回。' }),
       box,
     ], [el('button', { type: 'button', class: 'btn-solid', text: '我已保存', onclick: () => dlg.close() })]);
     // W5：欢迎层必须等恢复凭证界面关闭后再出现，绝不叠开。

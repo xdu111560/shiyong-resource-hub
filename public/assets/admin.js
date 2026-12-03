@@ -94,6 +94,7 @@
     submissions: '投稿审核',
     comments: '留言管理',
     reports: '资源纠错',
+    maintenance: '维护检查',
     visitors: '访客管理',
     settings: '站点设置',
   };

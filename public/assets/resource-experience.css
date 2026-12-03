@@ -36,3 +36,11 @@ body[data-page=saved] .page-head .lede { color:#c9d6e8; }
  .resource-personal-controls button { flex:1; }
  .platform-editor-row { grid-template-columns:1fr; }
 }
+/* Operational records use the existing admin surface and typography. */
+.maintenance-panel { background: #fff; color: #0d203e; border-radius: 16px; padding: 28px; }
+.maintenance-panel dl { display: grid; grid-template-columns: minmax(110px, 160px) minmax(0, 1fr); gap: 14px 20px; margin: 24px 0; }
+.maintenance-panel dt { font-weight: 600; }
+.maintenance-panel dd { margin: 0; overflow-wrap: anywhere; }
+.maintenance-issue { padding: 16px 0; border-bottom: 1px solid #dde5f2; overflow-wrap: anywhere; }
+.maintenance-issue h4, .maintenance-issue p { margin: 6px 0; }
+@media (max-width: 620px) { .maintenance-panel { padding: 18px; } .maintenance-panel dl { grid-template-columns: 1fr; gap: 6px; } .maintenance-panel dd { margin-bottom: 12px; } }

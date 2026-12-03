@@ -794,7 +794,7 @@ function restoreVisitor(rawRecovery, req) {
     });
   }
   const input = normalizeRecoveryInput(rawRecovery);
-  if (input.length < 32 || !/^[a-f0-9]+$/.test(input)) {
+  if (!/^[a-f0-9]{64}$/.test(input)) {
     throw httpError(401, 'VISITOR_RESTORE_FAILED', '恢复凭证无效或已失效');
   }
   const hash = recoveryHash(input);
