@@ -1,0 +1,38 @@
+.resource-actions { margin:20px 0 24px; display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.resource-actions>.select { width:auto; max-width:100%; }
+.resource-personal-controls { display:flex; flex-wrap:wrap; gap:10px; }
+.resource-actions .btn-line { background:#fff; color:var(--ink); }
+.resource-action-status { flex-basis:100%; margin:0; color:inherit; font-size:14px; }
+.resource-report-form { flex-basis:100%; display:grid; gap:10px; background:#fff; color:var(--ink); border-radius:16px; padding:20px; }
+.resource-report-form[hidden] { display:none; }
+.resource-report-form textarea,.resource-report-form select { width:100%; min-width:0; padding:12px; border:1px solid #dce3f0; border-radius:10px; font:inherit; color:var(--ink); background:white; }
+.resource-report-form label { font-weight:600; }
+.resource-actions button:focus-visible,.resource-actions a:focus-visible,.saved-row button:focus-visible { outline:2px solid #7893ff;outline-offset:3px; }
+.saved-row { padding:22px 0; border-bottom:1px solid #53677e; overflow-wrap:anywhere; }
+.saved-row h2 { font-size:20px; }
+.saved-row>p { white-space:pre-wrap; line-height:1.7; }
+.saved-row .res-card { margin-bottom:12px; }
+.saved-row>button { background:white; }
+.saved-row>a { color:#a8c6ff; }
+.saved-tabs { display:flex; gap:12px; margin-bottom:20px; }
+.saved-tabs button { background:#fff; }
+.saved-tabs button[aria-pressed=true] { background:#dae3ff; color:#163c84; }
+body[data-page=saved] .page-head { background:transparent; }
+body[data-page=saved] .page-head::after { background:none; }
+body[data-page=saved] .page-head h1 { color:#f4f7fc; }
+body[data-page=saved] .page-head .lede { color:#c9d6e8; }
+.saved-row .res-top { flex-wrap:wrap; gap:8px; }
+.saved-row .badge { white-space:nowrap; }
+.platform-editor { display:grid; grid-column:1 / -1; gap:10px; margin:12px 0; }
+.platform-editor-row { display:grid; grid-template-columns:100px minmax(0,1fr); gap:12px; align-items:center; }
+.platform-editor-row input[type=url] { width:100%; min-width:0; }
+.report-admin-row { padding:20px 0; border-bottom:1px solid #dce3f0; }
+.report-admin-row p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.report-admin-row textarea { display:block; width:100%; margin:12px 0; min-height:80px; padding:12px; font:inherit; }
+@media(max-width:620px){
+ .resource-actions>.resource-official { width:100%; justify-content:center; min-height:48px; }
+ .resource-actions>.select { width:100%; }
+ .resource-personal-controls { width:100%; }
+ .resource-personal-controls button { flex:1; }
+ .platform-editor-row { grid-template-columns:1fr; }
+}

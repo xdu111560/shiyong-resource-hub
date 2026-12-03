@@ -5,7 +5,7 @@
     {
       "slug": "phira", "name": "Phira", "type": "software", "platform": "android", "categorySlug": "gaming",
       "officialUrl": "https://github.com/TeamFlos/phira", "iconSourceUrl": "https://api.github.com/repos/TeamFlos/phira/contents/assets/icon.png?ref=main",
-      "summary": "想体验社区创作的音乐谱面？Phira 是受 Phigros 启发、由社区驱动的非商业节奏游戏，支持游玩和管理谱面。官方提供 Android、Windows、Linux 版本及 iOS 渠道，本条目归入 Android，其他平台可从项目说明进入。",
+      "summary": "想体验社区创作的音乐谱面？Phira 是受 Phigros 启发、由社区驱动的非商业节奏游戏，支持游玩和管理谱面。官方提供 Android、Windows、Linux 版本及 iOS 渠道，可按自己的设备选择官方发布入口。",
       "description": "怎么开始？\n1. 打开官方 GitHub 仓库，先看 README 的下载说明，再进入 Releases 选择适合系统的版本\n2. Android 按系统提示安装官方发布的版本；iOS 用户使用项目 README 提供的 App Store 入口\n3. 首次打开后检查音量和音频偏移设置，从较容易的谱面开始熟悉操作\n4. 想玩更多内容时，使用应用提供的谱面浏览或导入入口；导入前核对谱面格式和资源来源\n\n它和 Phigros 是同一个游戏吗？\n不是，Phira 是独立的社区项目，不能把它当作 Phigros 官方客户端\n\n需要注意什么？\n歌曲、谱面和素材有各自授权，不应把可下载等同于可任意转载；复杂谱面的运行表现也受设备性能影响\n\n官方发布：https://github.com/TeamFlos/phira/releases",
       "tags": ["音乐游戏", "节奏游戏", "社区谱面", "Phira"],
       "audience": ["音乐游戏玩家", "想体验社区谱面的人"], "recommendation": "先校准音频偏移，再从适合自己的难度开始；下载时认准 TeamFlos 官方发布",

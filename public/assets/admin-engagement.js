@@ -1,0 +1,14 @@
+(function(){
+ 'use strict';const {el}=window.SY,labels={pending:'待处理',working:'处理中',resolved:'已解决',declined:'未采纳'};
+ const status=document.getElementById('reports-status'),list=document.getElementById('reports-list'),filter=document.getElementById('report-status-filter');let page=1,sequence=0;
+ async function api(path,options={}){const headers={};if(options.method){const session=await(await fetch('/api/admin/session',{credentials:'same-origin',cache:'no-store'})).json();headers['x-csrf-token']=session.csrfToken;headers['Content-Type']='application/json';}const response=await fetch('/api/admin'+path,{credentials:'same-origin',cache:'no-store',...options,headers,body:options.body?JSON.stringify(options.body):undefined});const data=await response.json();if(!response.ok)throw new Error(data.error?.message || '请重新登录后重试');return data;}
+ async function load(){const ticket=++sequence;list.textContent='';status.textContent='正在读取…';document.getElementById('reports-prev').disabled=true;document.getElementById('reports-next').disabled=true;
+ try{const data=await api('/reports?status='+encodeURIComponent(filter.value)+'&page='+page);if(ticket!==sequence)return;page=data.page;status.textContent=data.total?'共 '+data.total+' 条反馈':'暂无反馈';
+ for(const item of data.items){const row=el('article',{class:'report-admin-row'}),select=el('select',{'aria-label':'处理状态'},Object.entries(labels).map(([value,text])=>el('option',{value,text}))),reply=el('textarea',{'aria-label':'处理说明',maxlength:500,placeholder:'已解决或未采纳时必填，提交者可以看到此说明'}),save=el('button',{type:'button',class:'mini',text:'保存处理结果'});select.value=item.status;reply.value=item.reply;
+ row.append(el('h3',{text:item.name}),el('p',{text:({link:'链接打不开',content:'介绍有误',platform:'平台或版本有误',other:'其他问题'})[item.kind]}),el('p',{text:item.body}));
+ if(item.resourceId)row.append(el('a',{href:'/resources/'+item.resourceId,target:'_blank',rel:'noopener noreferrer',text:'查看资源（修改内容请到资源管理）'}));
+ row.append(select,reply,save);save.addEventListener('click',async()=>{save.disabled=true;try{await api('/reports/'+item.id,{method:'PATCH',body:{status:select.value,reply:reply.value,version:item.version}});load();}catch(e){status.textContent=e.message;save.disabled=false;}});list.append(row);}
+ document.getElementById('reports-page').textContent=page+' / '+data.totalPages;document.getElementById('reports-prev').disabled=page<=1;document.getElementById('reports-next').disabled=page>=data.totalPages;
+ }catch(e){if(ticket===sequence)status.textContent=e.message;}}
+ document.querySelector('[data-tab=reports]').addEventListener('click',load);filter.addEventListener('change',()=>{page=1;load();});document.getElementById('reports-refresh').addEventListener('click',load);document.getElementById('reports-prev').addEventListener('click',()=>{page=Math.max(1,page-1);load();});document.getElementById('reports-next').addEventListener('click',()=>{page++;load();});
+})();

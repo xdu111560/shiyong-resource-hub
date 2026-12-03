@@ -4,6 +4,7 @@ const { q, transaction } = require('./db');
 const { diffFields, recordAudit } = require('./audit');
 const { httpError, notFound } = require('./errors');
 const { publicFileMeta } = require('./files');
+const platforms = require('./platforms');
 const {
   attachAdminIcon,
   bindStagedIcon,
@@ -68,6 +69,7 @@ function mapResource(row, { detail = false, admin = false } = {}) {
     summary: row.summary,
     url: row.url,
     platform: row.platform,
+    platformLinks: platforms.linksFor(row),
     version: row.version,
     category: row.category_id
       ? { id: row.category_id, name: row.category_name, slug: row.category_slug }
@@ -180,11 +182,11 @@ function listResources(params = {}, { admin = false } = {}) {
     args.push(params.type);
   }
   if (params.platform) {
-    if (params.platform !== 'android' && params.platform !== 'windows') {
-      throw fail('platform 只能是 android 或 windows', 'platform');
+    if (typeof params.platform !== 'string' || !Object.hasOwn(platforms.LABELS, params.platform)) {
+      throw fail('平台筛选无效', 'platform');
     }
-    where.push('r.platform = ?');
-    args.push(params.platform);
+    where.push("r.type='software' AND (EXISTS (SELECT 1 FROM resource_platforms rp WHERE rp.resource_id=r.id AND rp.platform=?) OR (NOT EXISTS (SELECT 1 FROM resource_platforms rp WHERE rp.resource_id=r.id) AND r.platform=?))");
+    args.push(params.platform, params.platform);
   }
   if (params.category !== undefined && params.category !== null && params.category !== '') {
     if (/^[0-9]+$/.test(String(params.category))) {
@@ -290,6 +292,12 @@ function validateResourcePayload(payload, { partial = false, existing = null } =
   const type = has('type') ? payload.type : merged.type;
   if (type !== 'website' && type !== 'software') throw fail('type 只能是 website 或 software', 'type');
   out.type = type;
+  if (has('platformLinks')) {
+    out.platformLinks = platforms.normalizeLinks(payload.platformLinks);
+    if (type === 'website' && out.platformLinks.length) throw fail('网站不需要软件平台入口', 'platformLinks');
+    if (type === 'software' && !out.platformLinks.length) throw fail('请至少选择一个平台入口', 'platformLinks');
+    if (type === 'software') payload = { ...payload, platform: existing?.type === 'software' ? existing.platform : out.platformLinks[0].platform === 'android' ? 'android' : 'windows' };
+  }
 
   out.name = has('name') || !partial ? cleanText(payload.name, { max: 80, field: 'name', required: true }) : undefined;
   out.summary = has('summary') || !partial ? cleanText(payload.summary, { max: 200, field: 'summary', required: true }) : undefined;
@@ -443,6 +451,7 @@ function createResource(payload, meta = {}) {
     now
   );
   const id = Number(result.lastInsertRowid);
+  if (data.platformLinks) platforms.syncLinks(id, data.platformLinks);
   if (meta.iconToken) {
     bindStagedIcon(id, meta.iconToken, 'uploaded', meta.actor || 'system');
     createdIcon = { fileName: `${meta.iconToken}.webp`, token: meta.iconToken };
@@ -492,7 +501,7 @@ function updateResource(rawId, payload, meta = {}) {
     throw fail('图标操作只能是 remove、restore 或留空', 'iconAction');
   }
   const wantsIcon = Boolean(meta.iconToken) || iconAction === 'remove' || iconAction === 'restore';
-  if (fields.length === 0 && !wantsIcon) return getAdminResource(id);
+  if (fields.length === 0 && !wantsIcon && data.platformLinks === undefined) return getAdminResource(id);
   if (fields.length) {
     fields.push('updated_at = ?');
     args.push(new Date().toISOString());
@@ -504,6 +513,8 @@ function updateResource(rawId, payload, meta = {}) {
   try {
   result = transaction(() => {
     if (fields.length) q.run(`UPDATE resources SET ${fields.join(', ')} WHERE id = ?`, ...args);
+    if (data.type === 'website') platforms.syncLinks(id, []);
+    else if (data.platformLinks !== undefined) platforms.syncLinks(id, data.platformLinks);
     const iconBefore = iconSummary(id);
     if (meta.iconToken) {
       const previous = bindStagedIcon(id, meta.iconToken, 'uploaded', meta.actor || 'system');

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>我的收藏与反馈 · 拾用</title>
+    <meta name="description" content="登录后查看自己的收藏与资源反馈进度" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/assets/home-stars.css" />
+    <link rel="stylesheet" href="/assets/friends.css" />
+    <script src="/assets/home-stars.js" defer></script>
+    <script src="/assets/site.js" defer></script>
+    <script src="/assets/visitor.js" defer></script>
+    <script src="/assets/effects.js" defer></script>
+    <link rel="stylesheet" href="/assets/resource-experience.css" /><script src="/assets/resource-experience.js" defer></script><script src="/assets/saved.js" defer></script>
+  </head>
+  <body data-star-theme data-page="saved" data-page-title="我的收藏与反馈">
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <div class="sy-home-stars" id="home-stars" aria-hidden="true">
+      <div class="sy-home-stars__near"></div>
+      <div class="sy-home-stars__middle"></div>
+      <div class="sy-home-stars__far"></div>
+    </div>
+    <header class="nav">
+      <a class="brand" href="/">
+        <img src="/assets/logo.svg" alt="" width="26" height="26" />
+        <span data-site-name>拾用</span>
+        <span class="brand-en">SHIYONG</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/websites">找网站</a>
+        <a href="/software">找软件</a>
+        <a href="/friends" >拾友</a>
+        <a href="/about">关于拾用</a>
+        <a href="/submit">推荐资源</a>
+      </nav>
+      <span class="nav-spacer"></span>
+      <div class="nav-side">
+        <a class="btn sm" href="/websites">
+          <span>浏览资源</span>
+          <span class="knob"><span class="dot"></span>
+            <svg class="arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </span>
+        </a>
+      </div>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单"><span></span></button>
+    </header>
+    <div class="mobile-menu" id="mobile-menu">
+      <a href="/">首页</a>
+      <a href="/websites">找网站</a>
+      <a href="/software">找软件</a>
+      <a href="/friends" aria-current="page">拾友</a>
+      <a href="/about">关于拾用</a>
+      <a href="/submit">推荐资源</a>
+    </div>
+
+    <main id="main" class="friends-page"><section class="page-head"><div class="wrap"><h1>我的收藏与反馈</h1><p class="lede">留住想用的资源，跟进自己提交的问题</p></div></section><section class="friends-content wrap"><p class="friends-status" id="saved-status" role="status" aria-live="polite">正在确认身份…</p><div id="saved-gate" class="friends-gate" hidden><h2>先创建或恢复身份</h2><p>收藏和反馈只对你自己可见</p><div class="cta-row"><button type="button" class="btn-solid" id="saved-create">创建身份</button><button type="button" class="btn-line" id="saved-restore">恢复身份</button></div></div><div id="saved-member" hidden><div class="saved-tabs" aria-label="个人资源"><button type="button" class="btn-line" data-saved-tab="favorites">我的收藏</button><button type="button" class="btn-line" data-saved-tab="reports">我的反馈</button></div><div id="saved-items"></div><button type="button" class="btn-line" id="saved-retry" hidden>重新加载</button><nav class="friends-pager" aria-label="收藏与反馈分页"><button type="button" class="btn-line" id="saved-prev">上一页</button><span id="saved-page"></span><button type="button" class="btn-line" id="saved-next">下一页</button></nav></div><noscript>请启用 JavaScript 后查看个人收藏与反馈</noscript></section></main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <a class="brand" href="/">
+              <img src="/assets/logo-mono.svg" alt="" width="26" height="26" />
+              <span data-site-name>拾用</span>
+              <span class="brand-en">SHIYONG</span>
+            </a>
+            <p data-site-tagline>网站与软件目录</p>
+          </div>
+          <div>
+            <h4>浏览</h4>
+            <a href="/websites">找网站</a>
+            <a href="/software">找软件</a>
+            <a href="/friends" aria-current="page">拾友</a>
+            <a href="/software?platform=android">Android</a>
+            <a href="/software?platform=windows">Windows</a>
+          </div>
+          <div>
+            <h4>站点</h4>
+            <a href="/about">关于拾用</a>
+            <a href="/submit">推荐资源</a>
+            <a href="/about#standards">收录标准</a>
+          </div>
+        </div>
+        <div class="foot-disclaimer">
+          <p><strong>免责声明</strong>资源仅供个人学习与交流，未经授权请勿用于商业用途；本站提供介绍与官方链接，不托管安装包；访问、下载或使用第三方资源的后果由使用者自行承担，本站不承担相关责任</p>
+          <p>合作与交流　<a href="mailto:mse320769@gmail.com">mse320769@gmail.com</a></p>
+        </div>
+        <div class="foot-bottom">
+          <span>© <span data-year>2026</span> <span data-site-name>拾用</span> SHIYONG · 本站不提供破解、激活与盗版资源</span>
+          <span>内容整理中 · 介绍先于链接</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

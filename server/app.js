@@ -42,6 +42,7 @@ mountSubmitRoutes(submitRouter);
 app.use('/api', submitRouter);
 
 app.use('/api', publicRoutes);
+app.use('/api', require('./routes/engagement').publicRouter);
 
 
 // 资源图标：仅当绑定资源公开可读时提供文件；文件名不可猜且带长期缓存。
@@ -105,6 +106,7 @@ const PAGE_FILES = new Map([
   ['/about', 'about.html'],
   ['/submit', 'submit.html'],
   ['/friends', 'friends.html'],
+  ['/saved', 'saved.html'],
   ['/admin', 'admin.html'],
 ]);
 

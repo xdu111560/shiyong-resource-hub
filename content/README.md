@@ -17,6 +17,10 @@
 `additional-apps.json` 保存 Phira、VoiceStudio、Google Chrome 和 Uptodown App Store。
 运行 `node scripts/import-official-apps.js --additional-apps --dry-run`，核对后以 `--apply` 执行本批独立导入；不会覆盖已存在的应用或后台修改。
 
+`platform-links.json` 维护已核实的跨平台官方入口。后台资源编辑中也可勾选 Windows、Android、macOS、Linux、iOS 并填写各自链接；清单维护的条目须同时更新对应清单。
+使用 `node scripts/sync-platform-links.js --dry-run` 核对后再 `--apply`；计划绑定源文件、资源和平台表基线，执行前备份，只更新匹配的软件平台入口。
+Phira 的旧单平台说明仅在仍等于原文时同步修正；管理员已经自行修改的摘要会保留。部分官网统一提供下载页，进入后仍需选择系统或芯片。
+
 这里存放「把本机安装包导入站点」所需的全部资料。都是纯 JSON / 文本，可直接 diff 复核。
 
 | 文件 | 生成方式 | 内容 |

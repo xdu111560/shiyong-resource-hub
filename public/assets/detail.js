@@ -48,7 +48,7 @@
     const side = el('aside', { class: 'side-card', 'aria-label': '条目信息' });
     side.appendChild(kv('类型', resource.type === 'website' ? '网站' : '软件'));
     if (resource.category) side.appendChild(kv('分类', resource.category.name));
-    if (resource.platform) side.appendChild(kv('平台', resource.platform === 'android' ? 'Android' : 'Windows'));
+    if (resource.platform) side.appendChild(kv('平台', window.SY.library.platformText(resource)));
     if (resource.version) {
       side.appendChild(kv('版本', resource.version));
       if (resource.versionSource) side.appendChild(kv('版本来源', resource.versionSource, 'small'));
@@ -162,12 +162,13 @@
       el('div', { class: 'detail-hero' }, [
         el('span', { class: 'detail-icon' }, [icon]),
         el('div', { class: 'detail-head' }, [
-          el('span', { class: isWebsite ? 'badge' : 'badge platform', text: isWebsite ? '网站' : resource.platform === 'android' ? 'Android 软件' : 'Windows 软件' }),
+          el('span', { class: isWebsite ? 'badge' : 'badge platform', text: isWebsite ? '网站' : resource.platformLinks?.length > 1 ? '多平台软件' : window.SY.library.platformText(resource)+' 软件' }),
         ]),
       ])
     );
     main.appendChild(el('h1', { text: resource.name }));
     main.appendChild(el('p', { class: 'summary', text: resource.summary || '详细介绍正在补充，可先查看用途与来源' }));
+    main.appendChild(window.SY.library.mount(resource));
     if (resource.tags && resource.tags.length) {
       const tags = el('div', { class: 'tags' }, resource.tags.map((tag) => el('span', { class: 'tag-pill', text: tag })));
       main.appendChild(tags);

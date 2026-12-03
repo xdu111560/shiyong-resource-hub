@@ -10,7 +10,7 @@
     <script src="/assets/site.js" defer></script>
     <script src="/assets/filter-select.js" defer></script>
     <script src="/assets/admin.js" defer></script>
-  </head>
+  <link rel="stylesheet" href="/assets/resource-experience.css" /><script src="/assets/admin-engagement.js" defer></script></head>
   <body class="admin-body" data-page="admin" data-page-title="管理后台">
     <a class="skip-link" href="#admin-main">跳到主要内容</a>
 
@@ -64,6 +64,7 @@
           <button type="button" data-tab="categories" aria-selected="false">分类</button>
           <button type="button" data-tab="submissions" aria-selected="false">投稿审核 <span class="tab-badge" id="pending-count" hidden>0</span></button>
         <button type="button" data-tab="comments" aria-selected="false">留言管理 <span class="tab-badge" id="comment-count" hidden>0</span></button>
+        <button type="button" data-tab="reports" aria-selected="false">资源纠错</button>
         <button type="button" data-tab="visitors" aria-selected="false">访客管理</button>
         <button type="button" data-tab="audit" aria-selected="false">修改记录</button>
           <button type="button" data-tab="settings" aria-selected="false">站点设置</button>
@@ -246,6 +247,14 @@
           </div>
         </section>
 
+        <section data-panel="reports" aria-label="资源纠错" class="hidden">
+          <h2>资源纠错</h2><p>在资源编辑中修正资料，再填写处理结果；结果仅反馈给提交者</p>
+          <label for="report-status-filter">处理状态</label>
+          <select id="report-status-filter"><option value="pending">待处理</option><option value="working">处理中</option><option value="resolved">已解决</option><option value="declined">未采纳</option><option value="">全部</option></select>
+          <button type="button" class="mini" id="reports-refresh">刷新</button>
+          <p id="reports-status" role="status"></p><div id="reports-list"></div>
+          <div class="cta-row"><button type="button" class="mini" id="reports-prev">上一页</button><span id="reports-page"></span><button type="button" class="mini" id="reports-next">下一页</button></div>
+        </section>
         <section data-panel="comments" aria-label="留言管理" class="hidden">
           <div class="panel">
             <div class="panel-head">

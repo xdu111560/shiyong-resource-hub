@@ -1,0 +1,192 @@
+{
+  "checkedAt": "2026-12-03",
+  "note": "已核实的跨平台官方入口；部分官方统一下载页需继续选择系统和芯片。只更新平台链接，不覆盖后台其他内容。",
+  "items": [
+    {
+      "name": "Ollama",
+      "officialUrl": "https://ollama.com/",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://ollama.com/download/windows"
+        },
+        {
+          "platform": "macos",
+          "url": "https://ollama.com/download"
+        },
+        {
+          "platform": "linux",
+          "url": "https://ollama.com/download/linux"
+        }
+      ],
+      "sources": [
+        "https://ollama.com/download"
+      ]
+    },
+    {
+      "name": "Anaconda Distribution",
+      "officialUrl": "https://www.anaconda.com/download",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://www.anaconda.com/download"
+        },
+        {
+          "platform": "macos",
+          "url": "https://www.anaconda.com/download"
+        },
+        {
+          "platform": "linux",
+          "url": "https://www.anaconda.com/download"
+        }
+      ],
+      "sources": [
+        "https://www.anaconda.com/download"
+      ]
+    },
+    {
+      "name": "Chatbox",
+      "officialUrl": "https://chatboxai.app/",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://releases.chatboxai.app/en/download"
+        },
+        {
+          "platform": "macos",
+          "url": "https://releases.chatboxai.app/en/download"
+        },
+        {
+          "platform": "linux",
+          "url": "https://releases.chatboxai.app/en/download"
+        },
+        {
+          "platform": "android",
+          "url": "https://releases.chatboxai.app/en/download"
+        },
+        {
+          "platform": "ios",
+          "url": "https://releases.chatboxai.app/en/download"
+        }
+      ],
+      "sources": [
+        "https://releases.chatboxai.app/en/download"
+      ]
+    },
+    {
+      "name": "Phira",
+      "officialUrl": "https://github.com/TeamFlos/phira",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://github.com/TeamFlos/phira/releases"
+        },
+        {
+          "platform": "windows",
+          "url": "https://github.com/TeamFlos/phira/releases"
+        },
+        {
+          "platform": "linux",
+          "url": "https://github.com/TeamFlos/phira/releases"
+        },
+        {
+          "platform": "ios",
+          "url": "https://apps.apple.com/us/app/phira/id6447435864"
+        }
+      ],
+      "sources": [
+        "https://github.com/TeamFlos/phira"
+      ],
+      "previousSummary": "想体验社区创作的音乐谱面？Phira 是受 Phigros 启发、由社区驱动的非商业节奏游戏，支持游玩和管理谱面。官方提供 Android、Windows、Linux 版本及 iOS 渠道，本条目归入 Android，其他平台可从项目说明进入。",
+      "summary": "想体验社区创作的音乐谱面？Phira 是受 Phigros 启发、由社区驱动的非商业节奏游戏，支持游玩和管理谱面。官方提供 Android、Windows、Linux 版本及 iOS 渠道，可按自己的设备选择官方发布入口。"
+    },
+    {
+      "name": "Google Chrome",
+      "officialUrl": "https://www.google.cn/chrome/",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://www.google.cn/chrome/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://www.google.cn/chrome/other-platforms/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://www.google.cn/chrome/other-platforms/"
+        },
+        {
+          "platform": "android",
+          "url": "https://support.google.com/chrome/answer/95346?co=GENIE.Platform%3DAndroid&hl=zh-Hans"
+        },
+        {
+          "platform": "ios",
+          "url": "https://support.google.com/chrome/answer/95346?co=GENIE.Platform%3DiOS&hl=zh-Hans"
+        }
+      ],
+      "sources": [
+        "https://support.google.com/chrome/answer/95346?hl=zh-Hans"
+      ]
+    },
+    {
+      "name": "VoiceStudio",
+      "officialUrl": "https://voicestudio.sh/zh/",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://voicestudio.sh/zh/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://voicestudio.sh/zh/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://voicestudio.sh/zh/"
+        }
+      ],
+      "sources": [
+        "https://voicestudio.sh/zh/"
+      ]
+    },
+    {
+      "name": "Steam",
+      "officialUrl": "https://store.steampowered.com/about/",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://store.steampowered.com/about/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://store.steampowered.com/about/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://store.steampowered.com/about/"
+        }
+      ],
+      "sources": [
+        "https://store.steampowered.com/about/"
+      ]
+    },
+    {
+      "name": "Epic Games Launcher",
+      "officialUrl": "https://store.epicgames.com/download",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://store.epicgames.com/download"
+        },
+        {
+          "platform": "macos",
+          "url": "https://store.epicgames.com/download"
+        }
+      ],
+      "sources": [
+        "https://store.epicgames.com/download"
+      ]
+    }
+  ]
+}

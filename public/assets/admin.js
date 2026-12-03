@@ -93,6 +93,7 @@
     categories: '分类管理',
     submissions: '投稿审核',
     comments: '留言管理',
+    reports: '资源纠错',
     visitors: '访客管理',
     settings: '站点设置',
   };
@@ -161,7 +162,7 @@
         body.appendChild(
           el('tr', {}, [
             el('td', { class: 'cell-name', text: item.name }),
-            el('td', { text: item.type === 'website' ? '网站' : item.platform === 'android' ? 'Android 软件' : 'Windows 软件' }),
+            el('td', { text: item.type === 'website' ? '网站' : item.platformLinks?.length > 1 ? '多平台软件' : (platformLabels[item.platformLinks?.[0]?.platform || item.platform] || '软件')+' 软件' }),
             el('td', {}, [el('span', { class: `badge-status ${item.status}`, text: item.status === 'published' ? '已发布' : '草稿' })]),
             el('td', { text: formatDate(item.updatedAt, true) }),
           ])
@@ -239,7 +240,7 @@ async function loadResources() {
       body.appendChild(el('tr', {}, [el('td', { colspan: '7', class: 'muted', text: trash ? '回收站为空。' : '当前筛选条件下没有资源。' })]));
     }
     for (const item of data.items) {
-      const typeLabel = item.type === 'website' ? '网站' : item.platform === 'android' ? 'Android 软件' : 'Windows 软件';
+      const typeLabel = item.type === 'website' ? '网站' : item.platformLinks?.length > 1 ? '多平台软件' : (platformLabels[item.platformLinks?.[0]?.platform || item.platform] || '软件')+' 软件';
       const actions = el('div', { class: 'cell-actions' });
       if (trash) {
         const restore = el('button', { type: 'button', class: 'mini', text: '恢复为草稿' });
@@ -366,6 +367,17 @@ async function toggleStatus(item, button) {
   const resourceModal = $('#resource-modal');
   const resourceForm = $('#resource-form');
   const resourceError = $('#resource-error');
+  const platformLabels = {windows:'Windows',android:'Android',macos:'macOS',linux:'Linux',ios:'iOS'};
+  const platformEditor = el('div',{class:'platform-editor',id:'platform-editor'});
+  platformEditor.append(el('p',{text:'支持平台与官方入口 '},[el('span',{class:'req-star',text:'*','aria-hidden':'true'}),document.createTextNode('（链接留空时使用默认官网）')]));
+  const platformInputs = Object.entries(platformLabels).map(([key,label])=>{
+    const check=el('input',{type:'checkbox',id:'platform-check-'+key});
+    const url=el('input',{type:'url',class:'input',id:'platform-url-'+key,maxlength:2000,'aria-label':label+' 官方入口',placeholder:'https://…（可选，留空使用默认官网）'});
+    platformEditor.append(el('div',{class:'platform-editor-row'},[el('label',{for:check.id},[check,document.createTextNode(' '+label)]),url]));
+    return {key,check,url};
+  });
+  $('#field-software').append(platformEditor);
+  $('#res-platform').parentElement.hidden=true;
 
   const categoryModal = $('#category-modal');
   const categoryForm = $('#category-form');
@@ -616,9 +628,10 @@ async function toggleStatus(item, button) {
     }
     setValue('res-type', 'website');
     setValue('res-status', 'draft');
+    let item = null;
     if (id) {
       const data = await adminFetch(`/resources/${id}`);
-      const item = data.resource;
+      item = data.resource;
       setValue('res-type', item.type);
       setValue('res-name', item.name);
       setValue('res-summary', item.summary);
@@ -650,6 +663,8 @@ async function toggleStatus(item, button) {
     }
     syncTypeFields();
     resourceModal.showModal();
+    const selectedLinks = item ? item.platformLinks || [{platform:item.platform,url:item.officialUrl}] : [{platform:'windows',url:''}];
+    for(const input of platformInputs){const selected=selectedLinks.find(x=>x.platform===input.key);input.check.checked=Boolean(selected);input.url.value=selected?.url || '';}
     $('#res-name').focus();
   }
 
@@ -694,6 +709,7 @@ async function toggleStatus(item, button) {
       payload.url = pickValue('res-url');
     } else {
       payload.platform = pickValue('res-platform') || 'windows';
+      payload.platformLinks = platformInputs.filter(x=>x.check.checked).map(x=>({platform:x.key,url:x.url.value.trim() || pickValue('res-official')}));
       payload.version = pickValue('res-version');
     }
     return payload;
@@ -1056,7 +1072,7 @@ async function toggleStatus(item, button) {
           el('tr', {}, [
             el('td', { class: 'mono small', text: item.code }),
             el('td', { class: 'cell-name', text: item.name }),
-            el('td', { text: item.type === 'website' ? '网站' : item.platform === 'android' ? 'Android' : 'Windows' }),
+            el('td', { text: item.type === 'website' ? '网站' : item.platformLinks?.length ? item.platformLinks.map(p=>platformLabels[p.platform]).join(' / ') : platformLabels[item.platform] }),
             el('td', { text: item.category ? item.category.name : '未指定' }),
             el('td', { text: formatDate(item.createdAt, true) }),
             el('td', {}, [el('span', { class: `badge-status ${item.status === 'approved' ? 'published' : item.status === 'rejected' ? 'draft' : 'pending'}`, text: SUB_STATUS_TEXT[item.status] || item.status })]),

@@ -23,7 +23,7 @@
       category: params.get('category') || '',
       sort: ['updated', 'created', 'name'].includes(params.get('sort')) ? params.get('sort') : 'updated',
       page: Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1),
-      platform: type === 'software' && (platform === 'android' || platform === 'windows') ? platform : '',
+      platform: type === 'software' && ['windows','android','macos','linux','ios'].includes(platform) ? platform : '',
     };
   }
 
@@ -74,7 +74,7 @@
       const found = categories.find((c) => c.slug === state.category);
       chips.push({ key: 'category', label: `分类：${found ? found.name : state.category}` });
     }
-    if (state.platform) chips.push({ key: 'platform', label: `平台：${state.platform === 'android' ? 'Android' : 'Windows'}` });
+    if (state.platform) chips.push({ key: 'platform', label: `平台：${({android:'Android',windows:'Windows',macos:'macOS',linux:'Linux',ios:'iOS'})[state.platform]}` });
     if (state.sort !== 'updated') {
       const labels = { created: '最近收录', name: '按名称' };
       chips.push({ key: 'sort', label: `排序：${labels[state.sort] || state.sort}` });

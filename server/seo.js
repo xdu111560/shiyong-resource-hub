@@ -95,6 +95,7 @@ function renderResourceHtml(resource) {
             <p class="eyebrow">${resource.type === 'website' ? '网站' : '软件'} · ${escapeHtml(resource.category?.name || '未分类')}</p>
             <h1>${resource.iconUrl ? `<img class="detail-icon-img" src="${escapeHtml(resource.iconUrl)}" alt="" width="48" height="48" /> ` : ''}${escapeHtml(resource.name)}</h1>
             <p class="lede">${escapeHtml(resource.summary || '')}</p>
+            <p><a class="btn-solid" href="${escapeHtml(resource.platformLinks?.[0]?.url || resource.officialUrl || resource.url || '#')}" target="_blank" rel="noopener noreferrer">访问官网</a></p>
             <div class="prose">${escapeHtml(resource.description || '').replace(/\n/g, '<br />')}</div>
             <div class="detail-facts">${facts.join('')}</div>
             <p><a class="btn sm" href="${escapeHtml(resource.officialUrl || resource.url || '#')}" rel="noopener nofollow">访问官网</a></p>

@@ -14,6 +14,7 @@ const AUDIT_FIELDS = [
   'description',
   'url',
   'platform',
+  'platformLinks',
   'version',
   'categoryId',
   'tags',
@@ -45,6 +46,7 @@ const ACTIONS = new Set([
   'trash',
   'restore',
   'sync',
+  'report.review',
   // 第九轮：留言审核与回复（见 server/comments.js）
   'comment.approve',
   'comment.reject',

@@ -331,11 +331,13 @@
   const VERIFY_LABELS = { verified: '已核验', partial: '部分核验', pending: '待核验' };
 
   function resourceCard(item) {
+    const platformTitle = (item.platformLinks?.length ? item.platformLinks.map(x => ({android:'Android',windows:'Windows',macos:'macOS',linux:'Linux',ios:'iOS'})[x.platform]).join(' / ') : item.platform === 'android' ? 'Android' : 'Windows');
+    const platformLabel = item.platformLinks?.length > 1 ? '多平台' : platformTitle;
     const href = `/resources/${item.id}`;
     const top = el('div', { class: 'res-top' }, [
       el('span', { class: 'badge', text: item.type === 'website' ? '网站' : '软件' }),
       item.platform
-        ? el('span', { class: 'badge platform', text: item.platform === 'android' ? 'Android' : 'Windows' })
+        ? el('span', { class: 'badge platform', text: platformLabel, title:platformTitle })
         : null,
       el('span', { text: item.category ? item.category.name : '未分类' }),
     ]);
@@ -347,7 +349,7 @@
     const statusText = `${VERIFY_LABELS[state] || VERIFY_LABELS.pending}`;
     const meta = el('div', { class: 'meta res-meta' }, [
       el('span', { class: 'res-price', text: pricingLabel }),
-      el('span', { text: item.type === 'software' ? (item.platform === 'android' ? 'Android' : 'Windows') : item.category ? item.category.name : '网站' }),
+      el('span', { text: item.type === 'software' ? platformLabel : item.category ? item.category.name : '网站' }),
       el('span', { class: `res-verify is-${state}`, text: statusText }),
     ]);
     const rec = item.recommendation

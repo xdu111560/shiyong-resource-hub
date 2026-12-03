@@ -199,6 +199,8 @@
       pop.append(card);
       pop.append(menuItem('编辑资料与头像', '昵称锁定，可改简介和头像', openProfile));
       pop.append(menuItem('我的留言', '查看内容、审核状态与回复', openMyComments));
+      pop.append(menuItem('我的收藏', '下次回来继续使用', () => location.assign('/saved')));
+      pop.append(menuItem('我的反馈', '查看资源问题的处理进度', () => location.assign('/saved?tab=reports')));
       pop.append(menuItem('备份 / 恢复凭证', '换设备时用它找回身份', openBackup));
       pop.append(
         menuItem('切换为游客', '只退出本浏览器，不删除资料与留言', () => {

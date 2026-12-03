@@ -118,7 +118,7 @@ CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status, created
 `;
 
 // 添加式迁移：只加表/索引/列，不删列不改老表，老库升级后原管理员、资源、附件都保持原样。
-const SCHEMA_VERSION = 12;
+const SCHEMA_VERSION = 13;
 
 // 本轮新增的资源列：官网与 B 站教程资料。老库用 ALTER TABLE 逐列补齐，可重复执行。
 const RESOURCE_EXTRA_COLUMNS = [
@@ -366,6 +366,34 @@ function initDb(options = {}) {
   createVisitorsTable();
   migrateVisitorWelcomeColumns();
   migrateCommentColumns();
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS resource_platforms (
+      resource_id INTEGER NOT NULL REFERENCES resources(id) ON DELETE CASCADE,
+      platform TEXT NOT NULL CHECK(platform IN ('windows','android','macos','linux','ios')),
+      url TEXT NOT NULL, position INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY(resource_id,platform)
+    );
+    CREATE INDEX IF NOT EXISTS idx_resource_platform ON resource_platforms(platform,resource_id);
+    CREATE TABLE IF NOT EXISTS visitor_favorites (
+      visitor_id INTEGER NOT NULL REFERENCES visitors(id) ON DELETE CASCADE,
+      resource_id INTEGER NOT NULL REFERENCES resources(id) ON DELETE CASCADE,
+      saved_name TEXT NOT NULL, created_at TEXT NOT NULL,
+      PRIMARY KEY(visitor_id,resource_id)
+    );
+    CREATE TABLE IF NOT EXISTS resource_reports (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      visitor_id INTEGER NOT NULL REFERENCES visitors(id) ON DELETE CASCADE,
+      resource_id INTEGER NOT NULL REFERENCES resources(id) ON DELETE CASCADE,
+      saved_name TEXT NOT NULL,
+      kind TEXT NOT NULL CHECK(kind IN ('link','content','platform','other')),
+      body TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','working','resolved','declined')),
+      reply TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_reports_owner ON resource_reports(visitor_id,id);
+    CREATE INDEX IF NOT EXISTS idx_reports_queue ON resource_reports(status,id);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_reports_open ON resource_reports(visitor_id,resource_id) WHERE status IN ('pending','working');
+  `);
   db.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`);
   seedDefaults();
   return db;

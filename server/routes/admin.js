@@ -209,6 +209,7 @@ router.post('/password', requireAdmin, requireCsrf, (req, res, next) => {
 });
 
 router.use(requireAdmin, requireSameOrigin, requireCsrf);
+router.use('/reports', require('./engagement').adminRouter);
 
 router.get('/stats', (req, res) => {
   res.json({ stats: stats() });
