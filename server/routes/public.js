@@ -58,7 +58,14 @@ router.get('/resources/:id', (req, res) => {
  * 拒绝理由等内部字段；提交一律落到 pending，需要管理员审核后才公开。
  */
 router.get('/resources/:id/comments', (req, res) => {
-  res.json(comments.listPublicComments(req.params.id, req.query));
+  res.set(NO_STORE);
+  res.vary('Cookie');
+  const current = visitors.getVisitorSession(req);
+  const data = comments.listPublicComments(req.params.id, req.query);
+  if (!current || current.visitor.status !== 'active') {
+    for (const item of data.items) if (item.visitor) item.visitor.bio = '';
+  }
+  res.json(data);
 });
 
 router.get('/resources/:id/comments/token', (req, res) => {
@@ -275,11 +282,24 @@ router.get('/visitor/avatar/stage/:token/preview', (req, res) => {
   fs.createReadStream(staged.file).pipe(res);
 });
 
+router.get('/visitors', (req, res) => {
+  res.set(NO_STORE);
+  res.vary('Cookie');
+  const current = visitors.getVisitorSession(req);
+  if (!current) throw httpError(401, 'AUTH_REQUIRED', '请先创建或恢复身份，再查看拾友');
+  if (current.visitor.status !== 'active') throw httpError(403, 'VISITOR_BANNED', '当前身份无法查看拾友');
+  res.json(visitors.listMemberDirectory(req.query));
+});
+
 router.get('/visitors/:publicId/card', (req, res) => {
+  res.set(NO_STORE);
+  res.vary('Cookie');
+  const current = visitors.getVisitorSession(req);
+  if (!current) throw httpError(401, 'AUTH_REQUIRED', '请先创建或恢复身份，再查看个人资料');
+  if (current.visitor.status !== 'active') throw httpError(403, 'VISITOR_BANNED', '当前身份无法查看个人资料');
   const row = q.get('SELECT * FROM visitors WHERE public_id = ?', String(req.params.publicId || ''));
-  if (!row) throw notFound('访客不存在');
-  res.setHeader('Cache-Control', 'public, max-age=60');
-  res.json({ visitor: visitors.visitorPublicCard(row) });
+  if (!row || row.status !== 'active') throw notFound('访客不存在');
+  res.json({ visitor: visitors.memberCard(row) });
 });
 
 /**

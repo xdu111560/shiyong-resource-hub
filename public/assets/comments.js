@@ -90,12 +90,15 @@
     ]);
   }
 
+  let commentLoadSequence = 0;
   async function loadComments() {
+    const sequence = ++commentLoadSequence;
     const response = await fetch(`/api/resources/${resourceId}/comments?page=${page}`, {
       headers: { accept: 'application/json' },
     });
     if (!response.ok) throw new Error('留言暂时无法读取');
     const data = await response.json();
+    if (sequence !== commentLoadSequence) return;
     const profile = data.visitor || data;
     totalPages = data.totalPages || 1;
     list.textContent = '';
@@ -129,15 +132,27 @@
   }
 
   async function openProfileCard(button) {
+    const viewer = SY.visitor && SY.visitor.current();
+    if (!viewer) {
+      if (SY.visitor) SY.visitor.requireIdentity('创建或恢复身份后，就可以查看其他拾友的资料。');
+      return;
+    }
     const publicId = button.getAttribute("data-public-id");
     if (!publicId) return;
     closeProfileCard();
     profileAnchor = button;
     const response = await fetch(`/api/visitors/${encodeURIComponent(publicId)}/card`, {
       headers: { accept: "application/json" },
+      cache: 'no-store',
     });
+    if (response.status === 401) {
+      await SY.visitor.refresh();
+      SY.visitor.requireIdentity('请先恢复身份，再查看拾友资料。');
+      return;
+    }
     if (!response.ok) return;
     const data = await response.json();
+    if (!SY.visitor.current() || SY.visitor.current().publicId !== viewer.publicId) return;
     const profile = data.visitor || data;
     const card = el("div", {
       class: "profile-card",
@@ -222,7 +237,12 @@
   });
 
   if (SY.visitor) {
-    SY.visitor.onChange(syncIdentity);
+    SY.visitor.onChange((visitor) => {
+      closeProfileCard();
+      list.querySelectorAll('.comment-bio').forEach((node) => node.remove());
+      syncIdentity(visitor);
+      loadComments().catch((error) => showError(error.message));
+    });
     syncIdentity(SY.visitor.current());
   }
 

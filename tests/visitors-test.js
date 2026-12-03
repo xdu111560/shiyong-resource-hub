@@ -545,7 +545,9 @@ async function pngFile(size = 64) {
     assertEqual(mine.nickname, '留言身份', '署名来自身份');
     assertEqual(mine.historical, false, '有身份不是历史访客');
     assert(mine.visitor && mine.visitor.avatarUrl, '应带头像');
-    assertEqual(mine.visitor.bio, '这是一句介绍。', '应带简介');
+    assertEqual(mine.visitor.bio, '', '游客不应读取个人简介');
+    const memberComments = await api('GET', '/api/resources/' + RESOURCE_ID + '/comments', undefined, { cookie, csrf: '' });
+    assertEqual(memberComments.json.items.find(item => item.id === posted.json.id).visitor.bio, '这是一句介绍。', '登录后可读简介');
     assertEqual(legacy.historical, true, '匿名留言标记为历史访客');
     assertEqual(legacy.visitor, null, '历史留言不关联身份');
     const keys = Object.keys(mine).sort().join(',');
@@ -722,10 +724,15 @@ async function pngFile(size = 64) {
         );
       }
     }
-    const publicCard = await api('GET', '/api/visitors/' + q.get('SELECT public_id FROM visitors LIMIT 1').public_id + '/card', undefined, { cookie: '', csrf: '' });
-    assertEqual(publicCard.status, 200, '公开名片状态');
+    const viewer = await createIdentity({ nickname: '名片查看者' });
+    const target = q.get("SELECT public_id FROM visitors WHERE status='active' LIMIT 1").public_id;
+    const guestCard = await api('GET', '/api/visitors/' + target + '/card', undefined, { cookie: '', csrf: '' });
+    assertEqual(guestCard.status, 401, '游客不能查看完整名片');
+    const publicCard = await api('GET', '/api/visitors/' + target + '/card', undefined, { cookie: viewer.cookie, csrf: '' });
+    assertEqual(publicCard.status, 200, '登录名片状态');
     const keys = Object.keys(publicCard.json.visitor).sort().join(',');
-    assertEqual(keys, 'avatarUrl,bio,createdAt,nickname,publicId', '公开名片字段');
+    assertEqual(keys, 'avatarUrl,bio,nickname,publicId', '名片仅包含展示字段');
+
   });
 
   await check('CSRF 与会话隔离：管理员 cookie 不能当访客 cookie 用', async () => {
@@ -854,6 +861,38 @@ async function pngFile(size = 64) {
     assertEqual(builtin.status, 200);
     const bioOnly = await api('PATCH', '/api/visitor/profile', { bio: '只更新文字' }, { cookie: own.cookie, csrf: own.res.json.csrf });
     assertEqual(bioOnly.json.visitor.avatarUrl, builtin.json.visitor.avatarUrl);
+  });
+
+
+  await check('拾友目录：游客/管理员会话拒绝，登录分页只含活跃用户与允许字段', async () => {
+    for (const cookie of ['', adminCookie]) {
+      const response = await api('GET', '/api/visitors', undefined, { cookie, csrf: '' });
+      assertEqual(response.status, 401); assertEqual(response.headers.get('cache-control'), 'no-store');
+    }
+    const people = [];
+    for (let i = 0; i < 13; i++) people.push(await createIdentity({ nickname: i === 0 ? '目录测试%拾友' : i === 1 ? '目录测试_拾友' : '目录测试成员' + i, bio: i === 0 ? '<b>按文本展示</b>' : '' }));
+    const banned = await createIdentity({ nickname: '目录测试封禁' });
+    q.run("UPDATE visitors SET status='banned' WHERE public_id=?", banned.visitor.publicId);
+    const request = (suffix) => api('GET', '/api/visitors?q=' + encodeURIComponent('目录测试') + suffix, undefined, { cookie: people[0].cookie, csrf: '' });
+    const first = await request('&pageSize=999');
+    assertEqual(first.status, 200); assertEqual(first.json.total, 13); assertEqual(first.json.pageSize, 12); assertEqual(first.json.items.length, 12);
+    assertEqual(first.headers.get('cache-control'), 'no-store'); assert(first.headers.get('vary').includes('Cookie'));
+    for (const person of first.json.items) {
+      assertEqual(Object.keys(person).sort().join(','), 'avatarUrl,bio,nickname,publicId');
+      assert(person.nickname !== '目录测试封禁');
+    }
+    const last = await request('&page=2');assertEqual(last.json.items.length, 1);assertEqual(last.json.items[0].publicId, people[0].visitor.publicId);
+    for (const [raw, expected] of [['9999999',2],['-4',1],['x',1]]) {const response=await request('&page='+raw);assertEqual(response.json.page,expected);}
+    const denied = await api('GET', '/api/visitors', undefined, { cookie: banned.cookie, csrf: '' });assertEqual(denied.status,403);
+    const targetHidden = await api('GET', '/api/visitors/' + banned.visitor.publicId + '/card', undefined, { cookie: people[0].cookie, csrf: '' });assertEqual(targetHidden.status,404);
+    for (const term of ['目录测试%', '目录测试_']) {const response=await api('GET','/api/visitors?q='+encodeURIComponent(term),undefined,{cookie:people[0].cookie,csrf:''});assertEqual(response.json.total,1);}
+  });
+
+  await check('拾友页仅输出登录壳，不在HTML/站点地图嵌入个人资料', async () => {
+    const page = await api('GET', '/friends', undefined, { cookie:'',csrf:'' });assertEqual(page.status,200);
+    assert(page.text.includes('noindex, nofollow'));assert(!page.text.includes('目录测试%拾友'));
+    assert(page.text.includes('friends-gate'));assert(page.text.includes('href="/friends" aria-current="page"'));
+    const sitemap = await api('GET','/sitemap.xml',undefined,{cookie:'',csrf:''});assert(!sitemap.text.includes('/friends'));
   });
 
   console.log(`\n== 结果：${checks - failures}/${checks} 通过，${failures} 失败 ==`);

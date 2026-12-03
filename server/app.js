@@ -104,6 +104,7 @@ const PAGE_FILES = new Map([
   ['/software', 'software.html'],
   ['/about', 'about.html'],
   ['/submit', 'submit.html'],
+  ['/friends', 'friends.html'],
   ['/admin', 'admin.html'],
 ]);
 

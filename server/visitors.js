@@ -214,6 +214,27 @@ function visitorSelf(row) {
   };
 }
 
+function memberCard(row) {
+  return { publicId: row.public_id, nickname: row.nickname, avatarUrl: publicAvatarUrl(row), bio: row.bio || '' };
+}
+
+function listMemberDirectory(params = {}) {
+  const query = String(params.q || '').trim().normalize('NFKC').slice(0, 80);
+  const where = query ? "status = 'active' AND nickname LIKE ? ESCAPE ?" : "status = 'active'";
+  const args = query ? ['%' + query.replace(/[\\%_]/g, '\\$&') + '%', '\\'] : [];
+  const pageSize = 12;
+  const total = q.get(`SELECT COUNT(*) AS n FROM visitors WHERE ${where}`, ...args).n;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const parsed = Number.parseInt(String(params.page || '1'), 10);
+  const page = Math.min(totalPages, Number.isFinite(parsed) ? Math.max(1, parsed) : 1);
+  const rows = q.all(
+    `SELECT public_id, nickname, bio, avatar_kind, avatar_key, avatar_file
+       FROM visitors WHERE ${where} ORDER BY id DESC LIMIT ? OFFSET ?`,
+    ...args, pageSize, (page - 1) * pageSize
+  );
+  return { items: rows.map(memberCard), total, page, pageSize, totalPages };
+}
+
 // ---------------------------------------------------------------------------
 // 会话与 CSRF
 // ---------------------------------------------------------------------------
@@ -1146,6 +1167,8 @@ module.exports = {
   publicAvatarUrl,
   visitorPublicCard,
   visitorSelf,
+  memberCard,
+  listMemberDirectory,
   getVisitorSession,
   createVisitorSession,
   destroyVisitorSession,

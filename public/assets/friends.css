@@ -1,0 +1,37 @@
+/* Friends directory: plain member cards on the established star background. */
+.friends-page .page-head { padding-top: 140px; padding-bottom: 32px; }
+.friends-page .stage { display: block; }
+.friends-page .stage-copy { max-width: 100%; }
+.friends-content { padding-bottom: 80px; min-height: 45vh; }
+.friends-status { color: #c9d6e8; margin: 0 0 24px; font-size: 14px; }
+.friends-gate { background: #fff; border-radius: 16px; padding: 32px; max-width: 720px; }
+.friends-gate h2 { color: var(--ink); margin: 0 0 12px; font-size: 23px; }
+.friends-gate p { color: var(--muted); line-height: 1.7; }
+.friends-search { margin-bottom: 28px; background: #fff; border-radius: 16px; padding: 20px; }
+.friends-search label { color: var(--ink); display: block; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
+.friends-search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.friends-search-row input { flex: 1 1 200px; min-width: 0; }
+.friends-search-row button { flex: 0 0 auto; }
+.friends-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
+.friend-card { min-width: 0; padding: 24px; background: #fff; border-radius: 16px; }
+.friend-head { display: flex; align-items: center; gap: 14px; }
+.friend-card .v-avatar-lg { width: 64px; height: 64px; flex-shrink: 0; }
+.friend-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.friend-name h2 { color: var(--ink); font-size: 18px; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+.friend-self { padding: 2px 7px; border-radius: 999px; color: #3453a7; background: #eef2ff; font-size: 12px; }
+.friend-bio { color: var(--ink-2); line-height: 1.8; font-size: 14px; margin: 18px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.friend-bio.is-empty { color: var(--muted); }
+.friends-pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 32px; }
+.friends-pager span { color: #c9d6e8; font-size: 14px; }
+.friends-pager button { background: #fff; }
+.friends-page [hidden] { display: none !important; }
+@media (max-width:1024px) { .friends-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width:620px) {
+  .friends-page .page-head { padding-top: 110px; padding-bottom: 28px; }
+  .friends-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .friend-card,.friends-gate { padding: 22px; }
+  .friends-search { padding: 16px; }
+  .friends-pager { gap: 10px; }
+}
+
+#friends-retry { background: #fff; margin-top: 16px; }
