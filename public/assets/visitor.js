@@ -539,6 +539,8 @@
           } else if (picked.kind === 'builtin' && picked.key) {
             payload.avatarKind = 'builtin';
             payload.avatarKey = picked.key;
+          } else if (picked.kind === 'keep') {
+            payload.avatarKind = 'keep';
           }
           const data = await request('/api/visitor/profile', {
             method: 'PATCH',

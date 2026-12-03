@@ -828,7 +828,7 @@ function updateProfile(req, session, visitor, payload = {}) {
   requireVisitorCsrf(req, session);
   const bio = payload.bio === undefined ? visitor.bio || '' : normalizeBio(payload.bio);
   const hasAvatarChange = payload.avatarKind !== undefined || payload.kind !== undefined;
-  const avatar = hasAvatarChange ? normalizeAvatarChoice(payload) : { kind: 'keep' };
+  const avatar = !hasAvatarChange || payload.avatarKind === 'keep' ? { kind: 'keep' } : normalizeAvatarChoice(payload);
   const nowIso = new Date().toISOString();
 
   let previousFile = '';

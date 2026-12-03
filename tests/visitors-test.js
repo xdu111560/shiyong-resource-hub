@@ -846,6 +846,8 @@ async function pngFile(size = 64) {
     assertEqual(updated.status, 200); assertEqual(updated.json.visitor.avatarUrl, originalUrl); assert(fs.existsSync(disk));
     const unchanged = await api('PATCH', '/api/visitor/profile', {}, { cookie: own.cookie, csrf: own.res.json.csrf });
     assertEqual(unchanged.json.visitor.bio, '更新简介🙂'); assertEqual(unchanged.json.visitor.avatarUrl, originalUrl);
+    const keep = await api('PATCH', '/api/visitor/profile', { avatarKind: 'keep', bio: '更新简介🙂' }, { cookie: own.cookie, csrf: own.res.json.csrf });
+    assertEqual(keep.status, 200); assertEqual(keep.json.visitor.avatarUrl, originalUrl); assert(fs.existsSync(disk));
     const clear = await api('PATCH', '/api/visitor/profile', { bio: '' }, { cookie: own.cookie, csrf: own.res.json.csrf });
     assertEqual(clear.json.visitor.bio, ''); assertEqual(clear.json.visitor.avatarUrl, originalUrl);
     const builtin = await api('PATCH', '/api/visitor/profile', { avatarKind: 'builtin', avatarKey: 'grid', bio: '站内头像保留' }, { cookie: own.cookie, csrf: own.res.json.csrf });
