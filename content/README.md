@@ -9,6 +9,11 @@
 后续修改已收录条目时，请同步维护清单和后台内容；不要通过删除线上条目来触发重新导入。
 不要向旧的 `windows-apps.json` 安装包清单中伪造安装包记录。
 
+`community-games.json` 独立维护魔搭社区、Hugging Face、GitHub、Steam、Epic Games Launcher 和 Wand（原 WeMod）。
+使用同一导入器加 `--community-games --dry-run` / `--community-games --apply`，只新增缺失条目并在需要时创建“游戏娱乐”分类。
+这三个新网站不归旧 `websites.json` 的八条初始清单管理；旧网站导入器只同步自己的条目，不会删除这些独立收录项。
+可信官网提供 SVG 标志时，此 CLI 会先转成 PNG 再交给原有图标管线；后台上传仍只接受原定的 PNG/JPEG/WebP，不扩大上传格式。
+
 这里存放「把本机安装包导入站点」所需的全部资料。都是纯 JSON / 文本，可直接 diff 复核。
 
 | 文件 | 生成方式 | 内容 |

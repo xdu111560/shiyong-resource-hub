@@ -299,6 +299,7 @@
       decoding: 'async',
     });
     image.dataset.iconName = (item && item.name) || '';
+    if (item && item.iconUrl) image.dataset.managedIcon = 'true';
     image.addEventListener('error', function onIconError() {
       image.removeEventListener('error', onIconError);
       image.src = FALLBACK_ICON;
@@ -309,6 +310,9 @@
   function refreshRenderedIcons() {
     const images = document.querySelectorAll('img[data-icon-name]');
     images.forEach((image) => {
+      // A resource's uploaded/curated icon takes precedence over the legacy name map.
+      // Keep an error fallback too: loading the manifest must not retry a failed icon.
+      if (image.dataset.managedIcon === 'true' || (image.getAttribute('src') || '').startsWith('/media/icons/')) return;
       const name = image.dataset.iconName;
       const next = iconFor({ name });
       if (next && image.getAttribute('src') !== next) image.setAttribute('src', next);

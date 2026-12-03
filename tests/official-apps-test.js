@@ -10,7 +10,7 @@ const temp = fs.mkdtempSync(path.join(root, 'tmp/official-apps-check-'));
 const preload = path.join(temp, 'icons.cjs');
 fs.writeFileSync(preload, `global.fetch=async function(url){if(process.env.FAIL_ICON==='1'&&String(url).includes('anaconda'))throw new Error('simulated icon outage');return new Response(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64'),{status:200})};`);
 function run(folder, mode, extra = {}) {
-  return spawnSync(process.execPath, ['--require', preload, 'scripts/import-official-apps.js', mode], {
+  return spawnSync(process.execPath, ['--require', preload, 'scripts/import-official-apps.js', mode, ...(extra.TEST_COLLECTION ? ['--community-games'] : [])], {
     cwd: root, encoding: 'utf8', env: { ...process.env, DATA_DIR: path.join(temp, folder), UPLOADS_DIR: path.join(temp, folder, 'uploads'), PRIVATE_ICONS_DIR: path.join(temp, folder, 'private-icons'), ...extra },
   });
 }
@@ -45,6 +45,27 @@ try {
   read('rollback', db => { assert.equal(db.prepare('SELECT COUNT(*) n FROM resources').get().n, 0);assert.equal(db.prepare('SELECT COUNT(*) n FROM resource_icons').get().n, 0); });
   assert.equal(files(path.join(temp, 'rollback', 'resource-icons')).filter(x => /\.(webp|json)$/.test(x)).length, 0);
   console.log('PASS transaction failure rolls back earlier resources, bindings and icon files');
+  okay(run('community', '--dry-run', { TEST_COLLECTION: '1' }));
+  const batch = okay(run('community', '--apply', { TEST_COLLECTION: '1' }));
+  assert.equal(batch.after.resources, 6);
+  read('community', db => {
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM resources WHERE type='website'").get().n, 3);
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM resources WHERE type='software' AND platform='windows'").get().n, 3);
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM categories WHERE slug='gaming'").get().n, 1);
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM resource_icons').get().n, 6);
+    db.exec("UPDATE resources SET deleted_at='test' WHERE name='Steam'");
+  });
+  const repeat = okay(run('community', '--dry-run', { TEST_COLLECTION: '1' }));
+  assert.equal(repeat.items.filter(x => x.action === 'skip-existing').length, 5);
+  assert.equal(repeat.items.filter(x => x.action === 'skip-trashed').length, 1);
+  assert.equal(okay(run('community', '--apply', { TEST_COLLECTION: '1' })).after.resources, 6);
+  console.log('PASS community/game batch creates three websites, three apps and one category without reviving deleted entries');
+  okay(run('category-rollback', '--dry-run', { TEST_COLLECTION: '1' }));
+  read('category-rollback', db => db.exec("CREATE TRIGGER reject_epic BEFORE INSERT ON resources WHEN NEW.name='Epic Games Launcher' BEGIN SELECT RAISE(ABORT,'simulated game failure'); END"));
+  const failedBatch = run('category-rollback', '--apply', { TEST_COLLECTION: '1' });assert.notEqual(failedBatch.status, 0);assert.match(failedBatch.stderr, /simulated game failure/);
+  read('category-rollback', db => {assert.equal(db.prepare('SELECT COUNT(*) n FROM resources').get().n, 0);assert.equal(db.prepare("SELECT COUNT(*) n FROM categories WHERE slug='gaming'").get().n, 0);});
+  assert.equal(files(path.join(temp, 'category-rollback', 'resource-icons')).filter(x => /\.(webp|json)$/.test(x)).length, 0);
+  console.log('PASS failed game import rolls back websites, apps, category and all icon files');
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }

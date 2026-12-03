@@ -1,0 +1,78 @@
+{
+  "checkedAt": "2026-12-03",
+  "note": "新增三个开发者网站与三个游戏客户端。只提供官方入口；Wand 指原 WeMod 的单机游戏辅助平台。",
+  "apps": [
+    {
+      "slug": "modelscope", "type": "website", "name": "魔搭社区（ModelScope）", "categorySlug": "development",
+      "officialUrl": "https://modelscope.cn/",
+      "iconSourceUrl": "https://avatars.githubusercontent.com/u/109945100?s=200&v=4",
+      "summary": "想找能下载、能试用的 AI 模型？魔搭社区汇集模型、数据集和在线体验，方便按任务查找资源、阅读说明并尝试运行。开始前先看模型许可、运行环境和示例，别只看排行榜就下载。",
+      "description": "适合谁？\n正在学习 AI，或需要查找中文模型、数据集与模型运行示例的人\n\n怎么使用？\n1. 打开魔搭社区，从模型库、数据集或创空间中选择需要的资源\n2. 按任务搜索，打开详情查看介绍、许可、示例和硬件要求\n3. 有在线体验时先试用；需要本地运行时，再按模型页的说明下载和配置环境\n4. 下载受限资源或使用托管能力时，按页面提示登录并确认权限与额度\n\n需要注意什么？\n模型发布到社区不代表可以任意商用，不同模型和数据集有各自许可；在线服务的开放状态和额度也可能变化\n\n官方开源仓库：https://github.com/modelscope/modelscope",
+      "tags": ["AI模型", "数据集", "开源社区", "ModelScope"],
+      "audience": ["AI 学习者", "寻找模型和数据集的开发者"],
+      "recommendation": "先看任务示例和运行要求，再决定使用在线体验还是下载到本地",
+      "pricingType": "freemium", "pricingNote": "公开资源可浏览；具体模型、托管服务和算力的权限、额度及收费以对应页面为准",
+      "limitations": "模型与数据集许可各不相同；本地运行仍需满足硬件与依赖条件，部分功能需要登录",
+      "sources": [{"label":"魔搭社区官网","url":"https://modelscope.cn/"},{"label":"ModelScope 官方开源仓库","url":"https://github.com/modelscope/modelscope"}]
+    },
+    {
+      "slug": "hugging-face", "type": "website", "name": "Hugging Face", "categorySlug": "development",
+      "officialUrl": "https://huggingface.co/",
+      "iconSourceUrl": "https://avatars.githubusercontent.com/u/25720743?s=200&v=4",
+      "summary": "模型文件该去哪找，在线演示又在哪试？Hugging Face 集中提供 AI 模型、数据集和 Spaces 应用。可以先阅读模型卡、试用演示，再按文档下载或接入项目；受限模型可能需要申请访问。",
+      "description": "适合谁？\n想查找 AI 模型、数据集、模型文档和可在线体验应用的人\n\n怎么使用？\n1. 进入 Models、Datasets 或 Spaces，按名称、任务或标签搜索\n2. 打开资源页，先阅读模型卡或数据集说明，确认用途、许可及运行要求\n3. 想先看看效果？寻找可用的 Spaces 演示；想接入程序，再按仓库示例操作\n4. 访问受限资源时，登录账号并按作者要求申请；调用服务时核对额度与计费\n\n需要注意什么？\n不是所有模型都可免费商用，也不是所有演示都持续在线。下载模型可能占用大量空间，在线推理、托管和加速硬件可能另外收费\n\n官方文档：https://huggingface.co/docs/hub/index",
+      "tags": ["AI模型", "数据集", "Spaces", "开源社区"],
+      "audience": ["AI 开发者", "想试用模型的学习者"],
+      "recommendation": "先读模型卡和许可，再用 Spaces 快速试效果，减少盲目下载",
+      "pricingType": "freemium", "pricingNote": "提供免费社区功能和付费服务；推理、存储及硬件费用以官网方案为准",
+      "limitations": "部分模型需要访问授权；演示可能休眠或排队，下载速度和运行需求因资源而异",
+      "sources": [{"label":"Hugging Face 官网","url":"https://huggingface.co/"},{"label":"Hugging Face Hub 官方文档","url":"https://huggingface.co/docs/hub/index"}]
+    },
+    {
+      "slug": "github", "type": "website", "name": "GitHub", "categorySlug": "development",
+      "officialUrl": "https://github.com/", "iconSourceUrl": "https://github.com/fluidicon.png",
+      "summary": "想找开源工具，或把自己的代码保存好？GitHub 提供代码仓库、版本记录和协作功能。普通使用者可以读项目说明、下载作者发布的版本；开发者可以提交代码、报告问题并参与项目。",
+      "description": "适合谁？\n寻找开源软件、学习代码，或需要维护项目版本的人\n\n怎么使用？\n1. 搜索项目名称，先确认仓库作者与官网是否对应\n2. 阅读 README 中的功能、安装方式和系统要求\n3. 只想使用软件时，优先查看 Releases 中作者发布的安装文件；下载源码压缩包通常不等于获得可运行程序\n4. 想保存和修改代码时，注册账号、创建仓库，再用 Git 管理提交\n5. 遇到问题，先搜索 Issues，确认没有重复反馈后再提交复现步骤\n\n需要注意什么？\n公开仓库不代表软件经过安全审核，也不代表没有许可限制。执行脚本或安装文件前应核对来源；不要把密码、密钥或私人数据提交到仓库\n\n官方入门：https://docs.github.com/en/get-started/start-your-journey/what-is-github",
+      "tags": ["开源软件", "代码托管", "Git", "版本管理"],
+      "audience": ["寻找开源软件的人", "开发者与编程学习者"],
+      "recommendation": "找软件先看 README 和 Releases，改代码再关注提交记录与分支",
+      "pricingType": "freemium", "pricingNote": "提供免费与付费方案；自动化、云端开发和其他增值服务有各自额度与价格",
+      "limitations": "仓库质量、许可证和更新维护情况由项目决定；公开代码也需要自行核对安全性与适用范围",
+      "sources": [{"label":"GitHub 官网","url":"https://github.com/"},{"label":"GitHub 官方入门","url":"https://docs.github.com/en/get-started/start-your-journey/what-is-github"}]
+    },
+    {
+      "slug": "steam", "type": "software", "name": "Steam", "platform": "windows", "categorySlug": "gaming",
+      "officialUrl": "https://store.steampowered.com/about/",
+      "iconSourceUrl": "https://cdn.fastly.steamstatic.com/store/about/logo_steam.svg",
+      "summary": "买到的 PC 游戏想集中管理？Steam 可以浏览商店、安装和更新游戏，也提供好友聊天、社区与创意工坊等功能。客户端可免费下载，游戏是否收费、支持哪些功能，要看各自商店页面。",
+      "description": "怎么开始？\n1. 从 Steam 官方介绍页进入安装入口，下载适合自己系统的客户端\n2. 安装后创建或登录 Steam 账号，设置好账号保护\n3. 在商店确认游戏价格、地区与系统要求，购买或领取后从库中安装\n4. 从库中启动、更新或卸载游戏；支持创意工坊的游戏可在对应页面订阅内容\n\n需要注意什么？\nSteam 客户端免费不代表所有游戏免费；云存档、创意工坊和其他功能取决于具体游戏。安装前留足磁盘空间，下载和更新一般需要联网",
+      "tags": ["游戏商店", "游戏管理", "PC游戏", "创意工坊"],
+      "audience": ["PC 游戏玩家"], "recommendation": "先核对系统要求和游戏版本，再购买或安装；已拥有的游戏统一从库中管理",
+      "pricingType": "freemium", "pricingNote": "客户端可免费下载；游戏、DLC 与游戏内内容可能需要另外购买",
+      "limitations": "游戏价格、可用地区、系统要求和附加功能因游戏而异；下载及更新通常需要联网",
+      "sources": [{"label":"Steam 官方介绍与安装入口","url":"https://store.steampowered.com/about/"}]
+    },
+    {
+      "slug": "epic-games", "type": "software", "name": "Epic Games Launcher", "platform": "windows", "categorySlug": "gaming",
+      "officialUrl": "https://store.epicgames.com/download", "iconSourceUrl": "https://launcher.epicgames.com/apple-touch-icon.png",
+      "summary": "想管理 Epic 账号中的游戏？Epic Games Launcher 可以浏览 Epic 商店、购买或领取游戏，并从游戏库安装、更新和启动。客户端免费，游戏和附加内容按各自页面计费，限时活动也有领取条件。",
+      "description": "怎么开始？\n1. 从 Epic Games 官方下载页选择电脑客户端；如页面提供不同版本，按官方说明选择适合自己的版本\n2. 安装后创建或登录 Epic Games 账号，建议开启双重验证\n3. 浏览商店并核对价格、系统要求和活动期限，再购买或领取需要的游戏\n4. 在游戏库中选择安装位置，完成下载后启动；日后也可从库中更新与管理\n\n需要注意什么？\n领取活动游戏不等于订阅所有游戏，也不代表附加内容免费。具体游戏的可用地区、平台支持和跨平台进度条件以官方页面为准",
+      "tags": ["游戏商店", "游戏管理", "PC游戏", "Epic"],
+      "audience": ["使用 Epic 游戏库的玩家"], "recommendation": "购买或领取后先确认已加入自己的游戏库，再安排下载安装",
+      "pricingType": "freemium", "pricingNote": "客户端免费；游戏、DLC 和游戏内购买可能收费，限时活动以当期规则为准",
+      "limitations": "游戏可用地区、系统要求和活动期限各不相同；安装客户端不包含所有游戏的使用权",
+      "sources": [{"label":"Epic Games 官方下载","url":"https://store.epicgames.com/download"},{"label":"Epic 官方安装帮助","url":"https://www.epicgames.com/help/c-32735058/c-36403860/a14727397?lang=en-US"}]
+    },
+    {
+      "slug": "wand", "type": "software", "name": "Wand（原 WeMod）", "platform": "windows", "categorySlug": "gaming",
+      "officialUrl": "https://wand.com/", "iconSourceUrl": "https://wand.com/wand-assets/images/wand.svg",
+      "summary": "单机游戏卡关，或想按自己的节奏玩？Wand 原名 WeMod，为支持的 PC 游戏提供玩法辅助、交互地图和指引。使用前先核对游戏与版本兼容性；它不提供游戏本体，部分高级功能需要订阅。",
+      "description": "怎么开始？\n1. 进入 Wand 官网查看支持的游戏列表，确认自己的游戏和版本是否匹配\n2. 从官网进入下载页，安装客户端并按提示登录\n3. 让客户端识别已安装的游戏，选择对应游戏后查看可用工具\n4. 在支持的单机游戏中按说明启动并使用辅助、地图或指引，重要存档先备份\n\n这是之前的 WeMod 吗？\n是，官方已将 WeMod 更名为 Wand，并扩展了地图、指引和辅助功能\n\n需要注意什么？\n本条目介绍的是单机游戏辅助平台，不是通用模组文件下载站。不要用于联机、排位或竞争模式；游戏更新后工具可能暂时不兼容，具体功能和免费额度以官网当前说明为准\n\n官网下载：https://wand.com/download\n官方更名说明：https://wand.com/news/introducing-wand",
+      "tags": ["单机游戏", "WeMod", "玩法辅助", "游戏地图"],
+      "audience": ["需要单机游戏辅助或指引的玩家"], "recommendation": "先检查支持列表与版本，再尝试工具；涉及存档修改时先留备份",
+      "pricingType": "freemium", "pricingNote": "官网提供免费入口与 Wand Pro；高级功能及免费使用范围以当前方案为准",
+      "limitations": "仅针对受支持的游戏与版本；不提供游戏本体，不用于联机或竞争模式，部分功能需要订阅",
+      "sources": [{"label":"Wand 官方网站","url":"https://wand.com/"},{"label":"WeMod 更名 Wand 的官方说明","url":"https://wand.com/news/introducing-wand"},{"label":"Wand 官方使用条款","url":"https://wand.com/terms"}]
+    }
+  ]
+}

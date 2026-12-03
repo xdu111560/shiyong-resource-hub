@@ -9,19 +9,27 @@ const { initDb, closeDb, handle, q, transaction } = require('../server/db');
 const { createResource, validateResourcePayload } = require('../server/resources');
 const icons = require('../server/icons');
 const root = path.resolve(__dirname, '..');
-const sourcePath = path.join(root, 'content/official-apps.json');
-const planPath = path.join(config.dataDir, 'official-apps-plan.json');
+const communityGames = process.argv.includes('--community-games');
+const sourcePath = path.join(root, communityGames ? 'content/community-games.json' : 'content/official-apps.json');
+const planPath = path.join(config.dataDir, communityGames ? 'community-games-plan.json' : 'official-apps-plan.json');
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
-const baseline = () => hash(JSON.stringify(q.all('SELECT * FROM resources ORDER BY id')));
+const baseline = () => hash(JSON.stringify([q.all('SELECT * FROM resources ORDER BY id'), q.all('SELECT * FROM categories ORDER BY id')]));
 const counts = () => Object.fromEntries(['resources', 'admins', 'submissions', 'visitors', 'comments'].map(table => [table, q.get(`SELECT COUNT(*) n FROM ${table}`).n]));
-const allowed = new Map([
+const allowed = new Map(communityGames ? [
+  ['modelscope', 'https://modelscope.cn/'],
+  ['hugging-face', 'https://huggingface.co/'],
+  ['github', 'https://github.com/'],
+  ['steam', 'https://store.steampowered.com/about/'],
+  ['epic-games', 'https://store.epicgames.com/download'],
+  ['wand', 'https://wand.com/'],
+] : [
   ['ollama', 'https://ollama.com/'],
   ['anaconda', 'https://www.anaconda.com/download'],
   ['chatbox', 'https://chatboxai.app/'],
 ]);
 
 async function main() {
-  const args = process.argv.slice(2);
+  const args = process.argv.slice(2).filter(x => x !== '--community-games');
   if (args.length !== 1 || !['--dry-run', '--apply'].includes(args[0])) throw new Error('Usage: node scripts/import-official-apps.js --dry-run | --apply');
   const sourceBytes = fs.readFileSync(sourcePath);
   const source = JSON.parse(sourceBytes);
@@ -33,15 +41,18 @@ async function main() {
     const entries = source.apps.map(app => {
       if (allowed.get(app.slug) !== app.officialUrl) throw new Error('Unexpected official URL');
       const iconUrl = new URL(app.iconSourceUrl);
-      if (iconUrl.protocol !== 'https:' || iconUrl.hostname !== new URL(app.officialUrl).hostname) throw new Error('Icon must come from the official host');
-      const matches = q.all("SELECT id,name,official_url,deleted_at,platform FROM resources WHERE type='software' AND (official_url=? OR name=?)", app.officialUrl, app.name);
-      if (matches.length > 1 || (matches.length && (matches[0].official_url !== app.officialUrl || matches[0].name !== app.name || matches[0].platform !== app.platform))) throw new Error('Ambiguous existing entry: ' + app.slug);
+      const officialIconHosts = communityGames ? ['avatars.githubusercontent.com', 'github.githubassets.com', 'cdn.fastly.steamstatic.com', 'store.fastly.steamstatic.com', 'cdn2.unrealengine.com', 'launcher.epicgames.com'] : [];
+      if (iconUrl.protocol !== 'https:' || ![new URL(app.officialUrl).hostname, ...officialIconHosts].includes(iconUrl.hostname)) throw new Error('Icon must come from an approved official host');
+      const type = app.type || 'software';
+      if (!['website', 'software'].includes(type)) throw new Error('Unsupported type');
+      const matches = q.all('SELECT id,name,official_url,url,deleted_at,platform FROM resources WHERE type=? AND (official_url=? OR url=? OR name=?)', type, app.officialUrl, app.officialUrl, app.name);
+      if (matches.length > 1 || (matches.length && ((matches[0].official_url || matches[0].url) !== app.officialUrl || matches[0].name !== app.name || matches[0].platform !== (app.platform || null)))) throw new Error('Ambiguous existing entry: ' + app.slug);
       const category = q.get('SELECT id FROM categories WHERE slug=?', app.categorySlug);
-      if (!category) throw new Error('Unknown category: ' + app.categorySlug);
+      if (!category && !(communityGames && app.categorySlug === 'gaming')) throw new Error('Unknown category: ' + app.categorySlug);
       const { slug, categorySlug, iconSourceUrl, ...fields } = app;
-      const payload = { ...fields, type: 'software', categoryId: category.id, status: 'published', featured: false, version: '', versionSource: '仅提供官方发布渠道，不固定版本号；以官网当前版本为准', verifiedAt: source.checkedAt, verificationState: 'verified', tutorialUrl: '' };
+      const payload = { ...fields, type, url: type === 'website' ? app.officialUrl : '', categoryId: category ? category.id : null, status: 'published', featured: false, version: '', versionSource: type === 'software' ? '仅提供官方发布渠道，不固定版本号；以官网当前版本为准' : '', verifiedAt: source.checkedAt, verificationState: 'verified', tutorialUrl: '' };
       validateResourcePayload(payload);
-      return { slug, payload, iconSourceUrl, action: matches.length ? (matches[0].deleted_at ? 'skip-trashed' : 'skip-existing') : 'create' };
+      return { slug, payload, categorySlug, iconSourceUrl, action: matches.length ? (matches[0].deleted_at ? 'skip-trashed' : 'skip-existing') : 'create' };
     });
     if (args[0] === '--dry-run') {
       const plan = { sourceHash: hash(sourceBytes), baseline: baseline(), entries };
@@ -58,14 +69,33 @@ async function main() {
     for (const entry of entries.filter(x => x.action === 'create')) {
       const response = await fetch(entry.iconSourceUrl, { redirect: 'error', signal: AbortSignal.timeout(20000) });
       if (!response.ok || Number(response.headers.get('content-length') || 0) > icons.MAX_BYTES) throw new Error('Official icon download failed: ' + entry.slug);
-      const upload = await icons.stageUpload(Buffer.from(await response.arrayBuffer()));
+      let iconBytes = Buffer.from(await response.arrayBuffer());
+      if (iconBytes.length > icons.MAX_BYTES) throw new Error('Official icon too large');
+      // Only this curated CLI path rasterizes trusted first-party SVG assets.
+      // Public/admin uploads keep the existing PNG/JPEG/WebP-only validation.
+      if (new URL(entry.iconSourceUrl).pathname.endsWith('.svg')) {
+        let raster = require('sharp')(iconBytes, { density: 72, limitInputPixels: icons.MAX_SIDE * icons.MAX_SIDE });
+        const meta = await raster.metadata();
+        // The Steam download page supplies a white wordmark. Use its original
+        // left-hand emblem with a dark backing so it remains legible on cards.
+        if (entry.slug === 'steam' && meta.width === 278 && meta.height === 84) {
+          raster = raster.extract({ left: 0, top: 0, width: 84, height: 84 }).flatten({ background: '#171a21' });
+        }
+        iconBytes = await raster.resize(256, 256, { fit: 'inside' }).png().toBuffer();
+      }
+      const upload = await icons.stageUpload(iconBytes);
       staged.push({ slug: entry.slug, token: upload.token });
     }
     const items = transaction(() => {
       if (plan.baseline !== baseline()) throw new Error('Database changed; run --dry-run again');
+      if (entries.some(x => x.action === 'create' && x.categorySlug === 'gaming') && !q.get("SELECT id FROM categories WHERE slug='gaming'")) {
+        const now = new Date().toISOString();
+        q.run("INSERT INTO categories(name,slug,sort_order,created_at) VALUES('游戏娱乐','gaming',70,?)", now);
+      }
       const result = entries.map(entry => {
         if (entry.action !== 'create') return { slug: entry.slug, action: entry.action };
-        const resource = createResource(entry.payload, { actor: 'import-official-apps', actorType: 'system', source: 'cli', iconToken: staged.find(x => x.slug === entry.slug).token });
+        const categoryId = q.get('SELECT id FROM categories WHERE slug=?', entry.categorySlug).id;
+        const resource = createResource({ ...entry.payload, categoryId }, { actor: 'import-official-apps', actorType: 'system', source: 'cli', iconToken: staged.find(x => x.slug === entry.slug).token });
         return { slug: entry.slug, action: 'created', id: resource.id };
       });
       const after = counts();

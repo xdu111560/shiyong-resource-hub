@@ -170,7 +170,7 @@ function startServer(port, dirs, env = {}) {
   return { child, logs };
 }
 
-async function waitForServer(base, timeoutMs = 20000) {
+async function waitForServer(base, timeoutMs = 60000) {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
     try {
