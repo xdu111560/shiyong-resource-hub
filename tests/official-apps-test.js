@@ -10,7 +10,7 @@ const temp = fs.mkdtempSync(path.join(root, 'tmp/official-apps-check-'));
 const preload = path.join(temp, 'icons.cjs');
 fs.writeFileSync(preload, `global.fetch=async function(url){if(process.env.FAIL_ICON==='1'&&String(url).includes('anaconda'))throw new Error('simulated icon outage');return new Response(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64'),{status:200})};`);
 function run(folder, mode, extra = {}) {
-  return spawnSync(process.execPath, ['--require', preload, 'scripts/import-official-apps.js', mode, ...(extra.TEST_COLLECTION ? ['--community-games'] : [])], {
+  return spawnSync(process.execPath, ['--require', preload, 'scripts/import-official-apps.js', mode, ...(extra.TEST_COLLECTION ? [extra.TEST_COLLECTION === 'additional' ? '--additional-apps' : '--community-games'] : [])], {
     cwd: root, encoding: 'utf8', env: { ...process.env, DATA_DIR: path.join(temp, folder), UPLOADS_DIR: path.join(temp, folder, 'uploads'), PRIVATE_ICONS_DIR: path.join(temp, folder, 'private-icons'), ...extra },
   });
 }
@@ -66,6 +66,20 @@ try {
   read('category-rollback', db => {assert.equal(db.prepare('SELECT COUNT(*) n FROM resources').get().n, 0);assert.equal(db.prepare("SELECT COUNT(*) n FROM categories WHERE slug='gaming'").get().n, 0);});
   assert.equal(files(path.join(temp, 'category-rollback', 'resource-icons')).filter(x => /\.(webp|json)$/.test(x)).length, 0);
   console.log('PASS failed game import rolls back websites, apps, category and all icon files');
+  okay(run('additional', '--dry-run', { TEST_COLLECTION: 'additional' }));
+  const additional = okay(run('additional', '--apply', { TEST_COLLECTION: 'additional' }));
+  assert.equal(additional.after.resources, 4);
+  read('additional', db => {
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM resources WHERE platform='android'").get().n, 2);
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM resources WHERE platform='windows'").get().n, 2);
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM resource_icons').get().n, 4);
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM files').get().n, 0);
+    db.exec("UPDATE resources SET summary='existing administrator edit' WHERE name='VoiceStudio'");
+  });
+  assert.equal(okay(run('additional', '--dry-run', { TEST_COLLECTION: 'additional' })).items.filter(x => x.action === 'skip-existing').length, 4);
+  assert.equal(okay(run('additional', '--apply', { TEST_COLLECTION: 'additional' })).after.resources, 4);
+  read('additional', db => assert.equal(db.prepare("SELECT summary FROM resources WHERE name='VoiceStudio'").get().summary, 'existing administrator edit'));
+  console.log('PASS additional collection imports four real-icon entries on correct platforms and preserves subsequent edits');
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }

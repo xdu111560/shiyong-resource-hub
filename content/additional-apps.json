@@ -1,0 +1,50 @@
+{
+  "checkedAt": "2026-12-03",
+  "note": "本批收录 Phira、VoiceStudio、Google Chrome 和 Uptodown App Store；Chroma 已由用户更正为 Chrome。只提供官方入口，不托管安装包。",
+  "apps": [
+    {
+      "slug": "phira", "name": "Phira", "type": "software", "platform": "android", "categorySlug": "gaming",
+      "officialUrl": "https://github.com/TeamFlos/phira", "iconSourceUrl": "https://api.github.com/repos/TeamFlos/phira/contents/assets/icon.png?ref=main",
+      "summary": "想体验社区创作的音乐谱面？Phira 是受 Phigros 启发、由社区驱动的非商业节奏游戏，支持游玩和管理谱面。官方提供 Android、Windows、Linux 版本及 iOS 渠道，本条目归入 Android，其他平台可从项目说明进入。",
+      "description": "怎么开始？\n1. 打开官方 GitHub 仓库，先看 README 的下载说明，再进入 Releases 选择适合系统的版本\n2. Android 按系统提示安装官方发布的版本；iOS 用户使用项目 README 提供的 App Store 入口\n3. 首次打开后检查音量和音频偏移设置，从较容易的谱面开始熟悉操作\n4. 想玩更多内容时，使用应用提供的谱面浏览或导入入口；导入前核对谱面格式和资源来源\n\n它和 Phigros 是同一个游戏吗？\n不是，Phira 是独立的社区项目，不能把它当作 Phigros 官方客户端\n\n需要注意什么？\n歌曲、谱面和素材有各自授权，不应把可下载等同于可任意转载；复杂谱面的运行表现也受设备性能影响\n\n官方发布：https://github.com/TeamFlos/phira/releases",
+      "tags": ["音乐游戏", "节奏游戏", "社区谱面", "Phira"],
+      "audience": ["音乐游戏玩家", "想体验社区谱面的人"], "recommendation": "先校准音频偏移，再从适合自己的难度开始；下载时认准 TeamFlos 官方发布",
+      "pricingType": "free", "pricingNote": "官方将其介绍为非商业社区节奏游戏，App Store 标注免费下载；谱面与音乐授权仍需分别确认",
+      "limitations": "独立社区项目，非 Phigros 官方客户端；不同平台的发布渠道、兼容性和谱面表现可能不同",
+      "sources": [{"label":"Phira 官方仓库","url":"https://github.com/TeamFlos/phira"},{"label":"Phira 官方发布","url":"https://github.com/TeamFlos/phira/releases"},{"label":"开发者提供的 App Store 页面","url":"https://apps.apple.com/us/app/phira/id6447435864"}]
+    },
+    {
+      "slug": "voicestudio", "name": "VoiceStudio", "type": "software", "platform": "windows", "categorySlug": "media",
+      "officialUrl": "https://voicestudio.sh/zh/", "iconSourceUrl": "https://voicestudio.sh/apple-touch-icon.png",
+      "summary": "想把文字变成配音，或在本机整理录音？VoiceStudio 提供语音生成、声音克隆、视频配音、听写和转写等工具。需要安装相应引擎与模型，本地生成的速度取决于硬件；软件许可与模型权重许可需要分开看。",
+      "description": "怎么开始？\n1. 从 VoiceStudio 官网进入下载区，选择适合自己系统的客户端\n2. 按引导安装运行引擎并下载需要的模型，先检查模型的硬件要求和使用许可\n3. 先输入一小段文字生成声音，确认语速、读音和效果，再制作较长内容\n4. 克隆声音时只使用自己拥有或已获许可的录音；做视频配音或转写时，按界面选择相应任务并检查输出\n5. 导出前试听，修正错读、停顿与时间轴；重要项目保留原始录音和工程文件\n\n能否直接商用？\n不要只看软件是否开源。官方区分应用代码许可与模型权重许可，并说明默认 OmniVoice 权重具有非商业限制；用于客户项目之前，应逐个核对所用模型的许可\n\n官方入门：https://voicestudio.sh/zh/docs/quickstart\n官方源码：https://github.com/debpalash/VoiceStudio",
+      "tags": ["AI配音", "语音生成", "声音克隆", "录音转写"],
+      "audience": ["制作配音或有声内容的人", "希望本地处理语音的创作者"], "recommendation": "先用短文本确认效果和运行速度，再处理长音频；项目开始前同时检查应用和模型许可",
+      "pricingType": "freemium", "pricingNote": "提供开源应用及 Pro 方案；应用代码和模型权重各有许可，付费应用许可不自动覆盖模型商用权限",
+      "limitations": "引擎、模型和硬件影响可用功能与速度；克隆他人声音需获许可，默认模型的非商业限制应单独核对",
+      "sources": [{"label":"VoiceStudio 官方网站","url":"https://voicestudio.sh/zh/"},{"label":"VoiceStudio 官方快速入门","url":"https://voicestudio.sh/zh/docs/quickstart"},{"label":"官方仓库及模型许可说明","url":"https://github.com/debpalash/VoiceStudio"}]
+    },
+    {
+      "slug": "chrome", "name": "Google Chrome", "type": "software", "platform": "windows", "categorySlug": "productivity",
+      "officialUrl": "https://www.google.cn/chrome/", "iconSourceUrl": "https://www.google.cn/chrome/static/images/chrome-logo-m100.svg",
+      "summary": "浏览器标签太多，书签又不好找？Google Chrome 提供网页浏览、标签分组、书签、密码管理和扩展程序等功能，也能按需要登录账号同步资料。浏览器可免费下载，部分在线服务和同步功能需要网络或账号。",
+      "description": "怎么开始？\n1. 打开 Google Chrome 官方下载页，确认系统要求并下载适合设备的版本\n2. 安装后按提示导入已有浏览器的书签和设置，按需要设为默认浏览器\n3. 使用标签分组和书签整理常用网页；需要跨设备同步时，再登录自己的 Google 账号并选择同步内容\n4. 扩展程序从 Chrome 网上应用店进入，先看发布者、所需权限和用途，只安装确实需要的扩展\n5. 定期通过“帮助 → 关于 Google Chrome”检查更新，并按提示重启完成更新\n\n需要注意什么？\n无痕模式不会让你在网络上完全匿名。共享电脑上要留意账号与密码保存设置；部分 Google 在线服务的访问和功能会受网络与地区影响\n\n官方安装帮助：https://support.google.com/chrome/answer/95346?hl=zh-Hans",
+      "tags": ["浏览器", "网页浏览", "标签管理", "Chrome"],
+      "audience": ["日常上网与办公用户"], "recommendation": "先把常用网页和标签分组整理好，再按需要添加扩展，减少不必要的权限与资源占用",
+      "pricingType": "free", "pricingNote": "Chrome 浏览器可免费下载和使用；第三方扩展与网站服务可能另外收费",
+      "limitations": "系统须满足官方当前要求；账号同步和在线服务需要网络，无痕模式不等于匿名访问",
+      "sources": [{"label":"Google Chrome 官方下载","url":"https://www.google.cn/chrome/"},{"label":"Google 官方安装帮助","url":"https://support.google.com/chrome/answer/95346?hl=zh-Hans"}]
+    },
+    {
+      "slug": "uptodown-app-store", "name": "Uptodown App Store", "type": "software", "platform": "android", "categorySlug": "system",
+      "officialUrl": "https://uptodown-android.en.uptodown.com/android", "iconSourceUrl": "https://img.utdstc.com/icon/f66/dd0/f66dd06c25088f96b64eb440bcc90a2994cc645680cb27840b30fbf996902804",
+      "summary": "想为 Android 找一个额外的应用下载入口？Uptodown App Store 是 Uptodown 推出的第三方应用商店，可浏览、下载和更新应用，也提供部分应用的历史版本。安装前仍应核对开发者、兼容性、权限和版本来源。",
+      "description": "怎么开始？\n1. 从 Uptodown 自己发布的 App Store 页面进入，核对开发者为 Uptodown.com\n2. 阅读系统要求，再按 Android 的安全提示完成安装；仅在确有需要时允许相应来源安装应用\n3. 搜索应用后先看开发者、版本、系统要求、权限和安全报告，再决定是否安装\n4. 使用更新入口管理版本；回退历史版本前先备份数据，并确认旧版是否仍兼容及受支持\n\n它是手机系统自带商店吗？\n不是，它是第三方应用分发平台。这里提供的是该商店自身的官方页面，并不把其中所有第三方应用都视为开发者官方下载\n\n需要注意什么？\n商店的检测报告不能保证绝无风险。涉及账号、支付和敏感数据的应用，优先核对开发者自己的渠道；不同签名或渠道版本也可能无法直接覆盖安装",
+      "tags": ["应用商店", "Android", "应用更新", "Uptodown"],
+      "audience": ["需要额外 Android 应用渠道的人"], "recommendation": "先核对开发者与版本信息，再决定下载；不要为了回退版本忽略数据备份和安全更新",
+      "pricingType": "free", "pricingNote": "官方页面将商店客户端标为免费；商店内的应用、内购及其他服务可能有各自费用",
+      "limitations": "第三方应用商店，检测不等于零风险；兼容性、签名和更新渠道会影响安装与覆盖更新",
+      "sources": [{"label":"Uptodown 发布的商店客户端页面","url":"https://uptodown-android.en.uptodown.com/android"},{"label":"Uptodown 官方网站","url":"https://en.uptodown.com/"}]
+    }
+  ]
+}

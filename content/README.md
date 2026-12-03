@@ -14,6 +14,9 @@
 这三个新网站不归旧 `websites.json` 的八条初始清单管理；旧网站导入器只同步自己的条目，不会删除这些独立收录项。
 可信官网提供 SVG 标志时，此 CLI 会先转成 PNG 再交给原有图标管线；后台上传仍只接受原定的 PNG/JPEG/WebP，不扩大上传格式。
 
+`additional-apps.json` 保存 Phira、VoiceStudio、Google Chrome 和 Uptodown App Store。
+运行 `node scripts/import-official-apps.js --additional-apps --dry-run`，核对后以 `--apply` 执行本批独立导入；不会覆盖已存在的应用或后台修改。
+
 这里存放「把本机安装包导入站点」所需的全部资料。都是纯 JSON / 文本，可直接 diff 复核。
 
 | 文件 | 生成方式 | 内容 |

@@ -10,12 +10,19 @@ const { createResource, validateResourcePayload } = require('../server/resources
 const icons = require('../server/icons');
 const root = path.resolve(__dirname, '..');
 const communityGames = process.argv.includes('--community-games');
-const sourcePath = path.join(root, communityGames ? 'content/community-games.json' : 'content/official-apps.json');
-const planPath = path.join(config.dataDir, communityGames ? 'community-games-plan.json' : 'official-apps-plan.json');
+const additionalApps = process.argv.includes('--additional-apps');
+if (communityGames && additionalApps) throw new Error('Choose one collection');
+const sourcePath = path.join(root, additionalApps ? 'content/additional-apps.json' : communityGames ? 'content/community-games.json' : 'content/official-apps.json');
+const planPath = path.join(config.dataDir, additionalApps ? 'additional-apps-plan.json' : communityGames ? 'community-games-plan.json' : 'official-apps-plan.json');
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const baseline = () => hash(JSON.stringify([q.all('SELECT * FROM resources ORDER BY id'), q.all('SELECT * FROM categories ORDER BY id')]));
 const counts = () => Object.fromEntries(['resources', 'admins', 'submissions', 'visitors', 'comments'].map(table => [table, q.get(`SELECT COUNT(*) n FROM ${table}`).n]));
-const allowed = new Map(communityGames ? [
+const allowed = new Map(additionalApps ? [
+  ['phira', 'https://github.com/TeamFlos/phira'],
+  ['voicestudio', 'https://voicestudio.sh/zh/'],
+  ['chrome', 'https://www.google.cn/chrome/'],
+  ['uptodown-app-store', 'https://uptodown-android.en.uptodown.com/android'],
+] : communityGames ? [
   ['modelscope', 'https://modelscope.cn/'],
   ['hugging-face', 'https://huggingface.co/'],
   ['github', 'https://github.com/'],
@@ -29,7 +36,7 @@ const allowed = new Map(communityGames ? [
 ]);
 
 async function main() {
-  const args = process.argv.slice(2).filter(x => x !== '--community-games');
+  const args = process.argv.slice(2).filter(x => !['--community-games', '--additional-apps'].includes(x));
   if (args.length !== 1 || !['--dry-run', '--apply'].includes(args[0])) throw new Error('Usage: node scripts/import-official-apps.js --dry-run | --apply');
   const sourceBytes = fs.readFileSync(sourcePath);
   const source = JSON.parse(sourceBytes);
@@ -41,14 +48,14 @@ async function main() {
     const entries = source.apps.map(app => {
       if (allowed.get(app.slug) !== app.officialUrl) throw new Error('Unexpected official URL');
       const iconUrl = new URL(app.iconSourceUrl);
-      const officialIconHosts = communityGames ? ['avatars.githubusercontent.com', 'github.githubassets.com', 'cdn.fastly.steamstatic.com', 'store.fastly.steamstatic.com', 'cdn2.unrealengine.com', 'launcher.epicgames.com'] : [];
+      const officialIconHosts = additionalApps ? ['api.github.com', 'img.utdstc.com'] : communityGames ? ['avatars.githubusercontent.com', 'github.githubassets.com', 'cdn.fastly.steamstatic.com', 'store.fastly.steamstatic.com', 'cdn2.unrealengine.com', 'launcher.epicgames.com'] : [];
       if (iconUrl.protocol !== 'https:' || ![new URL(app.officialUrl).hostname, ...officialIconHosts].includes(iconUrl.hostname)) throw new Error('Icon must come from an approved official host');
       const type = app.type || 'software';
       if (!['website', 'software'].includes(type)) throw new Error('Unsupported type');
       const matches = q.all('SELECT id,name,official_url,url,deleted_at,platform FROM resources WHERE type=? AND (official_url=? OR url=? OR name=?)', type, app.officialUrl, app.officialUrl, app.name);
       if (matches.length > 1 || (matches.length && ((matches[0].official_url || matches[0].url) !== app.officialUrl || matches[0].name !== app.name || matches[0].platform !== (app.platform || null)))) throw new Error('Ambiguous existing entry: ' + app.slug);
       const category = q.get('SELECT id FROM categories WHERE slug=?', app.categorySlug);
-      if (!category && !(communityGames && app.categorySlug === 'gaming')) throw new Error('Unknown category: ' + app.categorySlug);
+      if (!category && !((communityGames || additionalApps) && app.categorySlug === 'gaming')) throw new Error('Unknown category: ' + app.categorySlug);
       const { slug, categorySlug, iconSourceUrl, ...fields } = app;
       const payload = { ...fields, type, url: type === 'website' ? app.officialUrl : '', categoryId: category ? category.id : null, status: 'published', featured: false, version: '', versionSource: type === 'software' ? '仅提供官方发布渠道，不固定版本号；以官网当前版本为准' : '', verifiedAt: source.checkedAt, verificationState: 'verified', tutorialUrl: '' };
       validateResourcePayload(payload);
@@ -67,7 +74,8 @@ async function main() {
     handle().exec("VACUUM INTO '" + backupPath.replace(/'/g, "''") + "'");
     icons.ensureIconDirs();
     for (const entry of entries.filter(x => x.action === 'create')) {
-      const response = await fetch(entry.iconSourceUrl, { redirect: 'error', signal: AbortSignal.timeout(20000) });
+      const headers = new URL(entry.iconSourceUrl).hostname === 'api.github.com' ? { Accept: 'application/vnd.github.raw+json' } : {};
+      const response = await fetch(entry.iconSourceUrl, { headers, redirect: 'error', signal: AbortSignal.timeout(20000) });
       if (!response.ok || Number(response.headers.get('content-length') || 0) > icons.MAX_BYTES) throw new Error('Official icon download failed: ' + entry.slug);
       let iconBytes = Buffer.from(await response.arrayBuffer());
       if (iconBytes.length > icons.MAX_BYTES) throw new Error('Official icon too large');
