@@ -1,0 +1,69 @@
+{
+  "checkedAt": "2026-12-03",
+  "note": "人工核对官方资料；只收录官方入口，不托管安装包。真实图标由导入器从官网获取，保存在实例私有数据目录，不进入代码仓库。",
+  "apps": [
+    {
+      "slug": "ollama",
+      "name": "Ollama",
+      "categorySlug": "development",
+      "platform": "windows",
+      "officialUrl": "https://ollama.com/",
+      "iconSourceUrl": "https://ollama.com/public/apple-touch-icon.png",
+      "summary": "想在自己电脑上运行 AI 模型？Ollama 可以下载、管理和运行开放模型，也能让 Chatbox 等客户端连接本地模型。支持 Windows、macOS 和 Linux；本地运行速度取决于电脑配置，云端模型则需要联网。",
+      "description": "适合想尝试本地 AI、测试不同模型或为程序接入模型的人\n\n怎么开始？\n1. 打开 https://ollama.com/download ，选择自己的系统并安装\n2. 打开 Ollama，按引导选择本地模型；初次使用需联网下载模型文件\n3. 先选适合电脑内存与显存的小模型，发送一条问题，确认能正常回复\n4. 想用更完整的聊天界面，可以在同一台电脑的 Chatbox 中添加 Ollama，服务地址填写 http://localhost:11434 ，再选择已下载的模型\n5. 需要命令行操作时，可用 ollama list 查看已下载的模型\n\n本地模型和云端模型有什么区别？\n本地模型在自己的电脑计算，模型下载完成后可离线使用；云端模型需要网络并将请求发送到相应服务。不要把本地模型接口直接开放到公网\n\n官网下载：https://ollama.com/download\n入门文档：https://docs.ollama.com/quickstart",
+      "tags": ["本地AI", "大模型", "Ollama", "跨平台"],
+      "audience": ["想在本机运行模型的人", "AI 应用开发者"],
+      "recommendation": "先用小模型试跑，再决定是否下载更大的模型；也可以配合 Chatbox 使用",
+      "pricingType": "freemium",
+      "pricingNote": "本地运行无需云端推理服务；仍需自备硬件并遵守所选模型许可。云端服务以官网方案为准",
+      "limitations": "大模型占用较多磁盘、内存或显存，普通电脑不一定运行流畅；使用云端模型时不属于纯本地处理",
+      "sources": [
+        {"label": "Ollama 官方下载", "url": "https://ollama.com/download"},
+        {"label": "Ollama 官方入门", "url": "https://docs.ollama.com/quickstart"},
+        {"label": "Chatbox 连接 Ollama", "url": "https://beta.chatboxai.app/en/guide/byok/ollama"}
+      ]
+    },
+    {
+      "slug": "anaconda",
+      "name": "Anaconda Distribution",
+      "categorySlug": "development",
+      "platform": "windows",
+      "officialUrl": "https://www.anaconda.com/download",
+      "iconSourceUrl": "https://www.anaconda.com/wp-content/uploads/2025/05/cropped-favicon-192x192.png",
+      "summary": "刚开始学 Python，不想逐个配置数据分析工具？Anaconda Distribution 集成 Python、conda、Navigator 和常用科学计算包，可以创建独立环境，并打开 Jupyter Notebook、Spyder 等工具。支持 Windows、macOS 和 Linux。",
+      "description": "适合学习 Python、数据分析和机器学习的人\n\n怎么开始？\n1. 打开 Anaconda 官方下载页，按页面要求注册并选择适合自己系统的 Anaconda Distribution 安装器\n2. 安装后打开 Anaconda Navigator\n3. 在 Environments 中为自己的项目创建独立环境，选择所需 Python 版本，避免所有项目共用 base 环境\n4. 安装项目需要的包，再从 Home 启动 Jupyter Notebook 或 Spyder，开始运行代码\n5. 不确定选哪个？Anaconda Distribution 预装较多工具，适合入门；Miniconda 安装更精简，需要自行选择软件包\n\n需要注意什么？\n完整发行版占用空间较多，安装和下载软件包需要一定时间。个人学习与组织使用的授权条件可能不同，商业或团队使用前应核对官方当前条款\n\n官网下载：https://www.anaconda.com/download\n官方入门：https://www.anaconda.com/docs/getting-started/concepts/anaconda-or-miniconda",
+      "tags": ["Python", "数据分析", "conda", "Jupyter"],
+      "audience": ["Python 初学者", "数据分析与机器学习学习者"],
+      "recommendation": "想一次装好常见数据科学工具，可以从它开始；只需要精简环境时再考虑 Miniconda",
+      "pricingType": "freemium",
+      "pricingNote": "官网提供免费及付费方案；个人、组织及商业使用的适用条件请查看当前价格页和服务条款",
+      "limitations": "完整发行版占用较多磁盘空间；不同项目建议使用独立环境。下载流程和组织授权要求以官网为准",
+      "sources": [
+        {"label": "Anaconda 官方下载", "url": "https://www.anaconda.com/download"},
+        {"label": "发行版与 Miniconda 的区别", "url": "https://www.anaconda.com/docs/getting-started/concepts/anaconda-or-miniconda"},
+        {"label": "Anaconda 官方价格与授权说明", "url": "https://www.anaconda.com/pricing"}
+      ]
+    },
+    {
+      "slug": "chatbox",
+      "name": "Chatbox",
+      "categorySlug": "productivity",
+      "platform": "windows",
+      "officialUrl": "https://chatboxai.app/",
+      "iconSourceUrl": "https://chatboxai.app/icon.png",
+      "summary": "想在一个界面里使用不同 AI 模型？Chatbox 可以连接多家模型服务，也能接入 Ollama 本地模型，用来聊天、读文件和整理资料。提供桌面、手机与网页版本；具体功能取决于客户端版本、所选模型和服务方案。",
+      "description": "适合希望统一管理 AI 对话、阅读资料或使用本地模型的人\n\n怎么开始？\n1. 从 https://chatboxai.app/ 进入下载页面，选择适合自己系统的官方客户端\n2. 打开设置，选择模型来源：使用 Chatbox 提供的服务，或配置自己已有的模型服务\n3. 想连接本机 Ollama？先安装 Ollama 并下载模型，再在 Chatbox 的模型服务设置中添加 Ollama，地址填写 http://localhost:11434\n4. 保存后选择可用模型，新建对话并发送问题；需要读文件时再按客户端提示添加文件\n5. 上传文件前确认所选模型是本地还是云端；聊天记录保存在本机，不等于模型请求一定留在本机\n\nChatbox 和 Ollama 有什么区别？\nChatbox 主要提供聊天和资料处理界面；Ollama 负责运行模型，两者可以配合使用。Chatbox 客户端本身不代表所有模型服务都免费，云端请求可能产生服务费用\n\n官网与下载：https://chatboxai.app/\n社区版源码：https://github.com/chatboxai/chatbox\n本地模型配置：https://beta.chatboxai.app/en/guide/byok/ollama",
+      "tags": ["AI聊天", "本地AI", "文件问答", "Ollama"],
+      "audience": ["经常使用不同模型的人", "想给本地模型配聊天界面的人"],
+      "recommendation": "已经有 Ollama 或模型服务账号，可以先接入现有服务，再判断是否需要订阅额外功能",
+      "pricingType": "freemium",
+      "pricingNote": "可使用自己的模型服务，也有 Chatbox 托管服务方案；云端模型费用及功能额度以对应服务为准",
+      "limitations": "文件问答等能力受所选模型、客户端版本及方案影响；使用云端模型时，对话和文件内容可能发送给模型服务方",
+      "sources": [
+        {"label": "Chatbox 官网", "url": "https://chatboxai.app/"},
+        {"label": "Chatbox 官方社区仓库", "url": "https://github.com/chatboxai/chatbox"},
+        {"label": "Chatbox 官方 Ollama 配置", "url": "https://beta.chatboxai.app/en/guide/byok/ollama"}
+      ]
+    }
+  ]
+}
