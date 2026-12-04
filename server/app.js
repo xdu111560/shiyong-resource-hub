@@ -7,6 +7,7 @@ const config = require('./config');
 const { errorBody } = require('./errors');
 const { getPublicResource } = require('./resources');
 const { q } = require('./db');
+const { LABELS: PLATFORM_LABELS } = require('./platforms');
 const seo = require('./seo');
 const publicRoutes = require('./routes/public');
 const { mountSubmitRoutes } = require('./routes/submit');
@@ -125,7 +126,7 @@ app.get('/favicon.ico', (req, res) => {
 const PAGE_META = {
   '/': {
     title: '拾用 · 网站与软件目录',
-    description: '查找网站与 Android、Windows 软件，了解用途，再前往官网',
+    description: '查找网站与 Windows、Android、macOS、Linux、iOS 软件，了解用途，再前往官网',
   },
   '/websites': {
     title: '网站导航 · 拾用',
@@ -133,7 +134,7 @@ const PAGE_META = {
   },
   '/software': {
     title: '软件目录 · 拾用',
-    description: '查找 Android 与 Windows 软件，了解用途、版本和官方入口',
+    description: '查找 Windows、Android、macOS、Linux、iOS 软件，了解用途、版本和官方入口',
   },
   '/about': {
     title: '关于拾用',
@@ -141,12 +142,40 @@ const PAGE_META = {
   },
 };
 
+const PLATFORM_ORDER = ['windows', 'android', 'macos', 'linux', 'ios'];
+
+// 每个软件条目在每个平台只算 1 次：有条目级平台入口的按入口统计，
+// 没有入口的旧条目回退到 resources.platform；同一个软件出现在多个平台时
+// 各平台分别计数，所以平台入口总数可以大于软件条目数。
+const PLATFORM_COVERAGE_SQL = `SELECT platform, COUNT(DISTINCT id) AS n FROM (
+    SELECT r.id AS id, rp.platform AS platform
+      FROM resources r
+      JOIN resource_platforms rp ON rp.resource_id = r.id
+     WHERE r.type = 'software' AND r.status = 'published' AND r.deleted_at IS NULL
+    UNION ALL
+    SELECT r.id AS id, r.platform AS platform
+      FROM resources r
+     WHERE r.type = 'software' AND r.status = 'published' AND r.deleted_at IS NULL
+       AND r.platform IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM resource_platforms rp WHERE rp.resource_id = r.id)
+  ) GROUP BY platform`;
+
 function listPageCounts() {
   const one = (sql) => q.get(sql).n;
+  const byPlatform = {};
+  for (const row of q.all(PLATFORM_COVERAGE_SQL)) byPlatform[row.platform] = row.n;
+  const coverage = PLATFORM_ORDER.filter((p) => byPlatform[p] > 0).map((p) => ({
+    platform: p,
+    label: PLATFORM_LABELS[p] || p,
+    count: byPlatform[p],
+  }));
   return {
     site: one("SELECT COUNT(*) AS n FROM resources WHERE type = 'website' AND status = 'published' AND deleted_at IS NULL"),
-    android: one("SELECT COUNT(*) AS n FROM resources WHERE type = 'software' AND platform = 'android' AND status = 'published' AND deleted_at IS NULL"),
-    windows: one("SELECT COUNT(*) AS n FROM resources WHERE type = 'software' AND platform = 'windows' AND status = 'published' AND deleted_at IS NULL"),
+    software: one("SELECT COUNT(*) AS n FROM resources WHERE type = 'software' AND status = 'published' AND deleted_at IS NULL"),
+    coverage,
+    platformCoverage: coverage.length,
+    platformLinkCount: coverage.reduce((sum, item) => sum + item.count, 0),
+    platformBreakdown: coverage.map((item) => `${item.label} ${item.count}`).join(' · '),
   };
 }
 
@@ -175,7 +204,12 @@ for (const [routePath, file] of PAGE_FILES) {
       sendListPage(
         res,
         file,
-        { ANDROID_COUNT: counts.android, WINDOWS_COUNT: counts.windows },
+        {
+          SOFTWARE_COUNT: counts.software,
+          PLATFORM_COVERAGE: counts.platformCoverage,
+          PLATFORM_LINK_COUNT: counts.platformLinkCount,
+          PLATFORM_BREAKDOWN: counts.platformBreakdown,
+        },
         { ...PAGE_META[routePath], pathname: '/software', noindex }
       );
     });

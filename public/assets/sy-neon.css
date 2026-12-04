@@ -10,6 +10,7 @@
 .sy-neon-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
   gap: clamp(16px, 2vw, 26px);
   margin-top: 6px;
 }
@@ -38,6 +39,9 @@
   background: transparent;
   color: #f6f6ff;
   transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  /* B1-R1: 悬停时旋转放大的渐变边框会伸出卡片外，曾遮住区块标题。
+     clip-path 把绘制范围收紧到卡片外扩 12px 内——外发光仍可见，但不会再越界遮挡。 */
+  clip-path: inset(-12px round 10px);
 }
 
 /* 1) rotating gradient frame — behind the black surface, inside the isolated card */
@@ -67,13 +71,11 @@
   pointer-events: none;
 }
 
-/* Keep the original 190×254 portrait proportion at every breakpoint.
-   The grid drops to two columns (≤1024px) and one column (≤640px), but each
-   card keeps the same ratio; the summary is line-clamped so text never
-   overflows the fixed-height surface. */
-.sy-neon-card {
-  aspect-ratio: 190 / 254;
-}
+/* B1-R1: the card is sized by its own content (no fixed 190×254 portrait
+   ratio). The grid keeps 3/2/1 columns, `align-items: start` lets a long
+   entry grow taller without stretching its neighbours, and the summary is
+   no longer clipped — the meta row and comment link always sit directly
+   below the text instead of leaving a vertical gap. */
 
 .sy-neon-card:hover,
 .sy-neon-card:focus-within {
@@ -96,7 +98,6 @@
   position: relative;
   z-index: 1;
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
@@ -175,10 +176,6 @@
 }
 
 .sy-neon-card-summary {
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: calc(1.6em * 6);
-  overflow: hidden;
   margin: 0;
   font-size: 14px;
   line-height: 1.6;
@@ -191,8 +188,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
-  margin-top: auto;
-  padding-top: 8px;
+  padding-top: 2px;
   font-size: 12.5px;
   font-weight: 600;
   color: #e81cff;

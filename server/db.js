@@ -327,9 +327,13 @@ function migrateCommentColumns() {
 const DEFAULT_SETTINGS = {
   siteName: '拾用',
   tagline: '网站与软件目录',
-  description: '查找网站与 Android、Windows 软件，了解用途，再前往官网',
+  description: '查找网站与 Windows、Android、macOS、Linux、iOS 软件，了解用途，再前往官网',
   announcement: '',
 };
+
+// B1-R4：旧版站点描述只提 Android、Windows，与实际支持的五个平台不一致。
+// 只把「仍是旧默认值」的行升级成新默认值，管理员自定义过的文案保持不动。
+const LEGACY_SITE_DESCRIPTION = '查找网站与 Android、Windows 软件，了解用途，再前往官网';
 
 const DEFAULT_CATEGORIES = [
   { name: '效率工具', slug: 'productivity', sortOrder: 10 },
@@ -403,6 +407,11 @@ function seedDefaults() {
   const now = new Date().toISOString();
   const insertSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
   for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) insertSetting.run(key, value);
+  // B1-R4：只把仍是旧默认值的站点描述升级成五平台文案，管理员自定义过的文案保持不动。
+  db.prepare("UPDATE settings SET value = ? WHERE key = 'description' AND value = ?").run(
+    DEFAULT_SETTINGS.description,
+    LEGACY_SITE_DESCRIPTION
+  );
   const count = db.prepare('SELECT COUNT(*) AS n FROM categories').get().n;
   if (count === 0) {
     const insertCategory = db.prepare(

@@ -31,6 +31,9 @@ evidence/*
 !evidence/visual-interactions/**
 !evidence/required-field-markers/
 !evidence/required-field-markers/**
+!evidence/layout-polish-batches/
+!evidence/layout-polish-batches/b1/
+!evidence/layout-polish-batches/b1/**
 .playwright-cli/
 browser-profile/
 
@@ -45,6 +48,7 @@ node_modules/
 # 日志（例外：视觉交互升级的 CLI 日志作为验收证据保留）
 *.log
 !evidence/visual-interactions/**/*.log
+!evidence/layout-polish-batches/b1/*.log
 
 # 编辑器与系统文件
 .DS_Store

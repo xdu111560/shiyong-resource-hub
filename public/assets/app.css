@@ -5049,3 +5049,154 @@ label.btn-line .req-star {
   .my-comments-modal .modal-foot { padding: 12px; }
   .my-comments-modal .modal-foot .btn-line { padding: 8px 10px; min-height: 40px; }
 }
+
+/* ============================================================
+   B1-R2 / B1-R3：窄屏首屏优先级
+   - 首页（390 / 320）压缩标题区、搜索与快捷入口的间距，让排在最新列表
+     之前的精选区第一张卡进入首屏；搜索、类型、提交与分享保持可用；
+   - 分享按钮在手机上降为次要小按钮，避免和搜索抢主次；
+   - 投稿页窄屏收起 190×254 邀请卡，换成同义的一句话提示，
+     让资源名称输入框进入首屏；桌面仍显示原邀请卡。
+   ============================================================ */
+.submit-quick-hint {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .hero.home-hero {
+    padding: 76px 0 12px;
+  }
+
+  .home-hero .eyebrow {
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+  }
+
+  .home-hero .hero-title {
+    margin-top: 8px;
+    font-size: clamp(25px, 8.4vw, 36px);
+    line-height: 1.16;
+  }
+
+  .home-hero .lede {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .home-search {
+    margin-top: 14px;
+  }
+
+  .home-search label {
+    font-size: 13px;
+  }
+
+  .home-search-hint {
+    margin-top: 6px;
+  }
+
+  .home-quick {
+    margin-top: 9px;
+    gap: 6px;
+  }
+
+  .home-quick a {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .home-share-slot {
+    margin-top: 10px;
+  }
+
+  .home-share-slot .sy-share-btn {
+    gap: 7px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+  }
+
+  #featured.section {
+    padding: 24px 0 6px;
+  }
+
+  .home-results.section,
+  .home-results.latest {
+    padding: 24px 0 8px;
+  }
+
+  .section-head.home-results-head {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .section-head.home-results-head h2 {
+    margin-top: 8px;
+    font-size: clamp(22px, 6.2vw, 30px);
+  }
+
+  .section-head.home-results-head .eyebrow {
+    font-size: 10.5px;
+  }
+
+  .sy-neon-grid {
+    gap: 14px;
+  }
+
+  .sy-neon-card-summary {
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 620px) {
+  .page-head--stage {
+    padding-top: 74px;
+    padding-bottom: 12px;
+  }
+
+  .page-head--stage .stage-copy h1 {
+    font-size: clamp(25px, 7.4vw, 33px);
+  }
+
+  /* 中文标题在窄屏不要只剩「荐？」两字换行：整段尾部保持不拆 */
+  .submit-h1-tail {
+    white-space: nowrap;
+  }
+
+  .page-head--stage .lede {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* sy-editorial-cards.css 在本页 app.css 之后加载，这里提高特异性才能收起邀请卡 */
+  .page-head--stage .sy-editorial-stage {
+    display: none;
+  }
+
+  .submit-quick-hint {
+    display: block;
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    border: 1px dashed rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(229, 232, 246, 0.74);
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  .submit-shell {
+    padding: 12px 0 56px;
+  }
+
+  .submit-form {
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .submit-side {
+    position: static;
+    top: auto;
+  }
+}
