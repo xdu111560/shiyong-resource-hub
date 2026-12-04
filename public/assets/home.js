@@ -51,6 +51,22 @@
     });
   }
 
+  // B3-R3：翻页后把焦点送到结果标题，键盘用户不会掉回 body。
+  function focusResultsHeading() {
+    const heading = resultsSection && resultsSection.querySelector('.section-head h2');
+    if (!heading) return;
+    heading.setAttribute('tabindex', '-1');
+    heading.focus({ preventScroll: true });
+  }
+
+  function rememberListHref(state) {
+    try {
+      window.sessionStorage.setItem('sy:lastList', urlFor(state));
+    } catch {
+      /* 隐私模式忽略 */
+    }
+  }
+
   function updateUrl(state, replace) {
     const url = urlFor(state);
     if (url === window.location.pathname + window.location.search) return;
@@ -113,8 +129,8 @@
     if (!data || data.totalPages <= 1) return;
     const prev = el('button', { class: 'page-btn', type: 'button', text: '上一页', disabled: state.page <= 1 });
     const next = el('button', { class: 'page-btn', type: 'button', text: '下一页', disabled: state.page >= data.totalPages });
-    prev.addEventListener('click', () => apply({ ...state, page: state.page - 1 }, { scroll: true }));
-    next.addEventListener('click', () => apply({ ...state, page: state.page + 1 }, { scroll: true }));
+    prev.addEventListener('click', () => apply({ ...state, page: state.page - 1 }, { scroll: true, focus: true }));
+    next.addEventListener('click', () => apply({ ...state, page: state.page + 1 }, { scroll: true, focus: true }));
     pager.append(prev, el('span', { class: 'page-info', text: '第 ' + data.page + ' / ' + data.totalPages + ' 页' }), next);
   }
 
@@ -144,6 +160,8 @@
         if (window.SYEffect) window.SYEffect.refresh(host);
       }
       if (opts.scroll) scrollToResults();
+      rememberListHref(state);
+      if (opts.focus) focusResultsHeading();
     } catch (error) {
       if (mySeq !== seq || (error && error.name === 'AbortError')) return;
       host.setAttribute('aria-busy', 'false');
@@ -159,7 +177,7 @@
     const opts = options || {};
     syncForm(state);
     updateUrl(state, Boolean(opts.replace));
-    load(state, { scroll: opts.scroll !== false });
+    load(state, { scroll: opts.scroll !== false, focus: Boolean(opts.focus) });
   }
 
   if (form) {

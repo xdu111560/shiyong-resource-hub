@@ -2,9 +2,12 @@
 (function () {
   'use strict';
   const { api, el, formatDate, formatBytes, toast } = window.SY;
-  const root = document.getElementById('detail-root');
+  const resource404 = document.body.dataset.page === 'notfound' && /^\/resources\/[1-9][0-9]*\/?$/.test(location.pathname);
+  const root = document.getElementById('detail-root') || (resource404 ? document.querySelector('main .wrap') : null);
+  if (!root) return;
   const crumbList = document.getElementById('crumb-list');
   const crumbCurrent = document.getElementById('crumb-current');
+  let requestSequence = 0;
 
   function resourceId() {
     const parts = window.location.pathname.split('/').filter(Boolean);
@@ -18,22 +21,115 @@
     ]);
   }
 
-  function fail(message, detail) {
-    root.textContent = '';
-    const box = el('div', { class: 'empty' }, [
-      el('span', { class: 'eyebrow', text: '无法显示' }),
-      el('p', { class: 'big', text: message || '暂时无法显示此条目' }),
-      el('p', { text: detail || '条目可能已下架，或链接地址有误' }),
+  // B3-R4：只接受本站目录页作为返回目标，参数白名单化，绝不接受外部 returnUrl。
+  const LIST_PARAMS = ['q', 'category', 'sort', 'platform', 'page'];
+
+  function sanitizeListHref(candidate) {
+    if (!candidate) return null;
+    let url;
+    try {
+      url = new URL(candidate, window.location.origin);
+    } catch {
+      return null;
+    }
+    if (url.origin !== window.location.origin) return null;
+    if (url.pathname !== '/websites' && url.pathname !== '/software') return null;
+    const params = new URLSearchParams();
+    for (const [key, value] of url.searchParams) {
+      if (LIST_PARAMS.includes(key) && value.length <= 80) params.append(key, value);
+    }
+    const query = params.toString();
+    return url.pathname + (query ? '?' + query : '');
+  }
+
+  function backHref() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('sy:resourceReturn') || 'null');
+      if (saved && saved.id === resourceId()) return sanitizeListHref(saved.href) || (saved.type === 'software' ? '/software' : '/websites');
+    } catch { /* Public navigation works without storage. */ }
+    const fromReferrer = document.referrer ? sanitizeListHref(document.referrer) : null;
+    if (fromReferrer) return fromReferrer;
+    try {
+      const stored = sanitizeListHref(window.sessionStorage.getItem('sy:lastList') || '');
+      if (stored) return stored;
+    } catch {
+      /* 隐私模式下忽略 */
+    }
+    return null;
+  }
+
+  function retryButton() {
+    const retry = el('button', { class: 'btn sm', type: 'button' }, [
+      el('span', { text: '重试' }),
+      el('span', { class: 'knob' }, [el('span', { class: 'dot' })]),
     ]);
-    box.appendChild(
-      el('div', { class: 'cta-row' }, [
-        el('a', { class: 'btn sm', href: '/websites' }, [
-          el('span', { text: '返回列表' }),
+    retry.addEventListener('click', () => init());
+    return retry;
+  }
+
+  function fail(options) {
+    const opts = options || {};
+    const kind = opts.kind || 'notfound';
+    const copy = {
+      network: {
+        eyebrow: '网络问题',
+        big: '暂时无法连接',
+        detail: '未能载入资源信息，请检查网络后重试。',
+        retry: true,
+      },
+      server: {
+        eyebrow: '服务暂不可用',
+        big: '服务器暂时无法响应',
+        detail: '可以稍后重试，或先回目录继续浏览。',
+        retry: true,
+      },
+      notfound: {
+        eyebrow: '条目不可用',
+        big: '这个条目不存在或已下架',
+        detail: '链接可能写错了，或条目已被移除。回目录可以继续按原条件筛选。',
+        retry: false,
+      },
+    }[kind];
+    const back = backHref();
+    if (back && crumbList) {
+      crumbList.href = back;
+      crumbList.textContent = back.startsWith('/software') ? '软件' : '网站';
+    }
+    if (crumbCurrent) crumbCurrent.textContent = '资源暂不可用';
+    window.SY.detailUnavailable = true;
+    const comments = document.getElementById('comments');
+    if (comments) comments.hidden = true;
+    root.textContent = '';
+    root.removeAttribute('aria-busy');
+    const box = el('div', { class: 'empty' }, [
+      el('span', { class: 'eyebrow', text: copy.eyebrow }),
+      el('h1', { class: 'big', text: copy.big }),
+      el('p', { text: copy.detail }),
+    ]);
+    const actions = el('div', { class: 'cta-row' });
+    if (back) {
+      const label = back.indexOf('/software') === 0 ? '返回软件目录' : '返回网站目录';
+      actions.appendChild(
+        el('a', { class: 'btn sm', href: back }, [
+          el('span', { text: label }),
           el('span', { class: 'knob' }, [el('span', { class: 'dot' })]),
-        ]),
-      ])
-    );
+        ])
+      );
+    } else {
+      for (const [href, label] of [['/websites', '返回网站目录'], ['/software', '返回软件目录']]) {
+        actions.appendChild(
+          el('a', { class: 'btn sm', href }, [
+            el('span', { text: label }),
+            el('span', { class: 'knob' }, [el('span', { class: 'dot' })]),
+          ])
+        );
+      }
+    }
+    if (copy.retry) actions.appendChild(retryButton());
+    box.appendChild(actions);
     root.appendChild(box);
+    document.body.setAttribute('data-title-locked', '');
+    document.title = `${copy.big} · 拾用`;
   }
 
   function externalLink(href, label, cls) {
@@ -53,8 +149,6 @@
       side.appendChild(kv('版本', resource.version));
       if (resource.versionSource) side.appendChild(kv('版本来源', resource.versionSource, 'small'));
     }
-    side.appendChild(kv('收录时间', formatDate(resource.createdAt)));
-    side.appendChild(kv('最近更新', formatDate(resource.updatedAt)));
 
     if (resource.tutorial && resource.tutorial.url) {
       const isDemo = (resource.tutorial.kind || 'tutorial') === 'demo';
@@ -86,13 +180,7 @@
       const safe = /^https?:\/\//i.test(source) ? source : null;
       const actions = el('div', { class: 'cta-row' });
       if (safe) {
-        actions.appendChild(
-          el('a', { class: 'btn-solid', href: safe, target: '_blank', rel: 'noopener noreferrer' }, [
-            el('span', { text: '访问网站' }),
-            el('span', { class: 'knob' }, [el('span', { class: 'dot' })]),
-          ])
-        );
-        side.appendChild(actions);
+        // The primary visit action is already displayed after the summary.
         side.appendChild(kv('地址', safe, 'mono'));
         side.appendChild(el('p', { class: 'notice small', text: '即将前往第三方网站，请留意其内容与隐私说明' }));
       } else if (!source) {
@@ -104,11 +192,16 @@
 
     if (resource.type === 'software') {
       const official = /^https?:\/\//i.test(resource.officialUrl || '') ? resource.officialUrl : '';
+      const platformEntries = window.SY.library.links(resource);
+      const hasEntries = platformEntries.length > 0;
+      // B3-R1：侧栏只放通用项目主页，避免和上方「平台入口」主按钮争同一下载语义。
       const panel = el('div', { class: 'download-panel' }, [
-        el('div', { class: 'dl-title', text: '官方页面' }),
+        el('div', { class: 'dl-title', text: hasEntries ? '项目主页' : '官方页面' }),
         el('p', {
           class: 'small muted',
-          text: '安装与更新请通过软件官网或官方仓库完成｜本站不托管安装包，只提供介绍和跳转入口',
+          text: hasEntries
+            ? '通用项目页：介绍、文档与多平台入口汇总，不等同于某个平台的安装包'
+            : '安装与更新请通过软件官网或官方仓库完成｜本站不托管安装包，只提供介绍和跳转入口',
         }),
       ]);
       if (official) {
@@ -120,8 +213,8 @@
         );
         panel.appendChild(
           el('div', { class: 'cta-row' }, [
-            el('a', { class: 'btn-solid', href: official, target: '_blank', rel: 'noopener noreferrer' }, [
-              el('span', { text: '访问官网' }),
+            el('a', { class: 'btn-line', href: official, target: '_blank', rel: 'noopener noreferrer' }, [
+              el('span', { text: hasEntries ? '访问项目主页' : '访问官网' }),
               el('span', { class: 'knob' }, [el('span', { class: 'dot' })]),
             ]),
           ])
@@ -141,6 +234,8 @@
       );
     }
     // A5：分享资源（Uiverse hard-starfish-64）挂载点，脚本自动增强为分享按钮
+    side.appendChild(kv('收录时间', formatDate(resource.createdAt)));
+    side.appendChild(kv('最近更新', formatDate(resource.updatedAt)));
     side.appendChild(
       el('div', { class: 'sy-share-slot', dataset: { syShare: 'resource', syTitle: resource.name } })
     );
@@ -148,6 +243,9 @@
   }
 
   async function render(resource) {
+    window.SY.detailUnavailable = false;
+    const comments = document.getElementById('comments');
+    if (comments) comments.hidden = false;
     const isWebsite = resource.type === 'website';
     const listHref = isWebsite ? '/websites' : '/software';
     crumbList.href = listHref;
@@ -234,18 +332,28 @@
   }
 
   async function init() {
+    const ticket = ++requestSequence;
     const id = resourceId();
     if (!id) {
-      fail();
+      fail({ kind: 'notfound' });
       return;
     }
+    root.setAttribute('aria-busy', 'true');
     try {
       const data = await api(`/api/resources/${encodeURIComponent(id)}`);
+      if (ticket !== requestSequence) return;
+      root.removeAttribute('aria-busy');
       render(data.resource);
     } catch (error) {
-      fail();
+      if (ticket !== requestSequence) return;
+      if (error && error.name === 'AbortError') return;
+      const status = error && typeof error.status === 'number' ? error.status : 0;
+      if (status === 404) fail({ kind: 'notfound' });
+      else if (status === 0 || status >= 500) fail({ kind: status ? 'server' : 'network' });
+      else fail({ kind: 'server' });
     }
   }
 
-  init();
+  if (resource404) fail({ kind: 'notfound' });
+  else init();
 })();

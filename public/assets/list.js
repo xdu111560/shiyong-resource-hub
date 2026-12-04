@@ -57,13 +57,31 @@
     top.scrollIntoView({ block: 'start', behavior: 'auto' });
   }
 
-  function navigate(state, replace) {
+  function navigate(state, replace, options) {
+    const opts = options || {};
     const url = urlFor(state);
     if (url !== window.location.pathname + window.location.search) {
       if (replace) window.history.replaceState(null, '', url);
       else window.history.pushState(null, '', url);
     }
-    render(state, { scroll: true });
+    render(state, { scroll: true, focus: opts.focus });
+  }
+
+  // B3-R3：翻页后焦点落在结果区标题，键盘用户不会掉回 body。
+  function focusResultsHeading() {
+    const heading = document.querySelector('.page-head h1');
+    const target = heading || document.getElementById('list-status');
+    if (!target) return;
+    target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  }
+
+  function rememberListHref() {
+    try {
+      window.sessionStorage.setItem('sy:lastList', window.location.pathname + window.location.search);
+    } catch {
+      /* 隐私模式忽略 */
+    }
   }
 
   function renderNote(state) {
@@ -138,16 +156,17 @@
     if (data.totalPages <= 1) return;
     const makeLink = (label, page, options) => {
       const opts = options || {};
-      const node = el(opts.current ? 'span' : 'a', {
+      const node = el(opts.current || opts.disabled ? 'span' : 'a', {
         href: urlFor(Object.assign({}, state, { page })),
         class: opts.current ? 'current' : opts.disabled ? 'disabled' : '',
         text: label,
         'aria-current': opts.current ? 'page' : null,
+        'aria-disabled': opts.disabled ? 'true' : null,
       });
       if (!opts.current && !opts.disabled) {
         node.addEventListener('click', (event) => {
           event.preventDefault();
-          navigate(Object.assign({}, state, { page }), false);
+          navigate(Object.assign({}, state, { page }), false, { focus: true });
         });
       }
       return node;
@@ -196,7 +215,9 @@
       for (const item of data.items) results.appendChild(resourceCard(item));
       if (window.SYEffect) window.SYEffect.refresh(results);
       renderPagination(state, data);
+      rememberListHref();
       if (opts.scroll) scrollToResults();
+      if (opts.focus) focusResultsHeading();
     } catch (error) {
       if (seq !== renderSeq || (error && error.name === 'AbortError')) return;
       if (stopLoading) stopLoading();

@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),sharp=require('sharp'),crypto=require('node:crypto');
+const {build,canonical}=require('../scripts/import-official-icons');
+const root=fs.mkdtempSync(path.join(__dirname,'.tmp-official-icons-'));
+const entry={name:'样本',type:'website',sourcePage:'https://example.com/',resourceUrl:'https://example.com/?demo=1',iconUrl:'https://example.com/icon.png'};
+(async()=>{
+ const bytes=await sharp({create:{width:180,height:180,channels:4,background:'#3479bd'}}).png().toBuffer(),cacheDir=path.join(root,'cache'),bundle=path.join(root,'bundle');
+ const options={cacheDir,entries:[entry],download:async()=>bytes};let r=await build(bundle,options);assert.equal(r.results[0].status,'ready');const manifest=JSON.parse(fs.readFileSync(path.join(bundle,'manifest.json')));assert.equal(manifest.format,2);assert.equal(manifest.icons[0].stableKey,'website||https://example.com?demo=1');assert.equal(canonical('https://EXAMPLE.com/a/#x'),'https://example.com/a');console.log('PASS official source produces verified private bundle with exact stable key');
+ r=await build(bundle,{...options,download:async()=>{throw Error('temporarily restricted');}});assert.equal(r.results[0].status,'ready');assert.ok(r.results[0].cachedAt);const cached=path.join(cacheDir,crypto.createHash('sha256').update(entry.iconUrl).digest('hex')+'.image');fs.appendFileSync(cached,'tampered');r=await build(bundle,{...options,download:async()=>{throw Error('restricted');}});assert.equal(r.results[0].status,'blocked');console.log('PASS cached first-party image is hash checked and tampered cache is refused');
+ let requested=false;r=await build(path.join(root,'foreign'),{cacheDir,entries:[{...entry,iconUrl:'https://other.example/icon.png'}],download:async()=>{requested=true;return bytes;}});assert.equal(r.results[0].status,'blocked');assert.equal(requested,false);r=await build(path.join(root,'html'),{cacheDir,entries:[entry],download:async()=>Buffer.from('<html>login</html>')});assert.equal(r.results[0].status,'blocked');console.log('PASS foreign-owner URLs and HTML responses cannot become product icons');
+})().catch(e=>{console.error(e);process.exitCode=1;});

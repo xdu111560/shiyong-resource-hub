@@ -188,6 +188,8 @@
       const setOpen = (open) => {
         menu.classList.toggle('is-open', open);
         toggle.setAttribute('aria-expanded', String(open));
+        // B3-R3：按钮名称与展开状态保持一致，屏幕阅读器读到的就是当前动作。
+        toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
       };
       toggle.addEventListener('click', () => setOpen(!menu.classList.contains('is-open')));
       menu.addEventListener('click', (event) => {
@@ -373,6 +375,10 @@
     const body = el('div', { class: 'res-body' }, [top, title, summary, meta]);
     // 整卡一个原生链接：中键 / Ctrl / 右键 / Tab+Enter 都由浏览器处理，卡内不放第二个 a。
     const link = el('a', { class: 'res-link', href, draggable: 'false' }, [bay, body]);
+    link.addEventListener('click', () => {
+      try { sessionStorage.setItem('sy:resourceReturn', JSON.stringify({id:String(item.id),type:item.type,href:location.pathname+location.search})); }
+      catch { /* Public navigation works without storage. */ }
+    });
     // 留言入口是整卡链接的兄弟节点：卡内不嵌套第二个链接，Tab 顺序仍然自然。
     const commentHref = `${href}#comments`;
     const count = Number(item.commentCount || 0);

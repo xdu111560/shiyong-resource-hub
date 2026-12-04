@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "note": "B3-R2 官方图标来源清单。只记录第一方（资源官网/官方仓库）图标地址与获取结果；图标字节存 DATA_DIR/resource-icons，不进入公开仓库。",
+  "entries": [
+    {
+      "name": "下载兔工具",
+      "type": "website",
+      "sourcePage": "http://xiazaitu.com/",
+      "iconUrl": "https://www.xiazaitu.com/image/logo.png",
+      "source": "官网品牌 Logo（og:image）",
+      "resourceUrl": "http://xiazaitu.com/"
+    },
+    {
+      "name": "MotionSites",
+      "type": "website",
+      "sourcePage": "https://motionsites.ai/",
+      "iconUrl": "https://motionsites.ai/favicon.png?v=2",
+      "source": "官网 apple-touch-icon（192×192）",
+      "resourceUrl": "https://motionsites.ai/?prompt=halden-port-hero"
+    },
+    {
+      "name": "React Bits",
+      "type": "website",
+      "sourcePage": "https://reactbits.dev/",
+      "iconUrl": "https://reactbits.dev/apple-touch-icon.png",
+      "source": "官网 apple-touch-icon（180×180）",
+      "resourceUrl": "https://reactbits.dev/get-started/index"
+    },
+    {
+      "name": "Uiverse",
+      "type": "website",
+      "sourcePage": "https://uiverse.io/",
+      "iconUrl": "https://uiverse.io/apple-touch-icon.png",
+      "source": "官网 apple-touch-icon（180×180）",
+      "resourceUrl": "https://uiverse.io/"
+    },
+    {
+      "name": "Pixabay 视频",
+      "type": "website",
+      "sourcePage": "https://pixabay.com/videos/",
+      "iconUrl": "https://pixabay.com/apple-touch-icon.png",
+      "source": "官网 apple-touch-icon（180×180）",
+      "resourceUrl": "https://pixabay.com/videos/"
+    },
+    {
+      "name": "SkillsMP Skill 社区",
+      "type": "website",
+      "sourcePage": "https://skillsmp.com/zh/community",
+      "iconUrl": "https://skillsmp.com/apple-touch-icon.png",
+      "source": "官网 apple-touch-icon",
+      "resourceUrl": "https://skillsmp.com/zh/community"
+    },
+    {
+      "name": "Excalidraw",
+      "type": "website",
+      "sourcePage": "https://excalidraw.com/",
+      "iconUrl": "https://excalidraw.com/apple-touch-icon.png",
+      "source": "官网 apple-touch-icon（180×180）",
+      "resourceUrl": "https://excalidraw.com/"
+    },
+    {
+      "name": "diagrams.net（draw.io）",
+      "type": "website",
+      "sourcePage": "https://app.diagrams.net/",
+      "iconUrl": "https://app.diagrams.net/images/apple-touch-icon.png",
+      "source": "官网 apple-touch-icon",
+      "resourceUrl": "https://app.diagrams.net/"
+    }
+  ]
+}

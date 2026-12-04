@@ -21,7 +21,8 @@
   function mount(resource) {
     const box = el('section', { class:'resource-actions', 'aria-label':'官方入口与个人操作' });
     const entries = links(resource);
-    const destination = el('a', { class:'btn-solid resource-official', href:resource.type === 'website' ? resource.url : resource.officialUrl, target:'_blank', rel:'noopener noreferrer', text:'访问官网' });
+    // B3-R1：平台入口与通用项目主页分开命名，主按钮只指向当前所选平台的官方入口。
+    const destination = el('a', { class:'btn-solid resource-official', href:resource.type === 'website' ? resource.url : resource.officialUrl, target:'_blank', rel:'noopener noreferrer', text:resource.type === 'website' ? '访问网站' : '访问官网' });
     if (entries.length > 1) {
       const select = el('select', { class:'select', id:'resource-platform', 'aria-label':'选择使用平台' }, entries.map(x => el('option',{value:x.platform,text:labels[x.platform]})));
       const ua=navigator.userAgent,detected=/Android/i.test(ua)?'android':/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':/Macintosh|Mac OS X/i.test(ua)?'macos':/Linux/i.test(ua)?'linux':'windows';

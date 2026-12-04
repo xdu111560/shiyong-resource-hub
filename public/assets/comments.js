@@ -333,7 +333,7 @@
     }
   });
 
-  section.hidden = false;
+  section.hidden = Boolean(SY.detailUnavailable);
   ensureToken().catch(() => {});
   loadComments().catch((error) => showError(error.message));
 })();
