@@ -42,6 +42,6 @@
 | B3-R2 | 通过（本地；线上导入后复核） | official-icons.json、import-official-icons.js：8项第一方来源、64px以上图片解码、私有format2资产包，复用现有稳定键/预检/事务/审计导入；本地2项新增绑定、6项校验无变化，所有8项图片浏览器解码成功，Blender绑定与DSH备份逐字段一致；私有图像不提交Git |
 | B3-R3 | 通过 | home.js保留apply→load的focus选项，list.js翻页后聚焦并禁用无效链接，site.js菜单名称与aria-expanded同步；真实Enter操作、前进后退保留平台筛选、Escape返回按钮的浏览器断言通过 |
 | B3-R4 | 通过 | detail.js、404.html、comments.js：真实服务端404复用安全目录返回，API500/断网可重试且不臆测数据状态，异常时隐藏留言区；外部URL及恶意sessionStorage不产生外跳；原始浏览器日志和三种错误截图 |
-| B3-R5 | 待最终项目测试与线上验收 | 已完成隔离浏览器四个断点和真实交互；最终npm test与发布证据完成后更新 |
+| B3-R5 | 本地通过，待线上验收 | 隔离浏览器四个断点与真实交互通过，最终npm test退出码0，官方图标新增三组单元测试通过；发布及生产图标导入后追加线上结论 |
 
 本地清单原缺Excalidraw与diagrams.net；按已提交网站清单仅补入这两项，先做数据与资产备份，其他条目不覆盖。本地资源由43到45，线上既有45不受此操作影响。出处和前后计数见b3/local-curated-sync.json。

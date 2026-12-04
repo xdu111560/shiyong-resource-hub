@@ -786,7 +786,7 @@ async function main() {
       );
       report.checks.push({ id: `R1-switch-${vp.name}`, data: switched });
       assert(switched && switched.text === '访问 macOS 官方入口', `[R1][${vp.name}] 切换平台后主按钮文案跟随平台`);
-      if (vp.name === '1440' || vp.name === '390') {
+      {
         await screenshot(cdp, `detail-${vp.name}-first.png`, false);
         await screenshot(cdp, `detail-${vp.name}-full.png`, true);
       }
