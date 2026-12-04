@@ -5299,3 +5299,11 @@ label.btn-line .req-star {
 /* B2：窄屏徽标不拆字（平台名允许换行，避免撑出卡片） */
 body[data-page] .res .badge:not(.platform) { white-space: nowrap; }
 body[data-page] .res .badge.platform { white-space: normal; overflow-wrap: anywhere; }
+
+/* Very narrow headers keep identity and menu fully reachable; resource links
+   remain in the mobile menu and page content. */
+@media (max-width: 360px) {
+  .nav-side > a.btn { display: none; }
+  .nav-toggle { flex-shrink: 0; }
+  .nav-side { min-width: 0; }
+}

@@ -627,6 +627,7 @@ function detailSnapshot() {
     name: (root.querySelector('h1') || {}).textContent || '',
     summary: summary ? summary.textContent.trim().slice(0, 60) : '',
     hasActions: !!actions,
+    navControlsInside: [...document.querySelectorAll('.nav-toggle,#identity-btn,.nav-side > a')].filter(n=>n.getBoundingClientRect().width>0).every(n=>{const r=n.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth;}),
     actionLabel: ((actions && actions.querySelector('.resource-action-label')) || {}).textContent || '',
     actionNote: ((actions && actions.querySelector('.resource-action-note')) || {}).textContent || '',
     selectOptions: select ? [...select.options].map((o) => o.value) : [],
@@ -759,6 +760,7 @@ async function main() {
       const before = await evaluate(cdp, `(${detailSnapshot.toString()})()`);
       report.checks.push({ id: `R1-detail-${vp.name}`, data: before });
       assert(before.hasActions, `[R1][${vp.name}] 详情页有平台入口区`);
+      assert(before.navControlsInside, `[R1][${vp.name}] 身份、菜单和可见导航按钮均未被裁切`);
       assert(before.selectOptions.length === 3, `[R1][${vp.name}] 多平台软件显示 3 个平台选项`);
       assert(before.primarySolid, `[R1][${vp.name}] 主操作是实心主按钮`);
       assert(before.panelTitle === '项目主页', `[R1][${vp.name}] 侧栏通用页命名为项目主页（实际 ${before.panelTitle}）`);
