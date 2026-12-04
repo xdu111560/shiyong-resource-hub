@@ -5200,3 +5200,89 @@ label.btn-line .req-star {
     top: auto;
   }
 }
+
+/* ==== B2 视觉规范层：字号/间距/圆角/按钮主次/焦点态（只收敛现有组件，不引入新主题） ==== */
+:root {
+  --b2-control-h: 46px;
+  --b2-control-radius: 12px;
+}
+
+/* 统一键盘焦点态：可交互元素同一圈 2px 主色描边（组件自带更具体的焦点样式优先） */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sy-search-poda :where(input, select, button):focus-visible { outline: none; }
+
+/* 列表筛选与首页搜索同一套控件规格：等高、同圆角、同字号基准 */
+.toolbar-row .search-box input,
+.toolbar-row .select {
+  height: var(--b2-control-h);
+  border-radius: var(--b2-control-radius);
+  font-size: 15px;
+}
+.toolbar-row .select { min-width: 148px; padding: 0 36px 0 14px; }
+.console-filter { border-radius: var(--radius); }
+.console-filter .toolbar-row { gap: 10px; }
+
+/* 按钮主次：主=深色胶囊；次=白底描边；留言入口归第三级 */
+.btn, .btn-solid { min-height: 46px; }
+.btn.ghost, .btn-line {
+  min-height: 42px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.btn.ghost:hover, .btn-line:hover { border-color: rgba(11, 29, 58, 0.28); background: #fff; }
+.btn:disabled, .btn-solid:disabled { opacity: 0.55; }
+
+/* 资源卡：用途最多 3 行、推荐理由最多 2 行；平台名可换行；分类只留 meta 一处 */
+.res .summary { -webkit-line-clamp: 3; }
+.res-rec {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+}
+.res-top .badge.platform { white-space: normal; line-height: 1.35; }
+.res-category { color: var(--muted); }
+.res-meta { font-size: 12.5px; }
+
+/* B2：列表卡高度与 B1 的 220-320px 基线对齐（内容仍完整，只压行高与内边距） */
+.res .summary { font-size: 14px; line-height: 1.5; }
+.grid-res .res-link { padding-bottom: 14px; }
+
+/* 首页快捷入口分组：找网站/找软件为主入口，五个平台次级但保持易点 */
+.home-quick { flex-direction: column; align-items: flex-start; gap: 8px; }
+.home-quick-main { display: flex; flex-wrap: wrap; gap: 8px; }
+.home-quick-main a { font-weight: 600; }
+.home-quick-platforms { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.home-quick-label { font-size: 12px; color: var(--muted); margin-right: 2px; }
+.home-quick-platforms a {
+  padding: 5px 10px;
+  font-size: 12.5px;
+  background: transparent;
+  border-color: rgba(11, 29, 58, 0.12);
+  color: var(--ink-2);
+}
+
+/* 软件页：总条目/平台覆盖为主，分平台明细折叠为次级信息 */
+.platform-stats { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.platform-stats summary { cursor: pointer; color: var(--ink-2); }
+.platform-stats p { margin: 6px 0 0; line-height: 1.7; }
+
+@media (max-width: 520px) {
+  .toolbar-row .search-box { flex-basis: 100%; min-width: 0; }
+  .toolbar-row .select { flex: 1 1 0; min-width: 0; }
+}
+
+/* B2：投稿页标题在手机上固定为两行，避免中文单字换行 */
+.submit-h1-break { display: none; }
+@media (max-width: 620px) {
+  .submit-h1-break { display: inline; }
+}
+
+/* B2：窄屏徽标不拆字（平台名允许换行，避免撑出卡片） */
+body[data-page] .res .badge:not(.platform) { white-space: nowrap; }
+body[data-page] .res .badge.platform { white-space: normal; overflow-wrap: anywhere; }

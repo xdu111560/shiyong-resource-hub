@@ -332,14 +332,14 @@
 
   function resourceCard(item) {
     const platformTitle = (item.platformLinks?.length ? item.platformLinks.map(x => ({android:'Android',windows:'Windows',macos:'macOS',linux:'Linux',ios:'iOS'})[x.platform]).join(' / ') : item.platform === 'android' ? 'Android' : 'Windows');
-    const platformLabel = item.platformLinks?.length > 1 ? '多平台' : platformTitle;
+    // B2-R3：跨平台条目直接列全平台名，用户不必点进详情才知道支持哪些平台；单平台保持原名。
+    const platformLabel = platformTitle;
     const href = `/resources/${item.id}`;
     const top = el('div', { class: 'res-top' }, [
       el('span', { class: 'badge', text: item.type === 'website' ? '网站' : '软件' }),
       item.platform
-        ? el('span', { class: 'badge platform', text: platformLabel, title:platformTitle })
+        ? el('span', { class: 'badge platform', text: platformLabel, title: platformTitle })
         : null,
-      el('span', { text: item.category ? item.category.name : '未分类' }),
     ]);
     const title = el('h3', null, [el('span', { class: 'res-title', text: item.name })]);
     const summary = el('p', { class: 'summary', text: item.summary || '暂无简介' });
@@ -349,7 +349,8 @@
     const statusText = `${VERIFY_LABELS[state] || VERIFY_LABELS.pending}`;
     const meta = el('div', { class: 'meta res-meta' }, [
       el('span', { class: 'res-price', text: pricingLabel }),
-      el('span', { text: item.type === 'software' ? platformLabel : item.category ? item.category.name : '网站' }),
+      // B2-R3：分类只在 meta 出现一次（原先平台/分类同时出现两处），弱化展示。
+      el('span', { class: 'res-category', text: item.category ? item.category.name : (item.type === 'website' ? '网站' : '未分类') }),
       el('span', { class: `res-verify is-${state}`, text: statusText }),
     ]);
     const rec = item.recommendation
@@ -362,13 +363,16 @@
     // 留言入口是整卡链接的兄弟节点：卡内不嵌套第二个链接，Tab 顺序仍然自然。
     const commentHref = `${href}#comments`;
     const count = Number(item.commentCount || 0);
-    const foot = el('div', { class: 'res-foot' }, [
-      el('a', { class: 'res-comments', href: commentHref }, [
-        el('span', { class: 'res-comments-icon', 'aria-hidden': 'true', text: '💬' }),
-        el('span', { text: `留言 · ${count}` }),
-      ]),
-    ]);
-    return el('article', { class: 'res', 'data-res-id': String(item.id) }, [link, foot]);
+    // B2-R3：0 条留言不再占一块按钮位（不抢主任务）；有留言时仍可直达留言区。
+    const foot = count > 0
+      ? el('div', { class: 'res-foot' }, [
+        el('a', { class: 'res-comments', href: commentHref }, [
+          el('span', { class: 'res-comments-icon', 'aria-hidden': 'true', text: '💬' }),
+          el('span', { text: `留言 · ${count}` }),
+        ]),
+      ])
+      : null;
+    return el('article', { class: 'res', 'data-res-id': String(item.id) }, [link, foot].filter(Boolean));
   }
 
   window.SY = {

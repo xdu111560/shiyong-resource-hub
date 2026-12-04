@@ -375,3 +375,13 @@ body[data-page=home] #home-search button.sy-search-submit { position: absolute; 
   body[data-page=home] #home-search .sy-search-poda .sy-search-filter-icon :is(select,.select-trigger) { padding-left: 25px; padding-right: 3px; font-size: 12px; }
   body[data-page=home] #home-search button.sy-search-submit { min-width: 64px; width: 64px; font-size: 14px; padding: 0 12px; }
 }
+
+/* B2：窄屏中文编辑空间——只调内边距与按钮宽度，不改组件外观与动效 */
+@media (max-width: 520px) {
+  body[data-page=home] #home-search #home-q { padding-left: 32px; padding-right: 112px; }
+  body[data-page=home] #home-search button.sy-search-submit { width: 54px; min-width: 54px; padding: 0 6px; font-size: 13.5px; }
+  .sy-search-poda .sy-search-filter-icon { right: 60px; width: 48px; }
+  .sy-search-poda .sy-search-filterBorder { right: 59px; width: 50px; }
+  .sy-search-poda .sy-search-filter-icon > svg { left: 3px; width: 16px; }
+  body[data-page=home] #home-search .sy-search-poda .sy-search-filter-icon :is(select,.select-trigger) { padding-left: 17px; padding-right: 1px; font-size: 11.5px; }
+}

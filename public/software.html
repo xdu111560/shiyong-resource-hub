@@ -63,10 +63,14 @@
       <section class="page-head page-head--stage">
         <div class="wrap stage">
           <div class="stage-copy">
-            <span class="eyebrow">Software</span>
+            <span class="eyebrow">软件目录</span>
             <h1>想找哪一类软件？</h1>
-            <p class="page-count">共 {{SOFTWARE_COUNT}} 个软件条目 · 覆盖 {{PLATFORM_COVERAGE}} 个平台 · {{PLATFORM_LINK_COUNT}} 个平台入口</p>
-            <p class="lede">按平台或用途筛选：{{PLATFORM_BREAKDOWN}}。同一个软件可以同时提供多个平台的官方入口，所以平台入口数会多于软件条目数。</p>
+            <p class="page-count">共 {{SOFTWARE_COUNT}} 个软件条目 · 覆盖 {{PLATFORM_COVERAGE}} 个平台</p>
+            <p class="lede">按平台或用途筛选，也可以直接搜索名称；跨平台软件会同时出现在多个平台下。</p>
+            <details class="platform-stats">
+              <summary>分平台明细（{{PLATFORM_LINK_COUNT}} 个平台入口）</summary>
+              <p>{{PLATFORM_BREAKDOWN}}。同一软件可提供多个平台的官方入口，因此入口数多于软件条目数。</p>
+            </details>
           </div>
         </div>
       </section>

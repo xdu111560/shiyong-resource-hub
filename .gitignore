@@ -34,6 +34,8 @@ evidence/*
 !evidence/layout-polish-batches/
 !evidence/layout-polish-batches/b1/
 !evidence/layout-polish-batches/b1/**
+!evidence/layout-polish-batches/b2/
+!evidence/layout-polish-batches/b2/**
 .playwright-cli/
 browser-profile/
 
@@ -49,6 +51,7 @@ node_modules/
 *.log
 !evidence/visual-interactions/**/*.log
 !evidence/layout-polish-batches/b1/*.log
+!evidence/layout-polish-batches/b2/*.log
 
 # 编辑器与系统文件
 .DS_Store

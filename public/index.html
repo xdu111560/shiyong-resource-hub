@@ -160,14 +160,19 @@
             <p class="home-search-hint">可以搜名称或用途，例如画流程图、传文件、剪视频</p>
           </form>
           <div class="home-quick" aria-label="快捷入口">
-            <a href="/websites">找网站</a>
-            <a href="/software">找软件</a>
-            <a href="/friends">拾友</a>
-            <a href="/software?platform=windows">Windows</a>
-            <a href="/software?platform=android">Android</a>
-            <a href="/software?platform=macos">macOS</a>
-            <a href="/software?platform=linux">Linux</a>
-            <a href="/software?platform=ios">iOS</a>
+            <div class="home-quick-main" role="group" aria-label="主要入口">
+              <a href="/websites">找网站</a>
+              <a href="/software">找软件</a>
+              <a href="/friends">拾友</a>
+            </div>
+            <div class="home-quick-platforms" role="group" aria-label="按平台找软件">
+              <span class="home-quick-label" aria-hidden="true">按平台</span>
+              <a href="/software?platform=windows">Windows</a>
+              <a href="/software?platform=android">Android</a>
+              <a href="/software?platform=macos">macOS</a>
+              <a href="/software?platform=linux">Linux</a>
+              <a href="/software?platform=ios">iOS</a>
+            </div>
           </div>
           <!-- A5：分享网站（Uiverse hard-starfish-64）挂载点 -->
           <div class="home-share-slot" data-sy-share="site"></div>
@@ -179,7 +184,7 @@
         <div class="wrap">
           <div class="section-head home-results-head">
             <div>
-              <span class="eyebrow">Featured</span>
+              <span class="eyebrow">精选</span>
               <h2 id="featured-title">想先看看这些工具吗？</h2>
             </div>
             <p class="results-count" id="featured-note">点开了解用途、费用和使用体验</p>
@@ -192,7 +197,7 @@
         <div class="wrap">
           <div class="section-head home-results-head">
             <div>
-              <span class="eyebrow">Latest &amp; search</span>
+              <span class="eyebrow">最新与搜索</span>
               <h2 id="results-title">这里有哪些工具？</h2>
             </div>
             <p class="results-count" id="results-count" role="status" aria-live="polite">正在读取…</p>
