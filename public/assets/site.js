@@ -342,7 +342,22 @@
         : null,
     ]);
     const title = el('h3', null, [el('span', { class: 'res-title', text: item.name })]);
-    const summary = el('p', { class: 'summary', text: item.summary || '暂无简介' });
+    // B2-R3 返工：至少展示一句完整、非疑问的用途说明；余文两行截断，避免整句被裁掉。
+    // 若摘要以「……吗？」这类提问开头，首句会连同其后的陈述句一起展示（提问不单独成句）。
+    const usage = (item.summary || '').trim() || '暂无简介';
+    const segments = usage.match(/[^。！？!?；;\n]+[。！？!?；;]?/g) || [usage];
+    let leadText = '';
+    for (const segment of segments) {
+      leadText += segment;
+      if (/[。！；;]$/.test(segment) && leadText.trim().length >= 8) break;
+      if (leadText.trim().length > 140) break;
+    }
+    leadText = leadText.trim();
+    const restText = usage.slice(usage.indexOf(leadText) + leadText.length).trim();
+    const summary = el('p', { class: 'summary' }, [
+      el('span', { class: 'summary-lead', text: leadText }),
+      restText ? el('span', { class: 'summary-rest', text: restText }) : null,
+    ]);
     const pricing = item.pricing || { type: 'unknown', note: '' };
     const pricingLabel = PRICING_LABELS[pricing.type] || PRICING_LABELS.unknown;
     const state = item.verificationState || 'pending';
@@ -353,11 +368,9 @@
       el('span', { class: 'res-category', text: item.category ? item.category.name : (item.type === 'website' ? '网站' : '未分类') }),
       el('span', { class: `res-verify is-${state}`, text: statusText }),
     ]);
-    const rec = item.recommendation
-      ? el('p', { class: 'res-rec', text: `推荐：${item.recommendation}` })
-      : null;
     const bay = el('div', { class: 'res-icon' }, [iconImage(item, 'res-icon-img', 48)]);
-    const body = el('div', { class: 'res-body' }, [top, title, summary, rec, meta]);
+    // 推荐理由不再进入列表卡（详情页保留），避免「摘要 + 推荐」双重截断挤掉完整用途。
+    const body = el('div', { class: 'res-body' }, [top, title, summary, meta]);
     // 整卡一个原生链接：中键 / Ctrl / 右键 / Tab+Enter 都由浏览器处理，卡内不放第二个 a。
     const link = el('a', { class: 'res-link', href, draggable: 'false' }, [bay, body]);
     // 留言入口是整卡链接的兄弟节点：卡内不嵌套第二个链接，Tab 顺序仍然自然。

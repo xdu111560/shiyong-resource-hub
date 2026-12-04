@@ -5267,10 +5267,23 @@ label.btn-line .req-star {
   color: var(--ink-2);
 }
 
-/* 软件页：总条目/平台覆盖为主，分平台明细折叠为次级信息 */
-.platform-stats { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
-.platform-stats summary { cursor: pointer; color: var(--ink-2); }
-.platform-stats p { margin: 6px 0 0; line-height: 1.7; }
+/* 软件页：总条目/平台覆盖为主，分平台明细折叠为次级信息。
+   该区块位于深色舞台（#0b1d3a 附近）之上，必须用浅色前景，不能沿用浅色页的 --ink-2/--muted。 */
+.platform-stats { margin: 10px 0 0; font-size: 13px; color: rgba(233, 242, 255, 0.82); }
+.platform-stats summary { cursor: pointer; color: #eaf1ff; }
+.platform-stats summary:hover { color: #ffffff; }
+.platform-stats summary:focus-visible { outline: 2px solid #9ec8ff; outline-offset: 3px; border-radius: 4px; }
+.platform-stats p { margin: 6px 0 0; line-height: 1.7; color: rgba(233, 242, 255, 0.82); }
+
+/* B2-R3 返工：首句完整呈现，其余文字两行截断；整句不再被 line-clamp 从中间裁掉。 */
+.res .summary { display: block; }
+.res .summary .summary-lead { display: block; }
+.res .summary .summary-rest {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
 
 @media (max-width: 520px) {
   .toolbar-row .search-box { flex-basis: 100%; min-width: 0; }

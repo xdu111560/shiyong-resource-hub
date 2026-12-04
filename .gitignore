@@ -69,3 +69,10 @@ var/
 !evidence/admin-welcome-preview/
 !evidence/admin-welcome-preview/**
 !evidence/admin-welcome-preview/**/*.log
+
+# B2 返工与 B3 布局验收证据
+!evidence/layout-polish-batches/b2-rework/
+!evidence/layout-polish-batches/b2-rework/**
+!evidence/layout-polish-batches/b2-rework/**/*.log
+!evidence/layout-polish-batches/b3/
+!evidence/layout-polish-batches/b3/**

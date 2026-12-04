@@ -24,7 +24,9 @@ const { spawn } = require('node:child_process');
 const { DatabaseSync } = require('node:sqlite');
 
 const ROOT = path.resolve(__dirname, '..');
-const OUT = path.join(ROOT, 'evidence', 'layout-polish-batches', 'b2');
+const OUT = process.env.B2_OUT
+  ? path.resolve(process.env.B2_OUT)
+  : path.join(ROOT, 'evidence', 'layout-polish-batches', 'b2');
 const FEATURED_IDS = [41, 44, 33, 35, 36, 32]; // 与 b1 相同的精选样本，保证首页有卡可测
 const COMMENT_SAMPLE_ID = 33; // 隔离副本里给 Termux 造一条已审核留言，验证非零留言可达
 const INDEX_HTML = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
@@ -401,7 +403,15 @@ function pageSnapshot() {
     const cat = card.querySelectorAll('.res-category');
     const nested = [...link.querySelectorAll('a')].length;
     const summaryStyle = cs(summary);
+    const lead = card.querySelector('.summary-lead');
+    const rest = card.querySelector('.summary-rest');
+    const leadText = lead ? lead.textContent.trim() : '';
     return {
+      leadText,
+      leadComplete: /[。！；;]$/.test(leadText),
+      leadClipped: lead ? lead.scrollHeight > lead.clientHeight + 1 : null,
+      hasRest: !!rest,
+      hasRec: !!rec,
       id: card.getAttribute('data-res-id'),
       height: Math.round(card.getBoundingClientRect().height * 10) / 10,
       platform: badge ? badge.textContent.trim() : null,
@@ -411,7 +421,6 @@ function pageSnapshot() {
       categoryCount: cat.length,
       metaCount: meta ? meta.children.length : 0,
       summaryClamp: summaryStyle ? summaryStyle.webkitLineClamp : null,
-      recClamp: rec ? cs(rec).webkitLineClamp : null,
       href: link ? link.getAttribute('href') : null,
       platformInside: badge ? badge.getBoundingClientRect().right <= card.getBoundingClientRect().right - 0.5 : null,
     };
@@ -760,6 +769,61 @@ async function interactList(cdp, base) {
   return out;
 }
 
+
+/* ---------------- 对比度测量（返工 A） ---------------- */
+const CONTRAST_PROBE = "function b2ContrastProbe(selectors) {\n  const parse = (c) => {\n    const m = String(c).match(/rgba?\\(([^)]+)\\)/);\n    if (!m) return null;\n    const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);\n    return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };\n  };\n  const lum = (c) => {\n    const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };\n    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);\n  };\n  const blend = (top, bottom) => ({\n    r: top.r * top.a + bottom.r * (1 - top.a),\n    g: top.g * top.a + bottom.g * (1 - top.a),\n    b: top.b * top.a + bottom.b * (1 - top.a),\n    a: 1,\n  });\n  const bgOf = (el) => {\n    const stack = [];\n    let n = el;\n    while (n) {\n      const b = parse(getComputedStyle(n).backgroundColor);\n      if (b && b.a > 0) { stack.push(b); if (b.a >= 1) break; }\n      n = n.parentElement;\n    }\n    let base = { r: 255, g: 255, b: 255, a: 1 };\n    for (let i = stack.length - 1; i >= 0; i -= 1) base = blend(stack[i], base);\n    return base;\n  };\n  const ratio = (fg, bg) => {\n    const a = lum(fg), b = lum(bg);\n    const hi = Math.max(a, b), lo = Math.min(a, b);\n    return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;\n  };\n  const inspect = (sel) => {\n    const el = document.querySelector(sel);\n    if (!el) return null;\n    const st = getComputedStyle(el);\n    const bg = bgOf(el);\n    const fg = parse(st.color);\n    return {\n      sel,\n      text: el.textContent.replace(/\\s+/g, ' ').trim().slice(0, 50),\n      color: st.color,\n      bg: 'rgb(' + Math.round(bg.r) + ',' + Math.round(bg.g) + ',' + Math.round(bg.b) + ')',\n      ratio: ratio(blend({ ...fg, a: fg.a }, bg), bg),\n      fontSize: parseFloat(st.fontSize),\n      hover: el.matches(':hover'),\n      focusVisible: el.matches(':focus-visible'),\n      outline: st.outlineStyle + ' ' + st.outlineWidth + ' ' + st.outlineColor,\n      outlineRatio: ratio(parse(st.outlineColor) || { r: 0, g: 0, b: 0, a: 1 }, bg),\n      detailsOpen: !!(el.closest('details') && el.closest('details').open),\n      clipped: el.scrollHeight > el.clientHeight + 1,\n    };\n  };\n  return selectors.map(inspect).filter(Boolean);\n}";
+const SUMMARY_SELECTOR = '#latest-list .res .summary-lead, #results .res .summary-lead';
+const BADGE_SELECTOR = '#latest-list .res .badge.platform, #results .res .badge.platform';
+
+async function contrastProbe(cdp) {
+  const selectors = ['.page-count', '.platform-stats summary', '.platform-stats p', SUMMARY_SELECTOR, BADGE_SELECTOR];
+  return (await evaluate(cdp, '(' + CONTRAST_PROBE + ')(' + JSON.stringify(selectors) + ')')) || [];
+}
+
+async function interactSoftwareDetails(cdp, base, vpName) {
+  await setViewport(cdp, { name: vpName, width: Number(vpName), height: 844, mobile: true, touch: true });
+  await navigate(cdp, base + '/software');
+  await settle(cdp, "!!document.querySelector('.platform-stats')");
+  await evaluate(cdp, "document.querySelector('.platform-stats').scrollIntoView({ block: 'center' }); true");
+  await sleep(250);
+  const box = await evaluate(
+    cdp,
+    "(() => { const r = document.querySelector('.platform-stats summary').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()"
+  );
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x, y: box.y });
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: box.x, y: box.y, button: 'left', clickCount: 1 });
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: box.x, y: box.y, button: 'left', clickCount: 1 });
+  await sleep(450);
+  const opened = await evaluate(
+    cdp,
+    "(() => { const d = document.querySelector('.platform-stats'); const el = d.querySelector('p'); return { open: d.open, text: el ? el.textContent.trim() : '', height: el ? Math.round(el.getBoundingClientRect().height) : 0 }; })()"
+  );
+  const hover = await evaluate(cdp, "document.querySelector('.platform-stats summary').matches(':hover')");
+  const pairs = await contrastProbe(cdp);
+  const shots = [
+    await screenshot(cdp, 'software-' + vpName + '-details-open.png', false),
+    await screenshot(cdp, 'software-' + vpName + '-details-open-full.png', true),
+  ];
+  await evaluate(cdp, "document.activeElement && document.activeElement.blur(); document.body.setAttribute('tabindex','-1'); document.body.focus(); true");
+  let focus = null;
+  for (let i = 0; i < 40; i += 1) {
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    const info = await evaluate(
+      cdp,
+      "(() => { const a = document.activeElement; if (!a) return null; const st = getComputedStyle(a); return { cls: String(a.className || ''), isSummary: a.matches('.platform-stats summary'), outlineStyle: st.outlineStyle, outlineWidth: st.outlineWidth, outlineColor: st.outlineColor }; })()"
+    );
+    if (!info) break;
+    if (info.isSummary) { focus = info; break; }
+  }
+  let focusRatio = null;
+  if (focus) {
+    const probe = await evaluate(cdp, '(' + CONTRAST_PROBE + ')([".platform-stats summary"])');
+    focusRatio = probe && probe[0] ? probe[0].outlineRatio : null;
+  }
+  return { vp: vpName, open: opened, hover, pairs, focus, focusRatio, shots };
+}
+
 /* ---------------- 主流程 ---------------- */
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
@@ -792,6 +856,11 @@ async function main() {
     results.interactions.homeSearch = await interactHomeSearch(cdp, server.base, '390');
   results.interactions.homeSearch320 = await interactSearchNarrow(cdp, server.base);
     results.interactions.list = await interactList(cdp, server.base);
+    results.interactions.softwareDetails390 = await interactSoftwareDetails(cdp, server.base, '390');
+    results.interactions.softwareDetails320 = await interactSoftwareDetails(cdp, server.base, '320');
+    for (const key of ['softwareDetails390', 'softwareDetails320']) {
+      results.screenshots.push(...results.interactions[key].shots);
+    }
 
     // ---- 断言 ----
     const names = Object.keys(results.pages);
@@ -850,7 +919,10 @@ async function main() {
         assert(card.nestedLinks === 0, `[R3][${vp}] 卡内无嵌套链接（id ${card.id}）`);
         assert(card.price.trim().length > 0, `[R3][${vp}] 卡片展示费用（id ${card.id}）`);
         assert(card.categoryCount === 1, `[R3][${vp}] 分类只出现一次（id ${card.id} 实测 ${card.categoryCount}）`);
-        assert(card.summaryClamp === '3', `[R3][${vp}] 用途最多 3 行（id ${card.id} clamp ${card.summaryClamp}）`);
+        assert(card.leadText.length > 0 && card.leadComplete, `[R3][${vp}] 卡片展示完整首句用途（id ${card.id}：${card.leadText.slice(0, 24)}）`);
+        assert(card.leadClipped === false, `[R3][${vp}] 首句未被裁切（id ${card.id}）`);
+        assert(card.leadComplete, `[R3][${vp}] 首句以陈述句收束、非仅提问（id ${card.id}）`);
+        assert(card.hasRec === false, `[R3][${vp}] 卡片不再重复推荐块（id ${card.id}）`);
         assert(card.platformInside !== false, `[R3][${vp}] 平台名不撑出卡片（id ${card.id} inside ${card.platformInside}）`);
       }
       const multi = cards.find((c) => c.platform && c.platform.includes('/'));
@@ -859,6 +931,25 @@ async function main() {
       assert(withComments && /留言 · [1-9]/.test(withComments.comments), `[R3][${vp}] 非零留言可见且可点（${withComments && withComments.comments}）`);
       const zero = cards.filter((c) => !c.comments);
       assert(zero.length === cards.length - (withComments ? 1 : 0), `[R3][${vp}] 0 条留言不渲染按钮位`);
+    }
+
+    // 返工 A：深色舞台统计文字 / 悬停 / 焦点的真实对比度
+    for (const key of ['softwareDetails390', 'softwareDetails320']) {
+      const d = results.interactions[key];
+      const vp = d.vp;
+      assert(d.open.open && d.open.height > 0, `[R1][${vp}] 分平台明细可展开且文字可见（h ${d.open.height}）`);
+      const bySel = (sel) => d.pairs.find((pair) => pair.sel === sel);
+      const sum = bySel('.platform-stats summary');
+      const body = bySel('.platform-stats p');
+      assert(sum && sum.ratio >= 4.5, `[R1][${vp}] 明细 summary 对比度 ≥4.5:1（${sum && sum.ratio}:1，${sum && sum.color} on ${sum && sum.bg}）`);
+      assert(body && body.ratio >= 4.5, `[R1][${vp}] 展开文字对比度 ≥4.5:1（${body && body.ratio}:1，${body && body.color} on ${body && body.bg}）`);
+      assert(d.hover === true, `[R1][${vp}] 鼠标悬停 summary 生效`);
+      assert(d.focus && d.focus.outlineStyle !== 'none' && parseFloat(d.focus.outlineWidth) >= 2, `[R1][${vp}] summary 焦点态有可见描边（${d.focus && d.focus.outlineWidth} ${d.focus && d.focus.outlineStyle}）`);
+      assert(d.focusRatio >= 3, `[R1][${vp}] 焦点描边对比度 ≥3:1（${d.focusRatio}）`);
+      const badge = bySel(BADGE_SELECTOR);
+      if (badge) assert(badge.ratio >= 4.5, `[R1][${vp}] 平台标签对比度 ≥4.5:1（${badge.ratio}）`);
+      const lead = bySel(SUMMARY_SELECTOR);
+      if (lead) assert(lead.ratio >= 4.5, `[R1][${vp}] 卡片首句对比度 ≥4.5:1（${lead.ratio}）`);
     }
 
     // B2-R4 文案
