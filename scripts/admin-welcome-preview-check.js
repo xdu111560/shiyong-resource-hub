@@ -7,7 +7,8 @@
  *   node scripts/admin-welcome-preview-check.js http://127.0.0.1:4184 <DATA_DIR>
  *
  * 只对**隔离实例**运行：会真实登录后台（隔离管理员）并读隔离数据库计数。
- * 截图与 report.json 写入 evidence/admin-welcome-preview/。
+ * 为防止默认测试口令被发到任意地址，BASE 必须是本机回环地址；截图与 report.json
+ * 写入 tmp/admin-welcome-preview/（不再写 evidence/）。
  *
  * 覆盖：登录页无按钮、登录后页头按钮、真实欢迎层 + 三组件、预览不发 claim/写请求、
  * 连续三次开关、DB 不变、初始不预载 chunk、焦点/滚动/未保存草稿保留、
@@ -20,11 +21,16 @@ const cp = require('node:child_process');
 const assert = require('node:assert/strict');
 
 const BASE = process.argv[2] || 'http://127.0.0.1:4184';
+const baseHost = new URL(BASE).hostname;
+if (!['127.0.0.1', 'localhost', '::1', '[::1]'].includes(baseHost)) {
+  console.error('FAILED: 该脚本只允许连接本机隔离实例（127.0.0.1/localhost）；测试口令不得发送到远程地址。');
+  process.exit(2);
+}
 const DATA_DIR = process.argv[3] || path.join(__dirname, '..', 'tmp', 'admin-preview-e2e', 'data');
 const ADMIN_USER = process.env.PREVIEW_ADMIN_USER || 'admin';
 const ADMIN_PASSWORD = process.env.PREVIEW_ADMIN_PASSWORD || 'Preview-E2E-2026';
 const ROOT = path.resolve(__dirname, '..');
-const OUT = path.join(ROOT, 'evidence', 'admin-welcome-preview');
+const OUT = path.join(ROOT, 'tmp', 'admin-welcome-preview');
 const SHOTS = path.join(OUT, 'shots');
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const PORT = 9363;
