@@ -129,6 +129,8 @@ async function browserCheck(base,auth,raceAuth){
     await ev("document.querySelector('#import-more').open=true;document.querySelector('#import-description').value='<img src=x onerror=alert(1)>';document.querySelector('#import-draft').click()");
     await until("!document.querySelector('#import-success').hidden");assert.ok((await ev("document.querySelector('#import-success-text').textContent")).includes('草稿'));
     assert.ok(await ev("fetch(document.querySelector('#import-export').href).then(r=>r.json()).then(d=>d.resource.description.includes('<img'))"));
+    await ev("document.querySelector('#import-read').click()");await until("!document.querySelector('#import-duplicates').hidden");
+    assert.equal(await ev("document.querySelector('#import-success').hidden"),true);
    } else if(width===768){
     await ev("document.querySelector('#import-confirmed').click();document.querySelector('#import-publish').click()");await until("!document.querySelector('#import-success').hidden");assert.ok((await ev("document.querySelector('#import-success-text').textContent")).includes('已发布'));
    } else if(width===390){
@@ -136,7 +138,8 @@ async function browserCheck(base,auth,raceAuth){
    }
    await ev("document.querySelector('#link-import-modal').close()");await sleep(100);
   }
-  // Fifth read: GitHub without homepage. Platforms must be explicit, no silent Windows default.
+  for(const cookie of raceAuth.cookie.split('; ')){const index=cookie.indexOf('=');await send('Network.setCookie',{url:base,name:cookie.slice(0,index),value:cookie.slice(index+1)});}
+  // GitHub without homepage: platforms must be explicit, no silent Windows default.
   await ev("document.querySelector('#btn-link-import').click();document.querySelector('#import-url').value='https://github.com/demo/no-home';document.querySelector('#import-read').click()");
   await until("!document.querySelector('#import-preview').hidden&&!document.querySelector('#import-draft').disabled");
   assert.equal(await ev("document.querySelector('#import-type').value"),'software');assert.equal(await ev("document.querySelectorAll('.sy-import-platforms input:checked').length"),0);

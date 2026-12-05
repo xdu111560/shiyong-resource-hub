@@ -77,6 +77,7 @@
       const data=await api('/resources/import-preview',{method:'POST',body:{url},signal:controller.signal});
       if(generation!==state.generation){discard(data.candidates.map(c=>c.token));return;}
       release();state.result=data.resource?data:null;state.savedId=null;
+      $('import-success').hidden=true;
       $('import-preview').hidden=!data.resource;
       if(data.duplicates.length){showDuplicates(data.duplicates);$('import-progress').textContent='该资源已经收录，可以直接编辑现有条目';return;}
       const item=data.resource;

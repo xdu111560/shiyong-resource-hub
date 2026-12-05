@@ -17,3 +17,5 @@ Codex直接实现并验收，未交给DSH。发布后以 `evidence/link-import/d
 本地旧4173预览此前重启被自动审批拦截，本次未绕过；功能与界面在隔离、自启自停实例中验证。新安装与下载不涉及额外软件，测试目录位于D盘。
 
 用户原有README.md、docs/local-online-operations.md、tasks/local-online-maintenance-guide/不纳入提交。未修改前台资源条目或生产个人数据。
+
+连续添加复核：保存后重新读取同一URL，切换到重复提示时清除旧成功面板，避免旧「继续编辑」按钮指向错误状态；新增真实浏览器回归断言通过，全套npm test再次通过。
