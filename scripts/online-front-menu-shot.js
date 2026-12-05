@@ -1,15 +1,25 @@
 'use strict';
-/* 生产公开页面真实展开截图：/websites 全部分类（无需登录）。 */
+/* 生产公开页面真实展开截图：/websites 全部分类（无需登录）。
+ * 用法：node scripts/online-front-menu-shot.js --base https://<domain>
+ * 生产地址与个人路径都不进仓库：--base 或 SHIYONG_BASE_URL 必须显式提供。 */
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const cp = require('node:child_process');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const CHROME = process.env.SHIYONG_CHROME || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const PORT = 9344;
-const OUT = 'D:/Users/user/Documents/ChatGPT/dsh and codex/resource-hub/evidence/admin-filter-dropdown';
+const REPO = path.resolve(__dirname, '..');
+const baseArg = process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : '';
+const BASE = (baseArg || process.env.SHIYONG_BASE_URL || '').replace(/\/+$/, '');
+if (!BASE) {
+  console.error('缺少线上站点地址：请用 --base <url> 或 SHIYONG_BASE_URL 指定（生产地址不进仓库）');
+  process.exit(2);
+}
+const OUT = path.join(REPO, 'tmp', 'online-shots');
 
 async function main() {
+  fs.mkdirSync(OUT, { recursive: true });
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'prod-shot-'));
   const chrome = cp.spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, '--window-size=1440,900', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
   let ws = null;
@@ -40,7 +50,7 @@ async function main() {
   };
   await send('Page.enable', {}, sessionId);
   await send('Runtime.enable', {}, sessionId);
-  await send('Page.navigate', { url: 'https://8-130-147-68.sslip.io/websites' }, sessionId);
+  await send('Page.navigate', { url: `${BASE}/websites` }, sessionId);
   await sleep(2500);
   const before = await ev(`(() => {
     const t = document.querySelector('select#category + .select-trigger');
@@ -69,7 +79,7 @@ async function main() {
     await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }, sessionId);
     await send('Emulation.setDeviceMetricsOverride', { width: w, height: 844, deviceScaleFactor: 1, mobile: true }, sessionId);
     await sleep(600);
-    await send('Page.navigate', { url: 'https://8-130-147-68.sslip.io/websites' }, sessionId);
+    await send('Page.navigate', { url: `${BASE}/websites` }, sessionId);
     await sleep(2200);
     const r = await ev(`(() => { const t = document.querySelector('select#category + .select-trigger'); t.scrollIntoView({ block: 'center' }); const b = t.getBoundingClientRect(); return { x: Math.round(b.left + b.width/2), y: Math.round(b.top + b.height/2) }; })()`);
     await sleep(400);
@@ -89,7 +99,7 @@ async function main() {
   };
   const m390 = await mobile(390);
   const m320 = await mobile(320);
-  const result = { url: 'https://8-130-147-68.sslip.io/websites', before, menu, m390, m320 };
+  const result = { url: `${BASE}/websites`, before, menu, m390, m320 };
   fs.writeFileSync(path.join(OUT, 'online-front-menu.json'), `${JSON.stringify(result, null, 2)}\n`, 'utf8');
   console.log(JSON.stringify(result, null, 2));
   chrome.kill();

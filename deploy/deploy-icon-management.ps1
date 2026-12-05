@@ -2,27 +2,28 @@
 #
 # 用法（本机任意目录）：
 #   pwsh -NoProfile -File deploy\deploy-icon-management.ps1 -Sha <提交>
-#   必须显式指定 -Sha（例如 GitHub main 上的提交），其余可选：-SshUser root -SshHost 8.130.147.68 -KeyPath <私钥> -DryRun
+#   必须显式指定 -Sha（例如 GitHub main 上的提交）。生产地址、SSH 目标、服务器目录与
+#   服务名都不进仓库：请用环境变量（见 docs/deploy-aliyun.md「部署参数」）或同名参数传入。
 #
 # 流程：本地校验 → git archive 打包 → 远端预检 → 备份（DB/私有图标/应用副本）+ 计数演练
-#      → 部署包哈希核对 → 覆盖代码 → npm ci --omit=dev → 重启 shiyong
-#      → 线上计数/schema/health/401/图标核对 → 日志 evidence/admin-icon-management/deploy-log.txt
+#      → 部署包哈希核对 → 覆盖代码 → npm ci --omit=dev → 重启服务
+#      → 线上计数/schema/health/401/图标核对 → 日志写到仓库外的部署日志目录
 # 不改 DNS/SSH/Logo/开场；不用本地库覆盖线上。
 
 [CmdletBinding()]
 param(
   [Parameter(Mandatory = $true)][string]$Sha,
-  [string]$SshUser = 'root',
-  [string]$SshHost = '8.130.147.68',
-  [string]$KeyPath = '',
-  [string]$AppDir = '/srv/shiyong/app',
-  [string]$DataDir = '/var/lib/shiyong/data',
-  [string]$Service = 'shiyong',
-  [string]$NodePath = '/opt/node22/bin/node',
-  [string]$AppUser = 'shiyong',
-  [string]$Domain = 'https://8-130-147-68.sslip.io',
+  [string]$SshUser = $env:SHIYONG_SSH_USER,
+  [string]$SshHost = $env:SHIYONG_SSH_HOST,
+  [string]$KeyPath = $env:SHIYONG_DEPLOY_KEY,
+  [string]$AppDir = $env:SHIYONG_APP_DIR,
+  [string]$DataDir = $env:SHIYONG_DATA_DIR,
+  [string]$Service = $env:SHIYONG_SERVICE,
+  [string]$NodePath = $env:SHIYONG_NODE,
+  [string]$AppUser = $env:SHIYONG_APP_USER,
+  [string]$Domain = $env:SHIYONG_BASE_URL,
   [switch]$UseSshConfig,
-  [string]$EvidenceDir = 'evidence\admin-icon-management',
+  [string]$LogDir = $env:SHIYONG_DEPLOY_LOG_DIR,
   [switch]$DryRun
 )
 
@@ -32,7 +33,24 @@ $schemaSource = Join-Path $repo 'server\db.js'
 $schemaMatch = [regex]::Match([System.IO.File]::ReadAllText($schemaSource), 'SCHEMA_VERSION = (\d+)')
 if (-not $schemaMatch.Success) { throw "无法从 $schemaSource 读取 SCHEMA_VERSION" }
 $Schema = [int]$schemaMatch.Groups[1].Value
-$logDir = Join-Path $repo $EvidenceDir
+
+# 生产参数一律由部署机显式提供；缺参数就停，绝不回落到仓库里的默认值。
+$missing = New-Object System.Collections.Generic.List[string]
+if (-not $SshHost) { $missing.Add('SshHost / SHIYONG_SSH_HOST') }
+if (-not $UseSshConfig -and -not $SshUser) { $missing.Add('SshUser / SHIYONG_SSH_USER') }
+if (-not $AppDir) { $missing.Add('AppDir / SHIYONG_APP_DIR') }
+if (-not $DataDir) { $missing.Add('DataDir / SHIYONG_DATA_DIR') }
+if (-not $Service) { $missing.Add('Service / SHIYONG_SERVICE') }
+if (-not $NodePath) { $missing.Add('NodePath / SHIYONG_NODE') }
+if (-not $AppUser) { $missing.Add('AppUser / SHIYONG_APP_USER') }
+if (-not $Domain) { $missing.Add('Domain / SHIYONG_BASE_URL') }
+if ($missing.Count -gt 0) {
+  throw "缺少部署参数（生产地址与服务器路径不在仓库内）：$($missing -join ', ')。请用参数或环境变量提供，例如 `$env:SHIYONG_SSH_HOST='<ssh-host>'。"
+}
+
+# 日志默认写到仓库外，避免把部署日志（含主机名/真实路径）提交进公开仓库。
+if (-not $LogDir) { $LogDir = Join-Path ([System.IO.Path]::GetTempPath()) 'shiyong-deploy-logs' }
+$logDir = $LogDir
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $logFile = Join-Path $logDir 'deploy-log.txt'
 $script:log = New-Object System.Collections.Generic.List[string]
@@ -54,11 +72,7 @@ if ($UseSshConfig) {
   $sshArgs = @('-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=accept-new', '-o', 'ConnectTimeout=25')
   $sshTarget = $SshHost
 } else {
-  if (-not $KeyPath) {
-    $candidate = Join-Path (Split-Path -Parent $repo) '.deploy-ssh\shiyong_deploy_ed25519'
-    if (Test-Path $candidate) { $KeyPath = $candidate }
-  }
-  if (-not $KeyPath) { Fail '找不到部署私钥，请用 -KeyPath 指定，或改用 -UseSshConfig -SshHost <config 里的别名>' }
+  if (-not $KeyPath) { Fail '找不到部署私钥：请用 -KeyPath 或环境变量 SHIYONG_DEPLOY_KEY 指定，或改用 -UseSshConfig -SshHost <config 里的别名>' }
   $sshArgs = @('-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=accept-new', '-o', 'ConnectTimeout=25', '-i', $KeyPath, '-o', 'IdentitiesOnly=yes')
   $sshTarget = "$SshUser@$SshHost"
 }
@@ -97,7 +111,7 @@ try {
   $head = (& git rev-parse HEAD).Trim()
   if ($head -ne $Sha) { Fail "本地 HEAD ($head) 不是要部署的提交 ($Sha)" }
   $dirty = @(& git status --porcelain | Where-Object {
-      $_ -and $_ -notmatch '^\s*M\s+README\.md$' -and $_ -notmatch 'docs/local-online-operations\.md' -and $_ -notmatch 'tasks/local-online-maintenance-guide/' -and $_ -notmatch 'tasks/visual-interactions/' -and $_ -notmatch 'evidence/.*/deploy-log\.txt$'
+      $_ -and $_ -notmatch '^\s*M\s+README\.md$' -and $_ -notmatch 'docs/local-online-operations\.md' -and $_ -notmatch 'tasks/local-online-maintenance-guide/'
     })
   if ($dirty.Count -gt 0) { Fail "工作区不干净，拒绝部署：`n$($dirty -join "`n")" }
   Say "本地校验通过：HEAD=$head，工作区干净（用户自有的 README.md / docs/local-online-operations.md / tasks/local-online-maintenance-guide/ 不参与部署）"

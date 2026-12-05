@@ -45,11 +45,11 @@
 
 ```bash
 # 备份（线上）
-bash deploy/backup.sh                      # 数据库 → /var/backups/shiyong/
-PRIVATE_ICONS_DIR=/var/lib/shiyong/data/private-icons \
-  tar -czf /var/backups/shiyong/private-icons-$(date -u +%Y%m%dT%H%M%SZ).tar.gz -C /var/lib/shiyong/data private-icons
-DATA_DIR=/var/lib/shiyong/data \
-  tar -czf /var/backups/shiyong/resource-icons-$(date -u +%Y%m%dT%H%M%SZ).tar.gz -C "$DATA_DIR" resource-icons
+bash deploy/backup.sh                      # 数据库 → BACKUP_DIR
+PRIVATE_ICONS_DIR=<data-dir>/private-icons \
+  tar -czf <backup-dir>/private-icons-$(date -u +%Y%m%dT%H%M%SZ).tar.gz -C <data-dir> private-icons
+DATA_DIR=<data-dir> \
+  tar -czf <backup-dir>/resource-icons-$(date -u +%Y%m%dT%H%M%SZ).tar.gz -C "$DATA_DIR" resource-icons
 ```
 
 - 恢复：停服务 → 用备份的 `shiyong.db` 覆盖 `$DATA_DIR/shiyong.db` → 起服务。注意恢复后数据库 schema 版本会随备份回退，新版本首次启动会重新迁移。
@@ -57,7 +57,7 @@ DATA_DIR=/var/lib/shiyong/data \
 
 ## 5. 本地与线上是两套数据库
 
-- 本地开发库在 `resource-hub/data/shiyong.db`，线上的库在服务器 `/var/lib/shiyong/data/shiyong.db`，两者**互不同步**。
+- 本地开发库在 `resource-hub/data/shiyong.db`，线上的库在服务器 `<data-dir>/shiyong.db`，两者**互不同步**。
 - 在后台点了「通过」只改当前实例的库。要让线上生效，必须部署新代码（迁移会自动建表）并在**线上后台**完成审核操作；本地的留言数据不会自动上传。
 - 想在本地复现线上的演示效果，可用你自己的库自行造数据，不要把本地库上传覆盖线上。
 

@@ -2,7 +2,8 @@
 'use strict';
 
 // 线上筛选下拉验收（只读）：核对线上静态文件与仓库同源、页面引用、接口状态与计数。
-// 用法：node scripts/online-filter-verify.js --base https://8-130-147-68.sslip.io --out evidence/admin-filter-dropdown/online-verify.txt
+// 用法：node scripts/online-filter-verify.js --base https://<domain> --out tmp/online-verify/filter.txt
+// 生产地址不进仓库：--base 或环境变量 SHIYONG_BASE_URL 必须显式提供。
 
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -11,11 +12,15 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 
 function parseArgs(argv) {
-  const args = { base: 'https://8-130-147-68.sslip.io', out: 'evidence/admin-filter-dropdown/online-verify.txt' };
+  const args = { base: process.env.SHIYONG_BASE_URL || '', out: 'tmp/online-verify/filter.txt' };
   for (let i = 0; i < argv.length; i += 1) {
     const key = argv[i];
     if (key === '--base') args.base = argv[i += 1];
     else if (key === '--out') args.out = argv[i += 1];
+  }
+  if (!args.base) {
+    console.error('缺少线上站点地址：请用 --base <url> 或 SHIYONG_BASE_URL 指定（生产地址不进仓库）');
+    process.exit(2);
   }
   return args;
 }

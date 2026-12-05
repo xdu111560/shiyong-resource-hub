@@ -5,13 +5,18 @@ const cp = require('node:child_process');
 const assert = require('node:assert/strict');
 const reproduce = process.argv.includes('--reproduce');
 const productionPreview=process.argv.includes('--production-preview');
-const base = productionPreview ? 'https://8-130-147-68.sslip.io' : 'http://127.0.0.1:4188';
+// 生产环境地址不写进仓库：--production-preview 时必须显式提供 SHIYONG_BASE_URL。
+if (productionPreview && !process.env.SHIYONG_BASE_URL) {
+  console.error('缺少 SHIYONG_BASE_URL：--production-preview 需要显式指定生产域名，例如 https://<your-domain>');
+  process.exit(2);
+}
+const base = process.env.SHIYONG_BASE_URL || 'http://127.0.0.1:4188';
 let appServer;
 let fixtureDir;
 const uploadRequests=[];
 const uploadResponses=[];
 const root = path.resolve(__dirname, '..');
-const out = path.join(root, 'evidence/avatar-upload-fix', productionPreview ? 'production' : reproduce ? 'reproduce' : 'fixed');
+const out = path.join(root, 'tmp/avatar-upload-fix', productionPreview ? 'production' : reproduce ? 'reproduce' : 'fixed');
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const results = [], pending = new Map(), writes = [];
 let libraryTotal = 0;

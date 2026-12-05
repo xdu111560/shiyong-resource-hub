@@ -16,26 +16,11 @@ private-assets/
 # 导入前的备份（含数据库快照与附件清单，不进版本库；文件保留在磁盘上）
 backups/
 
-# 测试与自检生成的临时产物（截图证据、浏览器缓存与配置）；后台图标任务的验收证据要随仓库提交
-evidence/*
-!evidence/admin-icon-management/
-!evidence/admin-icon-management/**
-!evidence/admin-filter-dropdown/
-!evidence/admin-filter-dropdown/**
-!evidence/resource-comments/
-!evidence/resource-comments/**
-!evidence/visitor-identities/
-!evidence/visitor-identities/
-!evidence/visitor-identities/**
-!evidence/visual-interactions/
-!evidence/visual-interactions/**
-!evidence/required-field-markers/
-!evidence/required-field-markers/**
-!evidence/layout-polish-batches/
-!evidence/layout-polish-batches/b1/
-!evidence/layout-polish-batches/b1/**
-!evidence/layout-polish-batches/b2/
-!evidence/layout-polish-batches/b2/**
+# 验收证据与本地部署日志不进版本库：公开仓库不留服务器截图、内部路径或运维细节。
+# 需要时保留在运维侧私有归档（仓库外），不随代码分发。
+evidence/
+.security-reports/
+.deploy-ssh/
 .playwright-cli/
 browser-profile/
 
@@ -47,11 +32,8 @@ node_modules/
 .env.*
 !.env.example
 
-# 日志（例外：视觉交互升级的 CLI 日志作为验收证据保留）
+# 日志
 *.log
-!evidence/visual-interactions/**/*.log
-!evidence/layout-polish-batches/b1/*.log
-!evidence/layout-polish-batches/b2/*.log
 
 # 编辑器与系统文件
 .DS_Store
@@ -61,18 +43,3 @@ Thumbs.db
 
 # 图标资产包（跨库导入导出产物，含图片字节，不进公开仓库）
 var/
-!evidence/first-identity-welcome/
-!evidence/first-identity-welcome/**
-!evidence/first-identity-welcome/**/*.log
-
-# 后台欢迎预览验收证据
-!evidence/admin-welcome-preview/
-!evidence/admin-welcome-preview/**
-!evidence/admin-welcome-preview/**/*.log
-
-# B2 返工与 B3 布局验收证据
-!evidence/layout-polish-batches/b2-rework/
-!evidence/layout-polish-batches/b2-rework/**
-!evidence/layout-polish-batches/b2-rework/**/*.log
-!evidence/layout-polish-batches/b3/
-!evidence/layout-polish-batches/b3/**

@@ -4,9 +4,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const BASE = (process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : 'https://8-130-147-68.sslip.io').replace(/\/+$/, '');
+const baseArg = process.argv.includes('--base') ? process.argv[process.argv.indexOf('--base') + 1] : '';
+const BASE = (baseArg || process.env.SHIYONG_BASE_URL || '').replace(/\/+$/, '');
+if (!BASE) {
+  console.error('缺少线上站点地址：请用 --base <url> 或 SHIYONG_BASE_URL 指定（生产地址不进仓库）');
+  process.exit(2);
+}
 const REPO = path.resolve(__dirname, '..');
-const OUT = path.join(REPO, 'evidence', 'resource-comments', 'online-verify.txt');
+const OUT = path.join(REPO, 'tmp', 'online-verify', 'comments.txt');
 const lines = [];
 const log = (msg) => { lines.push(msg); console.log(msg); };
 

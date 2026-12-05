@@ -1,0 +1,47 @@
+# Gitleaks 配置：公共仓库在本地与 CI 复用同一套规则。
+# 用法（仓库根目录）：
+#   gitleaks git . --config .gitleaks.toml --redact --no-banner
+#   gitleaks dir . --config .gitleaks.toml --redact --no-banner
+title = "shiyong-resource-hub"
+
+[extend]
+# 继承 Gitleaks 内置规则（云密钥、GitHub/OpenAI 令牌、私钥、数据库连接串等）。
+useDefault = true
+
+[[rules]]
+id = "shiyong-private-key-block"
+description = "PEM/PGP 私钥块"
+regex = '''-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY(?: BLOCK)?-----'''
+tags = ["key", "private-key"]
+
+[[allowlists]]
+description = "测试夹具里的固定测试口令（仅用于隔离实例，不是生产凭据）"
+paths = ['''tests/.*''', '''scripts/(?:admin-welcome-preview-check|required-field-check)\.js''']
+regexTarget = "line"
+regexes = [
+  '''Fixture-(?:Admin|Import)-2026''',
+  '''Submit-Test-2026''',
+  '''Round3-Admin-2026''',
+  '''Visitor-Admin-2026''',
+  '''Comments-Admin-2026''',
+  '''Experience-Admin-2026''',
+  '''Preview-E2E-2026''',
+]
+
+[[allowlists]]
+description = "公开示例配置里的占位符值"
+paths = ['''\.env\.example''']
+regexTarget = "line"
+regexes = ['''(?i)change-?me|placeholder|example''']
+[[allowlists]]
+description = "本地运行时与未跟踪目录（数据库快照、备份、临时调试文件；不会进入仓库）"
+paths = [
+  '''^backups/.*''',
+  '''^data/.*''',
+  '''^tmp/.*''',
+  '''^uploads/.*''',
+  '''^tests/\.tmp.*''',
+  '''^node_modules/.*''',
+  '''^effects/node_modules/.*''',
+  '''^\.security-reports/.*''',
+]

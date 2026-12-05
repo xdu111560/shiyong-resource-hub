@@ -11,6 +11,40 @@
 | `<service>` | systemd 服务名 |
 | `<domain>` | 对外域名 |
 
+## 部署参数（环境变量）
+
+仓库里不保存任何生产地址、目录或私钥。部署脚本所需的真实值全部由**仓库外**的环境变量传入，
+缺参数时脚本会直接报错退出，不会退回任何内置默认值：
+
+| 变量 | 用于 | 说明 |
+| --- | --- | --- |
+| `SHIYONG_SSH_HOST` | `deploy/deploy-icon-management.ps1`、`deploy/rollback-code.ps1` | `~/.ssh/config` 里的主机别名或 IP |
+| `SHIYONG_SSH_USER` | 同上 | 部署账号，默认 `deploy` |
+| `SHIYONG_DEPLOY_KEY` | 同上 | 私钥路径，必须位于仓库外（推荐 ssh-agent，避免落盘） |
+| `SHIYONG_APP_DIR` | 同上 + `install-maintenance.sh` | 应用目录，例如 `/srv/<app>` |
+| `SHIYONG_DATA_DIR` | 同上 | 数据目录，例如 `/var/lib/<app>/data` |
+| `SHIYONG_SERVICE` | 同上 | systemd 服务名 |
+| `SHIYONG_NODE` | 同上 | 服务器上的 Node 可执行文件绝对路径 |
+| `SHIYONG_APP_USER` | 同上 | 运行服务的系统用户 |
+| `SHIYONG_BASE_URL` | 部署后冒烟、`scripts/online-*.js` | 对外 https 地址，例如 `https://<domain>` |
+| `SHIYONG_DEPLOY_LOG_DIR` | 部署日志 | 默认写到系统临时目录，不写进仓库 |
+
+`deploy/install-maintenance.sh` 另外要求显式传入 `APP_DIR`、`APP_USER`、`NODE_BIN`、`DATA_DIR`、`UPLOADS_DIR`，
+可选 `BACKUP_DIR`（默认在数据目录同级的 `backups/snapshots`）。
+
+示例（只写在本地 shell 或 CI Secret 里，不要提交）：
+
+```powershell
+$env:SHIYONG_SSH_HOST = '<ssh-host>'
+$env:SHIYONG_APP_DIR  = '/srv/<app>'
+$env:SHIYONG_DATA_DIR = '/var/lib/<app>/data'
+$env:SHIYONG_SERVICE  = '<service>'
+$env:SHIYONG_NODE     = '/opt/node22/bin/node'
+$env:SHIYONG_APP_USER = '<app-user>'
+$env:SHIYONG_BASE_URL = 'https://<domain>'
+pwsh -File deploy/deploy-icon-management.ps1 -Sha <sha>
+```
+
 ## 1. SSH 通道
 
 ```bash
@@ -21,7 +55,7 @@ ssh -o BatchMode=yes <ssh-host> 'whoami; hostname'
 - 首次连接前先核对主机指纹，确认后写入 `known_hosts`；之后用 `StrictHostKeyChecking=yes`。
 - 不要开启密码登录，不要放开 `0.0.0.0/0` 的 22 端口，不要在仓库或脚本里保存私钥。
 - 部署使用专用非 root 账号（例如 `deploy`）：该账号属于应用用户组、可写应用目录，并只被授予 `systemctl restart/is-active <service>` 的最小 sudo 权限；日常部署命令写成 `ssh -o User=deploy <ssh-host> ...`。
-- root 密钥登录默认关闭（`PermitRootLogin no`）：本项目生产于 2026-11-30 15:24 关闭，同日 20:58 因运维需要经云控制台恢复为 `PermitRootLogin prohibit-password`（仅密钥登录，`PasswordAuthentication no` 仍生效）。调整前先确认能从云控制台 VNC 进入，改后执行 `sshd -t` + reload；应急仍优先走 VNC。
+- root 密钥登录默认关闭（`PermitRootLogin no`），日常只用普通账号 + 最小 sudo；确需临时恢复 root 密钥登录时，先确认能从云控制台 VNC 进入，改后执行 `sshd -t` + reload，用完立即改回；应急优先走 VNC。
 
 ## 2. 部署前
 
@@ -120,3 +154,4 @@ sudo -u <app-user> env DATA_DIR=<data-dir> node scripts/init-admin.js --username
 ```
 
 该脚本不经过 HTTP，`scripts/` 也不在静态目录中。`/admin` 只是登录页，隐藏它不能代替鉴权。
+

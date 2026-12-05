@@ -264,9 +264,13 @@ git push                   # 推送到 origin/main
 ```
 
 `.gitignore` 已排除数据库（`data/`）、上传附件（`uploads/`）、备份（`backups/`）、
-测试临时产物与浏览器缓存（`tests/.tmp*/`、`evidence/`、`.playwright-cli/`）、依赖
+测试临时产物与浏览器缓存（`tests/.tmp*/`、`tmp/`、`evidence/`、`.playwright-cli/`）、依赖
 （`node_modules/`）和本地环境文件（`.env*`，仅保留 `.env.example`），这些内容不要强行加入提交。
-提交前可先 `git status --short` 确认改动范围，再 `npm test` 确认 107 条断言仍通过。
+提交前可先 `git status --short` 确认改动范围，再 `npm test` 确认 107 条断言仍通过；
+需要复查是否误带秘密时运行 `npm run check:secrets`（全历史 Gitleaks 扫描，规则见 `.gitleaks.toml`）。
+
+> 验收截图、部署日志与本地扫描报告只保存在运维侧私有归档，不随本仓库分发；
+> 公开仓库只保留可复现的测试与文档。
 
 ## 生产部署（通用示例）
 
@@ -380,6 +384,10 @@ node -e "const {DatabaseSync}=require('node:sqlite');const db=new DatabaseSync('
 - 单实例部署：SQLite + 本地磁盘，未做多副本或多进程共享存储
 - 无头浏览器自检依赖本机安装的 Chrome 或 Edge，CI 环境需要自行准备
 
-## 验收对照
+## 安全策略
 
-每条需求、实现位置与验证命令见 `evidence/README.md`。
+漏洞报告渠道、支持范围与仓库安全约束见 [`SECURITY.md`](SECURITY.md)。
+持续集成在 `.github/workflows/security.yml`：全历史 Gitleaks 密钥扫描、主项目与 `effects/`
+的生产依赖审计、以及 `npm test`；工作流只有只读权限，不使用 `pull_request_target`。
+分支保护、Secret Scanning、Dependabot 等 GitHub 侧重保护在仓库公开后由维护者配置，
+配置结果以 GitHub API/页面为准。

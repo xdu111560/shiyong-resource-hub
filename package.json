@@ -12,6 +12,7 @@
     "dev": "node server/index.js",
     "init-admin": "node scripts/init-admin.js",
     "test": "node tests/run-tests.js && node tests/submission-tests.js && node tests/website-source-test.js && node tests/round2-content-test.js && node tests/round2-admin-test.js && node tests/round3-operations-test.js && node tests/icon-admin-test.js && node tests/icon-assets-test.js && node tests/comments-test.js && node tests/visitors-test.js && node tests/resource-experience-test.js && node tests/platform-sync-test.js && node tests/reliability-test.js && node tests/official-icon-sources-test.js && node tests/icon-discovery-test.js && node tests/link-import-test.js",
+    "check:secrets": "node scripts/check-secrets.js",
     "check:resources": "node scripts/audit-resources.js",
     "backup": "node scripts/maintenance.js backup",
     "check:health": "node scripts/maintenance.js health",
@@ -30,6 +31,6 @@
     "busboy": "^1.6.0",
     "express": "^4.21.2",
     "htmlparser2": "^12.0.0",
-    "sharp": "^0.33.5"
+    "sharp": "^0.35.6"
   }
 }

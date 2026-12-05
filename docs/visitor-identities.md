@@ -86,10 +86,10 @@
 所以**备份必须同时包含数据库和 `DATA_DIR`**：
 
 ```bash
-systemctl stop shiyong
-tar czf /path/backup/app-$(date +%Y%m%d).tar.gz -C /srv/shiyong app
-tar czf /path/backup/visitor-avatars-$(date +%Y%m%d).tar.gz -C /srv/shiyong/data visitor-avatars
-systemctl start shiyong
+systemctl stop <service>
+tar czf <backup-dir>/app-$(date +%Y%m%d).tar.gz -C <app-parent> <app-name>
+tar czf <backup-dir>/visitor-avatars-$(date +%Y%m%d).tar.gz -C <data-dir> visitor-avatars
+systemctl start <service>
 ```
 
 恢复时把两份都放回原位再启动。只恢复数据库会让头像变成默认图（文件找不到）。

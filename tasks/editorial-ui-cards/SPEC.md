@@ -29,9 +29,10 @@ C corners：https://uiverse.io/eslam-hany/nasty-zebra-54
 - [x] R6 原功能回归
       验证：npm test通过；浏览器检查首页搜索/分享/菜单/身份关闭、推荐表单必填星号/类型切换/校验（不真实投稿）、关于标准锚点、卡片键盘/触屏链接。后台不变化，无数据迁移或数据库写入。现有 scripts/home-stars-check.js 应仍通过。
 - [x] R7 提交和发布
-      验证：仅提交自己改动，保留用户README.md、docs/local-online-operations.md、tasks/local-online-maintenance-guide/，不得覆盖。先本地浏览器截图+自测，再commit/push，部署精确已推送SHA。可用现成 deploy/deploy-icon-management.ps1 -Sha <SHA> -UseSshConfig -SshHost aliyun -EvidenceDir evidence/editorial-ui-cards；必须先备份，不用本地DB覆盖生产，不在服务器直接改源码。核对线上32条资源基线、管理员与投稿不变（读取实时值为准）。
+      验证：仅提交自己改动，保留用户README.md、docs/local-online-operations.md、tasks/local-online-maintenance-guide/，不得覆盖。先本地浏览器截图+自测，再commit/push，部署精确已推送SHA。可用现成 deploy/deploy-icon-management.ps1 -Sha <SHA>，部署参数通过环境变量传入（见 docs/deploy-aliyun.md「部署参数」）；必须先备份，不用本地DB覆盖生产，不在服务器直接改源码。核对线上32条资源基线、管理员与投稿不变（读取实时值为准）。
 - [x] R8 回报验收证据
       验证：提供改动文件/行号、npm test原始输出、1440/390/320截图（至少A默认+hover、B默认+hover、C默认+hover、推荐表单）、实际运行命令、Git SHA、部署日志及线上文件hash。证据写 evidence/editorial-ui-cards/README.md 与浏览器JSON，任何未验证明确写未验证，不能凭描述放行。Codex将逐项独立核验，不合格退回。
 
 实现文件建议：public/assets/sy-editorial-cards.css（按来源分区署名），可选小型sy-editorial-cards.js；public/submit.html、about.html、index.html。不要改server/API/数据库，不加框架或大依赖，不动原Logo和星空资产。
 本任务由 Codex 执行
+
