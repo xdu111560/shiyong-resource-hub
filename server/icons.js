@@ -276,7 +276,7 @@ async function validateAndEncode(buffer) {
 }
 
 /** 上传到临时区，返回 token 与预览所需信息。 */
-async function stageUpload(buffer) {
+async function stageUpload(buffer, metadata = {}) {
   if (activeEncodes >= MAX_CONCURRENT_ENCODES) {
     throw httpError(429, 'ICON_BUSY', '图标正在处理中，请稍后重试');
   }
@@ -293,7 +293,7 @@ async function stageUpload(buffer) {
     await fsp.rename(tmpPath, finalPath);
     await fsp.writeFile(
       path.join(stagingDir, `${token}.json`),
-      JSON.stringify({ width: encoded.width, height: encoded.height, sha256: encoded.sha256, bytes: encoded.buffer.length }),
+      JSON.stringify({ width: encoded.width, height: encoded.height, sha256: encoded.sha256, bytes: encoded.buffer.length, ownerId:metadata.ownerId, origin:metadata.origin }),
       { mode: 0o600 }
     );
     written = true;
@@ -342,10 +342,11 @@ function bindStagedIcon(resourceId, token, source, actor) {
   if (!meta && !fs.existsSync(finalPath)) throw httpError(500, 'ICON_STORE_FAILED', '图标文件写入失败');
   try {
     q.run(
-      `INSERT INTO resource_icons (resource_id, file_name, mime, bytes, width, height, sha256, source, created_at, updated_at)
-       VALUES (?, ?, 'image/webp', ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO resource_icons (resource_id, file_name, mime, bytes, width, height, sha256, source, created_at, updated_at, source_url, source_page, fetched_at)
+       VALUES (?, ?, 'image/webp', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(resource_id) DO UPDATE SET file_name = excluded.file_name, mime = excluded.mime, bytes = excluded.bytes,
-         width = excluded.width, height = excluded.height, sha256 = excluded.sha256, source = excluded.source, updated_at = excluded.updated_at`,
+         width = excluded.width, height = excluded.height, sha256 = excluded.sha256, source = excluded.source, updated_at = excluded.updated_at,
+         source_url=excluded.source_url, source_page=excluded.source_page, fetched_at=excluded.fetched_at`,
       resourceId,
       fileName,
       staged.bytes,
@@ -354,7 +355,10 @@ function bindStagedIcon(resourceId, token, source, actor) {
       staged.sha256 || '',
       source,
       now,
-      now
+      now,
+      staged.origin?.url || '',
+      staged.origin?.page || '',
+      staged.origin?.fetchedAt || ''
     );
   } catch (err) {
     // 事务失败时回收刚移入的文件，保持旧图可用且不留孤儿。
@@ -376,7 +380,7 @@ function bindExistingFile(resourceId, fileName, info) {
     `INSERT INTO resource_icons (resource_id, file_name, mime, bytes, width, height, sha256, source, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(resource_id) DO UPDATE SET file_name = excluded.file_name, mime = excluded.mime, bytes = excluded.bytes,
-       width = excluded.width, height = excluded.height, sha256 = excluded.sha256, source = excluded.source, updated_at = excluded.updated_at`,
+       width = excluded.width, height = excluded.height, sha256 = excluded.sha256, source = excluded.source, updated_at = excluded.updated_at, source_url = '', source_page = '', fetched_at = ''`,
     resourceId,
     fileName,
     info.mime,
@@ -458,6 +462,7 @@ function attachAdminIcon(row) {
       width: icon.width,
       height: icon.height,
       source: icon.source,
+      origin: icon.source_url ? {url:icon.source_url,page:icon.source_page,fetchedAt:icon.fetched_at,sha256:icon.sha256} : null,
       updatedAt: icon.updated_at,
       available: exists,
       hasOriginal,

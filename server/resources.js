@@ -404,6 +404,7 @@ function iconSummary(resourceId) {
     height: icon.height,
     bytes: icon.bytes,
     source: icon.source,
+    origin: icon.source_url ? {url:icon.source_url,page:icon.source_page,fetchedAt:icon.fetched_at} : null,
   };
 }
 

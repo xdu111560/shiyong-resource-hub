@@ -181,7 +181,7 @@ async function pngFile(size = 64) {
   await listening;
 
   await check('迁移后 schema 为 v11，访客三表、暂存表与留言 visitor_id 列存在', async () => {
-    assertEqual(q.get('PRAGMA user_version').user_version, 13, 'user_version');
+    assertEqual(q.get('PRAGMA user_version').user_version, 14, 'user_version');
     const tables = q.all("SELECT name FROM sqlite_master WHERE type = 'table'").map((row) => row.name);
     for (const name of ['visitors', 'visitor_sessions', 'visitor_credentials', 'visitor_avatar_stage']) {
       assert(tables.includes(name), `应有 ${name} 表`);

@@ -118,7 +118,7 @@ CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status, created
 `;
 
 // 添加式迁移：只加表/索引/列，不删列不改老表，老库升级后原管理员、资源、附件都保持原样。
-const SCHEMA_VERSION = 13;
+const SCHEMA_VERSION = 14;
 
 // 本轮新增的资源列：官网与 B 站教程资料。老库用 ALTER TABLE 逐列补齐，可重复执行。
 const RESOURCE_EXTRA_COLUMNS = [
@@ -173,6 +173,10 @@ function createResourceIconsTable() {
     );
     CREATE UNIQUE INDEX IF NOT EXISTS idx_resource_icon_originals_file ON resource_icon_originals(file_name);
   `);
+  const columns = new Set(db.prepare('PRAGMA table_info(resource_icons)').all().map(c=>c.name));
+  for (const name of ['source_url','source_page','fetched_at']) {
+    if (!columns.has(name)) db.exec(`ALTER TABLE resource_icons ADD COLUMN ${name} TEXT NOT NULL DEFAULT ''`);
+  }
 }
 
 /**

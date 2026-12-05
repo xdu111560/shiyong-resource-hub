@@ -225,10 +225,36 @@ router.get('/audit', requireAdmin, (req, res) => {
 
 
 // ----- icons -----
+const iconDiscovery = require('../icon-discovery');
+const iconFetchRate = new Map();
+let activeIconFetches = 0;
+router.post('/icons/discover', async (req,res,next) => {
+  res.setHeader('Cache-Control','no-store');
+  const now=Date.now(),ownerId=req.admin.adminId;
+  for(const [key,value] of iconFetchRate)if(value.until<=now)iconFetchRate.delete(key);
+  const rate=iconFetchRate.get(ownerId)||{count:0,until:now+60000};
+  if(rate.count>=5){res.setHeader('Retry-After',String(Math.ceil((rate.until-now)/1000)));return next(httpError(429,'ICON_FETCH_RATE','每分钟最多抓取5次，请稍后再试'));}
+  if(activeIconFetches>=2)return next(httpError(429,'ICON_FETCH_BUSY','正在处理其他图标，请稍后重试'));
+  rate.count++;iconFetchRate.set(ownerId,rate);activeIconFetches++;
+  const controller=new AbortController();let result;
+  res.on('close',()=>{if(!res.writableEnded)controller.abort();});
+  try{
+    result=await iconDiscovery.discover(req.body?.url,{ownerId,signal:controller.signal});
+    if(controller.signal.aborted){for(const candidate of result.candidates)require('../icons').discardIconArtifacts(null,candidate.token);return;}
+    res.json(result);
+  }catch(error){if(!controller.signal.aborted)next(error);}finally{activeIconFetches--;}
+});
+router.post('/icons/discard',(req,res,next)=>{
+  res.setHeader('Cache-Control','no-store');
+  const tokens=req.body?.tokens;
+  if(!Array.isArray(tokens)||tokens.length>10||tokens.some(t=>typeof t!=='string'||!/^[a-f0-9]{32}$/.test(t)))return next(httpError(400,'INVALID_ICON_TOKEN','图标临时凭证不合法'));
+  for(const token of tokens){try{const meta=readStaged(token);if(meta.ownerId===req.admin.adminId)require('../icons').discardIconArtifacts(null,token);}catch{/* Expired or saved: never remove a bound image. */}}
+  res.json({ok:true});
+});
 router.post('/icons/stage', express.raw({ type: ['image/png', 'image/jpeg', 'image/webp'], limit: MAX_BYTES }), async (req, res, next) => {
   try {
     if (!Buffer.isBuffer(req.body) || req.body.length === 0) throw httpError(400, 'EMPTY_UPLOAD', '请选择图片文件');
-    const out = await stageUpload(req.body);
+    const out = await stageUpload(req.body,{ownerId:req.admin.adminId});
     res.status(201).json({
       token: out.token,
       width: out.width,
@@ -243,6 +269,7 @@ router.post('/icons/stage', express.raw({ type: ['image/png', 'image/jpeg', 'ima
 
 router.get('/icons/stage/:token/preview', (req, res) => {
   const staged = readStaged(req.params.token);
+  if (staged.ownerId !== undefined && staged.ownerId !== req.admin.adminId) throw httpError(403,'ICON_OWNER','该临时图标不属于当前管理员');
   res.setHeader('Cache-Control', 'no-store');
   res.type('image/webp');
   res.sendFile(staged.path);
@@ -269,6 +296,10 @@ router.get('/resources/:id', (req, res) => {
 function resourceMeta(req) {
   const token = req.body && req.body.iconToken ? String(req.body.iconToken) : '';
   if (token && !/^[a-f0-9]{32}$/.test(token)) throw httpError(400, 'INVALID_ICON_TOKEN', '图标临时凭证不合法', { field: 'iconToken' });
+  if (token) {
+    const staged=readStaged(token);
+    if(staged.ownerId !== undefined && staged.ownerId !== req.admin.adminId) throw httpError(403,'ICON_OWNER','该临时图标不属于当前管理员');
+  }
   return { actor: req.admin.username, source: 'admin', iconToken: token || undefined };
 }
 

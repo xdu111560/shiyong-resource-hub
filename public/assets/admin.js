@@ -36,6 +36,7 @@
     const method = opts.method || 'GET';
     const headers = Object.assign({ accept: 'application/json' }, opts.headers || {});
     const init = { method, credentials: 'same-origin', headers };
+    if (opts.signal) init.signal = opts.signal;
     if (opts.body !== undefined) {
       headers['content-type'] = 'application/json';
       init.body = JSON.stringify(opts.body);
@@ -447,6 +448,7 @@ async function toggleStatus(item, button) {
     token: '', action: '', busy: false, notice: '',
     displayUrl: '', boundUrl: '', originalUrl: '',
     hasOriginal: false, sourceText: '未设置',
+    generation: 0, controller: null, candidates: [], fromDiscovery: false,
   };
 
   async function adminFetchRaw(path, body, contentType) {
@@ -490,6 +492,7 @@ async function toggleStatus(item, button) {
   function iconSourceText(icon) {
     if (!icon || !icon.fileName) return '未设置';
     if (!icon.available) return '文件缺失';
+    if (icon.origin) return `官网抓取 · ${new URL(icon.origin.url).hostname} · ${formatDate(icon.origin.fetchedAt)}`;
     return icon.source === 'legacy' ? '原有图标' : '已上传';
   }
 
@@ -513,13 +516,74 @@ async function toggleStatus(item, button) {
     $('#res-icon-remove').disabled = iconState.busy || (!url && iconState.action !== 'remove');
     $('#res-icon-restore').disabled = iconState.busy || !iconState.hasOriginal;
     $('#res-icon-file').disabled = iconState.busy;
+    $('#res-icon-discover').disabled = iconState.busy;
+    $('#res-icon-discover').textContent = iconState.busy && iconState.controller ? '正在查找图标…' : '抓取官网图标';
     $('#res-icon-pick').classList.toggle('is-busy', iconState.busy);
     $('#res-icon-status').textContent = iconState.notice;
   }
 
+  function discardIconTokens(tokens) {
+    const unique = [...new Set(tokens.filter(Boolean))];
+    if (unique.length) adminFetch('/icons/discard', {method:'POST',body:{tokens:unique}}).catch(()=>{});
+  }
+
+  function cancelIconDiscovery(includeSelected) {
+    iconState.generation++;
+    iconState.controller?.abort();
+    iconState.controller = null;
+    discardIconTokens(iconState.candidates.map(c=>c.token).filter(t=>includeSelected || t!==iconState.token));
+    if (includeSelected) discardIconTokens([iconState.token]);
+    iconState.candidates = [];
+    const panel = $('#res-icon-candidates');
+    panel.replaceChildren(); panel.hidden = true;
+  }
+
+  function renderIconCandidates() {
+    const panel = $('#res-icon-candidates');
+    panel.replaceChildren(); panel.hidden = !iconState.candidates.length;
+    for (const candidate of iconState.candidates) {
+      const button = document.createElement('button');
+      button.type='button'; button.className='icon-candidate';
+      button.setAttribute('aria-pressed', String(iconState.token===candidate.token));
+      const image=document.createElement('img'); image.src=candidate.previewUrl; image.alt='';
+      const label=document.createElement('span');
+      label.textContent=`${candidate.width}×${candidate.height} · ${candidate.recommended?'推荐':candidate.label}${candidate.lowResolution?' · 清晰度较低':''}`;
+      const source=document.createElement('small'); source.textContent=new URL(candidate.sourceUrl).hostname;
+      button.title=candidate.sourceUrl; button.append(image,label,source);
+      button.addEventListener('click',()=>{
+        if(iconState.token && !iconState.candidates.some(c=>c.token===iconState.token)) discardIconTokens([iconState.token]);
+        Object.assign(iconState,{token:candidate.token,action:'',fromDiscovery:true,displayUrl:candidate.previewUrl,sourceText:`官网抓取 · ${source.textContent}（未保存）`,notice:'已选中候选图标，保存资源后生效'});
+        iconError(''); renderIconEditor(); renderIconCandidates();
+      });
+      panel.append(button);
+    }
+  }
+
+  async function discoverIconCandidates() {
+    cancelIconDiscovery(false); iconError('');
+    const url=$($('#res-type').value==='website'?'#res-url':'#res-official').value.trim();
+    if(!/^https?:\/\//i.test(url)){iconError('请先填写完整的网站地址或软件官网地址');return;}
+    const generation=iconState.generation, controller=new AbortController();
+    iconState.controller=controller; iconState.busy=true;
+    iconState.notice='正在读取官网图标，通常需要几秒，最多等待20秒'; renderIconEditor();
+    try {
+      const data=await adminFetch('/icons/discover',{method:'POST',body:{url},signal:controller.signal});
+      if(generation!==iconState.generation){discardIconTokens(data.candidates.map(c=>c.token));return;}
+      iconState.candidates=data.candidates;
+      iconState.notice=[data.warning,'请选择候选图标，保存后才会替换现有图标'].filter(Boolean).join('；');
+      renderIconCandidates();
+    } catch(error) {
+      if(generation===iconState.generation && error.name!=='AbortError'){iconState.notice='';iconError(errorText(error));}
+    } finally {
+      if(generation===iconState.generation){iconState.busy=false;iconState.controller=null;renderIconEditor();}
+    }
+  }
+
   function resetIconEditor(item) {
+    cancelIconDiscovery(true);
     const icon = item && item.icon;
     iconState.token = '';
+    iconState.fromDiscovery = false;
     iconState.action = '';
     iconState.busy = false;
     iconState.notice = '';
@@ -538,10 +602,21 @@ async function toggleStatus(item, button) {
     const fileInput = $('#res-icon-file');
     if (!fileInput || fileInput.dataset.bound === '1') return;
     fileInput.dataset.bound = '1';
+    $('#res-icon-discover').addEventListener('click', discoverIconCandidates);
+    resourceModal.addEventListener('close',()=>{cancelIconDiscovery(true);iconState.busy=false;});
+    for(const id of ['res-url','res-official','res-type'])$('#'+id).addEventListener('input',()=>{
+      if(iconState.busy && !iconState.controller) return;
+      if(!iconState.controller && !iconState.candidates.length && !iconState.fromDiscovery) return;
+      cancelIconDiscovery(false);
+      if(iconState.fromDiscovery){discardIconTokens([iconState.token]);iconState.token='';iconState.action='';iconState.fromDiscovery=false;iconState.displayUrl=iconState.boundUrl;iconState.sourceText='地址已修改，请重新选择图标';iconState.notice='';}
+      iconState.busy=false;renderIconEditor();
+    });
 
     fileInput.addEventListener('change', async () => {
       const file = fileInput.files && fileInput.files[0];
       if (!file) return;
+      cancelIconDiscovery(false);
+      const generation=iconState.generation;
       iconError('');
       if (!/^image\/(png|jpeg|webp)$/i.test(file.type)) {
         iconError('只支持 PNG、JPEG、WebP 图片。');
@@ -553,10 +628,9 @@ async function toggleStatus(item, button) {
         fileInput.value = '';
         return;
       }
-      const before = { displayUrl: iconState.displayUrl, sourceText: iconState.sourceText };
+      const before = { displayUrl: iconState.displayUrl, sourceText: iconState.sourceText, token:iconState.token, action:iconState.action, fromDiscovery:iconState.fromDiscovery };
       const localUrl = URL.createObjectURL(file);
       iconState.busy = true;
-      iconState.token = '';
       iconState.action = '';
       iconState.displayUrl = localUrl;
       iconState.sourceText = '正在上传临时图片';
@@ -565,24 +639,30 @@ async function toggleStatus(item, button) {
       try {
         const buffer = await file.arrayBuffer();
         const staged = await adminFetchRaw('/icons/stage', buffer, file.type);
+        if(generation!==iconState.generation){discardIconTokens([staged.token]);return;}
+        if(before.token)discardIconTokens([before.token]);
         iconState.token = staged.token;
+        iconState.fromDiscovery = false;
         iconState.displayUrl = staged.previewUrl || localUrl;
         iconState.sourceText = '新选择的图标（未保存）';
         iconState.notice = `已就绪：${staged.width}×${staged.height}，${formatBytes(staged.bytes)}。保存资源后生效。`;
       } catch (error) {
+        if(generation!==iconState.generation)return;
+        Object.assign(iconState,before);
         iconState.displayUrl = before.displayUrl;
         iconState.sourceText = before.sourceText;
         iconState.notice = '';
         iconError(errorText(error));
       } finally {
-        iconState.busy = false;
+        if(generation===iconState.generation)iconState.busy = false;
         fileInput.value = '';
         URL.revokeObjectURL(localUrl);
-        renderIconEditor();
+        if(generation===iconState.generation)renderIconEditor();
       }
     });
 
     $('#res-icon-remove').addEventListener('click', () => {
+      cancelIconDiscovery(true);iconState.fromDiscovery=false;
       iconError('');
       if (iconState.action === 'remove') return;
       iconState.token = '';
@@ -596,6 +676,7 @@ async function toggleStatus(item, button) {
     });
 
     $('#res-icon-restore').addEventListener('click', () => {
+      cancelIconDiscovery(true);iconState.fromDiscovery=false;
       iconError('');
       if (!iconState.hasOriginal) return;
       iconState.token = '';
@@ -718,6 +799,7 @@ async function toggleStatus(item, button) {
 
   resourceForm.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if(iconState.busy){iconError('图标正在处理中，请稍候再保存');return;}
     resourceError.hidden = true;
     const payload = resourcePayload();
     if (!payload.name || !payload.summary) {

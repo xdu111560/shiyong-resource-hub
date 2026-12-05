@@ -400,7 +400,7 @@ async function applyPlan(args) {
            VALUES (?, ?, ?, ?, ?, ?, ?, 'uploaded', ?, ?)
            ON CONFLICT(resource_id) DO UPDATE SET file_name = excluded.file_name, mime = excluded.mime,
              bytes = excluded.bytes, width = excluded.width, height = excluded.height,
-             sha256 = excluded.sha256, source = excluded.source, updated_at = excluded.updated_at`,
+             sha256 = excluded.sha256, source = excluded.source, updated_at = excluded.updated_at, source_url = '', source_page = '', fetched_at = ''`,
           item.resourceId,
           item.fileName,
           item.mime,

@@ -498,11 +498,13 @@
                 <div class="icon-controls">
                   <input class="sr-only" type="file" id="res-icon-file" accept="image/png,image/jpeg,image/webp" />
                   <label class="btn-line" for="res-icon-file" id="res-icon-pick">选择图片</label>
+                  <button type="button" class="btn-line" id="res-icon-discover">抓取官网图标</button>
                   <button type="button" class="btn-line" id="res-icon-remove">移除图标</button>
                   <button type="button" class="btn-line" id="res-icon-restore" disabled>恢复原有图标</button>
                 </div>
                 <p class="hint" id="res-icon-hint">支持 PNG、JPEG、WebP，单帧，最大 2MB，建议 256×256 以上。选择后先预览，保存资源才会生效。</p>
                 <p class="icon-status" id="res-icon-status" aria-live="polite"></p>
+                <div id="res-icon-candidates" class="icon-candidates" role="group" aria-label="官网图标候选" hidden></div>
                 <p class="form-error" id="res-icon-error" role="alert" hidden></p>
               </div>
             </div>
