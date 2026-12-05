@@ -226,9 +226,10 @@ router.get('/audit', requireAdmin, (req, res) => {
 
 // ----- icons -----
 const iconDiscovery = require('../icon-discovery');
+const linkImport = require('../link-import');
 const iconFetchRate = new Map();
 let activeIconFetches = 0;
-router.post('/icons/discover', async (req,res,next) => {
+function discoveryHandler(action) { return async (req,res,next) => {
   res.setHeader('Cache-Control','no-store');
   const now=Date.now(),ownerId=req.admin.adminId;
   for(const [key,value] of iconFetchRate)if(value.until<=now)iconFetchRate.delete(key);
@@ -239,10 +240,20 @@ router.post('/icons/discover', async (req,res,next) => {
   const controller=new AbortController();let result;
   res.on('close',()=>{if(!res.writableEnded)controller.abort();});
   try{
-    result=await iconDiscovery.discover(req.body?.url,{ownerId,signal:controller.signal});
+    result=await action(req.body?.url,{ownerId,signal:controller.signal});
     if(controller.signal.aborted){for(const candidate of result.candidates)require('../icons').discardIconArtifacts(null,candidate.token);return;}
     res.json(result);
   }catch(error){if(!controller.signal.aborted)next(error);}finally{activeIconFetches--;}
+}; }
+router.post('/icons/discover', discoveryHandler((url,options)=>iconDiscovery.discover(url,options)));
+router.post('/resources/import-preview', discoveryHandler((url,options)=>linkImport.preview(url,options)));
+router.post('/resources/import', (req,res)=>{
+  res.setHeader('Cache-Control','no-store');
+  res.status(201).json({resource:linkImport.save(req.body||{},()=>resourceMeta(req))});
+});
+router.get('/resources/:id/export', (req,res)=>{
+  res.setHeader('Cache-Control','no-store');
+  res.attachment(`shiyong-resource-${Number(req.params.id)||'item'}.json`).json(linkImport.exportResource(req.params.id));
 });
 router.post('/icons/discard',(req,res,next)=>{
   res.setHeader('Cache-Control','no-store');

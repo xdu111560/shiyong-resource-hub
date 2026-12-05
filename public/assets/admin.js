@@ -833,6 +833,8 @@ async function toggleStatus(item, button) {
   $('#res-status').addEventListener('change', syncResourceRequired);
   $('#res-verification-state').addEventListener('change', syncResourceRequired);
   $('#btn-new-resource').addEventListener('click', () => openResourceModal(null));
+  window.addEventListener('sy-import-edit',event=>openResourceModal(event.detail.id));
+  window.addEventListener('sy-import-saved',()=>{loadResources();refreshDashboard();});
   for (const id of ['filter-status', 'filter-type', 'filter-category', 'filter-icon', 'filter-page-size']) {
     $('#' + id).addEventListener('change', () => {
       if (id === 'filter-page-size') resourceState.pageSize = Number($('#filter-page-size').value) || 20;

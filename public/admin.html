@@ -143,7 +143,7 @@
                   <option value="20" selected>20 / 页</option>
                   <option value="50">50 / 页</option>
                 </select>
-                <button type="button" class="btn-solid" id="btn-new-resource">新建资源</button>
+                <div class="sy-import-entry"><button type="button" class="btn-solid" id="btn-link-import">链接导入</button><button type="button" class="btn-line" id="btn-new-resource">手动新建</button></div>
               </div>
             </div>
             <div class="table-wrap">
@@ -459,6 +459,38 @@
         <button type="button" class="btn-solid" id="submission-approve">批准发布</button>
       </div>
     </dialog>
+
+    <dialog class="modal sy-import-modal" id="link-import-modal" aria-labelledby="link-import-title">
+      <form id="link-import-form" novalidate>
+        <div class="modal-head"><h2 id="link-import-title">从链接添加资源</h2><button type="button" class="icon-btn" data-close aria-label="关闭链接导入">✕</button></div>
+        <div class="modal-body">
+          <label class="label" for="import-url">网站、软件官网或 GitHub 项目链接<span class="req-star" aria-hidden="true">*</span></label>
+          <div class="sy-import-address"><input class="input" id="import-url" type="url" maxlength="2000" placeholder="https://example.com" required aria-required="true" /><button class="btn-solid" id="import-read" type="button">读取资料</button></div>
+          <p class="hint" id="import-progress" role="status" aria-live="polite">读取后先预览，确认保存才会创建资源</p>
+          <p class="form-error" id="import-error" role="alert" hidden></p>
+          <div id="import-duplicates" hidden></div>
+          <div id="import-preview" hidden>
+            <p class="sy-import-warning" id="import-warning"></p>
+
+            <div class="sy-import-icon-row"><div class="icon-bay light"><img id="import-icon" alt="所选资源图标" width="40" height="40" hidden /><span id="import-icon-empty">暂无图标</span></div><div class="icon-bay dark"><img id="import-icon-dark" alt="" width="40" height="40" hidden /></div><span class="hint">图标已自动预选，可展开更换</span></div>
+            <details class="sy-import-icon-options" id="import-icon-options"><summary>更换图标</summary><div class="icon-candidates" id="import-icons" role="group" aria-label="导入图标候选" hidden></div><div class="sy-import-entry"><label class="btn-line" for="import-icon-file" tabindex="0" id="import-icon-pick">选择图片</label><input type="file" class="sr-only" id="import-icon-file" accept="image/png,image/jpeg,image/webp" /><button type="button" class="btn-line" id="import-icon-none">暂不设置</button></div></details>
+            <div class="sy-import-fields">
+              <div class="field"><label for="import-name">名称<span class="req-star" aria-hidden="true">*</span></label><input class="input" id="import-name" maxlength="80" required aria-required="true" /></div>
+              <div class="field"><label for="import-summary">一句话简介<span class="req-star" aria-hidden="true">*</span></label><textarea class="input" id="import-summary" rows="2" maxlength="200" required aria-required="true"></textarea></div>
+              <div class="field-row"><div class="field"><label for="import-type">资源类型（建议，需确认）</label><select class="input" id="import-type"><option value="website">网站</option><option value="software">软件</option></select></div><div class="field"><label for="import-category">分类（可调整）</label><select class="input" id="import-category"><option value="">未分类</option></select></div></div>
+              <div class="field"><label for="import-official">官网 / 项目地址<span class="req-star" aria-hidden="true">*</span></label><input class="input" id="import-official" type="url" maxlength="2000" required aria-required="true" /></div>
+              <fieldset id="import-platforms" hidden><legend>软件平台<span class="req-star" aria-hidden="true">*</span></legend><p class="hint">至少选择一个平台，默认使用上面的官网入口，独立地址可在更多设置中填写</p><div class="sy-import-platforms"></div></fieldset>
+              <details id="import-more"><summary>更多设置</summary><p class="hint" id="import-source"></p><div class="field"><label for="import-description">详细介绍（纯文本，可留空）</label><textarea class="input" id="import-description" rows="4" maxlength="20000"></textarea></div><div class="field-row"><div class="field"><label for="import-tags">标签（逗号分隔）</label><input class="input" id="import-tags" maxlength="120" /></div><div class="field"><label for="import-version">版本（确认后填写）</label><input class="input" id="import-version" maxlength="40" /></div></div><div id="import-platform-links"></div></details>
+              <label class="sy-import-confirm"><input type="checkbox" id="import-confirmed" /><span>我已确认资源类型、官网地址及软件平台，可公开展示</span></label>
+              <p class="hint">保存后仍标记为「待核验」，不会把抓取成功当成人工核验</p>
+            </div>
+          </div>
+          <div id="import-success" hidden><h3>资源已保存</h3><p id="import-success-text"></p><p class="hint">内容保存在当前实例数据库中，导出的 JSON 可供整理并同步回 GitHub 的资源清单</p><div class="sy-import-entry"><a class="btn-line" id="import-export" download>导出这条资源 JSON</a><button class="btn-line" type="button" id="import-edit">继续编辑</button></div></div>
+        </div>
+        <div class="modal-foot"><button type="button" class="btn-line" data-close>关闭</button><button type="submit" class="btn-line" id="import-draft" value="draft" disabled>保存草稿</button><button type="submit" class="btn-solid" id="import-publish" value="published" disabled>确认并发布</button></div>
+      </form>
+    </dialog>
+    <script src="/assets/admin-import.js" defer></script>
 
     <!-- 资源编辑 -->
     <dialog class="modal" id="resource-modal" aria-labelledby="resource-modal-title">

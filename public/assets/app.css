@@ -5309,6 +5309,27 @@ body[data-page] .res .badge.platform { white-space: normal; overflow-wrap: anywh
 }
 
 /* Admin official icon discovery: scoped candidate controls. */
+/* Single-link import follows the incumbent admin controls and modal layout. */
+.sy-import-entry{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sy-import-modal{max-width:760px}
+.sy-import-address{display:flex;align-items:center;gap:10px;margin-top:10px}
+.sy-import-address .input{flex:1;min-width:0}.sy-import-address button{flex:none}
+.sy-import-fields{display:grid;gap:18px;margin-top:22px}
+.sy-import-icon-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 12px}
+.sy-import-icon-row img{object-fit:contain}.sy-import-icon-row>div:last-child{display:flex;gap:8px;flex-wrap:wrap}
+.sy-import-icon-row .icon-bay{width:52px;height:52px;flex:none}.sy-import-icon-row .icon-bay img{width:34px;height:34px}.sy-import-icon-row .hint{margin:0;font-size:13px}
+.sy-import-modal .sy-import-icon-options{padding:0 0 14px;border-top:0}.sy-import-icon-options>.sy-import-entry{margin-top:12px}
+.sy-import-modal .hint{font-size:13px;line-height:1.6;overflow-wrap:anywhere}.sy-import-modal #import-progress{margin:10px 0}
+.sy-import-modal #import-warning{font-size:13px;margin:12px 0}
+.sy-import-warning{padding:12px 14px;border-radius:12px;background:#f4f6fd;color:#344f79;line-height:1.7}
+.sy-import-platforms{display:flex;gap:16px;flex-wrap:wrap}.sy-import-platforms label,.sy-import-confirm{display:flex;align-items:flex-start;gap:8px;line-height:1.6}.sy-import-confirm input{margin-top:5px;flex:none}
+.sy-import-modal fieldset{min-width:0;margin:0;padding:14px;border:1px solid #dce4f7;border-radius:12px}
+.sy-import-modal details{padding:14px 0;border-top:1px solid #e3e9f5}.sy-import-modal summary{cursor:pointer;color:#233e67;font-weight:600}.sy-import-modal details[open] summary{margin-bottom:18px}
+.sy-import-modal .field{min-width:0}.sy-import-modal .field label{display:block;margin-bottom:7px}
+.sy-import-modal .modal-foot{flex-wrap:wrap}.sy-import-modal .modal-foot button{min-height:44px}
+.sy-import-duplicate{padding:16px 0;border-bottom:1px solid #e3e9f5}.sy-import-duplicate p{overflow-wrap:anywhere}
+.sy-import-modal :where(button,a,input,textarea,select,summary):focus-visible{outline:3px solid #607cff;outline-offset:3px}
+@media(max-width:540px){.sy-import-address{align-items:stretch;flex-direction:column}.sy-import-address button{align-self:flex-end}.sy-import-modal .field-row{display:grid;grid-template-columns:1fr}.sy-import-modal .modal-foot{gap:8px}.sy-import-modal .modal-foot button{padding:10px 14px}.sy-import-modal .modal-body{padding:20px}}
 .icon-candidates:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .icon-candidate{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border:1px solid #dce4f7;border-radius:16px;background:#f8faff;color:#142647;cursor:pointer;min-width:0;font:inherit}
 .icon-candidate img{width:56px;height:56px;object-fit:contain}

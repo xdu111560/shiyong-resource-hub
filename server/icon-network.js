@@ -25,12 +25,12 @@ function createReader({lookup=dns.lookup,request}={}){
    if(siteHost&&url.hostname.replace(/^www\./,'')!==siteHost)throw fail('ICON_CROSS_ORIGIN','官网跳转到了其他域名，请先核对官网地址');
    const ips=await timeout(lookup(url.hostname,{all:true,family:4}),Math.min(4000,deadline-Date.now()),signal).catch(e=>{if(e.status)throw e;throw fail('ICON_DNS','无法解析官网地址，请检查网址');});
    if(!ips.length||ips.some(i=>!publicIPv4(i.address)))throw fail('ICON_PRIVATE_ADDRESS','不能访问服务器本机、内网或保留地址');
-   const limit=kind==='page'?256*1024:kind==='manifest'?64*1024:2*1024*1024;
+   const limit=kind==='page'?256*1024:['manifest','json'].includes(kind)?64*1024:2*1024*1024;
    const result=await new Promise((resolve,reject)=>{
     let settled=false,wire=0,total=0;const chunks=[];let response,decoded;
     const finish=(error,value)=>{if(settled)return;settled=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);if(error){response?.destroy();decoded?.destroy();req.destroy();reject(error);}else resolve(value);};
     const factory=request||(url.protocol==='https:'?https.request:http.request);
-    const req=factory(url,{method:'GET',headers:{'User-Agent':'Shiyong-IconDiscovery/1.0','Accept':kind==='page'?'text/html,application/xhtml+xml':kind==='manifest'?'application/manifest+json,application/json':'image/png,image/webp,image/jpeg,image/x-icon,*/*;q=0.2','Accept-Encoding':'identity'},lookup:(_hostname,options,cb)=>options.all?cb(null,[ips[0]]):cb(null,ips[0].address,4)},res=>{
+    const req=factory(url,{method:'GET',headers:{'User-Agent':'Shiyong-IconDiscovery/1.0','Accept':kind==='page'?'text/html,application/xhtml+xml':['manifest','json'].includes(kind)?'application/manifest+json,application/json':'image/png,image/webp,image/jpeg,image/x-icon,*/*;q=0.2','Accept-Encoding':'identity'},lookup:(_hostname,options,cb)=>options.all?cb(null,[ips[0]]):cb(null,ips[0].address,4)},res=>{
      response=res;const status=res.statusCode;
      if([301,302,303,307,308].includes(status)&&res.headers.location){finish(null,{redirect:res.headers.location});res.destroy();return;}
      if(status<200||status>=300){finish(fail([401,403,429].includes(status)?'ICON_RESTRICTED':'ICON_HTTP',[401,403,429].includes(status)?'官网限制了自动访问，请手动上传图标':'官网页面或图标暂时不可访问'));return;}
