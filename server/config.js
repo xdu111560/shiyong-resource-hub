@@ -34,6 +34,10 @@ const config = {
   sessionTtlMs: envInt('SESSION_TTL_MINUTES', 720) * 60 * 1000,
   cookieSecure: envBool('COOKIE_SECURE', false),
   trustProxy: envBool('TRUST_PROXY', false),
+  // 全局限流：每 IP 每窗口请求数；静态资源（/assets、/media）不计入，避免多图页面误伤。
+  rateLimitEnabled: envBool('RATE_LIMIT_ENABLED', true),
+  rateLimitWindowMs: envInt('RATE_LIMIT_WINDOW_MINUTES', 1) * 60 * 1000,
+  rateLimitMax: envInt('RATE_LIMIT_MAX', 600),
   loginMaxFailures: envInt('LOGIN_MAX_FAILURES', 5),
   loginWindowMs: envInt('LOGIN_WINDOW_MINUTES', 15) * 60 * 1000,
   loginBlockMs: envInt('LOGIN_BLOCK_MINUTES', 15) * 60 * 1000,

@@ -14,9 +14,13 @@ const { mountSubmitRoutes } = require('./routes/submit');
 const { router: adminRoutes } = require('./routes/admin');
 const { createPrivateIconsCache } = require('./private-icons');
 const { safeFileName, iconPath, publicLegacyFiles } = require('./icons');
+const { createGlobalLimiter } = require('./rate-limit');
 
 const app = express();
 app.disable('x-powered-by');
+// 反向代理后按一跳信任 X-Forwarded-For（取 nginx 追加的右侧地址），
+// 自定义业务限流与全局限流都据此识别客户端；直连模式下不信任该头。
+if (config.trustProxy) app.set('trust proxy', 1);
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -35,6 +39,8 @@ app.use((req, res, next) => {
   if (req.path.startsWith('/admin')) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   next();
 });
+
+app.use(createGlobalLimiter());
 
 app.use('/api/admin', adminRoutes);
 
