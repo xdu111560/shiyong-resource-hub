@@ -85,6 +85,16 @@ async function main() {
     }
   });
 
+  await check('图标/头像校验拒绝非 Buffer 输入（类型混淆防护）', async () => {
+    for (const bad of ['../package.json', ['not', 'a', 'buffer'], { length: 10 }, null]) {
+      await assert.rejects(
+        icons.validateAndEncode(bad),
+        (error) => error.status === 400 && error.code === 'EMPTY_ICON',
+        `validateAndEncode(${JSON.stringify(bad)}) 应 400`
+      );
+    }
+  });
+
   const server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;

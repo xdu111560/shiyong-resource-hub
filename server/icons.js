@@ -233,7 +233,7 @@ function discardIconArtifacts(fileName, token) {
  * @param {Buffer} buffer
  */
 async function validateAndEncode(buffer) {
-  if (!buffer || !buffer.length) throw httpError(400, 'EMPTY_ICON', '没有收到图片内容');
+  if (!Buffer.isBuffer(buffer) || !buffer.length) throw httpError(400, 'EMPTY_ICON', '没有收到图片内容');
   if (buffer.length > MAX_BYTES) {
     throw httpError(413, 'ICON_TOO_LARGE', '图标不能超过 2MB');
   }

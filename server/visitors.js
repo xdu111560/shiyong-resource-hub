@@ -520,7 +520,7 @@ function removeAvatarStageFiles(token) {
 }
 
 async function validateAvatarBuffer(buffer) {
-  if (!buffer || !buffer.length) throw httpError(400, 'EMPTY_AVATAR', '没有收到图片内容');
+  if (!Buffer.isBuffer(buffer) || !buffer.length) throw httpError(400, 'EMPTY_AVATAR', '没有收到图片内容');
   if (buffer.length > AVATAR_MAX_BYTES) {
     throw httpError(413, 'AVATAR_TOO_LARGE', '头像不能超过 2MB');
   }

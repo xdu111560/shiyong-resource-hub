@@ -503,7 +503,8 @@ async function toggleStatus(item, button) {
   }
 
   function renderIconEditor() {
-    const url = iconState.displayUrl || '';
+    // 预览地址只接受本站相对路径，避免把任意协议或外部地址设进 img.src。
+    const url = /^\/(?!\/)/.test(iconState.displayUrl || '') ? iconState.displayUrl : '';
     for (const [imgId, fallbackId] of [['res-icon-preview', 'res-icon-fallback'], ['res-icon-preview-dark', 'res-icon-fallback-dark']]) {
       const img = $('#' + imgId);
       const fallback = $('#' + fallbackId);
