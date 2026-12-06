@@ -2,7 +2,9 @@ name: security
 
 # 公开仓库的最小权限安全检查：
 # - 只读 GITHUB_TOKEN，不使用 pull_request_target，不在 PR 流程里接触生产凭据；
-# - 秘密扫描覆盖完整历史；依赖审计只读 lockfile；自测跑在干净 runner 上。
+# - 秘密扫描覆盖完整历史，并跑规则回归证明 allowlist 没有按目录放行；
+# - 主项目审计生产依赖，effects 审计完整构建链（含 Vite/esbuild 等 devDependencies）；
+# - 自测跑在干净 runner 上。
 on:
   push:
     branches: [main]
@@ -16,9 +18,12 @@ concurrency:
   group: security-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  GITLEAKS_VERSION: 8.30.1
+
 jobs:
   secret-scan:
-    name: secret scan (gitleaks)
+    name: secret scan (gitleaks, full history + rules regression)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,9 +33,28 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: install gitleaks for rules regression
+        run: |
+          set -euo pipefail
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          # 下载路径与校验路径必须是同一个文件名，否则 sha256sum -c 会找不到文件。
+          curl -sSfL -o "/tmp/${archive}" "${base}/${archive}"
+          curl -sSfL -o /tmp/gitleaks-checksums.txt "${base}/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          # 清单里必须恰好有一条该文件名的记录，避免空匹配被当成校验通过。
+          count=$(awk -v f="${archive}" '$2==f' /tmp/gitleaks-checksums.txt | wc -l)
+          test "${count}" -eq 1
+          awk -v f="${archive}" '$2==f {print $1"  /tmp/"$2}' /tmp/gitleaks-checksums.txt | sha256sum -c -
+          mkdir -p /tmp/gitleaks-bin
+          tar -xzf "/tmp/${archive}" -C /tmp/gitleaks-bin gitleaks
+          /tmp/gitleaks-bin/gitleaks version
+      - name: allowlist rules regression
+        env:
+          GITLEAKS_BIN: /tmp/gitleaks-bin/gitleaks
+        run: node scripts/check-secrets-selftest.js
 
   dependency-audit:
-    name: dependency audit (production deps)
+    name: dependency audit (main prod + effects full build chain)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,12 +64,13 @@ jobs:
           cache: npm
       - name: install (no lifecycle scripts)
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: audit main project
+      - name: audit main project production deps
         run: npm audit --omit=dev --audit-level=high
       - name: install effects (no lifecycle scripts)
         run: npm --prefix effects ci --ignore-scripts --no-audit --no-fund
-      - name: audit effects island
-        run: npm --prefix effects audit --omit=dev --audit-level=high
+      - name: audit effects full build chain
+        # 不使用 --omit=dev：Vite/esbuild 属于构建链 devDependencies，也必须被门禁覆盖。
+        run: npm --prefix effects audit --audit-level=high
 
   test:
     name: test

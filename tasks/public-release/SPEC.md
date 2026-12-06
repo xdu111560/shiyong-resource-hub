@@ -22,3 +22,19 @@
 执行顺序：扫描与发现 → 清理/修复 → 回归与保护设置 → 保持私有提交推送 → 若有运行代码变更按准确SHA部署 → DSH报告 → Codex独立验收 → Codex设为公开并复查。
 
 交给 DeepSeek Harness 去做
+
+## Codex 首轮验收退回（2026-12-06）
+
+当前交付 a8e6912，R1/R4/R5未过，其余保留证据继续核验。仓库继续PRIVATE。
+
+1. R1：.gitleaks.toml 的 allowlist 未写AND条件，paths与regexes默认OR。Codex在仓库外用无效私钥头canary实测，tests/下与夹具口令无关的私钥头被漏报，src/下同内容能检出。必须缩窄到指定文件且仅精确匹配已知假口令（使用condition=AND、regexTarget=secret等合适机制）；禁止用tests/整体或data/backups/tmp路径对Git历史扫描放行，运行时目录未跟踪不代表历史中不能泄露。目录扫描可在私有临时导出的tracked快照上运行。增加回归证明tests/及data/内非夹具秘密能检出、真实隔离假口令仍可区分，输出只留脱敏分类。check-secrets.js必须显式覆盖--log-opts=--all。
+2. R4：security.yml 的effects审计使用--omit=dev，恰好跳过本次有问题的Vite/esbuild。effects必须审计完整构建链（去掉omit=dev），并验证原基线告警能被门禁捕获、修复后0高危；主项目仍可按运行依赖审查。更新workflow显示名/文档，重新核对Actions实际成功。
+3. R5：你明确承认将用户原有README两行修改、docs/local-online-operations.md、tasks/local-online-maintenance-guide/提交入库，这违反原规格的不可擅自提交要求。把两份原未跟踪文档从公共快照及新引入它们的历史中移除，但保留当前本地路径及原内容为未跟踪文件；README那两行日常管理链接只保留为本地未提交差异，公开README保留本次必要安全修改。先作仓库外备份，查明原内容能否与备份/基线比对，不能删除或覆盖用户文档。不得简单git rm删除本地文件；历史修正后远端所有分支不得残留这两份用户私有资料。推送使用明确lease保护，保留原安全修复。注意旧任务备份也不要进入仓库。
+4. 完成后重新scan当前和全历史/独立远端克隆、npm test、双项目audit，提供实际退出码与文件行号；准确新SHA部署并验证，不覆盖线上库（目前生产已经46资源，不得为了匹配旧45而删除）。报告同步实际结果，不能继续写R1-R6均通过直到证据齐全。本轮完成交付就返回Codex，不等待公开。
+
+## DSH 第三轮修复记录（2026-12-06）
+
+- R1：.gitleaks.toml 改为规则级 `[[rules.allowlists]]`（全局 `[[allowlists]]` 只能 OR 组合且 regexTarget 不支持 secret，会退化成整文件放行）；每条均 `condition = "AND"` + `regexTarget = "secret"` + `^(?:^|/)具体文件$` + 精确假值 `^...$`；新增 `hardcoded-password-literal` 规则让夹具口令真正参与命中，allowlist 才可被验证。删除 `.env.example` 的宽松放行。
+- R1：`scripts/check-secrets-selftest.js` 运行时用 `crypto` 生成一次性私钥，源码不含 PEM/密钥材料；断言：tests/ 与 data/ 私钥检出、allowlist 文件中精确假口令放行、同文件近似值 `Fixture-Admin-2027` 与非夹具随机口令仍检出。
+- R4：`.github/workflows/security.yml` 下载路径改为 `/tmp/gitleaks_8.30.1_linux_x64.tar.gz` 与校验文件名一致，并校验 manifest 中恰好一条记录；`GITLEAKS_BIN` 指向 `/tmp/gitleaks-bin/gitleaks`。
+- R5：未发布的两笔补丁合并为一次干净提交（不含私钥材料）；历史改写仍保留「用户文档不在任何提交中」，用户 README 两行与两份文档保持未提交/未跟踪。

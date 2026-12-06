@@ -1,47 +1,145 @@
 # Gitleaks 配置：公共仓库在本地与 CI 复用同一套规则。
 # 用法（仓库根目录）：
-#   gitleaks git . --config .gitleaks.toml --redact --no-banner
-#   gitleaks dir . --config .gitleaks.toml --redact --no-banner
+#   gitleaks git . --config .gitleaks.toml --redact --no-banner --log-opts=--all   # 全 refs 历史
+#   gitleaks dir <tracked-snapshot-dir> --config .gitleaks.toml --redact --no-banner  # 当前快照
+#
+# 规则设计：
+# - 继承 Gitleaks 内置规则；另加一条「源码里硬编码口令字面量」规则，捕获 password: '...' 这类赋值。
+#   这条规则让测试夹具口令真正进入扫描结果，因此下面的 allowlist 是被实际使用、可被回归验证的，
+#   而不是一条无人命中的摆设。
+# - allowlist 必须写成规则级 [[rules.allowlists]]：全局 [[allowlists]] 只按 OR 组合，且 regexTarget
+#   不支持 "secret"，会退化成「路径命中即整文件放行」（这正是本轮修正前的缺陷）。
+# - 每条 allowlist 都是 condition = "AND"，同时限定「单个具体文件」与「完整锚定的精确假口令值」，
+#   regexTarget = "secret"（默认）：只比对命中到的 secret 本身，且必须 ^...$ 完全一致。
+#   因此任何目录都不存在整体放行；同一个文件里出现其他口令、近似值或私钥仍会被检出。
+# - 路径锚定写成 (?:^|/)rel/path$：dir 扫描的报告路径是绝对路径，锚定到「路径边界 + 完整相对路径」，
+#   仍然精确到具体文件，不会按目录整体放行。
+# - .env.example 不含可被规则命中的真实值，故不设 allowlist；不得用 example/substring 放行真实 secret。
+# - 运行时目录（data/、backups/、tmp/）不进入仓库，也不在这里放行；当前快照扫描针对
+#   已跟踪文件的临时导出目录（见 scripts/check-secrets.js --dir）。
 title = "shiyong-resource-hub"
 
 [extend]
-# 继承 Gitleaks 内置规则（云密钥、GitHub/OpenAI 令牌、私钥、数据库连接串等）。
 useDefault = true
 
 [[rules]]
-id = "shiyong-private-key-block"
-description = "PEM/PGP 私钥块"
-regex = '''-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY(?: BLOCK)?-----'''
-tags = ["key", "private-key"]
+id = "hardcoded-password-literal"
+description = "源码中硬编码的口令字面量（password/passwd 赋值后的引号字符串）"
+regex = '''(?i)(?:admin_?password|password|passwd)\s*[:=]\s*[''"]([^''"\s]{8,64})[''"]'''
+secretGroup = 1
 
-[[allowlists]]
-description = "测试夹具里的固定测试口令（仅用于隔离实例，不是生产凭据）"
-paths = ['''tests/.*''', '''scripts/(?:admin-welcome-preview-check|required-field-check)\.js''']
-regexTarget = "line"
-regexes = [
-  '''Fixture-(?:Admin|Import)-2026''',
-  '''Submit-Test-2026''',
-  '''Round3-Admin-2026''',
-  '''Visitor-Admin-2026''',
-  '''Comments-Admin-2026''',
-  '''Experience-Admin-2026''',
-  '''Preview-E2E-2026''',
-]
+# 以下每条 allowlist 只允许「该文件中的这一个（组）精确假口令」。
+# 任何其他文件、任何其他值（包括 Fixture-Admin-2027 这类近似值）都不会被放行。
 
-[[allowlists]]
-description = "公开示例配置里的占位符值"
-paths = ['''\.env\.example''']
-regexTarget = "line"
-regexes = ['''(?i)change-?me|placeholder|example''']
-[[allowlists]]
-description = "本地运行时与未跟踪目录（数据库快照、备份、临时调试文件；不会进入仓库）"
-paths = [
-  '''^backups/.*''',
-  '''^data/.*''',
-  '''^tmp/.*''',
-  '''^uploads/.*''',
-  '''^tests/\.tmp.*''',
-  '''^node_modules/.*''',
-  '''^effects/node_modules/.*''',
-  '''^\.security-reports/.*''',
-]
+  [[rules.allowlists]]
+  description = "tests/icon-discovery-test.js 的隔离测试口令（精确值）"
+  condition = "AND"
+  paths = ['''(?:^|/)tests/icon-discovery-test\.js$''']
+  regexTarget = "secret"
+  regexes = ['''^Fixture-Admin-2026$''']
+
+  [[rules.allowlists]]
+  description = "tests/link-import-test.js 的隔离测试口令（精确值）"
+  condition = "AND"
+  paths = ['''(?:^|/)tests/link-import-test\.js$''']
+  regexTarget = "secret"
+  regexes = ['''^Fixture-Import-2026$''']
+
+  [[rules.allowlists]]
+  description = "tests/resource-experience-test.js 的隔离测试口令（精确值）"
+  condition = "AND"
+  paths = ['''(?:^|/)tests/resource-experience-test\.js$''']
+  regexTarget = "secret"
+  regexes = ['''^Experience-Admin-2026$''']
+
+  [[rules.allowlists]]
+  description = "tests/round2-admin-test.js 的隔离测试口令（精确值）"
+  condition = "AND"
+  paths = ['''(?:^|/)tests/round2-admin-test\.js$''']
+  regexTarget = "secret"
+  regexes = ['''^Round2-Admin-2026$''']
+
+  [[rules.allowlists]]
+  description = "tests/round3-operations-test.js 的隔离测试口令（精确值）"
+  condition = "AND"
+  paths = ['''(?:^|/)tests/round3-operations-test\.js$''']
+  regexTarget = "secret"
+  regexes = ['''^Round3-Admin-2026$''']
+
+  [[rules.allowlists]]
+  description = "tests/comments-test.js 的隔离测试口令（精确值）"
+  condition = "AND"
+  paths = ['''(?:^|/)tests/comments-test\.js$''']
+  regexTarget = "secret"
+  regexes = ['''^Comments-Admin-2026$''']
+
+  [[rules.allowlists]]
+  description = "tests/submission-tests.js 的隔离测试口令（精确值）"
+  condition = "AND"
+  paths = ['''(?:^|/)tests/submission-tests\.js$''']
+  regexTarget = "secret"
+  regexes = ['''^Submit-Test-2026$''']
+
+  [[rules.allowlists]]
+  description = "tests/visitors-test.js 的隔离测试口令（精确值）"
+  condition = "AND"
+  paths = ['''(?:^|/)tests/visitors-test\.js$''']
+  regexTarget = "secret"
+  regexes = ['''^Visitor-Admin-2026$''']
+
+  [[rules.allowlists]]
+  description = "tests/icon-admin-test.js 的隔离测试口令（精确值）"
+  condition = "AND"
+  paths = ['''(?:^|/)tests/icon-admin-test\.js$''']
+  regexTarget = "secret"
+  regexes = ['''^Icons-Admin-2026$''']
+
+  [[rules.allowlists]]
+  description = "tests/run-tests.js 的隔离测试口令与负向测试口令（精确值）"
+  condition = "AND"
+  paths = ['''(?:^|/)tests/run-tests\.js$''']
+  regexTarget = "secret"
+  regexes = [
+    '''^Test-Admin-2026$''',
+    '''^Test-Admin-2027$''',
+    '''^Second-Admin-2026$''',
+    '''^Attacker-2026$''',
+    '''^wrong-password-1$''',
+    '''^not-the-password$''',
+    '''^password123$''',
+  ]
+
+  [[rules.allowlists]]
+  description = "scripts/submission-check.js 的隔离测试口令（精确值）"
+  condition = "AND"
+  paths = ['''(?:^|/)scripts/submission-check\.js$''']
+  regexTarget = "secret"
+  regexes = ['''^Browser-Check-2026$''']
+
+  [[rules.allowlists]]
+  description = "scripts/r6-public-probe.js 的负向测试口令（精确值）"
+  condition = "AND"
+  paths = ['''(?:^|/)scripts/r6-public-probe\.js$''']
+  regexTarget = "secret"
+  regexes = ['''^Attacker-2026$''']
+
+  [[rules.allowlists]]
+  description = "scripts/ui-icon-flow-evidence.js 的固定演示实例口令（精确值）"
+  condition = "AND"
+  paths = ['''(?:^|/)scripts/ui-icon-flow-evidence\.js$''']
+  regexTarget = "secret"
+  regexes = ['''^Ui-icon-flow-2026$''']
+
+  [[rules.allowlists]]
+  description = "scripts/visitor-flow-evidence.js 的固定演示实例口令（精确值）"
+  condition = "AND"
+  paths = ['''(?:^|/)scripts/visitor-flow-evidence\.js$''']
+  regexTarget = "secret"
+  regexes = ['''^E2e-Visitor-2026!$''']
+
+  [[rules.allowlists]]
+  description = "scripts/required-field-check.js 的中文占位提示（精确值，非口令）"
+  condition = "AND"
+  paths = ['''(?:^|/)scripts/required-field-check\.js$''']
+  regexTarget = "secret"
+  regexes = ['''^<隔离实例管理员口令>$''']

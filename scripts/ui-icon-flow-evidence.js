@@ -22,6 +22,15 @@ const OUT_DIR = path.join(ROOT, 'evidence', 'admin-icon-management');
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const DEBUG_PORT = 9334;
 
+function assertLoopback(base) {
+  let parsed;
+  try { parsed = new URL(base); } catch { parsed = null; }
+  const host = parsed ? parsed.hostname.toLowerCase() : '';
+  if (!['127.0.0.1', 'localhost', '::1', '[::1]'].includes(host)) {
+    console.error(`FAILED: --base 只允许本机回环地址（当前 ${host || base}）。该脚本会写入测试数据，拒绝连接远程实例。`);
+    process.exit(2);
+  }
+}
 function parseArgs(argv) {
   const out = { base: 'http://127.0.0.1:4180', admin: 'ui-admin', password: 'Ui-icon-flow-2026' };
   for (let i = 0; i < argv.length; i += 1) {
@@ -102,6 +111,7 @@ async function waitForDebugger() {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  assertLoopback(args.base);
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'icon-flow-chrome-'));
   const chrome = cp.spawn(
