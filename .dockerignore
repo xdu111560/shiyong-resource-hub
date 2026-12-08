@@ -18,3 +18,4 @@
 !scripts/lib/**
 !scripts/maintenance.js
 !scripts/init-admin.js
+!scripts/audit-resources.js

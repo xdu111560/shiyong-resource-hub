@@ -23,7 +23,7 @@ COPY LICENSE THIRD_PARTY_NOTICES.md UI-SOURCES.md ./
 COPY public/ ./public/
 COPY content/ ./content/
 COPY scripts/lib/ ./scripts/lib/
-COPY scripts/maintenance.js scripts/init-admin.js ./scripts/
+COPY scripts/maintenance.js scripts/init-admin.js scripts/audit-resources.js ./scripts/
 RUN mkdir -p /var/lib/shiyong/data /var/lib/shiyong/uploads /var/lib/shiyong/backups \
     && chown -R node:node /var/lib/shiyong
 USER node
