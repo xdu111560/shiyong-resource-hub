@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const { clientIp } = require('./client-ip');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const path = require('node:path');
@@ -361,14 +362,6 @@ function safeEqual(a, b) {
 // ---------------------------------------------------------------------------
 // 限速（持久、重启不丢；不保存明文 IP）
 // ---------------------------------------------------------------------------
-
-function clientIp(req) {
-  if (config.trustProxy) {
-    const raw = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-    if (raw) return raw;
-  }
-  return req.ip || (req.socket && req.socket.remoteAddress) || 'unknown';
-}
 
 function visitorIpTag(req) {
   return ipTag(req).slice(0, 24);

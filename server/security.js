@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const { clientIp } = require('./client-ip');
 const config = require('./config');
 const { q } = require('./db');
 
@@ -133,14 +134,6 @@ function safeEqual(a, b) {
   const bufB = Buffer.from(String(b));
   if (bufA.length !== bufB.length) return false;
   return crypto.timingSafeEqual(bufA, bufB);
-}
-
-function clientIp(req) {
-  if (config.trustProxy) {
-    const forwarded = req.headers['x-forwarded-for'];
-    if (typeof forwarded === 'string' && forwarded.trim()) return forwarded.split(',')[0].trim();
-  }
-  return req.socket.remoteAddress || 'unknown';
 }
 
 function rateLimitKey(req, username) {

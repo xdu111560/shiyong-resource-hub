@@ -352,7 +352,7 @@ async function postComment({ resourceId = R_PUBLISHED, token, ip, nickname = '�
       const req = { headers: { 'x-forwarded-for': '1.2.3.4' }, ip: '9.9.9.9', socket: { remoteAddress: '9.9.9.9' } };
       assertEqual(comments.clientIp(req), '9.9.9.9', '未信任代理时应忽略 XFF');
       config.trustProxy = true;
-      assertEqual(comments.clientIp(req), '1.2.3.4', '信任代理时取 XFF 首个');
+      assertEqual(comments.clientIp(req), '9.9.9.9', '信任代理时也只使用 Express 解析的地址，不直接取 XFF 首个');
     } finally {
       config.trustProxy = original;
     }
