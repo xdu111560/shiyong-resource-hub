@@ -1,0 +1,20 @@
+# Allowlist: no local databases, environment files, images or operational evidence.
+**
+!Dockerfile
+!.dockerignore
+!package.json
+!package-lock.json
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+!UI-SOURCES.md
+!server/
+!server/**
+!public/
+!public/**
+!content/
+!content/**
+!scripts/
+!scripts/lib/
+!scripts/lib/**
+!scripts/maintenance.js
+!scripts/init-admin.js
