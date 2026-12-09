@@ -59,6 +59,8 @@ const ACTIONS = new Set([
   'visitor.create',
   'visitor.profile',
   'visitor.recovery',
+  // 管理员后台补发恢复凭证（与用户自助再生成的 visitor.recovery 区分）
+  'visitor.recoveryReissue',
   'visitor.logout',
   'visitor.ban',
   'visitor.unban',

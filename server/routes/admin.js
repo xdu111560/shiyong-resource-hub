@@ -39,6 +39,7 @@ const {
   setVisitorStatus,
   resetVisitorProfile,
   renameVisitor,
+  reissueVisitorRecovery,
 } = require('../visitors');
 const { saveUpload, publicFileMeta, diskPathFor } = require('../files');
 const {
@@ -380,6 +381,24 @@ router.post('/visitors/:id/reset', (req, res) => {
 router.post('/visitors/:id/rename', (req, res) => {
   const visitor = renameVisitor(req.params.id, (req.body || {}).nickname, { actor: req.admin.username });
   res.json({ visitor });
+});
+
+// R2：补发恢复凭证。只允许 POST；GET/HEAD 不注册路由，天然不会生成新凭证。
+router.post('/visitors/:id/recovery', (req, res, next) => {
+  try {
+    const body = req.body || {};
+    const result = reissueVisitorRecovery(req, req.admin, req.params.id, {
+      currentPassword: body.currentPassword,
+      note: body.note,
+    });
+    // 明文只出现在本次响应里，禁止任何缓存/中间层留存。
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Pragma', 'no-cache');
+    res.json({ recovery: result.recovery, visitor: result.visitor });
+  } catch (err) {
+    if (err && err.retryAfterMs) res.setHeader('Retry-After', String(Math.ceil(err.retryAfterMs / 1000)));
+    next(err);
+  }
 });
 
 // ----- categories -----

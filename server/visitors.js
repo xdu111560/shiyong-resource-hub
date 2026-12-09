@@ -10,6 +10,12 @@ const config = require('./config');
 const { q, transaction } = require('./db');
 const { httpError, notFound } = require('./errors');
 const { recordAudit } = require('./audit');
+const {
+  verifyPassword,
+  checkLoginRate,
+  recordLoginFailure,
+  clearLoginFailures,
+} = require('./security');
 
 /**
  * 免注册访客身份（第十轮 V1–V9）。
@@ -26,6 +32,7 @@ const { recordAudit } = require('./audit');
 const NICKNAME_MIN = 2;
 const NICKNAME_MAX = 20;
 const BIO_MAX = 100;
+const REISSUE_NOTE_MAX = 200;
 const AVATAR_MAX_BYTES = config.visitorAvatarMaxBytes;
 const AVATAR_MAX_SIDE = 4096;
 const AVATAR_MAX_PIXELS = 4096 * 4096;
@@ -1090,6 +1097,76 @@ function renameVisitor(rawId, rawNickname, { actor } = {}) {
   });
 }
 
+// 管理员补发恢复凭证：口令错误限流键与管理员登录分离，互不耗尽对方配额。
+function reissuePasswordKey(admin) {
+  return `reissue|${admin && admin.username ? admin.username : ''}`;
+}
+
+/**
+ * 后台补发恢复凭证（V7 扩展）。
+ *
+ * - 只有已登录管理员调到这里；同源/CSRF 由路由层保证。
+ * - 先做接口级限流（每次调用都计数），再做口令错误限流，再校验当前管理员密码，
+ *   密码通过后才载入目标并校验状态，避免错误口令者用 400/404 探测访客。
+ * - 事务内「替换凭证 hash + 写专用审计」，任一失败整体回滚；不触碰资料/留言/会话。
+ * - 明文只作为返回值交给调用方，绝不落库、写审计或进日志。
+ */
+function reissueVisitorRecovery(req, admin, rawId, input = {}) {
+  if (!admin || !admin.adminId) throw httpError(401, 'UNAUTHORIZED', '请先登录');
+  const now = Date.now();
+  const bucket = Math.floor(now / Math.max(60 * 1000, config.visitorReissueRateWindowMs));
+  const callRate = takeRate({
+    key: `admin-reissue|${admin.adminId}|${bucket}`,
+    max: config.visitorReissueRateMax,
+    windowMs: config.visitorReissueRateWindowMs,
+  });
+  if (callRate.blocked) {
+    const error = httpError(429, 'TOO_MANY_REQUESTS', '补发恢复凭证过于频繁，请稍后再试');
+    error.retryAfterMs = callRate.retryAfterMs;
+    throw error;
+  }
+  const passwordKey = reissuePasswordKey(admin);
+  const passwordRate = checkLoginRate(req, passwordKey);
+  if (passwordRate.blocked) {
+    const error = httpError(429, 'TOO_MANY_ATTEMPTS', '管理员密码错误次数过多，请稍后再试');
+    error.retryAfterMs = passwordRate.retryAfterMs;
+    throw error;
+  }
+  const currentPassword = typeof input.currentPassword === 'string' ? input.currentPassword : '';
+  if (!currentPassword) {
+    throw httpError(400, 'VALIDATION_ERROR', '请输入当前管理员密码', { field: 'currentPassword' });
+  }
+  // 先校验口令、后载入目标：错误口令者无法通过 400/404 探测目标是否存在或封禁。
+  const adminRow = currentPassword.length <= 200 ? q.get('SELECT id, password_hash FROM admins WHERE id = ?', admin.adminId) : null;
+  if (!adminRow || !verifyPassword(currentPassword, adminRow.password_hash)) {
+    recordLoginFailure(req, passwordKey);
+    // 用 403 而非 401：管理员会话仍然有效，只是本次敏感操作的口令不对；
+    // 后台前端把 401 视为“登录失效”，会误清掉弹窗里的凭证与密码。
+    throw httpError(403, 'INVALID_CREDENTIALS', '管理员密码不正确');
+  }
+  clearLoginFailures(req, passwordKey);
+  const row = adminLoadVisitor(rawId);
+  const note = String(input.note == null ? '' : input.note).trim();
+  if (!note) throw httpError(400, 'VALIDATION_ERROR', '请填写补发原因', { field: 'note' });
+  if (note.length > REISSUE_NOTE_MAX) {
+    throw httpError(400, 'VALIDATION_ERROR', `补发原因最多 ${REISSUE_NOTE_MAX} 字`, { field: 'note' });
+  }
+  if (row.status !== 'active') throw httpError(403, 'VISITOR_BANNED', '已封禁身份不能补发恢复凭证');
+  const recovery = transaction(() => {
+    const value = issueRecovery(row.id);
+    recordAudit({
+      resourceId: null,
+      actor: admin.username,
+      actorType: 'admin',
+      source: 'admin',
+      action: 'visitor.recoveryReissue',
+      changes: { visitorId: row.id, publicId: row.public_id, nickname: row.nickname, note },
+    });
+    return value;
+  });
+  return { recovery, visitor: toAdminVisitor(q.get('SELECT * FROM visitors WHERE id = ?', row.id)) };
+}
+
 function visitorStats() {
   const row = q.get("SELECT COUNT(*) AS all_count, SUM(CASE WHEN status = 'banned' THEN 1 ELSE 0 END) AS banned FROM visitors");
   return { all: Number(row.all_count || 0), banned: Number(row.banned || 0) };
@@ -1188,6 +1265,7 @@ module.exports = {
   listAdminVisitors,
   setVisitorStatus,
   resetVisitorProfile,
+  reissueVisitorRecovery,
   renameVisitor,
   visitorStats,
   adminLoadVisitor,

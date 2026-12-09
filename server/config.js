@@ -77,6 +77,9 @@ const config = {
   visitorCommentRateWindowMs: envInt('VISITOR_COMMENT_RATE_WINDOW_MINUTES', 60) * 60 * 1000,
   visitorCreateRateMax: envInt('VISITOR_CREATE_RATE_MAX', 5),
   visitorRestoreRateMax: envInt('VISITOR_RESTORE_RATE_MAX', 10),
+  // 后台补发恢复凭证：每个管理员每窗口最多调用次数（含失败），防止口令泄露后被刷接口。
+  visitorReissueRateMax: envInt('ADMIN_REISSUE_RATE_MAX', 10),
+  visitorReissueRateWindowMs: envInt('ADMIN_REISSUE_RATE_WINDOW_MINUTES', 60) * 60 * 1000,
   // 可信公开源：只读服务端环境变量，绝不从 Host/X-Forwarded-Host 推导。
   publicOrigin: process.env.PUBLIC_ORIGIN || '',
 };

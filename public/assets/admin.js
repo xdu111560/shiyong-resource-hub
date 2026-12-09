@@ -4,6 +4,8 @@
   const { el, formatDate, formatBytes, toast } = window.SY;
 
   let csrf = null;
+  // 补发请求代次：关闭弹窗、退出登录、切换目标都会递增，迟到的响应据此丢弃。
+  let reissueAttemptSeq = 0;
   let operator = '';
   let cachedCategories = [];
   let editingResourceId = null;
@@ -68,6 +70,13 @@
   function showLogin() {
     adminView.hidden = true;
     loginView.hidden = false;
+    // 登录态变化（401/退出）时，作废在途补发响应，并清除弹窗里的密码与凭证。
+    reissueAttemptSeq += 1;
+    clearReissueSensitive();
+    for (const selector of ['#visitor-reissue-modal', '#visitor-reissue-result-modal']) {
+      const dialog = $(selector);
+      if (dialog && dialog.open) dialog.close();
+    }
     const input = $('#login-username');
     if (input instanceof HTMLInputElement) input.focus();
   }
@@ -314,7 +323,7 @@ async function loadAudit() {
     }
     body.textContent = '';
     if (!data.items.length) body.appendChild(el('tr', {}, [el('td', { colspan: '5', class: 'muted', text: '暂无修改记录。' })]));
-    const actionLabel = { create: '创建', update: '编辑', publish: '发布', unpublish: '撤回', trash: '移入回收站', restore: '恢复', sync: '清单同步' };
+    const actionLabel = { create: '创建', update: '编辑', publish: '发布', unpublish: '撤回', trash: '移入回收站', restore: '恢复', sync: '清单同步', 'visitor.recovery': '用户再生成凭证', 'visitor.recoveryReissue': '管理员补发恢复凭证' };
     for (const item of data.items) {
       const changes = Object.entries(item.changes || {})
         .map(([key, v]) => `${key}: ${String(v.before ?? '空')} → ${String(v.after ?? '空')}`)
@@ -1648,6 +1657,17 @@ async function toggleStatus(item, button) {
     return el('span', { class: `badge-status is-${status}`, text: label });
   }
 
+  // 封禁身份不可补发：按钮直接禁用，并给出可读的原因（服务端仍会独立拒绝）。
+  function reissueButton(item) {
+    const button = el('button', { type: 'button', class: 'mini danger reissue-trigger', text: '补发凭证', onclick: () => openVisitorReissue(item) });
+    if (item.status === 'banned') {
+      button.disabled = true;
+      button.title = '已封禁身份不可补发恢复凭证';
+      button.setAttribute('aria-disabled', 'true');
+    }
+    return button;
+  }
+
   function renderVisitors(result) {
     visitorState.page = result.page;
     visitorState.totalPages = result.totalPages;
@@ -1713,6 +1733,7 @@ async function toggleStatus(item, button) {
             }
           },
         }),
+        reissueButton(item),
         el('button', { type: 'button', class: 'mini', text: '更正昵称', onclick: () => openVisitorRename(item) }),
       ]);
       body.append(
@@ -1786,6 +1807,203 @@ async function toggleStatus(item, button) {
 
   for (const close of document.querySelectorAll('#visitor-rename-modal [data-close]')) {
     close.addEventListener('click', () => $('#visitor-rename-modal').close());
+  }
+
+  // ---------- 补发恢复凭证（R5：明文只活在本次弹窗，关闭即清） ----------
+  const reissueState = { visitorId: '', recovery: '', nickname: '', publicId: '', objectUrl: '', suppressCloseClear: false };
+
+  // 清空密码/原因/凭证 DOM 与内存，并撤销下载 object URL；不可用于重开历史结果。
+  // keepRecovery：成功接力到结果弹窗时只清密码与原因，保留本次凭证。
+  function clearReissueSensitive(options = {}) {
+    const keepRecovery = options.keepRecovery === true;
+    const selectors = keepRecovery
+      ? ['#visitor-reissue-password', '#visitor-reissue-note']
+      : ['#visitor-reissue-password', '#visitor-reissue-note', '#visitor-reissue-credential'];
+    for (const selector of selectors) {
+      const field = $(selector);
+      if (field) field.value = '';
+    }
+    if (keepRecovery) return;
+    for (const selector of ['#visitor-reissue-error', '#visitor-reissue-hint', '#visitor-reissue-result-error']) {
+      const node = $(selector);
+      if (node) {
+        node.textContent = '';
+        node.hidden = true;
+      }
+    }
+    for (const selector of ['#visitor-reissue-target', '#visitor-reissue-result-target']) {
+      const node = $(selector);
+      if (node) node.textContent = '';
+    }
+    if (reissueState.objectUrl) {
+      URL.revokeObjectURL(reissueState.objectUrl);
+      reissueState.objectUrl = '';
+    }
+    reissueState.visitorId = '';
+    reissueState.recovery = '';
+    reissueState.nickname = '';
+    reissueState.publicId = '';
+  }
+
+  function recoveryDisplay(value) {
+    return String(value || '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+      .replace(/(.{8})(?=.)/g, '$1-');
+  }
+
+  function openVisitorReissue(item) {
+    // 切换目标：作废上一个目标在途的响应，绝不复用到新目标。
+    reissueAttemptSeq += 1;
+    // 接力标记只属于「刚刚成功」的那一次关闭，新开弹窗必须复位。
+    reissueState.suppressCloseClear = false;
+    clearReissueSensitive();
+    const submit = $('#visitor-reissue-submit');
+    submit.disabled = false;
+    submit.textContent = '确认补发';
+    reissueState.visitorId = String(item.id);
+    reissueState.nickname = item.nickname || '';
+    reissueState.publicId = item.publicId || '';
+    $('#visitor-reissue-target').textContent = `目标身份：${item.nickname}（公开 ID ${item.publicId}）`;
+    const error = $('#visitor-reissue-error');
+    error.hidden = true;
+    const modal = $('#visitor-reissue-modal');
+    modal.showModal();
+    $('#visitor-reissue-note').focus();
+  }
+
+  function showReissueResult(recovery, visitor) {
+    const modal = $('#visitor-reissue-result-modal');
+    reissueState.recovery = String(recovery || '');
+    reissueState.nickname = (visitor && visitor.nickname) || reissueState.nickname || '';
+    reissueState.publicId = (visitor && visitor.publicId) || reissueState.publicId || '';
+    const field = $('#visitor-reissue-credential');
+    field.value = recoveryDisplay(reissueState.recovery);
+    $('#visitor-reissue-result-target').textContent = `目标身份：${reissueState.nickname}（公开 ID ${reissueState.publicId}）`;
+    const error = $('#visitor-reissue-result-error');
+    error.hidden = true;
+    modal.showModal();
+    field.focus();
+    field.select();
+  }
+
+  $('#visitor-reissue-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const error = $('#visitor-reissue-error');
+    const hint = $('#visitor-reissue-hint');
+    const submit = $('#visitor-reissue-submit');
+    if (submit.disabled) return; // 防重复提交：请求在途时忽略再次提交
+    error.hidden = true;
+    hint.hidden = true;
+    const note = $('#visitor-reissue-note').value.trim();
+    const password = $('#visitor-reissue-password').value;
+    if (!note) {
+      error.textContent = '请填写补发原因';
+      error.hidden = false;
+      return;
+    }
+    if (!password) {
+      error.textContent = '请输入当前管理员密码';
+      error.hidden = false;
+      return;
+    }
+    const visitorId = reissueState.visitorId;
+    const attempt = ++reissueAttemptSeq;
+    const confirmModal = $('#visitor-reissue-modal');
+    // 过期判定：代次变化（关闭/退出/换目标）、目标变化、或不处于确认弹窗中，一律丢弃。
+    const stale = () => attempt !== reissueAttemptSeq || reissueState.visitorId !== visitorId || !confirmModal.open;
+    submit.disabled = true;
+    submit.textContent = '正在补发…';
+    try {
+      const data = await adminFetch(`/visitors/${visitorId}/recovery`, {
+        method: 'POST',
+        body: { currentPassword: password, note },
+      });
+      if (stale()) return; // 迟到成功不弹结果、不复活凭证，也不提示
+      $('#visitor-reissue-password').value = '';
+      $('#visitor-reissue-note').value = '';
+      // 显式接力标记：成功关闭确认框时保留本次凭证，不依赖任一弹窗是否 open。
+      reissueState.suppressCloseClear = true;
+      confirmModal.close();
+      toast('已补发新的恢复凭证');
+      showReissueResult(data.recovery, data.visitor);
+    } catch (err) {
+      if (stale()) return; // 迟到失败不得污染已关闭或已换目标的弹窗
+      if (typeof err.status === 'number') {
+        // 明确失败：凭证未变或未生成，可修正后重试。
+        error.textContent = errorText(err);
+        error.hidden = false;
+      } else {
+        // 网络中断/超时：结果未知，不能诱导用户重试（可能已生效并让旧凭证失效）。
+        hint.textContent = '网络异常，无法确认补发是否生效。请勿重复提交：先刷新页面与访客列表，再让对方试一次旧凭证；仍无法恢复时再补发一次。';
+        hint.hidden = false;
+      }
+    } finally {
+      if (attempt === reissueAttemptSeq) {
+        submit.disabled = false;
+        submit.textContent = '确认补发';
+      }
+    }
+  });
+
+  $('#visitor-reissue-copy').addEventListener('click', async () => {
+    if (!reissueState.recovery) return;
+    const field = $('#visitor-reissue-credential');
+    field.select();
+    try {
+      await navigator.clipboard.writeText(field.value);
+      toast('恢复凭证已复制');
+    } catch {
+      const copied = document.execCommand('copy');
+      toast(copied ? '恢复凭证已复制' : '复制未成功，请长按凭证复制，或下载恢复文件');
+    }
+  });
+
+  $('#visitor-reissue-download').addEventListener('click', () => {
+    if (!reissueState.recovery) return;
+    // 与 public/assets/recovery-file.js 的解析格式兼容：8 位一组、共 8 段。
+    const text =
+      `拾用 · 访客身份恢复凭证（管理员补发）\n` +
+      `网站：${location.origin}\n` +
+      `昵称：${reissueState.nickname}\n\n` +
+      `${recoveryDisplay(reissueState.recovery)}\n\n` +
+      `在网站右上角选择“恢复身份”，可导入本文件或粘贴凭证。\n` +
+      `这是管理员补发的新凭证，此前备份的凭证已失效；请通过安全渠道交给对方，并删除聊天记录。\n` +
+      `凭证可访问此身份的资料、收藏、留言和反馈，请保存在密码管理器或私人备份中，不要分享。\n`;
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    if (reissueState.objectUrl) URL.revokeObjectURL(reissueState.objectUrl);
+    reissueState.objectUrl = URL.createObjectURL(blob);
+    const link = el('a', { href: reissueState.objectUrl, download: 'shiyong-recovery.txt' });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    toast('恢复文件已下载');
+  });
+
+  for (const dialog of document.querySelectorAll('#visitor-reissue-modal, #visitor-reissue-result-modal')) {
+    for (const close of dialog.querySelectorAll('[data-close]')) {
+      close.addEventListener('click', () => dialog.close());
+    }
+    // 取消 / 关闭 / Esc 都走 close 事件。
+    // 成功接力：确认框关闭后结果框接力展示，显式标记下只清密码/原因，保留本次凭证。
+    dialog.addEventListener('close', () => {
+      // close 事件是异步任务：若同一弹窗已被新的目标重新打开，这次事件属于上一次关闭，
+      // 不能清空新目标正在输入的状态。
+      if (dialog.open) return;
+      if (dialog.id === 'visitor-reissue-modal' && reissueState.suppressCloseClear) {
+        reissueState.suppressCloseClear = false;
+        clearReissueSensitive({ keepRecovery: true });
+        return;
+      }
+      // 用户主动关闭/取消：作废在途请求，迟到响应不再打开结果或回填凭证。
+      const other = dialog.id === 'visitor-reissue-modal' ? $('#visitor-reissue-result-modal') : $('#visitor-reissue-modal');
+      if (other && other.open) return; // 另一个弹窗已经承载了新状态，迟到的关闭事件不得清空它
+      reissueAttemptSeq += 1;
+      const submit = $('#visitor-reissue-submit');
+      submit.disabled = false;
+      submit.textContent = '确认补发';
+      clearReissueSensitive();
+    });
   }
 
   $('#btn-refresh-visitors').addEventListener('click', () => {

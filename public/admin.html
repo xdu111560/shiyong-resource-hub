@@ -180,6 +180,8 @@
                   <option value="trash">移入回收站</option>
                   <option value="restore">恢复</option>
                   <option value="sync">清单同步</option>
+                  <option value="visitor.recovery">用户再生成凭证</option>
+                  <option value="visitor.recoveryReissue">管理员补发恢复凭证</option>
                 </select>
               </div>
             </div>
@@ -322,7 +324,7 @@
                 <button type="button" class="mini" id="btn-refresh-visitors">刷新</button>
               </div>
             </div>
-            <p class="muted small" id="visitors-note">访客身份免注册，昵称全站唯一。这里可以封禁/解封、重置违规头像或简介、受控更正昵称；系统不会展示恢复凭证或会话明文，也不能删除已审核留言（走留言管理隐藏）。</p>
+            <p class="muted small" id="visitors-note">访客身份免注册，昵称全站唯一。这里可以封禁/解封、重置违规头像或简介、受控更正昵称、补发恢复凭证（需再次输入管理员密码并写明原因）；系统不会展示历史恢复凭证或会话明文，也不能删除已审核留言（走留言管理隐藏）。</p>
             <div class="table-wrap mt-14">
               <table class="table">
                 <thead>
@@ -359,6 +361,55 @@
               <button type="submit" class="btn-solid" id="visitor-rename-submit">保存</button>
             </div>
           </form>
+        </dialog>
+
+        <dialog class="modal reissue-modal" id="visitor-reissue-modal" aria-labelledby="visitor-reissue-title" style="width:min(560px,calc(100vw - 32px))">
+          <form class="modal-form" id="visitor-reissue-form" method="dialog" novalidate>
+            <div class="modal-head">
+              <h2 id="visitor-reissue-title">补发恢复凭证</h2>
+              <button type="button" class="modal-close" data-close aria-label="关闭">×</button>
+            </div>
+            <div class="modal-body">
+              <p class="reissue-target" id="visitor-reissue-target"></p>
+              <p class="reissue-warn">补发后：旧恢复凭证立即失效；已经登录该身份的设备保持登录；新凭证只在补发成功后显示一次。补发前请先核实对方身份。</p>
+              <p class="req-legend">标 <span class="req-star" aria-hidden="true">*</span> 为必填项</p>
+              <label class="field">
+                <span>补发原因（写入后台记录，最多 200 字）<span class="req-star" aria-hidden="true">*</span></span>
+                <textarea class="textarea" id="visitor-reissue-note" rows="3" maxlength="200" required></textarea>
+              </label>
+              <label class="field">
+                <span>当前管理员密码<span class="req-star" aria-hidden="true">*</span></span>
+                <input class="input" id="visitor-reissue-password" type="password" autocomplete="current-password" required />
+              </label>
+              <p class="form-error" id="visitor-reissue-error" role="alert" hidden></p>
+              <p class="hint" id="visitor-reissue-hint" hidden></p>
+            </div>
+            <div class="modal-foot">
+              <button type="button" class="btn-line" data-close>取消</button>
+              <button type="submit" class="btn-solid" id="visitor-reissue-submit">确认补发</button>
+            </div>
+          </form>
+        </dialog>
+
+        <dialog class="modal reissue-modal" id="visitor-reissue-result-modal" aria-labelledby="visitor-reissue-result-title" style="width:min(560px,calc(100vw - 32px))">
+          <div class="modal-head">
+            <h2 id="visitor-reissue-result-title">新的恢复凭证</h2>
+            <button type="button" class="modal-close" data-close aria-label="关闭">×</button>
+          </div>
+          <div class="modal-body">
+            <p class="reissue-target" id="visitor-reissue-result-target"></p>
+            <p class="recovery-warn">这是唯一一次显示，请立刻保存；关闭后无法再次查看，只能重新补发。</p>
+            <textarea class="recovery-input" id="visitor-reissue-credential" rows="2" readonly aria-label="新的恢复凭证"></textarea>
+            <div class="recovery-actions">
+              <button type="button" class="btn-line sm" id="visitor-reissue-copy">复制</button>
+              <button type="button" class="btn-line sm" id="visitor-reissue-download">下载 .txt</button>
+            </div>
+            <p class="hint">让对方在网站右上角选择「恢复身份」并导入本文件或粘贴凭证。请通过安全渠道交付，交付后删除聊天记录。</p>
+            <p class="form-error" id="visitor-reissue-result-error" role="alert" hidden></p>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn-solid" data-close id="visitor-reissue-done">我已保存</button>
+          </div>
         </dialog>
 
         <section data-panel="settings" aria-label="站点设置" class="hidden">

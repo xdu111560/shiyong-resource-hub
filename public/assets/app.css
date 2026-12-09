@@ -4905,6 +4905,8 @@ select.select-native {
 .recovery-warn{margin:0 0 8px;color:#a3323f;font-size:12px;font-weight:600}
 .recovery-input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:13px;line-height:1.6;letter-spacing:.04em;word-break:break-all;resize:vertical;box-sizing:border-box}
 .recovery-actions{display:flex;gap:8px;margin-top:8px}
+.reissue-modal .reissue-target{margin:0 0 10px;font-size:13.5px;color:var(--ink);line-height:1.6;word-break:break-all}
+.reissue-modal .reissue-warn{margin:0 0 12px;padding:10px 12px;border:1px solid #f3d3d8;border-radius:12px;background:#fff8f9;color:#8a2c38;font-size:13px;line-height:1.65}
 .identity-modal .field { min-width: 0; }
 #identity-recovery-file { display: block; width: 100%; max-width: 100%; min-width: 0; font: inherit; font-size: 13px; }
 #identity-recovery-file::file-selector-button { margin-right: 8px; padding: 8px 10px; border: 1px solid #dce5f3; border-radius: 10px; background: #f3f6fc; color: #183359; font: inherit; cursor: pointer; }
@@ -5023,6 +5025,60 @@ label.btn-line .req-star {
 
 @media (prefers-reduced-motion: reduce) {
   .identity-modal .modal-close { transition: none; }
+}
+
+/* 本任务两个补发弹窗的关闭按钮：沿用站内圆形细描边，移动端 44px 触达尺寸。 */
+.reissue-modal .modal-close {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #dfe7f3;
+  border-radius: 50%;
+  appearance: none;
+  color: #536783;
+  background: #f6f8fc;
+  box-shadow: 0 1px 2px rgb(11 29 58 / 3%);
+  font-size: 0;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.reissue-modal .modal-close::before,
+.reissue-modal .modal-close::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 15px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  pointer-events: none;
+}
+.reissue-modal .modal-close::before { transform: translate(-50%, -50%) rotate(45deg); }
+.reissue-modal .modal-close::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.reissue-modal .modal-close:hover { color: #0b1d3a; background-color: #edf3fc; border-color: #cbd8ec; }
+.reissue-modal .modal-close:active { background-color: #e4edfa; }
+.reissue-modal .modal-close:focus-visible { outline: 2px solid #5b7cf0; outline-offset: 3px; }
+
+@media (pointer: coarse) {
+  .reissue-modal .modal-close { width: 44px; height: 44px; }
+}
+
+/* 封禁身份的「补发凭证」按钮：禁用态与可用态必须有可辨识差异（颜色/光标/提示）。 */
+.reissue-trigger:disabled,
+.reissue-trigger:disabled:hover {
+  color: #98a4b8;
+  border-color: #e4e9f2;
+  background: #f7f9fc;
+  opacity: 0.75;
+  cursor: not-allowed;
 }
 
 /* Private visitor comment history, scoped to the existing identity dialog. */
