@@ -331,8 +331,9 @@ app.use(
     etag: true,
     setHeaders(res, filePath) {
       if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
-        else if (/\.(css|js)$/.test(filePath)) res.setHeader('Cache-Control', 'public, no-cache');
-        else if (/\.(woff2|webp|png|svg)$/.test(filePath)) res.setHeader('Cache-Control', 'public, max-age=3600');
+      else if (filePath.includes(`${path.sep}bundles${path.sep}`) && /\.(css|js)$/.test(filePath)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      else if (/\.(css|js)$/.test(filePath)) res.setHeader('Cache-Control', 'public, no-cache');
+      else if (/\.(woff2|webp|png|svg)$/.test(filePath)) res.setHeader('Cache-Control', 'public, max-age=3600');
     },
   })
 );

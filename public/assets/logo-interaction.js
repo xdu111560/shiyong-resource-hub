@@ -1,6 +1,7 @@
 /* SHIYONG logo: bounded, event-driven pointer response; no idle animation loop. */
 (function () {
   'use strict';
+  window.__SY_LOGO_BUNDLED__ = true;
 
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');

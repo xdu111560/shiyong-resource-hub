@@ -1213,8 +1213,8 @@
 
   function init() {
     mountAiLauncher();
-    // Load the small brand interaction independently of page-specific effects and identity UI.
-    if (document.querySelector('header[data-nav] .brand > img, header.nav .brand > img') && !document.querySelector('script[data-logo-interaction]')) {
+    // Load the small brand interaction independently if not already bundled in core JS/CSS.
+    if (!window.__SY_LOGO_BUNDLED__ && document.querySelector('header[data-nav] .brand > img, header.nav .brand > img') && !document.querySelector('script[data-logo-interaction]')) {
       const logoStyle = document.createElement('link');
       logoStyle.rel = 'stylesheet';
       logoStyle.href = '/assets/logo-interaction.css';

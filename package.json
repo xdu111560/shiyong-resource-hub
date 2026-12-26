@@ -26,6 +26,7 @@
     "check:richness:formal": "node scripts/visual-richness-check.js --base http://127.0.0.1:4173",
     "effects:install": "npm --prefix effects install --no-audit --no-fund",
     "build:effects": "npm --prefix effects run build",
+    "build:bundles": "node scripts/build-bundles.js",
     "check:secrets:selftest": "node scripts/check-secrets-selftest.js"
   },
   "dependencies": {
