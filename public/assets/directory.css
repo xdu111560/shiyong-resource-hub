@@ -1389,23 +1389,6 @@ body[data-star-theme] .ai-launch img {
   background:#24334b;
   border-color:rgba(102,230,212,.68);
 }
-.auth-gh-btn.is-disabled,
-.auth-gh-btn:disabled {
-  opacity:.56;
-  cursor:not-allowed;
-}
-.auth-gh-mark {
-  display:inline-grid;
-  place-items:center;
-  width:24px;
-  height:24px;
-  border-radius:999px;
-  background:#090d16;
-  border:1px solid rgba(102,230,212,.4);
-  font-size:11px;
-  font-weight:700;
-  color:#66e6d4;
-}
 .auth-divider {
   display:flex;
   align-items:center;
@@ -1511,4 +1494,117 @@ body[data-star-theme] .ai-launch img {
   color:#bff7ee;
   background:rgba(102,230,212,.14);
   border:1px solid rgba(102,230,212,.34);
+}
+
+/* Visitor sign-in */
+dialog.login-dialog {
+  --inset: clamp(18px, 5vw, 32px);
+  width: min(440px, calc(100vw - 24px));
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  color: #112645;
+  background: white;
+  box-shadow: 0 24px 84px #020e2940;
+}
+.login-dialog::backdrop { background: rgb(6 17 38 / 55%); backdrop-filter: blur(5px); }
+.login-dialog .modal-head {
+  padding: 26px var(--inset) 0;
+  border: 0;
+  background: transparent;
+}
+.login-dialog h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+  letter-spacing: -.03em;
+  color: #102546;
+}
+.login-dialog .modal-body { padding: 0 var(--inset) 22px; max-height: none; }
+.login-dialog .login-intro { color: #506480; font-size: 14px; margin: 8px 0 22px; }
+.login-dialog .auth-email-form { gap: 14px; }
+.login-dialog .field { display: grid; gap: 6px; margin: 0; }
+.login-dialog label { font-size: 14px; color: #223857; font-weight: 600; }
+.login-dialog .auth-email-form input {
+  min-width: 0;
+  height: 46px;
+  font-size: 16px;
+  background: #f8faff;
+  border-color: #cfdaeb;
+}
+.login-dialog .auth-code-row {
+  align-items: center;
+  background: #f8faff;
+  border: 1px solid #cfdaeb;
+  border-radius: 11px;
+  gap: 0;
+}
+.login-dialog .auth-email-form input:focus,
+.login-dialog .auth-code-row:focus-within {
+  border-color: #315adc;
+  box-shadow: 0 0 0 3px #315adc20;
+  background: white;
+}
+.login-dialog .auth-email-form .auth-code-row input {
+  height: 44px;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+.login-dialog .auth-send-btn {
+  background: transparent;
+  color: #254dc3;
+  font-size: 14px;
+  border: 0;
+  padding: 0 14px;
+  font-weight: 600;
+}
+.login-dialog .auth-send-btn:disabled { color: #576783; opacity: 1; }
+.login-dialog .auth-send-btn:not(:disabled):hover, .login-dialog summary:hover { text-decoration: underline; }
+.login-nickname summary { cursor: pointer; width: fit-content; color: #475f80; font-size: 13px; }
+.login-nickname input { margin-top: 8px; }
+.login-dialog .hint { color: #345985; font-size: 13px; margin: 0; }
+.login-dialog .hint:empty { display: none; }
+.login-dialog .auth-submit-btn {
+  background: #2954d8;
+  color: white;
+  min-height: 46px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 16px;
+}
+.login-dialog .auth-submit-btn:hover { background: #1f44bc; }
+.login-dialog .login-note { font-size: 13px; margin: 9px 0 0; text-align: center; color: #586c88; }
+.login-dialog .auth-divider { margin: 12px 0; color: #586c88; }
+.login-dialog .auth-divider::before, .login-dialog .auth-divider::after { background: #dde5f1; }
+.login-dialog .modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 9px 6px;
+  border-top: 1px solid #e6ecf6;
+  background: #f7f9fe;
+  gap: 0;
+}
+.login-dialog .modal-foot button {
+  font: inherit;
+  font-size: 14px;
+  color: #304b75;
+  background: transparent;
+  border: none;
+  padding: 0 4px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.login-dialog .modal-foot button:hover { color: #2049bf; text-decoration: underline; }
+
+@media (max-height: 690px) {
+  body[data-page] dialog.modal.login-dialog[open] { max-height: calc(100dvh - 20px); }
+  .login-dialog .modal-head { padding-top: 12px; }
+  .login-dialog .login-intro { margin: 4px 0 12px; }
+  .login-dialog .auth-email-form { gap: 10px; }
+  .login-dialog .auth-divider { margin: 6px 0; }
+  .login-dialog .modal-body { padding-bottom: 12px; }
+  .login-dialog .modal-foot { padding-block: 3px; }
 }

@@ -155,7 +155,7 @@
   function closePopover() {
     if (!popover) return;
     popover.hidden = true;
-    if (entryButton) entryButton.setAttribute('aria-expanded', 'false');
+    if (entryButton && current()) entryButton.setAttribute('aria-expanded', 'false');
   }
 
   function menuItem(label, hint, onClick, iconName) {
@@ -234,15 +234,6 @@
           });
         }, 'logout')
       );
-    } else {
-      pop.append(menuItem('GitHub / 邮箱登录', '一键登录或注册，换设备自动同步', openAuth, 'user'));
-      pop.append(menuItem('免注册创建匿名身份', '只填昵称，生成恢复凭证', openCreate, 'plus'));
-      pop.append(menuItem('恢复凭证找回', '粘贴之前备份的恢复凭证', openRestore, 'key'));
-      pop.append(menuItem('游客浏览', '仅浏览，登录后才能收藏、留言和使用 AI', async () => {
-        setGuestMode(true);
-        renderHeader();
-        toast('以游客身份浏览');
-      }, 'user'));
     }
     pop.hidden = false;
     if (entryButton) entryButton.setAttribute('aria-expanded', 'true');
@@ -260,15 +251,22 @@
         class: 'identity-btn',
         id: 'identity-btn',
         'aria-haspopup': 'menu',
-        'aria-controls': 'identity-pop',
-        'aria-expanded': 'false',
         onclick: () => {
-          if (popover && !popover.hidden) closePopover();
+          if (!current()) openAuth();
+          else if (popover && !popover.hidden) closePopover();
           else openPopover();
         },
       });
       const holder = el('div', { class: 'nav-identity' }, [entryButton]);
       side.insertBefore(holder, side.firstChild);
+    }
+    entryButton.setAttribute('aria-haspopup', visitor ? 'menu' : 'dialog');
+    if (visitor) {
+      entryButton.setAttribute('aria-controls', 'identity-pop');
+      entryButton.setAttribute('aria-expanded', 'false');
+    } else {
+      entryButton.removeAttribute('aria-controls');
+      entryButton.removeAttribute('aria-expanded');
     }
     entryButton.textContent = '';
     entryButton.classList.toggle('is-identified', Boolean(visitor));
@@ -280,7 +278,7 @@
     } else if (isGuestMode()) {
       entryButton.append(el('span', { class: 'v-avatar sm is-fallback', text: '游', 'aria-hidden': 'true' }));
       entryButton.append(el('span', { class: 'identity-name', text: '游客' }));
-      entryButton.setAttribute('aria-label', '游客身份，打开进入菜单');
+      entryButton.setAttribute('aria-label', '游客身份，打开登录窗口');
     } else {
       // 未进入：不显示头像，避免与「进入」文案叠成一个字
       entryButton.append(el('span', { class: 'identity-name', text: '登录' }));
@@ -849,7 +847,8 @@
       type: 'email',
       autocomplete: 'email',
       maxlength: 120,
-      placeholder: '输入常用邮箱，例如 name@qq.com',
+      placeholder: 'name@example.com',
+      id: 'auth-' + purpose + '-email',
       'aria-label': '邮箱地址',
     });
     const codeInput = el('input', {
@@ -857,14 +856,16 @@
       inputmode: 'numeric',
       autocomplete: 'one-time-code',
       maxlength: 6,
-      placeholder: '6 位数字验证码',
+      placeholder: '6 位数字',
+      id: 'auth-' + purpose + '-code',
       'aria-label': '6 位数字验证码',
     });
     const nickInput = purpose === 'login'
       ? el('input', {
           type: 'text',
           maxlength: NICKNAME_MAX,
-          placeholder: '首次注册选填昵称（2–20字，留空自动生成）',
+          placeholder: '2–20 字，留空自动生成',
+          autocomplete: 'nickname',
           'aria-label': '选填昵称',
         })
       : null;
@@ -876,11 +877,12 @@
       text: purpose === 'bind' ? '验证并绑定邮箱' : '验证并登录',
     });
     const statusMsg = el('p', { class: 'hint', role: 'status', 'aria-live': 'polite' });
-    const errMsg = el('p', { class: 'form-error', hidden: true });
+    const errMsg = el('p', { class: 'form-error', role: 'alert', hidden: true });
 
     let timer = null;
     let leftSec = 0;
     function startCooldown(seconds) {
+      if (!sendBtn.isConnected) return;
       clearInterval(timer);
       leftSec = Math.max(1, Number(seconds) || 60);
       sendBtn.disabled = true;
@@ -913,6 +915,8 @@
         emailInput.focus();
         return;
       }
+      if (!emailInput.reportValidity()) return;
+      statusMsg.textContent = '';
       sendBtn.disabled = true;
       sendBtn.textContent = '发送中…';
       try {
@@ -937,12 +941,15 @@
     });
 
     const form = el('form', { class: 'auth-email-form' }, [
-      el('div', { class: 'field' }, [el('label', { text: '邮箱地址' }), emailInput]),
+      el('div', { class: 'field' }, [el('label', { for: emailInput.id, text: '邮箱地址' }), emailInput]),
       el('div', { class: 'field' }, [
-        el('label', { text: '验证码' }),
+        el('label', { for: codeInput.id, text: '验证码' }),
         el('div', { class: 'auth-code-row' }, [codeInput, sendBtn]),
       ]),
-      nickInput ? el('div', { class: 'field' }, [el('label', { text: '昵称（新用户选填）' }), nickInput]) : null,
+      nickInput ? el('details', { class: 'login-nickname' }, [
+        el('summary', { text: '首次注册？设置昵称（选填）' }),
+        nickInput,
+      ]) : null,
       statusMsg,
       errMsg,
       submitBtn,
@@ -970,7 +977,7 @@
       submitBtn.textContent = '验证中…';
       try {
         const payload = { email, code, purpose };
-        if (nickInput && nickInput.value.trim()) payload.nickname = nickInput.value.trim();
+        if (nickInput && nickInput.parentElement.open && nickInput.value.trim()) payload.nickname = nickInput.value.trim();
         const data = await request('/api/visitor/auth/email/verify', {
           method: 'POST',
           headers: purpose === 'bind' ? csrfHeader() : {},
@@ -989,19 +996,14 @@
     return { form, cleanup: () => clearInterval(timer) };
   }
 
-  function openAuth() {
-    let cleanupEmail = null;
-    const ghSection = state.authMethods.github
-      ? el('a', { class: 'auth-gh-btn', href: githubStartHref('login') }, [
-          el('span', { class: 'auth-gh-mark', 'aria-hidden': 'true', text: 'GH' }),
-          el('span', { text: '使用 GitHub 一键登录' }),
-        ])
-      : el('button', { type: 'button', class: 'auth-gh-btn is-disabled', disabled: true }, [
-          el('span', { class: 'auth-gh-mark', 'aria-hidden': 'true', text: 'GH' }),
-          el('span', { text: 'GitHub 登录（待服务端配置）' }),
-        ]);
-
-    const emailBlock = buildEmailOtpBlock({
+  function openAuth(promptText) {
+    if (document.querySelector('.login-dialog[open]')) return;
+    const { email, github } = state.authMethods;
+    const body = [el('p', {
+      class: 'login-intro',
+      text: typeof promptText === 'string' && promptText || '同步你的收藏，参与留言，使用拾用 AI',
+    })];
+    const emailBlock = email && buildEmailOtpBlock({
       purpose: 'login',
       onSuccess: async (data) => {
         setGuestMode(false);
@@ -1011,23 +1013,32 @@
         if (data && data.isNew) maybeWelcome();
       },
     });
-    cleanupEmail = emailBlock.cleanup;
-
-    const dlg = dialog(
-      '登录 / 注册拾用',
-      [
-        el('p', { class: 'identity-text', text: '登录后可跨设备同步收藏、留言、反馈与拾用 AI 对话额度。' }),
-        ghSection,
-        el('div', { class: 'auth-divider' }, [el('span', { text: '或使用邮箱验证码' })]),
-        emailBlock.form,
-      ],
-      [
-        el('button', { type: 'button', class: 'btn-line sm', text: '免注册匿名身份', onclick: () => { dlg.close(); openCreate(); } }),
-        el('button', { type: 'button', class: 'btn-line sm', text: '恢复凭证找回', onclick: () => { dlg.close(); openRestore(); } }),
-        el('button', { type: 'button', class: 'btn-line sm', text: '取消', onclick: () => dlg.close() }),
-      ],
-      () => { if (cleanupEmail) cleanupEmail(); }
-    );
+    if (email) {
+      body.push(emailBlock.form, el('p', { class: 'login-note', text: '未注册的邮箱验证后将自动创建账号' }));
+    }
+    if (github) {
+      if (email) body.push(el('div', { class: 'auth-divider', text: '或' }));
+      body.push(el('a', { class: 'auth-gh-btn', href: githubStartHref('login') }, [
+        el('img', { src: '/assets/github-signin.svg', width: 20, height: 20, alt: '' }),
+        el('span', { text: '使用 GitHub 登录' }),
+      ]));
+    }
+    const action = (text, next) => el('button', {
+      type: 'button', text, onclick: () => { dlg.close(); next(); },
+    });
+    const dlg = dialog('登录拾用', body, [
+      action('创建匿名身份', openCreate),
+      action('凭证找回', openRestore),
+      action('游客浏览', () => {
+        setGuestMode(true);
+        renderHeader();
+        toast('以游客身份浏览');
+      }),
+    ], () => { if (emailBlock) emailBlock.cleanup(); });
+    dlg.classList.add('login-dialog');
+    dlg.setAttribute('aria-label', '登录拾用');
+    dlg.querySelector('h2').prepend(el('img', { src: '/assets/logo.svg', alt: '', width: 36, height: 36 }));
+    if (email && matchMedia('(pointer: fine)').matches) emailBlock.form.querySelector('input').focus();
   }
 
   function openBindings() {
@@ -1163,17 +1174,7 @@
     onChange: (fn) => listeners.add(fn),
     requireIdentity(promptText) {
       if (current()) return true;
-      const box = dialog(
-        '登录后继续操作',
-        [
-          el('p', { class: 'identity-text', text: promptText || '可使用 GitHub 一键登录、邮箱验证码登录，或免注册创建匿名身份。' }),
-        ],
-        [
-          el('button', { type: 'button', class: 'btn-line', text: '恢复凭证', onclick: () => { box.close(); openRestore(); } }),
-          el('button', { type: 'button', class: 'btn-line', text: '匿名创建', onclick: () => { box.close(); openCreate(); } }),
-          el('button', { type: 'button', class: 'btn-solid', text: 'GitHub / 邮箱登录', onclick: () => { box.close(); openAuth(); } }),
-        ]
-      );
+      openAuth(promptText);
       return false;
     },
   };
