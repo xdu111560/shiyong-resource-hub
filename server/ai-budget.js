@@ -73,7 +73,7 @@ function quota(user, now = Date.now()) {
   const daily = (own.daily || (initial ? cfg.newDaily : cfg.daily)) + (own.day === day ? own.bonus : 0);
   const monthly = own.monthly || cfg.monthly;
   const { today, month } = q.get(
-    'SELECT coalesce(sum(CASE WHEN day=? THEN units ELSE 0 END),0) today, coalesce(sum(units),0) month FROM ai_usage WHERE uid=? AND day>=? AND day<?',
+    'SELECT coalesce(sum(CASE WHEN day=? THEN units ELSE 0 END),0) today, coalesce(sum(units),0) month FROM ai_usage WHERE uid=? AND day>=? AND day<? AND cost>0',
     day,
     user.id,
     start,
@@ -114,9 +114,6 @@ function reserve(user, ip, device, topic, now = Date.now()) {
     if (!cfg.enabled || remaining.blocked) {
       throw httpError(403, 'AI_DISABLED', 'AI 暂不可用，仍可使用普通搜索');
     }
-    if (!remaining.left) {
-      reject('可用额度已用完，日额度北京时间零点刷新，月额度每月一日刷新');
-    }
     const rate = q.get(
       "SELECT count(CASE WHEN uid=? AND at>? THEN 1 END) AS mine, count(CASE WHEN ip=? AND at>? THEN 1 END) AS network, count(CASE WHEN state='pending' AND uid=? THEN 1 END) AS busy, count(CASE WHEN state='pending' THEN 1 END) AS active FROM ai_usage WHERE at>?",
       user.id,
@@ -141,15 +138,9 @@ function reserve(user, ip, device, topic, now = Date.now()) {
     if (limits.device >= cfg.deviceDaily || limits.ip >= cfg.ipDaily) {
       reject('本设备或网络今日请求较多，请使用普通搜索');
     }
-    // Preserve historical spending limits and the admin zero-budget stop switch.
-    const capDay = cfg.dayCents * 10000;
-    const capMonth = cfg.monthCents * 10000;
-    const maxTokens = total.spentDay >= capDay * 0.9 || total.spentMonth >= capMonth * 0.9 ? 400 : 800;
-    if (total.requests >= cfg.siteDaily || total.spentDay >= capDay || total.spentMonth >= capMonth) {
-      reject('全站 AI 预算已达上限，请先使用普通搜索');
-    }
+    if (total.requests >= cfg.siteDaily) reject('今日全站请求已达上限，请先使用普通搜索');
     const id = q.run(
-      "INSERT INTO ai_usage(uid,at,day,device,ip,state,cost,units,topic) VALUES(?,?,?,?,?,'pending',?,1,?)",
+      "INSERT INTO ai_usage(uid,at,day,device,ip,state,cost,units,topic) VALUES(?,?,?,?,?,'pending',?,0,?)",
       user.id,
       now,
       day,
@@ -158,7 +149,28 @@ function reserve(user, ip, device, topic, now = Date.now()) {
       0, // GLM-4.7-Flash is free, including when token counts are unavailable.
       topic
     ).lastInsertRowid;
-    return { id, maxTokens };
+    return { id, maxTokens: 800, maxCost: 0 };
+  });
+}
+
+// Upgrade the same request atomically only when a paid fallback is needed.
+function reserveFallback(job, user, bytes, now = Date.now()) {
+  return transaction(() => {
+    const cfg = settings();
+    const day = dayOf(now);
+    const remaining = quota(user, now);
+    if (remaining.blocked || !cfg.enabled || !remaining.left) return null;
+    const total = totals(day);
+    const capDay = cfg.dayCents * 10000;
+    const capMonth = cfg.monthCents * 10000;
+    const maxTokens = total.spentDay >= capDay * 0.9 || total.spentMonth >= capMonth * 0.9 ? 400 : 800;
+    const maxCost = (bytes + 1024) * 2 + maxTokens * 8;
+    if (total.spentDay + maxCost > capDay || total.spentMonth + maxCost > capMonth) return null;
+    const row = q.run(
+      "UPDATE ai_usage SET cost=?,units=1 WHERE id=? AND uid=? AND state='pending' AND day=? AND units=0",
+      maxCost, job.id, user.id, day
+    );
+    return row.changes ? { id: job.id, maxTokens, maxCost } : null;
   });
 }
 
@@ -169,9 +181,9 @@ function settle(job, success, usage) {
   q.run(
     "UPDATE ai_usage SET state=?,cost=?,tokens=?,units=? WHERE id=? AND state='pending'",
     success ? 'ok' : 'failed',
-    0,
+    job.maxCost && known ? input * 2 + output * 8 : job.maxCost,
     known ? input + output : 0,
-    success ? 1 : 0,
+    success && job.maxCost ? 1 : 0,
     job.id
   );
 }
@@ -181,6 +193,7 @@ module.exports = {
   settings,
   totals,
   reserve,
+  reserveFallback,
   settle,
   set,
   dayOf,

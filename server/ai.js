@@ -1,5 +1,6 @@
 'use strict';
 const crypto = require('node:crypto');
+const { setTimeout: delay } = require('node:timers/promises');
 const express = require('express');
 const { q, transaction, getSecret, setSecret } = require('./db');
 const visitors = require('./visitors');
@@ -20,6 +21,8 @@ const presets = [
   '新电脑适合安装哪些工具？',
 ];
 const secret = () => process.env.SHIYONG_ZHIPU_KEY?.trim();
+
+const fallbackKey = () => process.env.SHIYONG_DEEPSEEK_KEY?.trim();
 
 function cleanup() {
   const now = Date.now();
@@ -124,21 +127,40 @@ router.delete('/threads', (req, res) => {
 });
 
 // Split SSE frames across arbitrary network chunk boundaries. Never forward provider errors or reasoning.
-async function complete(messages, job, signal, emit, usage) {
-  const response = await fetch('https://open.bigmodel.cn/api/paas/v4/chat/completions', {
+async function complete(messages, job, signal, emit, usage, paid = false) {
+  const request = {
     method: 'POST',
     redirect: 'error',
     signal,
-    headers: { authorization: 'Bearer ' + secret(), 'content-type': 'application/json' },
+    headers: { authorization: 'Bearer ' + (paid ? fallbackKey() : secret()), 'content-type': 'application/json' },
     body: JSON.stringify({
-      model: 'glm-4.7-flash',
+      model: paid ? 'deepseek-flash' : 'glm-4.7-flash',
+      ...(paid ? { stream_options: { include_usage: true } } : {}),
       thinking: { type: 'disabled' },
       messages,
       max_tokens: job.maxTokens,
       stream: true,
     }),
-  });
-  if (!response.ok) throw Error('provider ' + response.status);
+  };
+  const url = paid ? 'https://api.deepseek.com/chat/completions' : 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(url, request);
+    if (response.ok) return readStream(response, emit, usage);
+    let unavailable = response.status >= 500 || response.status === 408;
+    if (!paid && response.status === 429) {
+      const rejection = await response.json().catch(() => null);
+      unavailable = String(rejection?.error?.code) === '1305';
+      const wait = Number(response.headers.get('retry-after') || 2);
+      if (unavailable && !attempt && wait >= 0 && wait <= 8) {
+        await delay(Math.max(2, wait) * 1000, undefined, { signal });
+        continue;
+      }
+    }
+    throw Object.assign(Error('provider ' + response.status), { unavailable });
+  }
+}
+
+async function readStream(response, emit, usage) {
   let pending = '';
   let done = false;
   for await (const part of response.body.pipeThrough(new TextDecoderStream())) {
@@ -163,7 +185,7 @@ async function complete(messages, job, signal, emit, usage) {
     }
     if (done) break;
   }
-  if (!done) throw Error('incomplete');
+  if (!done) throw Object.assign(Error('incomplete'), { unavailable: true });
 }
 
 function answerStream(data, send) {
@@ -249,7 +271,7 @@ async function chat(req, res) {
   }
 
   const ipTag = visitors.visitorIpTag(req);
-  const job = budget.reserve(user, ipTag, req.device, data.topic);
+  let job = budget.reserve(user, ipTag, req.device, data.topic);
 
   res.set({ 'Content-Type': 'text/event-stream; charset=utf-8', 'X-Accel-Buffering': 'no' });
   const send = (obj) => {
@@ -267,7 +289,31 @@ async function chat(req, res) {
       result = hit.result;
     } else {
       const out = answerStream(data, send);
-      await complete(messages, job, controller.signal, out.add, usage);
+      const primary = new AbortController();
+      const timeout = setTimeout(() => primary.abort(), 16000);
+      let started = false;
+      try {
+        await complete(messages, job, AbortSignal.any([controller.signal, primary.signal]), (piece) => {
+          if (piece) {
+            started = true;
+            clearTimeout(timeout);
+          }
+          out.add(piece);
+        }, usage);
+      } catch (err) {
+        const unavailable = err.unavailable || primary.signal.aborted || (err instanceof TypeError && err.cause?.code);
+        if (!unavailable || started || controller.signal.aborted || res.destroyed || !fallbackKey()) throw err;
+        const session = visitors.getVisitorSession(req);
+        if (!session || session.visitor.id !== uid || session.visitor.status !== 'active' ||
+            (clearedAt.get(uid) || 0) >= startedAt || (thread && !past(uid, thread, 1).length)) throw err;
+        const paid = budget.reserveFallback(job, user, Buffer.byteLength(JSON.stringify(messages)));
+        if (!paid) throw Object.assign(Error('fallback unavailable'), { noFallback: true });
+        job = paid;
+        send({ status: '智谱繁忙，正在切换至 DeepSeek' });
+        await complete(messages, job, controller.signal, out.add, usage, true);
+      } finally {
+        clearTimeout(timeout);
+      }
       result = out.finish();
     }
     const current = visitors.getVisitorSession(req);
@@ -293,10 +339,10 @@ async function chat(req, res) {
       );
     });
     if (key && !cached) cache.set(question, { key, result, expires: Date.now() + 3600000 });
-    send({ done: true, thread: id, answer: result.answer, cards, cached, quota: budget.quota(user) });
-  } catch {
+    send({ done: true, thread: id, answer: result.answer, cards, cached, provider: cached ? 'cache' : job.maxCost ? 'deepseek' : 'zhipu', quota: budget.quota(user) });
+  } catch (err) {
     budget.settle(job, false, usage);
-    send({ error: '生成中断，未扣个人额度。请稍后重试，或使用普通搜索。' });
+    send({ error: err.noFallback ? '智谱暂时繁忙，DeepSeek 额度或预算不足。未扣次数，请稍后重试。' : '生成中断，未扣个人额度。请稍后重试，或使用普通搜索。' });
   } finally {
     clearTimeout(timer);
     res.end();
@@ -314,6 +360,7 @@ admin.get('/', (req, res) => {
   );
   res.json({
     configured: !!secret(),
+    fallbackConfigured: !!fallbackKey(),
     settings: budget.settings(),
     totals: budget.totals(),
     topics: q.all('SELECT topic,count(*) n FROM ai_usage WHERE at>=? GROUP BY topic ORDER BY n DESC', Date.now() - week),

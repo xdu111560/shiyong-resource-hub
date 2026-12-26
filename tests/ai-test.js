@@ -8,7 +8,10 @@ const dir = fs.mkdtempSync(path.join(__dirname, '../.tmp-ai-'));
 process.env.DATA_DIR = dir;
 process.env.UPLOADS_DIR = path.join(dir, 'uploads');
 const real = process.argv.includes('--live');
-if (!real) process.env.SHIYONG_ZHIPU_KEY = 'offline-test';
+if (!real) {
+  process.env.SHIYONG_ZHIPU_KEY = 'offline-test';
+  process.env.SHIYONG_DEEPSEEK_KEY = 'fallback-test';
+}
 
 const db = require('../server/db');
 const app = require('../server/app');
@@ -20,18 +23,28 @@ const { hashPassword } = require('../server/security');
 const http = global.fetch;
 let mode = 'ok';
 let calls = 0;
+let paidCalls = 0;
 
 if (!real) {
   global.fetch = async (url, options) => {
-    assert.equal(url, 'https://open.bigmodel.cn/api/paas/v4/chat/completions');
+    const paid = url === 'https://api.deepseek.com/chat/completions';
+    if (!paid) assert.equal(url, 'https://open.bigmodel.cn/api/paas/v4/chat/completions');
     const request = JSON.parse(options.body);
-    assert.equal(request.model, 'glm-4.7-flash');
+    assert.equal(request.model, paid ? 'deepseek-flash' : 'glm-4.7-flash');
     assert.equal(request.stream, true);
     assert.equal(request.thinking.type, 'disabled');
-    assert.equal(options.headers.authorization, 'Bearer offline-test');
+    assert.equal(options.headers.authorization, paid ? 'Bearer fallback-test' : 'Bearer offline-test');
     assert(!options.body.includes('private draft'));
     assert(!options.body.includes('deleted tool'));
     calls += 1;
+    if (paid) paidCalls++;
+    if (mode === 'fallback' && !paid) return new Response('', { status: 503 });
+    if (mode === 'denied') return new Response('', { status: 403 });
+    if (mode === 'partial') return new Response('data: {"choices":[{"delta":{"content":"partial"}}]}\n\n');
+    if (mode === 'busy') {
+      mode = 'inline-url';
+      return Response.json({ error: { code: '1305' } }, { status: 429 });
+    }
     if (mode === 'error') return new Response('', { status: 503 });
     if (mode === 'no-usage') {
       const body = [{ choices: [{ delta: { content: '[1]\n推荐 LocalSend。' } }] }];
@@ -165,9 +178,9 @@ const server = app.listen(0, '127.0.0.1', async () => {
     assert(result?.done);
     assert.deepEqual(result.cards.map((x) => x.id), [1]);
     assert.equal(result.quota.daily, 5);
-    assert.equal(result.quota.left, 4);
+    assert.equal(result.quota.left, result.provider === "deepseek" ? 4 : 5);
+    if (real) { console.log('live provider', result.provider, 'remaining', result.quota.left); return; }
     assert.equal(budget.totals().spentDay, 0);
-    if (real) return;
 
     // 3. Retrieval filtering: free Windows video editor & topic switch isolation
     const winFree = search.retrieve('免费 Windows 视频剪辑', [], null, '');
@@ -208,14 +221,15 @@ const server = app.listen(0, '127.0.0.1', async () => {
     assert(cachedRes.includes('"cached":true'));
     assert.equal(calls, 1);
     assert.equal(budget.totals().spentDay, beforeCache);
-    assert(cachedRes.includes('"left":3'));
+    assert(cachedRes.includes('"left":5'));
 
     // Preset with device preference must NOT hit public cache
-    mode = 'inline-url';
+    mode = 'busy';
     const withDeviceText = await (await ask({ question: payload.question, device: 'Windows 11' })).text();
     assert(!withDeviceText.includes('"cached":true'));
     assert(withDeviceText.includes('请查看下方站内详情'));
-    assert.equal(calls, 2);
+    assert.equal(calls, 3, 'transient overload retries once');
+    assert(withDeviceText.includes('"left":5'), 'free retries never consume paid quota');
     mode = 'ok';
 
     // Spamming cached preset must still respect 3/min rate limit (1 real + 1 cache + 1 real = 3 already in 60s!)
@@ -237,13 +251,13 @@ const server = app.listen(0, '127.0.0.1', async () => {
     assert((await (await ask({ question: '告诉我更多', thread: result.thread })).text()).includes('未扣个人额度'));
     assert.equal(budget.quota(u).left, leftBeforeErr);
 
-    // Missing token counts still consume one answer at zero cost
+    // Missing token counts still consume no quota at zero cost
     mode = 'no-usage';
     db.q.run('UPDATE ai_usage SET at = at - 120000');
     const noUsageText = await (await ask({ question: '无 usage 测试' })).text();
     assert(noUsageText.includes('"done":true'));
     const lastRow = db.q.get('SELECT * FROM ai_usage ORDER BY id DESC LIMIT 1');
-    assert(lastRow.cost === 0 && lastRow.tokens === 0 && lastRow.units === 1);
+    assert(lastRow.cost === 0 && lastRow.tokens === 0 && lastRow.units === 0);
     mode = 'ok';
 
     // 8. Cross-day & cross-month quota + 90% token cap + bonus expiration
@@ -261,23 +275,47 @@ const server = app.listen(0, '127.0.0.1', async () => {
     budget.set(0, { dayCents: 10, monthCents: 5000 }, 1);
     db.q.run("INSERT INTO ai_usage(uid,at,day,device,ip,state,cost,units,topic) VALUES(2,?,'2027-01-02','d2','ip2','ok',92000,1,'t')", Date.parse('2027-01-02T04:00:00Z'));
     const job90 = budget.reserve(oldUser, 'ip90', 'dev90', 'test', Date.parse('2027-01-02T04:05:00Z'));
-    assert.equal(job90.maxTokens, 400, '90% daily budget should halve maxTokens to 400');
-    budget.settle(job90, true, { prompt_tokens: 10, completion_tokens: 10 });
+    const paid90 = budget.reserveFallback(job90, oldUser, 100, Date.parse("2027-01-02T04:05:00Z"));
+    assert.equal(paid90.maxTokens, 400, '90% daily budget should halve maxTokens to 400');
+    budget.settle(paid90, true, { prompt_tokens: 10, completion_tokens: 10 });
     budget.set(0, { dayCents: 200 }, 1);
 
+    // Isolate synthetic clock fixtures from real-time rate and monthly limits.
+    db.q.run("DELETE FROM ai_usage WHERE ip IN ('ip','ip2','ip90') AND topic IN ('t','test')");
     // Concurrency & zero-budget cap
     budget.set(0, { dayCents: 0 }, 1);
     db.q.run('UPDATE ai_usage SET at = at - 120000');
-    assert.equal((await ask({ question: '预算零测试' })).status, 429);
+    assert((await (await ask({ question: '预算零测试' })).text()).includes('"provider":"zhipu"'));
+    mode = 'fallback';
+    const paidBefore = paidCalls;
+    const deniedBudget = await (await ask({ question: '零预算不切换' })).text();
+    assert(deniedBudget.includes('未扣次数'), deniedBudget);
+    assert.equal(paidCalls, paidBefore);
     budget.set(0, { dayCents: 200 }, 1);
     const busyJob = budget.reserve(oldUser, 'test-ip', 'test-dev', 'test');
     assert.throws(() => budget.reserve(oldUser, 'test-ip', 'test-dev', 'test'), { status: 429 });
     budget.settle(busyJob, true, { prompt_tokens: 100, completion_tokens: 10 });
 
-    assert.equal(budget.quota(u).left, 0);
+    for (const invalid of ['denied', 'partial']) {
+      mode = invalid;
+      db.q.run('UPDATE ai_usage SET at = at - 120000');
+      assert((await (await ask({question: '不可切换'})).text()).includes('未扣个人额度'));
+      assert.equal(paidCalls, paidBefore);
+    }
+    mode = 'fallback';
+    for (let i = 1; i <= 5; i++) {
+      db.q.run('UPDATE ai_usage SET at = at - 120000');
+      const answer = await (await ask({question: '测试备用 ' + i})).text();
+      assert(answer.includes('"provider":"deepseek"'));
+      assert.equal(budget.quota(u).left, 5 - i);
+    }
     db.q.run('UPDATE ai_usage SET at = at - 120000');
-    assert.equal((await ask()).status, 429, 'sixth question blocked even for cached answers');
-    assert.equal((await ask({ question: '第六次提问' })).status, 429);
+    assert((await (await ask({question: '第六次备用'})).text()).includes('未扣次数'));
+    assert.equal(paidCalls, paidBefore + 5);
+    assert.equal(db.q.get("SELECT count(*) AS n FROM ai_usage WHERE cost=920 AND units=1 AND state='ok'").n, 5);
+    mode = 'ok';
+    assert((await (await ask()).text()).includes('"cached":true'));
+    assert((await (await ask({question: '免费仍然可以提问'})).text()).includes('"provider":"zhipu"'));
 
     // 9. Admin AI API: GET, PUT global, PUT user (rejects day), privacy
     const adm = await adminLogin();

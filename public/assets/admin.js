@@ -2105,7 +2105,8 @@ async function toggleStatus(item, button) {
       const maxRatio = Math.max(dayRatio, monthRatio, reqRatio);
 
       const statusParts = [
-        data.configured ? '密钥已配置' : '未配置密钥（SHIYONG_ZHIPU_KEY）',
+        data.fallbackConfigured ? 'DeepSeek 备用已配置' : '未配置 DeepSeek 备用',
+        data.configured ? '智谱已配置' : '未配置密钥（SHIYONG_ZHIPU_KEY）',
         cfg.enabled ? '全站开关：已开启' : '全站开关：已暂停',
       ];
       statusEl.className = '';
@@ -2113,7 +2114,7 @@ async function toggleStatus(item, button) {
         statusEl.classList.add('is-warn');
       } else if (maxRatio >= 1) {
         statusEl.classList.add('is-danger');
-        statusParts.push('已触发 100% 预算/次数上限，AI 请求已暂停');
+        statusParts.push(reqRatio >= 1 ? '全站请求数已达上限' : '付费预算已达上限，仅使用智谱');
       } else if (maxRatio >= 0.7) {
         statusEl.classList.add('is-warn');
         statusParts.push(`预算预警：已达上限的 ${Math.round(maxRatio * 100)}%（超过 70% 阈值）`);
@@ -2145,7 +2146,7 @@ async function toggleStatus(item, button) {
         metrics,
         el('p', {
           class: 'ai-admin-note',
-          text: '当前使用智谱 GLM-4.7-Flash 免费模型，新增请求按 0 元记录。历史估算费用保留，实际计费以智谱平台为准。',
+          text: '优先使用智谱 GLM-4.7-Flash，智谱与缓存不消耗个人额度。仅 DeepSeek 成功回答扣次，费用按 Flash 高峰未缓存价格估算，以实际账单为准。',
         })
       );
 
@@ -2153,9 +2154,9 @@ async function toggleStatus(item, button) {
       const enabledInput = el('input', { type: 'checkbox' });
       enabledInput.checked = Boolean(cfg.enabled);
       const fieldSpecs = [
-        ['newDaily', '新身份（<24h）日额度', cfg.newDaily],
-        ['daily', '普通身份日额度', cfg.daily],
-        ['monthly', '普通身份月额度', cfg.monthly],
+        ['newDaily', 'DeepSeek 新身份（<24h）日额度', cfg.newDaily],
+        ['daily', 'DeepSeek 普通身份日额度', cfg.daily],
+        ['monthly', 'DeepSeek 普通身份月额度', cfg.monthly],
         ['deviceDaily', '同设备日上限', cfg.deviceDaily],
         ['ipDaily', '同 IP 日上限', cfg.ipDaily],
         ['siteDaily', '全站日请求上限', cfg.siteDaily],
@@ -2274,8 +2275,8 @@ async function toggleStatus(item, button) {
             }),
           ]),
           el('div', { class: 'ai-admin-user-controls' }, [
-            el('label', {}, [el('span', { text: '日额度（0=默认）' }), dailyInput]),
-            el('label', {}, [el('span', { text: '月额度（0=默认）' }), monthlyInput]),
+            el('label', {}, [el('span', { text: 'DeepSeek 日额度（0=默认）' }), dailyInput]),
+            el('label', {}, [el('span', { text: 'DeepSeek 月额度（0=默认）' }), monthlyInput]),
             el('label', {}, [el('span', { text: '今日额外额度' }), bonusInput]),
             el('label', { class: 'ai-admin-block-toggle' }, [blockedInput, el('span', { text: '禁用 AI' })]),
             saveUserBtn,

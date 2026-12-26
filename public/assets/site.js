@@ -1148,7 +1148,7 @@
               el('input', { 'data-ai-device': '', hidden: true, maxlength: 120, 'aria-label': '设备和偏好', placeholder: '选填，例如 Windows 11、优先免费' }),
             ]),
             el('p', { class: 'ai-notice' }, [
-              '发送即同意将问题、偏好及近期摘要交由 智谱 AI（GLM-4.7-Flash）处理；勿填隐私或密钥。记录保留 7 天。',
+              '发送即同意将问题、偏好及近期摘要交由智谱 AI 处理，服务不可用时可能转交 DeepSeek（仅成功回答扣次）；勿填隐私或密钥。记录保留 7 天。',
               el('a', { href: fullHref, text: '完整页' }),
             ]),
           ]),
