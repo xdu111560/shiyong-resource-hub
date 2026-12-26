@@ -32,6 +32,17 @@ secretGroup = 1
 # 任何其他文件、任何其他值（包括 Fixture-Admin-2027 这类近似值）都不会被放行。
 
   [[rules.allowlists]]
+  description = "tests/admin-recovery-reissue-test.js 的隔离测试口令与负向样例（精确值）"
+  condition = "AND"
+  paths = ['''(?:^|/)tests/admin-recovery-reissue-test\.js$''']
+  regexTarget = "secret"
+  regexes = [
+    '''^Reissue-Admin-2026$''',
+    '''^Wrong-Admin-Pass-2026$''',
+    '''^Wrong-5-2026$''',
+  ]
+
+  [[rules.allowlists]]
   description = "tests/icon-discovery-test.js 的隔离测试口令（精确值）"
   condition = "AND"
   paths = ['''(?:^|/)tests/icon-discovery-test\.js$''']

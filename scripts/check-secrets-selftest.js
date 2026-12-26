@@ -58,6 +58,17 @@ write('tests/icon-discovery-test.js', [
   `const OTHER_PASSWORD = '${otherValue}';`,
 ]);
 
+// 补发测试只放行三个确切假值；同文件近似值/随机值、其他文件同值仍须检出。
+const reissueValue = ['Reissue', 'Admin', '2026'].join('-');
+write('tests/admin-recovery-reissue-test.js', [
+  `const ADMIN_PASSWORD = '${reissueValue}';`,
+  `const password = '${['Wrong', 'Admin', 'Pass', '2026'].join('-')}';`,
+  `const password = '${['Wrong', '5', '2026'].join('-')}';`,
+  `const password = '${['Reissue', 'Admin', '2027'].join('-')}';`,
+  `const password = '${otherValue}';`,
+]);
+write('tests/reissue-unlisted.js', [`const password = '${reissueValue}';`]);
+
 const report = path.join(tmp, 'report.json');
 // Gitleaks 在 Windows 上对 "." 不扫描文件，这里传绝对临时目录；报告 File 为绝对路径，
 // allowlist 用 (?:^|/)tests/...$ 锚定到具体文件。
@@ -79,6 +90,10 @@ const fixtureLines = fixtureFile.map((f) => f.StartLine).sort((a, b) => a - b);
 const exactAllowed = !fixtureFile.some((f) => f.StartLine === 1);
 const nearMissDetected = fixtureLines.includes(2);
 const otherDetected = fixtureLines.includes(3);
+const reissueLines = byFile('tests/admin-recovery-reissue-test.js').map((f) => f.StartLine).sort((a, b) => a - b);
+const reissueExactAllowed = !reissueLines.some((line) => line <= 3);
+const reissueOthersDetected = reissueLines.includes(4) && reissueLines.includes(5);
+const reissueOtherFileDetected = byFile('tests/reissue-unlisted.js').some((f) => f.StartLine === 1);
 
 console.log(`canary tests/ 私钥检出: ${canaryTests.length > 0 ? '是' : '否'}`);
 console.log(`canary data/ 私钥检出: ${canaryData.length > 0 ? '是' : '否'}`);
@@ -86,13 +101,17 @@ console.log(`allowlist 文件内精确假口令放行: ${exactAllowed ? '是' : 
 console.log(`同文件近似值 Fixture-Admin-2027 检出: ${nearMissDetected ? '是' : '否'}`);
 console.log(`同文件非夹具口令检出: ${otherDetected ? '是' : '否'}`);
 console.log(`该文件命中行: ${fixtureLines.join(',') || '(无)'}`);
+console.log(`补发测试三个确切假值放行: ${reissueExactAllowed ? '是' : '否'}`);
+console.log(`补发测试同文件近似值及随机值检出: ${reissueOthersDetected ? '是' : '否'}`);
+console.log(`其他文件同值仍检出: ${reissueOtherFileDetected ? '是' : '否'}`);
 fs.rmSync(tmp, { recursive: true, force: true });
 
 if (result.error) {
   console.error(result.error.message);
   process.exit(2);
 }
-if (!canaryTests.length || !canaryData.length || !exactAllowed || !nearMissDetected || !otherDetected) {
+if (!canaryTests.length || !canaryData.length || !exactAllowed || !nearMissDetected || !otherDetected ||
+    !reissueExactAllowed || !reissueOthersDetected || !reissueOtherFileDetected) {
   console.error('规则回归失败：allowlist 可能按目录/子串放行，或精确值未生效；请检查 .gitleaks.toml。');
   process.exit(1);
 }
