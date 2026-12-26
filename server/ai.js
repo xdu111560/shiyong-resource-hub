@@ -19,7 +19,7 @@ const presets = [
   'Ollama 和 Chatbox 有什么区别？',
   '新电脑适合安装哪些工具？',
 ];
-const secret = () => process.env.SHIYONG_DEEPSEEK_KEY?.trim();
+const secret = () => process.env.SHIYONG_ZHIPU_KEY?.trim();
 
 function cleanup() {
   const now = Date.now();
@@ -125,18 +125,17 @@ router.delete('/threads', (req, res) => {
 
 // Split SSE frames across arbitrary network chunk boundaries. Never forward provider errors or reasoning.
 async function complete(messages, job, signal, emit, usage) {
-  const response = await fetch('https://api.deepseek.com/chat/completions', {
+  const response = await fetch('https://open.bigmodel.cn/api/paas/v4/chat/completions', {
     method: 'POST',
     redirect: 'error',
     signal,
     headers: { authorization: 'Bearer ' + secret(), 'content-type': 'application/json' },
     body: JSON.stringify({
-      model: 'deepseek-flash',
+      model: 'glm-4.7-flash',
       thinking: { type: 'disabled' },
       messages,
       max_tokens: job.maxTokens,
       stream: true,
-      stream_options: { include_usage: true },
     }),
   });
   if (!response.ok) throw Error('provider ' + response.status);
@@ -155,6 +154,9 @@ async function complete(messages, job, signal, emit, usage) {
         break;
       }
       const frame = JSON.parse(raw);
+      if (frame.error || ['sensitive', 'network_error', 'error'].includes(frame.choices?.[0]?.finish_reason)) {
+        throw Error('provider interrupted');
+      }
       if (frame.usage) Object.assign(usage, frame.usage);
       const piece = frame.choices?.[0]?.delta?.content;
       if (typeof piece === 'string') emit(piece);
@@ -227,7 +229,7 @@ async function chat(req, res) {
   ) {
     throw httpError(400, 'AI_INPUT', '请输入 1–1000 字的问题');
   }
-  if (/sk-[a-z0-9_-]{16,}|恢复凭证[：:]\s*\S+|-----BEGIN .*PRIVATE KEY/i.test(question + device)) {
+  if (/sk-[a-z0-9_-]{16,}|\b[a-f0-9]{32}\.[a-z0-9_-]{12,}\b|恢复凭证[：:]\s*\S+|-----BEGIN .*PRIVATE KEY/i.test(question + device)) {
     throw httpError(400, 'AI_PRIVATE', '请移除密钥或恢复凭证后重试');
   }
   const user = req.viewer;
@@ -247,8 +249,7 @@ async function chat(req, res) {
   }
 
   const ipTag = visitors.visitorIpTag(req);
-  const bytes = cached ? null : Buffer.byteLength(JSON.stringify(messages));
-  const job = budget.reserve(user, ipTag, req.device, bytes, data.topic);
+  const job = budget.reserve(user, ipTag, req.device, data.topic);
 
   res.set({ 'Content-Type': 'text/event-stream; charset=utf-8', 'X-Accel-Buffering': 'no' });
   const send = (obj) => {

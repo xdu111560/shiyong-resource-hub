@@ -8,7 +8,7 @@ const dir = fs.mkdtempSync(path.join(__dirname, '../.tmp-ai-'));
 process.env.DATA_DIR = dir;
 process.env.UPLOADS_DIR = path.join(dir, 'uploads');
 const real = process.argv.includes('--live');
-if (!real) process.env.SHIYONG_DEEPSEEK_KEY = 'offline-test';
+if (!real) process.env.SHIYONG_ZHIPU_KEY = 'offline-test';
 
 const db = require('../server/db');
 const app = require('../server/app');
@@ -23,7 +23,12 @@ let calls = 0;
 
 if (!real) {
   global.fetch = async (url, options) => {
-    assert.equal(url, 'https://api.deepseek.com/chat/completions');
+    assert.equal(url, 'https://open.bigmodel.cn/api/paas/v4/chat/completions');
+    const request = JSON.parse(options.body);
+    assert.equal(request.model, 'glm-4.7-flash');
+    assert.equal(request.stream, true);
+    assert.equal(request.thinking.type, 'disabled');
+    assert.equal(options.headers.authorization, 'Bearer offline-test');
     assert(!options.body.includes('private draft'));
     assert(!options.body.includes('deleted tool'));
     calls += 1;
@@ -143,6 +148,14 @@ const server = app.listen(0, '127.0.0.1', async () => {
     assert.equal((await ask({ question: '帮我看 sk-1234567890abcdef123456' })).status, 400);
     assert.equal((await ask({ question: '恢复凭证：ABCD-1234-EFGH' })).status, 400);
 
+    assert.equal((await ask({ question: 'a'.repeat(32) + '.' + 'b'.repeat(16) })).status, 400);
+    if (!real) {
+      delete process.env.SHIYONG_ZHIPU_KEY;
+      assert.equal((await ask()).status, 503);
+      assert.equal(calls, 0);
+      process.env.SHIYONG_ZHIPU_KEY = 'offline-test';
+    }
+
     // 2. First chat (works in both offline & --live)
     const response = await ask();
     const body = await response.text();
@@ -153,7 +166,7 @@ const server = app.listen(0, '127.0.0.1', async () => {
     assert.deepEqual(result.cards.map((x) => x.id), [1]);
     assert.equal(result.quota.daily, 5);
     assert.equal(result.quota.left, 4);
-    console.log('estimated cost in micro CNY', budget.totals().spentDay);
+    assert.equal(budget.totals().spentDay, 0);
     if (real) return;
 
     // 3. Retrieval filtering: free Windows video editor & topic switch isolation
@@ -217,20 +230,20 @@ const server = app.listen(0, '127.0.0.1', async () => {
     await call(thread, 'DELETE', null, other);
     assert.equal((await (await call(thread, 'GET', null, headers)).json()).turns.length, 1);
 
-    // 7. Provider failure refunds personal quota while keeping reserved cost
+    // 7. Provider failure refunds personal quota
     const u = db.q.get('SELECT * FROM visitors WHERE id=1');
     const leftBeforeErr = budget.quota(u).left;
     mode = 'error';
     assert((await (await ask({ question: '告诉我更多', thread: result.thread })).text()).includes('未扣个人额度'));
     assert.equal(budget.quota(u).left, leftBeforeErr);
 
-    // Missing usage on success still charges reserved cost safely
+    // Missing token counts still consume one answer at zero cost
     mode = 'no-usage';
     db.q.run('UPDATE ai_usage SET at = at - 120000');
     const noUsageText = await (await ask({ question: '无 usage 测试' })).text();
     assert(noUsageText.includes('"done":true'));
     const lastRow = db.q.get('SELECT * FROM ai_usage ORDER BY id DESC LIMIT 1');
-    assert(lastRow.cost > 0 && lastRow.tokens === 0 && lastRow.units === 1);
+    assert(lastRow.cost === 0 && lastRow.tokens === 0 && lastRow.units === 1);
     mode = 'ok';
 
     // 8. Cross-day & cross-month quota + 90% token cap + bonus expiration
@@ -247,7 +260,7 @@ const server = app.listen(0, '127.0.0.1', async () => {
     // 90% budget shrinks maxTokens to 400
     budget.set(0, { dayCents: 10, monthCents: 5000 }, 1);
     db.q.run("INSERT INTO ai_usage(uid,at,day,device,ip,state,cost,units,topic) VALUES(2,?,'2027-01-02','d2','ip2','ok',92000,1,'t')", Date.parse('2027-01-02T04:00:00Z'));
-    const job90 = budget.reserve(oldUser, 'ip90', 'dev90', 100, 'test', Date.parse('2027-01-02T04:05:00Z'));
+    const job90 = budget.reserve(oldUser, 'ip90', 'dev90', 'test', Date.parse('2027-01-02T04:05:00Z'));
     assert.equal(job90.maxTokens, 400, '90% daily budget should halve maxTokens to 400');
     budget.settle(job90, true, { prompt_tokens: 10, completion_tokens: 10 });
     budget.set(0, { dayCents: 200 }, 1);
@@ -257,8 +270,8 @@ const server = app.listen(0, '127.0.0.1', async () => {
     db.q.run('UPDATE ai_usage SET at = at - 120000');
     assert.equal((await ask({ question: '预算零测试' })).status, 429);
     budget.set(0, { dayCents: 200 }, 1);
-    const busyJob = budget.reserve(oldUser, 'test-ip', 'test-dev', 100, 'test');
-    assert.throws(() => budget.reserve(oldUser, 'test-ip', 'test-dev', 100, 'test'), { status: 429 });
+    const busyJob = budget.reserve(oldUser, 'test-ip', 'test-dev', 'test');
+    assert.throws(() => budget.reserve(oldUser, 'test-ip', 'test-dev', 'test'), { status: 429 });
     budget.settle(busyJob, true, { prompt_tokens: 100, completion_tokens: 10 });
 
     assert.equal(budget.quota(u).left, 0);

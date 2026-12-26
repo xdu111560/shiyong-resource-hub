@@ -2105,7 +2105,7 @@ async function toggleStatus(item, button) {
       const maxRatio = Math.max(dayRatio, monthRatio, reqRatio);
 
       const statusParts = [
-        data.configured ? '密钥已配置' : '未配置密钥（SHIYONG_DEEPSEEK_KEY）',
+        data.configured ? '密钥已配置' : '未配置密钥（SHIYONG_ZHIPU_KEY）',
         cfg.enabled ? '全站开关：已开启' : '全站开关：已暂停',
       ];
       statusEl.className = '';
@@ -2113,7 +2113,7 @@ async function toggleStatus(item, button) {
         statusEl.classList.add('is-warn');
       } else if (maxRatio >= 1) {
         statusEl.classList.add('is-danger');
-        statusParts.push('已触发 100% 预算/次数上限，付费请求已自动暂停');
+        statusParts.push('已触发 100% 预算/次数上限，AI 请求已暂停');
       } else if (maxRatio >= 0.7) {
         statusEl.classList.add('is-warn');
         statusParts.push(`预算预警：已达上限的 ${Math.round(maxRatio * 100)}%（超过 70% 阈值）`);
@@ -2145,7 +2145,7 @@ async function toggleStatus(item, button) {
         metrics,
         el('p', {
           class: 'ai-admin-note',
-          text: '说明：费用按 DeepSeek Flash 高峰未缓存口径（输入 2 元/百万 tokens、输出 8 元/百万 tokens）保守估算，仅用于站内预算保护，不等同供应商实际账单。',
+          text: '当前使用智谱 GLM-4.7-Flash 免费模型，新增请求按 0 元记录。历史估算费用保留，实际计费以智谱平台为准。',
         })
       );
 

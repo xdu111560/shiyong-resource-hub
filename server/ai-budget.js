@@ -102,7 +102,7 @@ function totals(day = dayOf(Date.now())) {
   );
 }
 
-function reserve(user, ip, device, bytes, topic, now = Date.now()) {
+function reserve(user, ip, device, topic, now = Date.now()) {
   return transaction(() => {
     const day = dayOf(now);
     const cfg = settings();
@@ -141,13 +141,11 @@ function reserve(user, ip, device, bytes, topic, now = Date.now()) {
     if (limits.device >= cfg.deviceDaily || limits.ip >= cfg.ipDaily) {
       reject('本设备或网络今日请求较多，请使用普通搜索');
     }
-    // Integer micro-yuan. Reserve Flash peak uncached pricing, including prompt framing.
+    // Preserve historical spending limits and the admin zero-budget stop switch.
     const capDay = cfg.dayCents * 10000;
     const capMonth = cfg.monthCents * 10000;
     const maxTokens = total.spentDay >= capDay * 0.9 || total.spentMonth >= capMonth * 0.9 ? 400 : 800;
-    // A cached answer uses one message but never incurs provider charges.
-    const maxCost = bytes === null ? 0 : (bytes + 1024) * 2 + maxTokens * 8;
-    if (total.requests >= cfg.siteDaily || total.spentDay + maxCost > capDay || total.spentMonth + maxCost > capMonth) {
+    if (total.requests >= cfg.siteDaily || total.spentDay >= capDay || total.spentMonth >= capMonth) {
       reject('全站 AI 预算已达上限，请先使用普通搜索');
     }
     const id = q.run(
@@ -157,10 +155,10 @@ function reserve(user, ip, device, bytes, topic, now = Date.now()) {
       day,
       device,
       ip,
-      maxCost,
+      0, // GLM-4.7-Flash is free, including when token counts are unavailable.
       topic
     ).lastInsertRowid;
-    return { id, maxTokens, maxCost };
+    return { id, maxTokens };
   });
 }
 
@@ -171,7 +169,7 @@ function settle(job, success, usage) {
   q.run(
     "UPDATE ai_usage SET state=?,cost=?,tokens=?,units=? WHERE id=? AND state='pending'",
     success ? 'ok' : 'failed',
-    known ? input * 2 + output * 8 : job.maxCost,
+    0,
     known ? input + output : 0,
     success ? 1 : 0,
     job.id
