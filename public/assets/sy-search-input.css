@@ -54,26 +54,24 @@ MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) */
 }
 .sy-search-pink-mask {
   pointer-events: none;
-  width: 30px;
-  height: 20px;
+  width: 34px;
+  height: 22px;
   position: absolute;
-  background: #cf30aa;
+  background: #66e6d4;
   top: 10px;
-  left: 5px;
-  filter: blur(20px);
-  opacity: 0.8;
-
-  transition: all 2s;
+  left: 6px;
+  filter: blur(22px);
+  opacity: 0.45;
+  transition: opacity 0.22s ease;
 }
 .sy-search-main:hover > .sy-search-pink-mask {
-
-  opacity: 0;
+  opacity: 0.12;
 }
 
 .sy-search-white {
   max-height: 63px;
   max-width: 307px;
-  border-radius: 10px;
+  border-radius: 12px;
   filter: blur(2px);
 }
 
@@ -89,14 +87,14 @@ MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) */
   height: 600px;
   background-repeat: no-repeat;
   background-position: 0 0;
-  filter: brightness(1.4);
+  filter: brightness(1.2);
   background-image: conic-gradient(
     rgba(0, 0, 0, 0) 0%,
-    #a099d8,
-    rgba(0, 0, 0, 0) 8%,
+    #5f8dff,
+    rgba(0, 0, 0, 0) 10%,
     rgba(0, 0, 0, 0) 50%,
-    #dfa2da,
-    rgba(0, 0, 0, 0) 58%
+    #66e6d4,
+    rgba(0, 0, 0, 0) 60%
   );
 
   transition: all 2s;
@@ -104,8 +102,8 @@ MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) */
 .sy-search-border {
   max-height: 59px;
   max-width: 303px;
-  border-radius: 11px;
-  filter: blur(0.5px);
+  border-radius: 12px;
+  filter: blur(0.4px);
 }
 .sy-search-border::before {
   content: "";
@@ -117,16 +115,16 @@ MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) */
   position: absolute;
   width: 600px;
   height: 600px;
-  filter: brightness(1.3);
+  filter: brightness(1.2);
   background-repeat: no-repeat;
   background-position: 0 0;
   background-image: conic-gradient(
-    #1c191c,
-    #402fb5 5%,
-    #1c191c 14%,
-    #1c191c 50%,
-    #cf30aa 60%,
-    #1c191c 64%
+    #142136,
+    #315adc 7%,
+    #142136 16%,
+    #142136 50%,
+    #66e6d4 60%,
+    #142136 68%
   );
 
   transition: all 2s;
@@ -149,11 +147,11 @@ MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) */
   background-position: 0 0;
   background-image: conic-gradient(
     rgba(0, 0, 0, 0),
-    #18116a,
-    rgba(0, 0, 0, 0) 10%,
+    #1c3878,
+    rgba(0, 0, 0, 0) 12%,
     rgba(0, 0, 0, 0) 50%,
-    #6e1b60,
-    rgba(0, 0, 0, 0) 60%
+    #1b6e7f,
+    rgba(0, 0, 0, 0) 62%
   );
   transition: all 2s;
 }
@@ -221,12 +219,12 @@ MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) */
   background-position: 0 0;
 
   background-image: conic-gradient(
-    #000,
-    #402fb5 5%,
-    #000 38%,
-    #000 50%,
-    #cf30aa 60%,
-    #000 87%
+    #090d16,
+    #315adc 7%,
+    #090d16 38%,
+    #090d16 50%,
+    #66e6d4 60%,
+    #090d16 87%
   );
 
   transition: all 2s;
@@ -329,10 +327,10 @@ body[data-page=home] #home-search .home-search-row { background: none; border: 0
 .sy-search-poda > .sy-search-border { inset: -1.5px; }
 .sy-search-poda > .sy-search-glow { inset: -14px -10px; opacity: .4; }
 .sy-search-main { width: 100%; min-width: 0; }
-body[data-page=home] #home-search #home-q { display: block; width: 100%; height: 56px; border: 0; background: #010201; border-radius: 10px; color: #fff; padding: 0 116px 0 52px; font: inherit; font-size: 16px; caret-color: #dfa2da; }
-body[data-page=home] #home-search #home-q::placeholder { color: #c0b9c0; }
-body[data-page=home] #home-search #home-q:focus { outline: none; }
-.sy-search-poda:focus-within { outline: 2px solid #a099d8; outline-offset: 6px; border-radius: 10px; }
+body[data-page=home] #home-search #home-q { display: block; width: 100%; height: 56px; border: 1px solid rgba(50,68,94,.75); background: #0d1626; border-radius: 12px; color: #f2f6ff; padding: 0 116px 0 52px; font: inherit; font-size: 16px; caret-color: #66e6d4; }
+body[data-page=home] #home-search #home-q::placeholder { color: #9cb0cc; }
+body[data-page=home] #home-search #home-q:focus { outline: none; border-color: rgba(102,230,212,.55); }
+.sy-search-poda:focus-within { outline: 2px solid #66e6d4; outline-offset: 4px; border-radius: 12px; }
 .sy-search-input-mask { left: 65px; width: 100px; }
 #home-q:not(:placeholder-shown) ~ .sy-search-input-mask { display: none; }
 .sy-search-search-icon { display: flex; align-items: center; pointer-events: none; }

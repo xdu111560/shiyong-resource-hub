@@ -9,28 +9,28 @@ import { BackgroundCubesGrid } from "@/components/ui/background-cubes-grid";
  */
 
 const COLORS = {
-  topColor: "#dceeff",
-  leftColor: "#2a5cae",
-  rightColor: "#2fd0cb",
-  glowColor: "#9ec9ff",
+  topColor: "#122139",
+  leftColor: "#1d4282",
+  rightColor: "#177b96",
+  glowColor: "#66e6d4",
 };
 
 function Stage({ mobile }: { mobile: boolean }) {
   return (
     <BackgroundCubesGrid
       variant="isometric"
-      cellSize={mobile ? 78 : 60}
-      gap={0.12}
+      cellSize={mobile ? 76 : 58}
+      gap={0.14}
       topColor={COLORS.topColor}
       leftColor={COLORS.leftColor}
       rightColor={COLORS.rightColor}
-      amplitude={1.1}
-      speed={6}
-      damping={0.075}
-      idleRipples={!mobile}
-      idleDelay={2.6}
+      amplitude={0.9}
+      speed={4.4}
+      damping={0.032}
+      idleRipples={false}
+      idleDelay={4}
       glowColor={COLORS.glowColor}
-      glow={0.4}
+      glow={0.58}
     />
   );
 }

@@ -57,14 +57,15 @@ const isoVertexShader = `
   varying float vHeight;
   varying float vGlow;
   varying float vDepth;
+  varying vec2 vLocalXZ;
 
   void main() {
     vec3 p = position;
+    vLocalXZ = position.xz;
     p.xz += aOffset;
-    // Crests round off softly; troughs have no limit and sink deeper than crests rise.
-    // The two curves blend smoothly around zero, so cubes never change speed as they pass rest.
+    // Smooth bounded rise with gentle trough damping so cubes lift cleanly and reset smoothly.
     float x = aHeight;
-    vHeight = mix( x * 1.5, tanh( x ), smoothstep( -0.6, 0.6, x ) );
+    vHeight = mix( x * 0.85, tanh( x * 1.15 ), smoothstep( -0.4, 0.4, x ) );
     p.y += vHeight * uAmplitude;
     vNormal = normal;
     vGlow = aGlow;
@@ -79,23 +80,38 @@ const isoFragmentShader = `
   uniform vec3 uRight;
   uniform vec3 uGlowColor;
   uniform float uGlow;
+  uniform float uHalfWidth;
   varying vec3 vNormal;
   varying float vHeight;
   varying float vGlow;
   varying float vDepth;
+  varying vec2 vLocalXZ;
 
   void main() {
     bool isTop = vNormal.y > 0.5;
     vec3 color = isTop ? uTop : ( abs( vNormal.x ) > 0.5 ? uLeft : uRight );
-    // Tops that sink below the surface pick up a little shade so the trough reads.
-    if ( isTop ) color = mix( color, uLeft, clamp( -vHeight, 0.0, 1.0 ) * 0.6 );
 
-    // Glow: tops get a soft tint; sides are lit hardest near the rim, like a box-shadow.
-    float glow = clamp( vGlow * uGlow, 0.0, 1.0 );
-    float falloff = isTop ? 0.2 : exp( vDepth * 1.6 ) * 0.6;
+    // Subtle glass sheen across top face and crisp glowing rim lines on edges.
+    float edgeDist = uHalfWidth - max( abs( vLocalXZ.x ), abs( vLocalXZ.y ) );
+    float topRim = isTop ? smoothstep( 0.055, 0.0, edgeDist ) : 0.0;
+    float sideRim = !isTop ? exp( vDepth * 2.4 ) : 0.0;
+    float lift = clamp( vHeight, 0.0, 1.0 );
+
+    if ( isTop ) {
+      float sheen = smoothstep( -uHalfWidth, uHalfWidth, vLocalXZ.x * 0.55 - vLocalXZ.y * 0.45 );
+      color = mix( color, uLeft * 0.72 + vec3( 0.03, 0.06, 0.12 ), sheen * 0.34 );
+      color = mix( color, uGlowColor, topRim * ( 0.24 + lift * 0.52 ) );
+    } else {
+      color = mix( color * 0.78, color, sideRim );
+      color = mix( color, uGlowColor, smoothstep( -0.075, 0.0, vDepth ) * ( 0.22 + lift * 0.42 ) );
+    }
+
+    // Active proximity glow when nearby cubes rise under the pointer.
+    float glow = clamp( ( vGlow + lift * 0.85 ) * uGlow, 0.0, 1.0 );
+    float falloff = isTop ? ( 0.24 + topRim * 0.55 ) : sideRim * 0.65;
     color = mix( color, uGlowColor, glow * falloff );
 
-    gl_FragColor = vec4( color, 1.0 );
+    gl_FragColor = vec4( color, 0.94 );
     #include <colorspace_fragment>
   }
 `;
@@ -120,20 +136,18 @@ function createIsometricScene(
     glow,
   } = options;
 
-  const c2 = Math.min((speed / SIM_HZ) ** 2, 0.5);
-  // Per-second rates. While the pointer moves (or auto mode runs), waves travel freely and a
-  // slow pull toward zero removes leftover offset. Once the pointer stops, both rates ramp up
-  // smoothly so the surface eases back into a flat, aligned grid without a sudden brake.
+  const c2 = Math.min((speed / SIM_HZ) ** 2, 0.22);
+  // Localized damping: nearby cubes rise and settle cleanly without whole-grid sloshing.
   const flowDrag = -Math.log(Math.min(Math.max(damping, 1e-4), 1));
-  const settleDrag = -Math.log(0.02);
-  const flowPull = 0.8;
-  const settlePull = 3.5;
-  const SETTLE_AFTER = 0.15;
-  const SETTLE_RAMP = 0.8;
+  const settleDrag = -Math.log(0.008);
+  const flowPull = 2.6;
+  const settlePull = 6.2;
+  const SETTLE_AFTER = 0.08;
+  const SETTLE_RAMP = 0.55;
   const FLAT = 0.004;
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setClearColor(topColor);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setClearColor(0x090d16, 0);
   const scene = new THREE.Scene();
 
   // True isometric view: camera on the (1, 1, 1) diagonal.
@@ -144,6 +158,7 @@ function createIsometricScene(
   const material = new THREE.ShaderMaterial({
     vertexShader: isoVertexShader,
     fragmentShader: isoFragmentShader,
+    transparent: true,
     uniforms: {
       uAmplitude: { value: amplitude },
       uTop: { value: new THREE.Color(topColor) },
@@ -151,6 +166,7 @@ function createIsometricScene(
       uRight: { value: new THREE.Color(rightColor) },
       uGlowColor: { value: new THREE.Color(glowColor) },
       uGlow: { value: glow },
+      uHalfWidth: { value: (1 - gap) * 0.5 },
     },
   });
 
@@ -222,9 +238,9 @@ function createIsometricScene(
     awake = true;
   };
 
-  // Smooth Gaussian push into the velocity field, centred on a fractional grid position.
-  const brush = (gx: number, gz: number, strength: number, radius = BRUSH_RADIUS) => {
-    const reach = Math.ceil(radius * 3);
+  // Smooth localized upward lift on nearby cubes along the pointer path.
+  const brush = (gx: number, gz: number, strength: number, radius = 0.95) => {
+    const reach = Math.ceil(radius * 2.4);
     const inv = 1 / (2 * radius * radius);
     const ci = Math.round(gx);
     const cj = Math.round(gz);
@@ -232,7 +248,7 @@ function createIsometricScene(
       for (let j = Math.max(1, cj - reach); j <= Math.min(size - 2, cj + reach); j++) {
         const dx = i - gx;
         const dz = j - gz;
-        velocity[i * size + j] -= strength * Math.exp(-(dx * dx + dz * dz) * inv);
+        velocity[i * size + j] += strength * Math.exp(-(dx * dx + dz * dz) * inv);
       }
     }
     awake = true;
@@ -380,13 +396,22 @@ function createIsometricScene(
     if (energy < 1e-4) awake = false;
   };
 
+  const clearPointer = () => {
+    target = null;
+    brushAt = null;
+  };
+
   const observer = new ResizeObserver(resize);
   observer.observe(container);
   window.addEventListener("pointermove", onPointerMove);
+  document.addEventListener("pointerleave", clearPointer);
+  window.addEventListener("blur", clearPointer);
 
   const dispose = () => {
     observer.disconnect();
     window.removeEventListener("pointermove", onPointerMove);
+    document.removeEventListener("pointerleave", clearPointer);
+    window.removeEventListener("blur", clearPointer);
     geometry?.dispose();
     material.dispose();
     renderer.dispose();
@@ -448,7 +473,7 @@ function IsometricCubes({
       ref={containerRef}
       aria-hidden
       className={cn("absolute inset-0 overflow-hidden", className)}
-      style={{ backgroundColor: topColor }}
+      style={{ backgroundColor: "transparent" }}
     >
       <canvas ref={canvasRef} className="block h-full w-full" />
     </div>

@@ -53,13 +53,21 @@
 
   /* ---------- 1. 资源卡高光 ---------- */
 
-  function paintLight(card, x, y) {
+  function paintLight(card, x, y, rect) {
     const state = card && card.__spot;
     if (!state) return;
+    const rgb = (card.style.getPropertyValue('--card-brand-rgb') || '49, 90, 220').trim();
     state.light.style.background =
-      `radial-gradient(circle 168px at ${x.toFixed(1)}px ${y.toFixed(1)}px, rgba(91, 124, 240, 0.10) 0%, rgba(143, 213, 241, 0.07) 40%, rgba(47, 224, 208, 0) 70%)`;
+      `radial-gradient(circle 176px at ${x.toFixed(1)}px ${y.toFixed(1)}px, rgba(${rgb}, 0.14) 0%, rgba(102, 230, 212, 0.06) 44%, rgba(47, 224, 208, 0) 74%)`;
     state.edge.style.background =
-      `radial-gradient(circle 210px at ${x.toFixed(1)}px ${y.toFixed(1)}px, rgba(91, 124, 240, 0.55) 0%, rgba(143, 213, 241, 0.30) 42%, rgba(47, 224, 208, 0) 74%)`;
+      `radial-gradient(circle 220px at ${x.toFixed(1)}px ${y.toFixed(1)}px, rgba(${rgb}, 0.52) 0%, rgba(102, 230, 212, 0.26) 44%, rgba(47, 224, 208, 0) 76%)`;
+    if (rect && rect.width && rect.height) {
+      const px = x / rect.width;
+      const py = y / rect.height;
+      const ry = Math.max(-2.2, Math.min(2.2, (px - 0.5) * 4.4));
+      const rx = Math.max(-2.2, Math.min(2.2, (0.5 - py) * 4.4));
+      card.style.transform = `perspective(960px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translate3d(0, -3px, 0)`;
+    }
   }
 
   function showSpot(card) {
@@ -74,6 +82,7 @@
     if (!state) return;
     state.light.style.opacity = '0';
     state.edge.style.opacity = '0';
+    card.style.transform = '';
   }
 
   let litCard = null;
@@ -81,16 +90,17 @@
   function onDocMove(event) {
     if (!enabled() || event.pointerType === 'touch') return;
     const target = event.target;
-    const card = target && target.closest ? target.closest('.grid-res .res') : null;
+    const card = target && target.closest ? target.closest('.grid-res .res, .sy-neon-card') : null;
     if (!card) {
       if (litCard) hideSpot(litCard);
       litCard = null;
       return;
     }
+    if (litCard && litCard !== card) hideSpot(litCard);
     if (!card.__spot) bindSpotlight(card);
     const rect = card.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    paintLight(card, event.clientX - rect.left, event.clientY - rect.top);
+    paintLight(card, event.clientX - rect.left, event.clientY - rect.top, rect);
     showSpot(card);
     litCard = card;
     stats.frames += 1;
@@ -133,7 +143,7 @@
 
   function initSpotlight(root) {
     const scope = root || document;
-    scope.querySelectorAll('.grid-res .res').forEach(bindSpotlight);
+    scope.querySelectorAll('.grid-res .res, .sy-neon-card').forEach(bindSpotlight);
     for (const card of Array.from(spotCards)) {
       if (!card.isConnected) {
         spotCards.delete(card);

@@ -25,6 +25,7 @@ publicRouter.get('/resources/:id/personal', (req,res) => {
 publicRouter.post('/resources/:id/favorite', (req,res) => res.json(actions.favorite(identity(req),req.params.id,true)));
 publicRouter.delete('/resources/:id/favorite', (req,res) => res.json(actions.favorite(identity(req),req.params.id,false)));
 publicRouter.post('/resources/:id/reports', (req,res) => res.status(201).json(actions.createReport(identity(req),intId(req.params.id),req.body || {})));
+publicRouter.get('/visitor/favorite-ids', (req,res) => res.json(actions.listFavoriteIds(identity(req).id)));
 publicRouter.get('/visitor/favorites', (req,res) => res.json(actions.listFavorites(identity(req).id,req.query)));
 publicRouter.get('/visitor/reports', (req,res) => res.json(actions.listReports(req.query,identity(req).id)));
 const adminRouter = express.Router();

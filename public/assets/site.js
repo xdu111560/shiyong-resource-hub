@@ -86,14 +86,62 @@
     return Object.assign(out, extra || {});
   }
 
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const LUCIDE_ICONS = {
+    chevronDown: [['path', { d: 'm6 9 6 6 6-6' }]],
+    search: [['circle', { cx: '11', cy: '11', r: '7' }], ['path', { d: 'm20 20-3.5-3.5' }]],
+    heart: [['path', { d: 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z' }]],
+    heartFill: [['path', { d: 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z', fill: 'currentColor' }]],
+    message: [['path', { d: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z' }]],
+    external: [['path', { d: 'M15 3h6v6' }], ['path', { d: 'M10 14 21 3' }], ['path', { d: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6' }]],
+    flag: [['path', { d: 'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z' }], ['line', { x1: '4', x2: '4', y1: '22', y2: '15' }]],
+    bookmark: [['path', { d: 'm19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z' }]],
+    clock: [['circle', { cx: '12', cy: '12', r: '9' }], ['path', { d: 'M12 7v5l3 2' }]],
+    user: [['circle', { cx: '12', cy: '8', r: '4' }], ['path', { d: 'M20 21a8 8 0 0 0-16 0' }]],
+    key: [['circle', { cx: '7.5', cy: '15.5', r: '4.5' }], ['path', { d: 'm21 2-9.6 9.6' }], ['path', { d: 'm15.5 7.5 3 3L22 7l-3-3' }]],
+    logout: [['path', { d: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4' }], ['polyline', { points: '16 17 21 12 16 7' }], ['line', { x1: '21', x2: '9', y1: '12', y2: '12' }]],
+    sparkles: [['path', { d: 'm12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z' }]],
+    globe: [['circle', { cx: '12', cy: '12', r: '9' }], ['path', { d: 'M3 12h18' }], ['path', { d: 'M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18' }]],
+    monitor: [['rect', { x: '2', y: '3', width: '20', height: '14', rx: '2' }], ['path', { d: 'M8 21h8' }], ['path', { d: 'M12 17v4' }]],
+    close: [['path', { d: 'M18 6 6 18' }], ['path', { d: 'm6 6 12 12' }]],
+    arrowRight: [['path', { d: 'M5 12h14' }], ['path', { d: 'm12 5 7 7-7 7' }]],
+    edit: [['path', { d: 'M12 20h9' }], ['path', { d: 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z' }]],
+    plus: [['path', { d: 'M12 5v14' }], ['path', { d: 'M5 12h14' }]],
+    check: [['path', { d: 'M20 6 9 17l-5-5' }]],
+  };
+
+  function svgIcon(name, size, className) {
+    const shapes = LUCIDE_ICONS[name];
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    const px = String(size || 16);
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', px);
+    svg.setAttribute('height', px);
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.9');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    if (className) svg.setAttribute('class', className);
+    if (shapes) {
+      for (const [tag, attrs] of shapes) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        svg.appendChild(node);
+      }
+    }
+    return svg;
+  }
+
   function arrowSvg() {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('viewBox', '0 0 16 16');
     svg.setAttribute('width', '14');
     svg.setAttribute('height', '14');
     svg.setAttribute('fill', 'none');
     svg.setAttribute('aria-hidden', 'true');
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const path = document.createElementNS(SVG_NS, 'path');
     path.setAttribute('d', 'M2 8h11M9 3.5 13.5 8 9 12.5');
     path.setAttribute('stroke', 'currentColor');
     path.setAttribute('stroke-width', '1.6');
@@ -173,11 +221,113 @@
   }
 
   // ---------- navigation ----------
+  function initNavMore(nav) {
+    const links = nav.querySelector('.nav-links');
+    if (!links || links.querySelector('.nav-more')) return;
+    const secondary = Array.from(links.querySelectorAll(':scope > a')).filter((a) => {
+      const href = a.getAttribute('href') || '';
+      return href === '/about' || href === '/submit';
+    });
+    if (!secondary.length) return;
+
+    const hasCurrent = secondary.some((a) => a.getAttribute('aria-current') === 'page');
+    const menuId = 'nav-more-menu';
+    const trigger = el(
+      'button',
+      {
+        type: 'button',
+        class: 'nav-more-btn',
+        'aria-haspopup': 'menu',
+        'aria-expanded': 'false',
+        'aria-controls': menuId,
+        dataset: hasCurrent ? { current: 'true' } : undefined,
+      },
+      [el('span', { text: '更多' }), svgIcon('chevronDown', 14, 'nav-more-caret')]
+    );
+    const panel = el('div', { class: 'nav-more-panel', id: menuId, role: 'menu', 'aria-label': '更多页面', hidden: true });
+    for (const link of secondary) {
+      link.setAttribute('role', 'menuitem');
+      link.classList.add('nav-more-item');
+      panel.appendChild(link);
+    }
+    const group = el('div', { class: 'nav-more' }, [trigger, panel]);
+    links.appendChild(group);
+
+    const items = () => Array.from(panel.querySelectorAll('a[role="menuitem"]'));
+    const isOpen = () => !panel.hidden;
+    const setOpen = (open, focusTarget) => {
+      panel.hidden = !open;
+      group.classList.toggle('is-open', open);
+      trigger.setAttribute('aria-expanded', String(open));
+      if (open && focusTarget) focusTarget.focus();
+    };
+
+    trigger.addEventListener('click', () => {
+      const opening = !isOpen();
+      setOpen(opening, opening ? items()[0] : null);
+    });
+
+    trigger.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        setOpen(true, items()[0]);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        const list = items();
+        setOpen(true, list[list.length - 1]);
+      } else if (event.key === 'Escape' && isOpen()) {
+        event.preventDefault();
+        setOpen(false);
+        trigger.focus();
+      }
+    });
+
+    panel.addEventListener('keydown', (event) => {
+      const list = items();
+      const idx = list.indexOf(document.activeElement);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+        trigger.focus();
+      } else if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        if (list.length) list[(idx + 1 + list.length) % list.length].focus();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (list.length) list[(idx - 1 + list.length) % list.length].focus();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        if (list.length) list[0].focus();
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        if (list.length) list[list.length - 1].focus();
+      } else if (event.key === 'Tab') {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('pointerdown', (event) => {
+      if (!isOpen()) return;
+      if (group.contains(event.target)) return;
+      setOpen(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        trigger.focus();
+      }
+    });
+  }
+
   function initNav() {
     const nav = document.querySelector('[data-nav]') || document.querySelector('header.nav');
     if (!nav) return;
+    if (document.body && document.body.dataset.page !== 'admin') {
+      initNavMore(nav);
+    }
     const onScroll = () => {
-      nav.classList.toggle('is-scrolled', window.scrollY > 24);
+      nav.classList.toggle('is-scrolled', window.scrollY > 20);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -185,6 +335,12 @@
     const toggle = document.querySelector('.nav-toggle');
     const menu = document.querySelector('.mobile-menu');
     if (toggle && menu) {
+      const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+      menu.querySelectorAll('a').forEach((link) => {
+        const href = (link.getAttribute('href') || '').replace(/\/+$/, '') || '/';
+        if (href === pathname) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
       const setOpen = (open) => {
         menu.classList.toggle('is-open', open);
         toggle.setAttribute('aria-expanded', String(open));
@@ -194,6 +350,11 @@
       toggle.addEventListener('click', () => setOpen(!menu.classList.contains('is-open')));
       menu.addEventListener('click', (event) => {
         if (event.target.closest('a')) setOpen(false);
+      });
+      document.addEventListener('pointerdown', (event) => {
+        if (!menu.classList.contains('is-open')) return;
+        if (menu.contains(event.target) || toggle.contains(event.target)) return;
+        setOpen(false);
       });
       document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && menu.classList.contains('is-open')) {
@@ -329,23 +490,93 @@
     });
   }
 
+  /* ---------- 同源图标低强度提色（R8） ---------- */
+  const DEFAULT_BRAND_RGB = '49, 90, 220';
+  const brandColorCache = new Map();
+  let sampleCanvas = null;
+  let sampleCtx = null;
+
+  function sampleIconColor(img) {
+    try {
+      const src = img.currentSrc || img.getAttribute('src') || '';
+      if (!src) return DEFAULT_BRAND_RGB;
+      const url = new URL(src, window.location.origin);
+      if (url.origin !== window.location.origin) return DEFAULT_BRAND_RGB;
+      const key = url.pathname + url.search;
+      if (brandColorCache.has(key)) return brandColorCache.get(key);
+      if (!img.naturalWidth || !img.naturalHeight) return DEFAULT_BRAND_RGB;
+      if (!sampleCanvas) {
+        sampleCanvas = document.createElement('canvas');
+        sampleCanvas.width = 16;
+        sampleCanvas.height = 16;
+        sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+      }
+      if (!sampleCtx) return DEFAULT_BRAND_RGB;
+      sampleCtx.clearRect(0, 0, 16, 16);
+      sampleCtx.drawImage(img, 0, 0, 16, 16);
+      const data = sampleCtx.getImageData(0, 0, 16, 16).data;
+      let rSum = 0;
+      let gSum = 0;
+      let bSum = 0;
+      let wSum = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        const a = data[i + 3];
+        if (a < 140) continue;
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const lum = (max + min) / 510;
+        if (lum < 0.12 || lum > 0.92) continue;
+        const sat = max === 0 ? 0 : (max - min) / max;
+        if (sat < 0.2) continue;
+        const weight = sat * (a / 255);
+        rSum += r * weight;
+        gSum += g * weight;
+        bSum += b * weight;
+        wSum += weight;
+      }
+      if (wSum < 0.35) {
+        brandColorCache.set(key, DEFAULT_BRAND_RGB);
+        return DEFAULT_BRAND_RGB;
+      }
+      const r = Math.min(235, Math.max(48, Math.round(rSum / wSum)));
+      const g = Math.min(235, Math.max(64, Math.round(gSum / wSum)));
+      const b = Math.min(245, Math.max(92, Math.round(bSum / wSum)));
+      const rgb = `${r}, ${g}, ${b}`;
+      brandColorCache.set(key, rgb);
+      return rgb;
+    } catch {
+      return DEFAULT_BRAND_RGB;
+    }
+  }
+
+  function applyBrandTint(target, img) {
+    if (!target || !img) return;
+    target.style.setProperty('--card-brand-rgb', DEFAULT_BRAND_RGB);
+    const apply = () => {
+      if (!target.isConnected) return;
+      target.style.setProperty('--card-brand-rgb', sampleIconColor(img));
+    };
+    if (img.complete && img.naturalWidth > 0) apply();
+    else img.addEventListener('load', apply, { once: true });
+  }
+
   const PRICING_LABELS = { free: '免费', freemium: '基础免费 · 含付费项', paid: '付费', unknown: '费用待核验' };
   const VERIFY_LABELS = { verified: '已核验', partial: '部分核验', pending: '待核验' };
 
   function resourceCard(item) {
     const platformTitle = (item.platformLinks?.length ? item.platformLinks.map(x => ({android:'Android',windows:'Windows',macos:'macOS',linux:'Linux',ios:'iOS'})[x.platform]).join(' / ') : item.platform === 'android' ? 'Android' : 'Windows');
-    // B2-R3：跨平台条目直接列全平台名，用户不必点进详情才知道支持哪些平台；单平台保持原名。
     const platformLabel = platformTitle;
     const href = `/resources/${item.id}`;
-    const top = el('div', { class: 'res-top' }, [
-      el('span', { class: 'badge', text: item.type === 'website' ? '网站' : '软件' }),
-      item.platform
-        ? el('span', { class: 'badge platform', text: platformLabel, title: platformTitle })
-        : null,
-    ]);
-    const title = el('h3', null, [el('span', { class: 'res-title', text: item.name })]);
-    // B2-R3 返工：至少展示一句完整、非疑问的用途说明；余文两行截断，避免整句被裁掉。
-    // 若摘要以「……吗？」这类提问开头，首句会连同其后的陈述句一起展示（提问不单独成句）。
+    const img = iconImage(item, 'res-icon-img', 48);
+    const bay = el('div', { class: 'res-icon' }, [img]);
+    const typeTag = el('span', { class: 'badge res-type-badge', text: item.type === 'website' ? '网站' : '软件' });
+    const title = el('h3', null, [el('span', { class: 'res-title', text: item.name || '未命名资源' })]);
+    const headCopy = el('div', { class: 'res-head-copy' }, [title, typeTag]);
+    const head = el('div', { class: 'res-head' }, [bay, headCopy]);
+
     const raw = (item.summary || '').trim() || '暂无简介';
     const usage = raw.replace(/^[^？。]{1,32}？(?=.{10})/u,'');
     const segments = usage.match(/[^。！？!?；;\n]+[。！？!?；;]?/g) || [usage];
@@ -366,45 +597,40 @@
     const state = item.verificationState || 'pending';
     const statusText = `${VERIFY_LABELS[state] || VERIFY_LABELS.pending}`;
     const meta = el('div', { class: 'meta res-meta' }, [
+      item.platform
+        ? el('span', { class: 'badge platform', text: platformLabel, title: platformTitle })
+        : null,
       el('span', { class: 'res-price', text: pricingLabel }),
-      // B2-R3：分类只在 meta 出现一次（原先平台/分类同时出现两处），弱化展示。
       el('span', { class: 'res-category', text: item.category ? item.category.name : (item.type === 'website' ? '网站' : '未分类') }),
       el('span', { class: `res-verify is-${state}`, text: statusText }),
     ]);
-    const bay = el('div', { class: 'res-icon' }, [iconImage(item, 'res-icon-img', 48)]);
-    // 推荐理由不再进入列表卡（详情页保留），避免「摘要 + 推荐」双重截断挤掉完整用途。
-    const body = el('div', { class: 'res-body' }, [top, title, summary, meta]);
+    const body = el('div', { class: 'res-body' }, [head, summary, meta]);
     // 整卡一个原生链接：中键 / Ctrl / 右键 / Tab+Enter 都由浏览器处理，卡内不放第二个 a。
-    const link = el('a', { class: 'res-link', href, draggable: 'false' }, [bay, body]);
+    const link = el('a', { class: 'res-link', href, draggable: 'false' }, [body]);
     link.addEventListener('click', () => {
       try { sessionStorage.setItem('sy:resourceReturn', JSON.stringify({id:String(item.id),type:item.type,href:location.pathname+location.search})); }
       catch { /* Public navigation works without storage. */ }
     });
-    // 留言入口是整卡链接的兄弟节点：卡内不嵌套第二个链接，Tab 顺序仍然自然。
     const commentHref = `${href}#comments`;
     const count = Number(item.commentCount || 0);
-    // B2-R3：0 条留言不再占一块按钮位（不抢主任务）；有留言时仍可直达留言区。
     const foot = count > 0
       ? el('div', { class: 'res-foot' }, [
         el('a', { class: 'res-comments', href: commentHref }, [
-          el('span', { class: 'res-comments-icon', 'aria-hidden': 'true', text: '💬' }),
+          svgIcon('message', 13, 'res-comments-svg'),
           el('span', { text: `留言 · ${count}` }),
         ]),
       ])
       : null;
     const article = el('article', { class: 'res', 'data-res-id': String(item.id) }, [link, foot].filter(Boolean));
-    if (window.SY.library && ['home','software','websites'].includes(document.body.dataset.page)) {
-      const save = el('button',{class:'quick-save',type:'button',text:'＋ 收藏','aria-label':'收藏 '+item.name});
-      save.addEventListener('click',async()=>{
-        if (!window.SY.visitor.requireIdentity('创建或恢复身份后即可收藏工具')) return;
-        const key = window.SY.visitor.current()?.publicId;
-        save.disabled=true;
-        try {
-          await window.SY.library.call('/resources/'+item.id+'/favorite',{method:'POST'});
-          if (key===window.SY.visitor.current()?.publicId) toast('已收藏，可在个人菜单中查看');
-        } catch(e) { toast(e.message,'error'); }
-        finally { save.disabled=false; }
+    applyBrandTint(article, img);
+    if (window.SY.library && ['home','software','websites','resource'].includes(document.body.dataset.page)) {
+      const save = el('button', {
+        class: 'quick-save',
+        type: 'button',
+        'aria-pressed': 'false',
+        'aria-label': '收藏 ' + (item.name || '资源'),
       });
+      window.SY.library.bindFavoriteButton(save, item.id, item.name || '资源');
       article.append(save);
     }
     return article;
@@ -418,6 +644,8 @@
     toast,
     params,
     arrowSvg,
+    svgIcon,
+    applyBrandTint,
     isReducedMotion,
     resourceCard,
     iconFor,
@@ -503,6 +731,313 @@
     );
   }
 
+  /* ---------- R6: Global quick search palette (Ctrl+K / Cmd+K + mobile button) ---------- */
+  function initQuickSearch() {
+    if (!document.body || document.body.dataset.page === 'admin') return;
+    const navSide = document.querySelector('header.nav .nav-side');
+    if (!navSide || navSide.querySelector('.nav-search-btn')) return;
+
+    const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+    const kbdLabel = isMac ? '⌘K' : 'Ctrl K';
+    const triggerBtn = el(
+      'button',
+      {
+        type: 'button',
+        class: 'nav-search-btn',
+        'aria-label': '快捷搜索（' + kbdLabel + '）',
+        'aria-haspopup': 'dialog',
+      },
+      [
+        svgIcon('search', 16, 'nav-search-ic'),
+        el('span', { class: 'nav-search-label', text: '搜索' }),
+        el('kbd', { class: 'nav-search-kbd', text: kbdLabel }),
+      ]
+    );
+    navSide.insertBefore(triggerBtn, navSide.firstChild);
+
+    let dialogEl = null;
+    let searchInput = null;
+    let resultsEl = null;
+    let statusEl = null;
+    let prevFocus = null;
+    let selectedType = '';
+    let seq = 0;
+    let timer = 0;
+    let abortCtrl = null;
+    let composing = false;
+    let activeIdx = -1;
+
+    function options() {
+      return resultsEl ? Array.from(resultsEl.querySelectorAll('[role="option"]')) : [];
+    }
+
+    function setActive(idx) {
+      const list = options();
+      activeIdx = idx;
+      list.forEach((node, i) => {
+        const active = i === idx;
+        node.setAttribute('aria-selected', String(active));
+        node.classList.toggle('is-active', active);
+      });
+      if (idx >= 0 && list[idx]) {
+        searchInput.setAttribute('aria-activedescendant', list[idx].id);
+        list[idx].scrollIntoView({ block: 'nearest' });
+      } else if (searchInput) {
+        searchInput.removeAttribute('aria-activedescendant');
+      }
+    }
+
+    function fullSearchUrl(queryText) {
+      const qs = new URLSearchParams();
+      if (queryText) qs.set('q', queryText);
+      if (selectedType) qs.set('type', selectedType);
+      return '/' + (qs.toString() ? '?' + qs.toString() : '');
+    }
+
+    function closePalette() {
+      window.clearTimeout(timer);
+      if (abortCtrl) { abortCtrl.abort(); abortCtrl = null; }
+      if (dialogEl && dialogEl.open) dialogEl.close();
+    }
+
+    function renderIdle() {
+      if (!resultsEl) return;
+      resultsEl.textContent = '';
+      activeIdx = -1;
+      statusEl.textContent = '输入名称或用途快速直达，按 Enter 查看全部搜索结果';
+      resultsEl.appendChild(el('div', { class: 'cmdk-group', text: '试试搜索' }));
+      let i = 0;
+      for (const kw of ['画流程图', '传文件', '剪视频', '谷歌浏览器']) {
+        const btn = el(
+          'button',
+          { type: 'button', class: 'cmdk-item', id: `cmdk-opt-${i++}`, role: 'option', 'aria-selected': 'false' },
+          [svgIcon('search', 15, 'cmdk-item-ic'), el('span', { class: 'cmdk-item-name', text: kw })]
+        );
+        btn.addEventListener('click', () => {
+          searchInput.value = kw;
+          searchInput.focus();
+          runQuery(kw);
+        });
+        resultsEl.appendChild(btn);
+      }
+      resultsEl.appendChild(el('div', { class: 'cmdk-group', text: '快捷入口' }));
+      for (const [href, label, icon] of [['/websites', '找网站', 'globe'], ['/software', '找软件', 'monitor'], ['/saved', '我的收藏', 'bookmark']]) {
+        const link = el(
+          'a',
+          { class: 'cmdk-item', id: `cmdk-opt-${i++}`, role: 'option', 'aria-selected': 'false', href },
+          [svgIcon(icon, 15, 'cmdk-item-ic'), el('span', { class: 'cmdk-item-name', text: label })]
+        );
+        resultsEl.appendChild(link);
+      }
+    }
+
+    function renderResults(queryText, items, errorMessage) {
+      resultsEl.textContent = '';
+      activeIdx = -1;
+      let i = 0;
+      if (errorMessage) {
+        statusEl.textContent = errorMessage;
+      } else if (!items.length) {
+        statusEl.textContent = `没有直接匹配「${queryText}」的建议，仍可按 Enter 提交完整搜索`;
+      } else {
+        statusEl.textContent = `找到 ${items.length} 条建议，上下键选择、Enter 打开`;
+        const appendGroup = (label, list) => {
+          if (!list.length) return;
+          resultsEl.appendChild(el('div', { class: 'cmdk-group', text: label }));
+          for (const item of list) {
+            const href = '/resources/' + item.id;
+            const link = el(
+              'a',
+              { class: 'cmdk-item', id: `cmdk-opt-${i++}`, role: 'option', 'aria-selected': 'false', href },
+              [
+                el('span', { class: 'cmdk-thumb' }, [iconImage(item, 'cmdk-icon', 28)]),
+                el('span', { class: 'cmdk-copy' }, [
+                  el('span', { class: 'cmdk-item-name', text: item.name }),
+                  el('span', { class: 'cmdk-item-sub', text: (item.summary || '暂无简介').trim() }),
+                ]),
+                svgIcon('arrowRight', 14, 'cmdk-go'),
+              ]
+            );
+            link.addEventListener('click', () => {
+              try {
+                sessionStorage.setItem(
+                  'sy:resourceReturn',
+                  JSON.stringify({ id: String(item.id), type: item.type, href: window.location.pathname + window.location.search })
+                );
+              } catch {}
+            });
+            resultsEl.appendChild(link);
+          }
+        };
+        appendGroup('网站', items.filter((x) => x.type === 'website'));
+        appendGroup('软件', items.filter((x) => x.type === 'software'));
+      }
+
+      const fullLink = el(
+        'a',
+        { class: 'cmdk-item cmdk-submit-all', id: `cmdk-opt-${i++}`, role: 'option', 'aria-selected': 'false', href: fullSearchUrl(queryText) },
+        [
+          svgIcon('search', 15, 'cmdk-item-ic'),
+          el('span', { class: 'cmdk-item-name', text: `提交完整搜索「${queryText}」` }),
+          svgIcon('arrowRight', 14, 'cmdk-go'),
+        ]
+      );
+      resultsEl.appendChild(fullLink);
+    }
+
+    async function runQuery(queryText) {
+      const q = (queryText || '').trim().slice(0, 80);
+      if (!q) { renderIdle(); return; }
+      const mySeq = ++seq;
+      if (abortCtrl) abortCtrl.abort();
+      abortCtrl = new AbortController();
+      const slowTimer = window.setTimeout(() => {
+        if (mySeq === seq && statusEl) statusEl.textContent = '正在搜索建议…（也可直接按 Enter 提交完整搜索）';
+      }, 180);
+      const qs = new URLSearchParams({ q, pageSize: '6', suggest: '1' });
+      if (selectedType) qs.set('type', selectedType);
+      try {
+        const data = await api('/api/resources?' + qs.toString(), { signal: abortCtrl.signal });
+        window.clearTimeout(slowTimer);
+        if (mySeq !== seq) return;
+        renderResults(q, Array.isArray(data.items) ? data.items : [], '');
+      } catch (err) {
+        window.clearTimeout(slowTimer);
+        if (mySeq !== seq || (err && err.name === 'AbortError')) return;
+        renderResults(q, [], '网络较慢或建议暂不可用，按 Enter 仍可提交完整搜索');
+      }
+    }
+
+    function schedule() {
+      window.clearTimeout(timer);
+      const q = searchInput.value.trim().slice(0, 80);
+      if (!q) { renderIdle(); return; }
+      timer = window.setTimeout(() => runQuery(q), 250);
+    }
+
+    function buildDialog() {
+      if (dialogEl) return dialogEl;
+      searchInput = el('input', {
+        type: 'search',
+        id: 'sy-cmdk-input',
+        class: 'cmdk-input',
+        maxlength: '80',
+        autocomplete: 'off',
+        spellcheck: 'false',
+        placeholder: '搜索工具名称或用途…',
+        'aria-label': '全站快捷搜索',
+        role: 'combobox',
+        'aria-autocomplete': 'list',
+        'aria-controls': 'sy-cmdk-list',
+        'aria-expanded': 'true',
+      });
+      const closeBtn = el('button', { type: 'button', class: 'cmdk-close', 'aria-label': '关闭搜索面板' }, [svgIcon('close', 16)]);
+      closeBtn.addEventListener('click', closePalette);
+      const typeBar = el('div', { class: 'cmdk-types', role: 'group', 'aria-label': '按类型筛选' });
+      for (const [val, label] of [['', '全部'], ['website', '网站'], ['software', '软件']]) {
+        const chip = el('button', { type: 'button', class: 'cmdk-type', 'aria-pressed': String(val === selectedType), text: label });
+        chip.addEventListener('click', () => {
+          selectedType = val;
+          typeBar.querySelectorAll('.cmdk-type').forEach((b) => b.setAttribute('aria-pressed', String(b === chip)));
+          if (searchInput.value.trim()) runQuery(searchInput.value);
+          searchInput.focus();
+        });
+        typeBar.appendChild(chip);
+      }
+      statusEl = el('p', { class: 'cmdk-status', role: 'status', 'aria-live': 'polite' });
+      resultsEl = el('div', { class: 'cmdk-list', id: 'sy-cmdk-list', role: 'listbox', 'aria-label': '搜索结果' });
+      const formEl = el('form', { class: 'cmdk-head', role: 'search' }, [
+        svgIcon('search', 18, 'cmdk-lead-ic'),
+        searchInput,
+        closeBtn,
+      ]);
+      formEl.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const q = searchInput.value.trim().slice(0, 80);
+        if (!q) return;
+        window.location.assign(fullSearchUrl(q));
+      });
+      const panel = el('div', { class: 'cmdk-panel' }, [formEl, typeBar, statusEl, resultsEl]);
+      dialogEl = el('dialog', { class: 'sy-cmdk', 'aria-label': '全站快捷搜索' }, [panel]);
+      dialogEl.addEventListener('click', (event) => {
+        if (event.target === dialogEl) closePalette();
+      });
+      dialogEl.addEventListener('close', () => {
+        window.clearTimeout(timer);
+        if (abortCtrl) { abortCtrl.abort(); abortCtrl = null; }
+        if (prevFocus && prevFocus.isConnected && typeof prevFocus.focus === 'function') {
+          prevFocus.focus();
+        }
+        prevFocus = null;
+      });
+      dialogEl.addEventListener('keydown', (event) => {
+        if (event.key === 'Tab') {
+          const focusables = Array.from(dialogEl.querySelectorAll('input, button:not([disabled]), a[href]')).filter((n) => n.offsetParent !== null);
+          if (!focusables.length) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+      searchInput.addEventListener('compositionstart', () => { composing = true; window.clearTimeout(timer); });
+      searchInput.addEventListener('compositionend', () => { composing = false; schedule(); });
+      searchInput.addEventListener('blur', () => { composing = false; });
+      searchInput.addEventListener('input', () => { if (!composing) schedule(); });
+      searchInput.addEventListener('keydown', (event) => {
+        const list = options();
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closePalette();
+        } else if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          if (list.length) setActive((activeIdx + 1) % list.length);
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          if (list.length) setActive((activeIdx - 1 + list.length) % list.length);
+        } else if (event.key === 'Enter' && activeIdx >= 0 && list[activeIdx]) {
+          event.preventDefault();
+          list[activeIdx].click();
+        }
+      });
+      document.body.appendChild(dialogEl);
+      return dialogEl;
+    }
+
+    function openPalette() {
+      if (document.querySelector('dialog[open]:not(.sy-cmdk)')) return;
+      prevFocus = document.activeElement;
+      const dlg = buildDialog();
+      if (!dlg.open) dlg.showModal();
+      if (!searchInput.value.trim()) renderIdle();
+      searchInput.focus();
+      searchInput.select();
+    }
+
+    triggerBtn.addEventListener('click', openPalette);
+    document.addEventListener('keydown', (event) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+      if (String(event.key || '').toLowerCase() !== 'k') return;
+      if (document.body.dataset.page === 'admin') return;
+      if (dialogEl && dialogEl.open) {
+        event.preventDefault();
+        closePalette();
+        return;
+      }
+      const active = document.activeElement;
+      const inField = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT' || active.isContentEditable);
+      if (inField) return;
+      if (document.querySelector('dialog[open], [role="dialog"]:not([hidden])')) return;
+      event.preventDefault();
+      openPalette();
+    });
+  }
+
   function init() {
     // Load the small brand interaction independently of page-specific effects and identity UI.
     if (document.querySelector('header[data-nav] .brand > img, header.nav .brand > img') && !document.querySelector('script[data-logo-interaction]')) {
@@ -518,6 +1053,7 @@
     initCardSelectionGuard();
     bootIcons();
     initNav();
+    initQuickSearch();
     initHome();
     initFade();
     settings().then(applySettings);

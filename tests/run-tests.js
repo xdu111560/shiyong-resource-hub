@@ -952,6 +952,15 @@ async function main() {
     assert(discovery.terms('谷歌浏览器').includes('Google Chrome'));
     discovery.recordMiss('private-query@example.test');
     assert(!JSON.stringify(discovery.stats()).includes('private-query'));
+    const beforeMiss = (await admin.get('/api/admin/search-misses')).json.rows.find(([k]) => k === 'OCR')?.[1] || 0;
+    const suggestMiss = await anon.get('/api/resources?q=OCR&pageSize=6&suggest=1');
+    assertEqual(suggestMiss.status, 200);
+    const afterSuggest = (await admin.get('/api/admin/search-misses')).json.rows.find(([k]) => k === 'OCR')?.[1] || 0;
+    assertEqual(afterSuggest, beforeMiss, 'suggest=1 请求不应污染零结果统计');
+    const submittedMiss = await anon.get('/api/resources?q=OCR');
+    assertEqual(submittedMiss.status, 200);
+    const afterSubmitted = (await admin.get('/api/admin/search-misses')).json.rows.find(([k]) => k === 'OCR')?.[1] || 0;
+    assertEqual(afterSubmitted, beforeMiss + 1, '已提交的零结果搜索应正常记录统计');
   });
 
   await check('R5 组合筛选：type+category+sort+q 同时生效', async () => {

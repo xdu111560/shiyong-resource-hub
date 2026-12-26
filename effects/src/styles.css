@@ -9,21 +9,27 @@
 
 @source "./";
 
-/* --- home hero cubes layer (A2) ------------------------------------------ */
+/* --- home hero cubes layer (A2 / R3) ------------------------------------- */
 .home-hero-cubes {
   position: absolute;
   z-index: 0;
-  top: 72px;
-  right: -3%;
-  width: min(60%, 720px);
-  height: calc(100% - 96px);
+  top: 56px;
+  right: -2%;
+  width: min(58%, 740px);
+  height: calc(100% - 48px);
   min-height: 320px;
   pointer-events: none;
   border-radius: 26px;
   overflow: hidden;
-  opacity: 0.92;
-  -webkit-mask-image: radial-gradient(120% 96% at 72% 42%, #000 46%, transparent 80%);
-  mask-image: radial-gradient(120% 96% at 72% 42%, #000 46%, transparent 80%);
+  opacity: 0.9;
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.72) 28%, #000 58%),
+    linear-gradient(0deg, transparent 0%, rgba(0, 0, 0, 0.85) 26%, #000 56%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.72) 28%, #000 58%),
+    linear-gradient(0deg, transparent 0%, rgba(0, 0, 0, 0.85) 26%, #000 56%);
+  mask-composite: intersect;
 }
 
 .home-hero-cubes > div,
@@ -33,31 +39,38 @@
   height: 100%;
 }
 
-/* Soft white wash on the text side, so the headline never sits on a dark face. */
+/* Deep-space edge fade on left and bottom so text and search stay sharp. */
 .home-hero-cubes::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(
-    100deg,
-    #fff 6%,
-    rgba(255, 255, 255, 0.72) 34%,
-    rgba(255, 255, 255, 0) 72%
-  );
+  background:
+    linear-gradient(
+      98deg,
+      rgba(9, 13, 22, 0.92) 0%,
+      rgba(9, 13, 22, 0.56) 24%,
+      rgba(9, 13, 22, 0) 60%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(9, 13, 22, 0.95) 0%,
+      rgba(9, 13, 22, 0.44) 22%,
+      rgba(9, 13, 22, 0) 52%
+    );
 }
 
-/* Static fallback: CSS grid of soft blue tiles (no WebGL / reduced motion). */
+/* Static fallback: deep-blue glass isometric grid (no WebGL / reduced motion). */
 .home-hero-cubes.is-static {
   background:
-    linear-gradient(rgba(64, 120, 200, 0.14) 1px, transparent 1px) 0 0 / 44px 44px,
-    linear-gradient(90deg, rgba(64, 120, 200, 0.14) 1px, transparent 1px) 0 0 / 44px 44px,
-    linear-gradient(135deg, #dbeafe 0%, #eaf3ff 55%, #d8fbf7 100%);
-  background-color: #e8f1ff;
+    repeating-linear-gradient(30deg, transparent 0 31px, rgba(84, 146, 240, 0.24) 31px 32px),
+    repeating-linear-gradient(-30deg, transparent 0 31px, rgba(102, 230, 212, 0.18) 31px 32px),
+    radial-gradient(85% 80% at 72% 38%, rgba(28, 60, 118, 0.45), rgba(9, 13, 22, 0) 75%);
+  background-color: transparent;
 }
 
 .home-hero-cubes.is-failed {
-  opacity: 0.55;
+  opacity: 0.52;
 }
 
 @media (max-width: 900px) {
@@ -68,7 +81,7 @@
     width: min(88%, 560px);
     height: 46%;
     min-height: 210px;
-    opacity: 0.66;
+    opacity: 0.45;
   }
 }
 

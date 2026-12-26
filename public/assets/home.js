@@ -149,6 +149,17 @@
     controller = new AbortController();
     host.setAttribute('aria-busy', 'true');
     count.textContent = '正在读取…';
+    const skelTimer = window.setTimeout(() => {
+      if (mySeq !== seq) return;
+      host.textContent = '';
+      for (let s = 0; s < 3; s += 1) {
+        host.appendChild(el('div', { class: 'res-skeleton', 'aria-hidden': 'true' }, [
+          el('div', { class: 'skel-row' }, [el('span', { class: 'skel-icon' }), el('span', { class: 'skel-title' })]),
+          el('span', { class: 'skel-line' }),
+          el('span', { class: 'skel-line is-short' }),
+        ]));
+      }
+    }, 220);
     try {
       const params = new URLSearchParams({ pageSize: String(PAGE_SIZE) });
       if (!searching) params.set('omitFeatured','1');
@@ -157,6 +168,7 @@
       if (state.type) params.set('type', state.type);
       if (state.page > 1) params.set('page', String(state.page));
       const data = await api('/api/resources?' + params.toString(), { signal: controller.signal });
+      window.clearTimeout(skelTimer);
       if (mySeq !== seq) return;
       host.textContent = '';
       host.setAttribute('aria-busy', 'false');
@@ -173,6 +185,7 @@
       rememberListHref(state);
       if (opts.focus || (opts.scroll && searching)) focusResultsHeading();
     } catch (error) {
+      window.clearTimeout(skelTimer);
       if (mySeq !== seq || (error && error.name === 'AbortError')) return;
       host.setAttribute('aria-busy', 'false');
       count.textContent = '读取失败';
@@ -193,10 +206,249 @@
   if (form) {
     form.addEventListener('submit', (event) => {
       event.preventDefault();
+      closeSuggest();
       apply({ q: input.value.trim().slice(0, 80), type: typeSelect.value, page: 1 }, { scroll: true });
     });
     typeSelect.addEventListener('change', () => {
+      if (input.value.trim() && !suggestPanel.hidden) scheduleSuggest();
       apply({ q: input.value.trim().slice(0, 80), type: typeSelect.value, page: 1 }, { scroll: true });
+    });
+  }
+
+  /* ---------- R4: Pointer-reactive blue-cyan search border & idle example rotation ---------- */
+  const poda = form ? form.querySelector('.sy-search-poda') : null;
+  if (poda && window.matchMedia) {
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const clearGlow = () => {
+      poda.style.removeProperty('--sx');
+      poda.style.removeProperty('--sy');
+      poda.classList.remove('is-lit');
+    };
+    poda.addEventListener('pointermove', (event) => {
+      if (!fine.matches || isReducedMotion() || event.pointerType === 'touch') return;
+      const rect = poda.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      poda.style.setProperty('--sx', `${(event.clientX - rect.left).toFixed(1)}px`);
+      poda.style.setProperty('--sy', `${(event.clientY - rect.top).toFixed(1)}px`);
+      poda.classList.add('is-lit');
+    }, { passive: true });
+    poda.addEventListener('pointerleave', clearGlow, { passive: true });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) clearGlow(); });
+  }
+
+  const EXAMPLES = [
+    '名称或用途，如：画流程图',
+    '试试：传文件（局域网互传）',
+    '试试：剪视频（开源剪辑）',
+    '试试：谷歌浏览器',
+    '试试：本地 AI 与模型',
+  ];
+  let exampleIdx = 0;
+  let exampleTimer = 0;
+  function stopExamples() {
+    if (exampleTimer) { window.clearInterval(exampleTimer); exampleTimer = 0; }
+  }
+  function syncExamples() {
+    stopExamples();
+    if (!input || isReducedMotion() || document.hidden || document.activeElement === input || input.value) {
+      if (input && !input.value && isReducedMotion()) input.placeholder = '名称或用途';
+      return;
+    }
+    exampleTimer = window.setInterval(() => {
+      if (!input || document.hidden || document.activeElement === input || input.value || isReducedMotion()) {
+        stopExamples();
+        return;
+      }
+      exampleIdx = (exampleIdx + 1) % EXAMPLES.length;
+      input.placeholder = EXAMPLES[exampleIdx];
+    }, 3400);
+  }
+  if (input) {
+    input.addEventListener('focus', stopExamples);
+    input.addEventListener('input', stopExamples);
+    input.addEventListener('blur', syncExamples);
+    document.addEventListener('visibilitychange', syncExamples);
+    const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mqReduce && mqReduce.addEventListener) mqReduce.addEventListener('change', syncExamples);
+    syncExamples();
+  }
+
+  /* ---------- R5: Live grouped search suggestions (IME-safe, 250ms debounce, abortable) ---------- */
+  const suggestPanel = el('div', {
+    class: 'sy-suggest-panel',
+    id: 'home-suggest',
+    role: 'listbox',
+    'aria-label': '搜索建议',
+    hidden: true,
+  });
+  if (form && poda) {
+    const row = form.querySelector('.home-search-row');
+    if (row) row.appendChild(suggestPanel);
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', 'home-suggest');
+    input.setAttribute('aria-expanded', 'false');
+  }
+
+  let suggestSeq = 0;
+  let suggestTimer = 0;
+  let suggestAbort = null;
+  let composing = false;
+  let activeIdx = -1;
+
+  function suggestOptions() {
+    return Array.from(suggestPanel.querySelectorAll('[role="option"]'));
+  }
+
+  function setActiveOption(idx) {
+    const opts = suggestOptions();
+    activeIdx = idx;
+    opts.forEach((node, i) => {
+      const selected = i === idx;
+      node.setAttribute('aria-selected', String(selected));
+      node.classList.toggle('is-active', selected);
+    });
+    if (idx >= 0 && opts[idx]) {
+      input.setAttribute('aria-activedescendant', opts[idx].id);
+      opts[idx].scrollIntoView({ block: 'nearest' });
+    } else {
+      input.removeAttribute('aria-activedescendant');
+    }
+  }
+
+  function closeSuggest() {
+    window.clearTimeout(suggestTimer);
+    if (suggestAbort) { suggestAbort.abort(); suggestAbort = null; }
+    suggestPanel.hidden = true;
+    input && input.setAttribute('aria-expanded', 'false');
+    input && input.removeAttribute('aria-activedescendant');
+    activeIdx = -1;
+  }
+
+  function renderSuggestResults(queryText, items) {
+    suggestPanel.textContent = '';
+    activeIdx = -1;
+    const websites = items.filter((x) => x.type === 'website');
+    const software = items.filter((x) => x.type === 'software');
+    let optIndex = 0;
+
+    const appendGroup = (label, list) => {
+      if (!list.length) return;
+      suggestPanel.appendChild(el('div', { class: 'sy-suggest-group', text: label }));
+      for (const item of list) {
+        const href = '/resources/' + item.id;
+        const opt = el(
+          'a',
+          {
+            class: 'sy-suggest-item',
+            id: `home-suggest-opt-${optIndex++}`,
+            role: 'option',
+            'aria-selected': 'false',
+            href,
+          },
+          [
+            el('span', { class: 'sy-suggest-thumb' }, [window.SY.iconImage(item, 'sy-suggest-icon', 28)]),
+            el('span', { class: 'sy-suggest-text' }, [
+              el('span', { class: 'sy-suggest-name', text: item.name }),
+              el('span', { class: 'sy-suggest-summary', text: (item.summary || '暂无简介').trim() }),
+            ]),
+          ]
+        );
+        opt.addEventListener('click', () => {
+          try {
+            const retState = { q: queryText, type: typeSelect.value, page: 1 };
+            sessionStorage.setItem('sy:resourceReturn', JSON.stringify({ id: String(item.id), type: item.type, href: urlFor(retState) }));
+          } catch {}
+        });
+        suggestPanel.appendChild(opt);
+      }
+    };
+
+    if (!items.length) {
+      suggestPanel.appendChild(el('p', { class: 'sy-suggest-empty', text: `没有直接匹配「${queryText}」的建议，按回车可查看完整搜索` }));
+    } else {
+      appendGroup('网站', websites);
+      appendGroup('软件', software);
+    }
+
+    const submitAll = el(
+      'button',
+      {
+        type: 'button',
+        class: 'sy-suggest-footer',
+        id: `home-suggest-opt-${optIndex++}`,
+        role: 'option',
+        'aria-selected': 'false',
+      },
+      [
+        el('span', { text: `搜索全部「${queryText}」结果` }),
+        window.SY.svgIcon ? window.SY.svgIcon('arrowRight', 14) : null,
+      ]
+    );
+    submitAll.addEventListener('click', () => {
+      closeSuggest();
+      apply({ q: queryText, type: typeSelect.value, page: 1 }, { scroll: true });
+    });
+    suggestPanel.appendChild(submitAll);
+    suggestPanel.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+
+  async function fetchSuggest(queryText) {
+    const mySeq = ++suggestSeq;
+    if (suggestAbort) suggestAbort.abort();
+    suggestAbort = new AbortController();
+    const qs = new URLSearchParams({ q: queryText, pageSize: '6', suggest: '1' });
+    if (typeSelect.value) qs.set('type', typeSelect.value);
+    try {
+      const data = await api('/api/resources?' + qs.toString(), { signal: suggestAbort.signal });
+      if (mySeq !== suggestSeq || document.activeElement !== input) return;
+      renderSuggestResults(queryText, Array.isArray(data.items) ? data.items : []);
+    } catch (error) {
+      if (mySeq !== suggestSeq || (error && error.name === 'AbortError')) return;
+      suggestPanel.textContent = '';
+      suggestPanel.appendChild(el('p', { class: 'sy-suggest-empty', text: '建议暂时无法读取，仍可直接按回车提交搜索' }));
+      suggestPanel.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  function scheduleSuggest() {
+    window.clearTimeout(suggestTimer);
+    const q = input.value.trim().slice(0, 80);
+    if (!q) {
+      closeSuggest();
+      return;
+    }
+    suggestTimer = window.setTimeout(() => fetchSuggest(q), 250);
+  }
+
+  if (input) {
+    input.addEventListener('compositionstart', () => { composing = true; window.clearTimeout(suggestTimer); });
+    input.addEventListener('compositionend', () => { composing = false; scheduleSuggest(); });
+    input.addEventListener('blur', () => { composing = false; });
+    input.addEventListener('input', () => { if (!composing) scheduleSuggest(); });
+    input.addEventListener('keydown', (event) => {
+      if (suggestPanel.hidden) return;
+      const opts = suggestOptions();
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        if (opts.length) setActiveOption((activeIdx + 1) % opts.length);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (opts.length) setActiveOption((activeIdx - 1 + opts.length) % opts.length);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        closeSuggest();
+      } else if (event.key === 'Enter' && activeIdx >= 0 && opts[activeIdx]) {
+        event.preventDefault();
+        opts[activeIdx].click();
+      }
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (suggestPanel.hidden) return;
+      if (form && form.contains(event.target)) return;
+      closeSuggest();
     });
   }
 
@@ -211,12 +463,85 @@
   const syncPlatforms=()=>{platformToggle.open=desktop.matches;};
   desktop.addEventListener('change',syncPlatforms);
   syncPlatforms();
+  const TOPIC_SVG = {
+    ai: {
+      accent: 'ai',
+      shapes: [
+        ['circle', { cx: '6', cy: '7', r: '2.2', fill: '#7ea2ff' }],
+        ['circle', { cx: '18', cy: '6', r: '2.2', fill: '#a78bfa' }],
+        ['circle', { cx: '12', cy: '12', r: '2.8', fill: '#c4b5fd' }],
+        ['circle', { cx: '7', cy: '18', r: '2.2', fill: '#66e6d4' }],
+        ['circle', { cx: '18', cy: '17', r: '2.2', fill: '#7ea2ff' }],
+        ['path', { d: 'M8 8.2 10.2 10.4M16 7.5 13.8 10.2M10.4 13.9 8.4 16.3M14 13.6 16.3 15.6', stroke: '#9db8ff', 'stroke-width': '1.5', 'stroke-linecap': 'round' }],
+      ],
+    },
+    diagram: {
+      accent: 'diagram',
+      shapes: [
+        ['rect', { x: '3.5', y: '4', width: '8', height: '8', rx: '2.2', fill: 'rgba(255,119,183,.28)', stroke: '#ff7eb8', 'stroke-width': '1.6' }],
+        ['circle', { cx: '16.5', cy: '15.5', r: '4.5', fill: 'rgba(255,163,102,.28)', stroke: '#ffab73', 'stroke-width': '1.6' }],
+        ['path', { d: 'M11.5 8h4a2 2 0 0 1 2 2v1', stroke: '#ffd0b0', 'stroke-width': '1.5', 'stroke-linecap': 'round', fill: 'none' }],
+      ],
+    },
+    dev: {
+      accent: 'dev',
+      shapes: [
+        ['rect', { x: '3', y: '4', width: '18', height: '16', rx: '3', fill: 'rgba(56,189,248,.16)', stroke: '#5cd6e6', 'stroke-width': '1.5' }],
+        ['path', { d: 'm7.5 9.5 3 2.5-3 2.5M12.5 14.5h4', stroke: '#66e6d4', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' }],
+      ],
+    },
+    play: {
+      accent: 'play',
+      shapes: [
+        ['rect', { x: '4', y: '5', width: '4', height: '4', rx: '1', fill: '#c084fc' }],
+        ['rect', { x: '10', y: '5', width: '4', height: '4', rx: '1', fill: '#f472b6' }],
+        ['rect', { x: '16', y: '5', width: '4', height: '4', rx: '1', fill: '#c084fc' }],
+        ['rect', { x: '7', y: '10', width: '4', height: '4', rx: '1', fill: '#f472b6' }],
+        ['rect', { x: '13', y: '10', width: '4', height: '4', rx: '1', fill: '#e879f9' }],
+        ['rect', { x: '4', y: '15', width: '4', height: '4', rx: '1', fill: '#a855f7' }],
+        ['rect', { x: '10', y: '15', width: '4', height: '4', rx: '1', fill: '#fb7185' }],
+        ['rect', { x: '16', y: '15', width: '4', height: '4', rx: '1', fill: '#a855f7' }],
+      ],
+    },
+  };
+
+  function topicGraphic(key) {
+    const def = TOPIC_SVG[key] || TOPIC_SVG.dev;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '24');
+    svg.setAttribute('height', '24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', 'topic-card-svg');
+    for (const [tag, attrs] of def.shapes) {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      svg.appendChild(node);
+    }
+    return svg;
+  }
+
   const topics = new Map();
   const shelf = document.getElementById('topic-links');
   api('/api/discovery').then(data=>{
     for (const {key,label,total} of data.topics) {
       topics.set(key,label);
-      shelf.append(el('a',{href:'/?topic='+encodeURIComponent(key),text:label+' · '+total}));
+      const card = el(
+        'a',
+        {
+          class: `topic-card is-${key}`,
+          href: '/?topic=' + encodeURIComponent(key),
+        },
+        [
+          el('span', { class: 'topic-card-icon' }, [topicGraphic(key)]),
+          el('span', { class: 'topic-card-copy' }, [
+            el('span', { class: 'topic-card-title', text: label }),
+            el('span', { class: 'topic-card-count', text: `${total} 款` }),
+          ]),
+        ]
+      );
+      shelf.append(card);
     }
     const current = readState();
     if (topics.has(current.topic)) {

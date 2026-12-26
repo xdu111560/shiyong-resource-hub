@@ -51,7 +51,8 @@ router.get('/discovery', (_req,res) => {
 
 router.get('/resources', (req, res) => {
   const result = listResources(req.query, { admin: false });
-  if (!result.total && typeof req.query.q === 'string' && req.query.q.trim() && !req.query.category && !req.query.type && !req.query.platform && !req.query.topic && !req.query.omitFeatured && !req.query.featured) {
+  const isSuggest = req.query.suggest === '1' || req.query.suggest === 'true';
+  if (!isSuggest && !result.total && typeof req.query.q === 'string' && req.query.q.trim() && !req.query.category && !req.query.type && !req.query.platform && !req.query.topic && !req.query.omitFeatured && !req.query.featured) {
     require('../discovery').recordMiss(req.query.q);
   }
   res.json(result);

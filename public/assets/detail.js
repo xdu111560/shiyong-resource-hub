@@ -255,23 +255,27 @@
 
     root.textContent = '';
     const main = el('div', { class: 'detail-main' });
-    const icon = window.SY.iconImage(resource, 'detail-icon-img', 48);
-    main.appendChild(
+    const icon = window.SY.iconImage(resource, 'detail-icon-img', 52);
+    const headerCard = el('section', { class: 'detail-header-card', 'aria-label': '工具概览' });
+    headerCard.appendChild(
       el('div', { class: 'detail-hero' }, [
         el('span', { class: 'detail-icon' }, [icon]),
         el('div', { class: 'detail-head' }, [
           el('span', { class: isWebsite ? 'badge' : 'badge platform', text: isWebsite ? '网站' : resource.platformLinks?.length > 1 ? '多平台软件' : window.SY.library.platformText(resource)+' 软件' }),
+          el('h1', { text: resource.name }),
         ]),
       ])
     );
-    main.appendChild(el('h1', { text: resource.name }));
-    main.appendChild(el('p', { class: 'summary', text: resource.summary || '详细介绍正在补充，可先查看用途与来源' }));
-    main.appendChild(window.SY.library.mount(resource));
+    headerCard.appendChild(el('p', { class: 'summary', text: resource.summary || '详细介绍正在补充，可先查看用途与来源' }));
+    headerCard.appendChild(window.SY.library.mount(resource));
     if (resource.tags && resource.tags.length) {
       const tags = el('div', { class: 'tags' }, resource.tags.map((tag) => el('span', { class: 'tag-pill', text: tag })));
-      main.appendChild(tags);
+      headerCard.appendChild(tags);
     }
-    const facts = el('section', { class: 'detail-facts', 'aria-label': '适用人群、推荐理由与费用核验' });
+    if (window.SY.applyBrandTint) window.SY.applyBrandTint(headerCard, icon);
+    main.appendChild(headerCard);
+
+    const facts = el('section', { class: 'detail-facts', id: 'sec-facts', 'aria-label': '适用人群、推荐理由与费用核验' });
     if (resource.audience && resource.audience.length) {
       facts.appendChild(el('h2', { text: '适合谁' }));
       facts.appendChild(
@@ -315,14 +319,33 @@
       facts.appendChild(sourceLine);
     }
     if (facts.childElementCount) main.appendChild(facts);
-    main.appendChild(
-      el('div', {
-        class: 'detail-body',
-        text: resource.description && resource.description.trim() ? resource.description : '详细介绍正在补充，可先查看用途与来源',
-      })
-    );
+
+    const bodyText = resource.description && resource.description.trim() ? resource.description.trim() : '';
+    const bodyEl = el('section', { class: 'detail-body', id: 'sec-body', 'aria-label': '详细介绍' }, [
+      el('h2', { class: 'detail-subhead', text: '详细介绍' }),
+      el('p', { class: 'detail-body-text', text: bodyText || '详细介绍正在补充，可先查看用途与来源' }),
+    ]);
+    main.appendChild(bodyEl);
+
     const grid = el('div', { class: 'detail-grid' }, [main, sideCard(resource)]);
     root.appendChild(grid);
+
+    // R11: Section navigation only when content is substantial, never empty tabs.
+    const tocItems = [];
+    if (facts.childElementCount) tocItems.push({ href: '#sec-facts', label: '费用与核验' });
+    if (bodyText.length >= 60) tocItems.push({ href: '#sec-body', label: '详细介绍' });
+    if (comments && !comments.hidden) tocItems.push({ href: '#comments', label: '用户留言' });
+    let tocNav = null;
+    const isLongPage = bodyText.length >= 220 || main.scrollHeight > 780;
+    if (isLongPage && tocItems.length >= 2) {
+      tocNav = el(
+        'nav',
+        { class: 'detail-toc', 'aria-label': '页面分区导航' },
+        tocItems.map((it) => el('a', { href: it.href, text: it.label }))
+      );
+      headerCard.after(tocNav);
+    }
+
     // Tab-local, capped history. No tokens, outbound URLs or user profiles.
     try {
       const seen=JSON.parse(sessionStorage.getItem('sy:recent')||'[]');
@@ -334,8 +357,12 @@
         const score = x => x.tags.filter(t=>resource.tags.includes(t)).length;
         const matches=items.filter(x=>x.id!==resource.id).sort((a,b)=>score(b)-score(a)).slice(0,3);
         if (!matches.length || !grid.isConnected) return;
-        const related=el('section',{class:'related-tools'},[el('h2',{text:'同类工具'}),el('div',{class:'grid-res'},matches.map(window.SY.resourceCard))]);
+        const related=el('section',{class:'related-tools',id:'sec-related'},[el('h2',{text:'同类工具'}),el('div',{class:'grid-res'},matches.map(window.SY.resourceCard))]);
         grid.after(related);
+        if (window.SYEffect) window.SYEffect.refresh(related);
+        if (tocNav && tocNav.isConnected && !tocNav.querySelector('a[href="#sec-related"]')) {
+          tocNav.appendChild(el('a', { href: '#sec-related', text: '同类工具' }));
+        }
       }).catch(()=>{});
     }
     const site = await window.SY.settings();

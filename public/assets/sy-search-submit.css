@@ -58,7 +58,7 @@ MIT License, Copyright (c) doniaskima (doniaskima) */
 .sy-search-submit:is(:hover,:focus-visible):after { --progress: -102%; }
 /* Keep the source movement and blend while matching the search field dimensions. */
 body[data-page=home] #home-search .sy-search-submit { display: inline-flex; align-items: center; justify-content: center; min-width: 104px; padding: 0 28px; font-size: 16px; }
-.sy-search-submit:focus-visible { outline: 2px solid #dfa2da; outline-offset: 4px; }
+.sy-search-submit:focus-visible { outline: 2.5px solid #66e6d4; outline-offset: 4px; }
 @media (max-width:520px) { body[data-page=home] #home-search .sy-search-submit { min-width: 104px; } }
 @media (prefers-reduced-motion:reduce) {
   .sy-search-submit *, .sy-search-submit::before, .sy-search-submit::after { animation: none !important; transition: none !important; }

@@ -4,9 +4,72 @@
   const root=document.getElementById('saved-items'),status=document.getElementById('saved-status'),gate=document.getElementById('saved-gate'),area=document.getElementById('saved-member');
   let page=1,mode=new URLSearchParams(location.search).get('tab')==='reports'?'reports':'favorites',sequence=0,owner='';
   const prev=document.getElementById('saved-prev'),next=document.getElementById('saved-next'),retry=document.getElementById('saved-retry');
+
+  // R12: Low-brightness gradient identity card with real-only stats and zero recovery exposure.
+  let profileBox = document.getElementById('saved-identity-card');
+  if (!profileBox && area) {
+    profileBox = el('section', { class: 'saved-identity-card', id: 'saved-identity-card', 'aria-label': '个人身份' });
+    area.prepend(profileBox);
+  }
+
+  let statsGen = 0;
+  function renderProfileCard(visitor) {
+    if (!profileBox) return;
+    profileBox.textContent = '';
+    if (!visitor) { profileBox.hidden = true; return; }
+    profileBox.hidden = false;
+    const statsRow = el('div', { class: 'saved-stats', hidden: true });
+    const btn = (label, icon, onClick) => el('button', { type: 'button', class: 'btn-line sm saved-id-btn', onclick: onClick }, [
+      SY.svgIcon ? SY.svgIcon(icon, 15, 'btn-ic') : null,
+      el('span', { text: label }),
+    ]);
+    const head = el('div', { class: 'saved-id-head' }, [
+      SY.visitor.avatarNode(visitor, 'lg'),
+      el('div', { class: 'saved-id-meta' }, [
+        el('h2', { text: visitor.nickname }),
+        el('p', { class: 'saved-id-bio' + (visitor.bio ? '' : ' is-empty'), text: visitor.bio || '还没有填写简介' }),
+        statsRow,
+      ]),
+    ]);
+    const actions = el('div', { class: 'saved-id-actions' }, [
+      btn('编辑资料', 'edit', () => SY.visitor.openProfile && SY.visitor.openProfile()),
+      btn('我的留言', 'message', () => SY.visitor.openMyComments && SY.visitor.openMyComments()),
+      btn('备份凭证', 'key', () => SY.visitor.openBackup && SY.visitor.openBackup()),
+      btn('切换游客', 'logout', () => SY.visitor.logout && SY.visitor.logout()),
+    ]);
+    profileBox.append(head, actions);
+
+    // Fetch real counts only; hide any stat with 0 or unavailable data.
+    const key = visitor.publicId;
+    const ticket = ++statsGen;
+    Promise.allSettled([
+      lib.call('/visitor/favorites?page=1'),
+      lib.call('/visitor/reports?page=1'),
+      fetch('/api/visitor/comments?page=1', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+    ]).then(([favRes, repRes, comRes]) => {
+      if (ticket !== statsGen || key !== (SY.visitor.current()?.publicId || '') || !statsRow.isConnected) return;
+      const pills = [];
+      if (favRes.status === 'fulfilled' && favRes.value && favRes.value.total > 0) pills.push(['收藏', favRes.value.total]);
+      if (comRes.status === 'fulfilled' && comRes.value && comRes.value.total > 0) pills.push(['留言', comRes.value.total]);
+      if (repRes.status === 'fulfilled' && repRes.value && repRes.value.total > 0) pills.push(['反馈', repRes.value.total]);
+      if (!pills.length) { statsRow.hidden = true; return; }
+      statsRow.textContent = '';
+      for (const [label, count] of pills) {
+        statsRow.append(el('span', { class: 'saved-stat-pill' }, [
+          el('strong', { text: String(count) }),
+          el('span', { text: label }),
+        ]));
+      }
+      statsRow.hidden = false;
+    }).catch(() => {});
+  }
+
   async function load(){
-    const ticket=++sequence;owner=SY.visitor.current()?.publicId || '';const key=owner;
+    const ticket=++sequence;
+    const visitor = SY.visitor.current();
+    owner=visitor?.publicId || '';const key=owner;
     root.textContent='';gate.hidden=Boolean(key);area.hidden=!key;retry.hidden=true;prev.disabled=true;next.disabled=true;
+    renderProfileCard(visitor);
     if(!key){status.textContent='创建或恢复身份后，可查看自己的收藏和反馈';return;}
     status.textContent='正在读取…';
     document.querySelectorAll('[data-saved-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.savedTab===mode)));

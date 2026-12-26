@@ -33,50 +33,78 @@
     return typeof value === 'string' && value.trim() ? value : fallback;
   }
 
+  function platformLabelFor(item) {
+    if (!item || !item.platform) return '';
+    const map = { android: 'Android', windows: 'Windows', macos: 'macOS', linux: 'Linux', ios: 'iOS' };
+    if (Array.isArray(item.platformLinks) && item.platformLinks.length) {
+      return item.platformLinks.map(function (x) { return map[x.platform] || x.platform; }).join(' / ');
+    }
+    return map[item.platform] || item.platform;
+  }
+
   function card(item) {
     const id = String(item && item.id);
     const href = '/resources/' + encodeURIComponent(id);
     const name = text(item && (item.name || item.title), '未命名资源');
     const typeLabel = item && item.type === 'website' ? '网站' : '软件';
+    const platformLabel = platformLabelFor(item);
     const category = text(item && item.category && item.category.name, '未分类');
     const pricing = PRICING[(item && item.pricing && item.pricing.type) || 'unknown'] || PRICING.unknown;
-    const verify = VERIFY[(item && item.verificationState) || 'pending'] || VERIFY.pending;
+    const state = (item && item.verificationState) || 'pending';
+    const verify = VERIFY[state] || VERIFY.pending;
     const count = Number(item && item.commentCount) || 0;
+    const img = SY.iconImage(item, 'sy-neon-card-icon-img', 44);
 
-    const main = SY.el('a', { class: 'sy-neon-card-main', href: href, draggable: 'false' }, [
+    // Unified R7 info hierarchy: icon + title + 2-line purpose first; platform, fee, category, verify second.
+    const main = SY.el('a', { class: 'sy-neon-card-main res-link', href: href, draggable: 'false' }, [
       SY.el('span', { class: 'sy-neon-card-head' }, [
-        SY.el('span', { class: 'sy-neon-card-icon' }, [SY.iconImage(item, 'sy-neon-card-icon-img', 40)]),
-        SY.el('span', { class: 'sy-neon-card-tags' }, [
+        SY.el('span', { class: 'sy-neon-card-icon res-icon' }, [img]),
+        SY.el('span', { class: 'sy-neon-card-title-wrap' }, [
+          SY.el('h3', { class: 'sy-neon-card-title', text: name }),
           SY.el('span', { class: 'sy-neon-card-badge', text: typeLabel }),
-          SY.el('span', { class: 'sy-neon-card-cat', text: category }),
         ]),
       ]),
-      SY.el('h3', { class: 'sy-neon-card-title', text: name }),
       SY.el('p', { class: 'sy-neon-card-summary', text: text(item && item.summary, '暂无简介') }),
       SY.el('span', { class: 'sy-neon-card-meta' }, [
+        platformLabel ? SY.el('span', { class: 'badge platform', text: platformLabel, title: platformLabel }) : null,
         SY.el('span', { class: 'sy-neon-card-price', text: pricing }),
-        SY.el('span', { class: 'sy-neon-card-verify', text: verify }),
+        SY.el('span', { class: 'sy-neon-card-cat', text: category }),
+        SY.el('span', { class: 'sy-neon-card-verify res-verify is-' + state, text: verify }),
       ]),
     ]);
 
-    // The comments entry is a SIBLING of the main link — never a nested anchor.
-    const comments = SY.el(
-      'a',
-      {
-        class: 'sy-neon-card-comments',
-        href: href + '#comments',
-        'aria-label': '查看《' + name + '》的留言',
-      },
-      [
-        SY.el('span', { 'aria-hidden': 'true', text: '💬' }),
-        SY.el('span', { text: count > 0 ? '留言 · ' + count : '留言' }),
-      ]
-    );
+    // Sibling comment link (when present) and sibling top-right favorite button.
+    const comments = count > 0
+      ? SY.el(
+          'a',
+          {
+            class: 'sy-neon-card-comments',
+            href: href + '#comments',
+            'aria-label': '查看《' + name + '》的留言',
+          },
+          [
+            SY.svgIcon ? SY.svgIcon('message', 13, 'res-comments-svg') : SY.el('span', { 'aria-hidden': 'true', text: '💬' }),
+            SY.el('span', { text: '留言 · ' + count }),
+          ]
+        )
+      : null;
 
-    return SY.el('article', { class: 'sy-neon-card sy-neon-resource', dataset: { resId: id } }, [
+    const article = SY.el('article', { class: 'sy-neon-card sy-neon-resource', dataset: { resId: id } }, [
       main,
       comments,
-    ]);
+    ].filter(Boolean));
+    if (SY.applyBrandTint) SY.applyBrandTint(article, img);
+    if (SY.library && typeof SY.library.bindFavoriteButton === 'function') {
+      const save = SY.el('button', {
+        class: 'quick-save',
+        type: 'button',
+        'aria-pressed': 'false',
+        'aria-label': '收藏 ' + name,
+      });
+      SY.library.bindFavoriteButton(save, item.id, name);
+      article.append(save);
+    }
+    return article;
   }
 
   function render(items) {
@@ -92,6 +120,7 @@
     });
     grid.appendChild(fragment);
     grid.setAttribute('aria-busy', 'false');
+    if (window.SYEffect) window.SYEffect.refresh(grid);
     if (note) {
       note.textContent = '编辑推荐';
     }

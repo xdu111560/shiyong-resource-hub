@@ -23,6 +23,10 @@ function favorite(visitor, resourceId, enabled) {
     return { favorite: true };
   });
 }
+function listFavoriteIds(visitorId) {
+  const rows = q.all('SELECT resource_id FROM visitor_favorites WHERE visitor_id=?', visitorId);
+  return { ids: rows.map((row) => row.resource_id) };
+}
 function listFavorites(visitorId, params) {
   const info = pageInfo(params, q.get('SELECT COUNT(*) n FROM visitor_favorites WHERE visitor_id=?', visitorId).n);
   const rows = q.all('SELECT f.*,r.status,r.deleted_at FROM visitor_favorites f JOIN resources r ON r.id=f.resource_id WHERE f.visitor_id=? ORDER BY f.created_at DESC,f.resource_id DESC LIMIT 12 OFFSET ?', visitorId, info.offset);
@@ -72,4 +76,4 @@ function reviewReport(id, payload, actor) {
     return { ok: true };
   });
 }
-module.exports = { KINDS, favorite, listFavorites, createReport, listReports, reviewReport };
+module.exports = { KINDS, favorite, listFavoriteIds, listFavorites, createReport, listReports, reviewReport };

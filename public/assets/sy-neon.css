@@ -34,64 +34,26 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 1.5px;
-  border-radius: 10px;
-  background: transparent;
-  color: #f6f6ff;
-  transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  /* B1-R1: 悬停时旋转放大的渐变边框会伸出卡片外，曾遮住区块标题。
-     clip-path 把绘制范围收紧到卡片外扩 12px 内——外发光仍可见，但不会再越界遮挡。 */
-  clip-path: inset(-12px round 10px);
+  border-radius: 18px;
+  border: 1px solid rgba(var(--card-brand-rgb, 49, 90, 220), 0.36);
+  background: linear-gradient(155deg, rgba(var(--card-brand-rgb, 49, 90, 220), 0.16) 0%, rgba(19, 31, 50, 0.96) 40%, #0f192b 100%);
+  color: #f2f6ff;
+  box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.2s cubic-bezier(0.22, 0.7, 0.2, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  touch-action: manipulation;
+  overflow: hidden;
 }
 
-/* 1) rotating gradient frame — behind the black surface, inside the isolated card */
-.sy-neon-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(-45deg, #e81cff, #40c9ff);
-  transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  pointer-events: none;
-}
-
-/* 2) soft outer glow — blurred duplicate, still trapped by isolation */
+.sy-neon-card::before,
 .sy-neon-card::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  z-index: -2;
-  border-radius: inherit;
-  background: linear-gradient(-45deg, #fc00ff, #00dbde);
-  filter: blur(22px);
-  opacity: 0.62;
-  transform: scale(0.95);
-  transition: filter 0.6s ease, opacity 0.6s ease, transform 0.6s ease;
-  pointer-events: none;
+  content: none;
 }
-
-/* B1-R1: the card is sized by its own content (no fixed 190×254 portrait
-   ratio). The grid keeps 3/2/1 columns, `align-items: start` lets a long
-   entry grow taller without stretching its neighbours, and the summary is
-   no longer clipped — the meta row and comment link always sit directly
-   below the text instead of leaving a vertical gap. */
 
 .sy-neon-card:hover,
 .sy-neon-card:focus-within {
-  transform: translateY(-3px);
-}
-
-.sy-neon-card:hover::before,
-.sy-neon-card:focus-within::before {
-  transform: rotate(-90deg) scaleX(1.34) scaleY(0.77);
-}
-
-.sy-neon-card:hover::after,
-.sy-neon-card:focus-within::after {
-  filter: blur(30px);
-  opacity: 0.8;
-  transform: scale(1);
+  transform: translate3d(0, -3px, 0);
+  border-color: rgba(102, 230, 212, 0.5);
+  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(102, 230, 212, 0.16);
 }
 
 .sy-neon-card-main {
@@ -99,87 +61,93 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
   min-width: 0;
-  padding: 14px 14px 12px;
-  border-radius: 9px 9px 0 0;
-  background: #0b0b12;
+  padding: 18px;
+  background: transparent;
   color: inherit;
   text-decoration: none;
 }
 
 .sy-neon-card-main:focus-visible,
 .sy-neon-card-comments:focus-visible {
-  outline: 2px solid #22d3ee;
+  outline: 2.5px solid #66e6d4;
   outline-offset: -2px;
-  border-radius: 6px;
+  border-radius: 16px;
 }
 
 .sy-neon-card-head {
   display: flex;
-  align-items: center;
-  gap: 9px;
+  align-items: flex-start;
+  gap: 12px;
   min-width: 0;
+  padding-right: 44px;
 }
 
 .sy-neon-card-icon {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(var(--card-brand-rgb, 49, 90, 220), 0.2);
+  border: 1px solid rgba(var(--card-brand-rgb, 49, 90, 220), 0.38);
+  box-shadow: 0 6px 18px -10px rgba(var(--card-brand-rgb, 49, 90, 220), 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   overflow: hidden;
 }
 
 .sy-neon-card-icon-img {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   object-fit: contain;
+  border-radius: 8px;
 }
 
-.sy-neon-card-tags {
+.sy-neon-card-title-wrap {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
-  font-size: 11px;
-  line-height: 1.4;
-  letter-spacing: 0.04em;
+  flex: 1;
 }
 
 .sy-neon-card-badge {
-  padding: 1px 7px;
-  border: 1px solid rgba(168, 85, 247, 0.5);
+  align-self: flex-start;
+  padding: 2px 8px;
+  border: 1px solid rgba(114, 158, 224, 0.3);
   border-radius: 999px;
-  color: #d8b4fe;
-}
-
-.sy-neon-card-cat {
-  color: #8f93b3;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  background: rgba(49, 90, 220, 0.24);
+  color: #cfe0ff;
+  font-size: 11px;
+  line-height: 1.25;
 }
 
 .sy-neon-card-title {
   margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
   letter-spacing: -0.01em;
-  color: #ffffff;
+  color: #f2f6ff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .sy-neon-card-summary {
   margin: 0;
   font-size: 14px;
   line-height: 1.6;
-  color: #b9b9cc;
+  color: #c1cfe2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 3.2em;
   overflow-wrap: anywhere;
 }
 
@@ -187,83 +155,63 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
-  padding-top: 2px;
+  gap: 6px 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(124, 158, 204, 0.18);
   font-size: 12.5px;
-  font-weight: 600;
-  color: #e81cff;
+  color: #c1cfe2;
+}
+
+.sy-neon-card-price {
+  color: #f2f6ff;
+  font-weight: 500;
+}
+
+.sy-neon-card-cat {
+  color: #c1cfe2;
 }
 
 .sy-neon-card-verify {
-  color: #8f93b3;
+  color: #66e6d4;
   font-weight: 500;
 }
 
 .sy-neon-card-comments {
   position: relative;
   z-index: 1;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 9px 14px 11px;
-  border-radius: 0 0 9px 9px;
-  border-top: 1px solid rgba(168, 85, 247, 0.22);
-  background: #0b0b12;
-  color: #e81cff;
-  font-size: 13px;
-  font-weight: 600;
+  padding: 0 18px 14px;
+  background: transparent;
+  color: #a8c1e4;
+  font-size: 12.5px;
+  font-weight: 500;
   text-decoration: none;
 }
 
 .sy-neon-card-comments:hover {
-  color: #f5a8ff;
+  color: #f2f6ff;
 }
 
-.sy-neon-card-comments > span[aria-hidden="true"] {
-  font-size: 12px;
-  opacity: 0.85;
-}
-
-/* Touch screens: never rely on hover for information, keep the frame static. */
-@media (hover: none) {
+/* Touch screens: press feedback only, never rely on hover. */
+@media (hover: none), (pointer: coarse) {
   .sy-neon-card:hover {
     transform: none;
   }
-
-  .sy-neon-card:hover::before {
-    transform: none;
-  }
-
-  .sy-neon-card:hover::after {
-    filter: blur(22px);
-    opacity: 0.62;
-    transform: scale(0.95);
+  .sy-neon-card:active {
+    transform: scale(0.99);
+    border-color: rgba(102, 230, 212, 0.45);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sy-neon-card,
-  .sy-neon-card::before,
-  .sy-neon-card::after {
+  .sy-neon-card {
     transition: none;
     animation: none;
   }
-
   .sy-neon-card:hover,
   .sy-neon-card:focus-within {
     transform: none;
-  }
-
-  .sy-neon-card:hover::before,
-  .sy-neon-card:focus-within::before,
-  .sy-neon-card:hover::after,
-  .sy-neon-card:focus-within::after {
-    transform: none;
-    filter: blur(22px);
-  }
-
-  .sy-neon-card:hover::after,
-  .sy-neon-card:focus-within::after {
-    opacity: 0.62;
   }
 }

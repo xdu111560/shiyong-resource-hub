@@ -29,6 +29,9 @@ async function check(name,fn){await fn();console.log('PASS '+name);}
    assert.equal((await request('/api/resources/'+resource.id+'/favorite','POST',{}, {...a,origin:'https://evil.test'})).status,403);
    for(let i=0;i<2;i++)assert.equal((await request('/api/resources/'+resource.id+'/favorite','POST',{},a)).status,200);
    const mine=await request('/api/visitor/favorites?visitorId=999','GET',undefined,a);assert.equal(mine.data.total,1);assert.match(mine.headers.get('cache-control'),/no-store/);assert.equal((await request('/api/visitor/favorites','GET',undefined,b)).data.total,0);
+   assert.equal((await request('/api/visitor/favorite-ids')).status,401);
+   const aIds=await request('/api/visitor/favorite-ids','GET',undefined,a);assert.equal(aIds.status,200);assert.match(aIds.headers.get('cache-control'),/no-store/);assert.deepEqual(aIds.data.ids,[resource.id]);
+   const bIds=await request('/api/visitor/favorite-ids','GET',undefined,b);assert.equal(bIds.status,200);assert.deepEqual(bIds.data.ids,[]);
  });
  await check('private reports validate deduplicate rate-limit and restrict ownership',async()=>{
    assert.equal((await request('/api/resources/'+resource.id+'/reports','POST',{kind:'link',body:'无法打开官方网站'},{})).status,401);
