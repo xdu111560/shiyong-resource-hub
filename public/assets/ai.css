@@ -1008,3 +1008,79 @@ body[data-page="ai"] .ai-rail,
   font-size: 13px;
   color: #0f172a;
 }
+
+/* AI tool picker and work sheets */
+#ai-intro:not([hidden]) { min-height:0; overflow:auto; justify-content:safe center; padding:18px; }
+#ai-intro .ai-mark { width:58px; height:58px; }
+.lab-launch { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; width:min(100%,610px); margin:12px auto 0; }
+.lab-launch button, .lab-trigger, .tool-lab button {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  font:inherit; font-size:14px; padding:10px 12px; min-height:42px; color:#e6f0ff;
+  border-radius:12px; border:1px solid #3a506b; background:#172942; cursor:pointer;
+  transition:background .16s,border-color .16s;
+}
+.lab-launch button { padding:14px 4px; }
+.lab-launch button:first-child { grid-column:span 2; background:#134144; border-color:#348681; }
+.lab-launch svg { width:19px; height:19px; flex-shrink:0; fill:none; stroke:#71ebdc; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round; }
+.lab-launch button:hover,.tool-lab button:hover,.lab-trigger:hover { background:#24455d; border-color:#63d6cb; }
+.lab-trigger { font-size:13px; padding:6px 10px; min-height:36px; }
+.tool-lab {
+  color-scheme:dark; background:#101c30; color:#ebf4ff; padding:0;
+  border:1px solid #3a536e; border-radius:22px; width:min(740px,94vw);
+  max-height:88dvh; overflow:auto; box-shadow:0 20px 80px #0007;
+}
+.tool-lab::backdrop {background:#030912b8;backdrop-filter:blur(6px)}
+.tool-lab header {display:flex;position:sticky;top:0;z-index:1;align-items:center;justify-content:space-between;padding:16px 24px;background:#122038;border-bottom:1px solid #2d425e}
+.tool-lab h2 {color:#f3f7ff;font-size:21px;margin:0}
+.lab-content {display:grid;gap:14px;padding:22px 24px}
+.lab-content > *, .lab-filters > * {min-width:0}
+.lab-content input:not([type=checkbox]),.lab-content select,.lab-content textarea {
+  font:inherit;font-size:16px;width:100%;min-width:0;border-radius:10px;padding:10px 12px;border:1px solid #465d7a;color:#fff;background:#0a1423;
+}
+.lab-content input::placeholder {color:#9fb2ce}
+.lab-content input[type=checkbox] {margin-right:9px;accent-color:#5eead4;width:18px;height:18px;vertical-align:middle}
+.lab-content canvas {max-height:35dvh;max-width:100%;margin:auto;object-fit:contain}
+.lab-field {display:grid;gap:5px;font-size:14px;color:#c9d9ee}
+.lab-content p {margin:4px 0;color:#dae4f4;line-height:1.65;font-size:14px;overflow-wrap:anywhere}
+.lab-content .lab-note {color:#abc0dc;font-size:13px}
+.lab-options:not([hidden]),.lab-chips,.lab-filters {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lab-options {overflow:auto;max-height:190px;padding:3px}
+.lab-chips:empty,.lab-results:empty {display:none}
+.lab-chips button {border-color:#4caa9c;color:#82ffea;background:#123536}
+.lab-filters > * {flex:1 1 105px}
+.lab-results {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.lab-results article {border-top:1px solid #314662;padding:13px 0 8px}
+.lab-results a {color:#85ebdf;font-weight:600;overflow-wrap:anywhere}
+.lab-results a:hover {text-decoration:underline}
+.lab-scroll {overflow:auto}
+.lab-results table {color:#e5efff;font-size:14px;border-collapse:collapse;width:100%}
+.lab-results td,.lab-results th {text-align:left;vertical-align:top;min-width:145px;line-height:1.6;padding:12px;border:1px solid #344b67;overflow-wrap:anywhere}
+.lab-results th:first-child {min-width:72px;position:sticky;left:0;background:#152540}
+.tool-lab .lab-primary {background:#2457cd;color:#fff;border-color:#497be6;font-weight:600}
+.tool-lab .lab-primary:hover {background:#3469da}
+.tool-lab button:disabled {opacity:.65;cursor:default}
+@media(max-width:650px){
+  .lab-launch {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:4px}
+  .lab-launch button {font-size:14px;padding:9px 4px}
+  .lab-content,.tool-lab header {padding:14px}
+  #ai-intro:not([hidden]) {padding:12px;gap:6px}
+  #ai-intro .ai-mark {height:40px;width:40px}
+  #ai-intro h1 {font-size:25px}
+  #ai-intro p {font-size:13px;margin:2px}
+  #ai-compose .ai-controls {flex-wrap:wrap;gap:6px}
+  #ai-compose .lab-trigger {padding:6px;min-height:42px}
+  #ai-compose [data-ai-device-toggle],#ai-compose [data-ai-send] {padding-inline:8px}
+}
+
+@media(max-width:380px){
+  #ai-compose .ai-len {display:none}
+  #ai-compose [data-ai-send] {margin-left:auto}
+}
+@media(max-width:650px) and (max-height:740px){
+  #ai-intro .ai-mark,#ai-intro p {display:none}
+  #ai-intro h1 {font-size:21px}
+  #ai-intro .lab-launch button {min-height:40px;padding:6px}
+  #ai-compose textarea {min-height:40px;height:42px}
+  #ai-intro:not([hidden]) {padding:6px 10px}
+  #ai-status:empty {display:none}
+}

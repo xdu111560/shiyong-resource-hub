@@ -27,6 +27,15 @@ let paidCalls = 0;
 
 if (!real) {
   global.fetch = async (url, options) => {
+    if (url.startsWith('https://api.github.com/search/repositories?')) {
+      return Response.json({ items: [{ full_name: 'localsend/localsend', stargazers_count: 100 }, { full_name: 'https://evil.example' }] });
+    }
+    if (url.startsWith('https://itunes.apple.com/search?')) return Response.json({ results: [{ trackId: 123, trackName: 'LocalSend' }] });
+    if (JSON.parse(options.body).model === 'glm-4.6v-flash') {
+      assert.equal(url, 'https://open.bigmodel.cn/api/paas/v4/chat/completions');
+      assert(options.body.includes('data:image/jpeg;base64,'));
+      return Response.json({ choices: [{ message: { content: 'LocalSend' } }] });
+    }
     const paid = url === 'https://api.deepseek.com/chat/completions';
     if (!paid) assert.equal(url, 'https://open.bigmodel.cn/api/paas/v4/chat/completions');
     const request = JSON.parse(options.body);
@@ -351,6 +360,17 @@ const server = app.listen(0, '127.0.0.1', async () => {
     assert(!/前言|内部规则|delta|输出协议/.test(echo));
     assert.equal(db.q.get('SELECT count(*) n FROM ai_turns WHERE question=?', '如何选工具').n, 0);
     mode = 'ok';
+
+    const special = await member('图像测试');
+    assert.equal((await call('ai/discover', 'POST', { term: 'LocalSend' })).status, 401);
+    assert.equal((await call('ai/discover', 'POST', { term: 'LocalSend' }, { cookie: special.cookie })).status, 403);
+    assert.equal((await call('ai/discover', 'POST', { term: 'https://invalid.example' }, special)).status, 400);
+    const web = await (await call('ai/discover', 'POST', { term: 'LocalSend' }, special)).json();
+    assert.deepEqual(web.results.map(x => x.href), ['https://github.com/localsend/localsend', 'https://apps.apple.com/cn/app/id123']);
+    const sample = await require('sharp')({ create: { width: 60, height: 50, channels: 3, background: 'white' } }).jpeg().toBuffer();
+    const image = await http(base + '/api/ai/identify', { method: 'POST', body: sample, headers: { ...special, origin: base, 'content-type': 'image/jpeg' } });
+    assert.equal((await image.json()).name, 'LocalSend');
+    assert.equal((await (await call('ai/me', 'GET', null, special)).json()).quota.left, 5);
 
     // 9. Admin AI API: GET, PUT global, PUT user (rejects day), privacy
     const adm = await adminLogin();

@@ -357,6 +357,14 @@ async function chat(req, res) {
   }
 }
 
+const tools = require('./ai-tools');
+function tagTool(req, res, next) {
+  req.ipTag = visitors.visitorIpTag(req);
+  next();
+}
+router.post('/discover', tagTool, tools.run('web'));
+router.post('/identify', tagTool, express.raw({ type: 'image/jpeg', limit: '950kb' }), tools.run('image'));
+
 router.post('/chat', (req, res, next) => chat(req, res).catch(next));
 
 admin.use(noStore);
