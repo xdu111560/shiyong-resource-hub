@@ -421,7 +421,8 @@ body[data-page] .res .res-verify {color:var(--sky-accent);font-weight:500}
 body[data-page] .res .res-verify.is-pending {color:#9fb2cf}
 body[data-page] .res .res-verify.is-partial {color:#9fd3ff}
 body[data-page] .res .badge {color:#d9e7ff;background:#233758;border-radius:999px;font-size:11.5px;padding:2px 9px}
-body[data-page] .res .badge.platform {
+body[data-page] .res .badge.platform,
+body[data-page] .sy-neon-card .badge.platform {
   color:#b6f8ef;
   background:rgba(20,94,106,.45);
   border:1px solid rgba(102,230,212,.24);
@@ -1289,7 +1290,8 @@ body[data-page="submit"] .submit-form .checkbox,
 body[data-page="submit"] .submit-side .kv,
 body[data-page="submit"] .submit-side .muted,
 body[data-page="submit"] .receipt .muted { color:var(--sky-soft); }
-body[data-page="submit"] .submit-side .kv > span:first-child { color:var(--sky-accent); font-weight:700; }
+body[data-page="submit"] .submit-side .kv { grid-template-columns:36px 1fr; }
+body[data-page="submit"] .submit-side .kv > span:first-child { color:var(--sky-accent); font-weight:700; white-space:nowrap; }
 body[data-page="submit"] .seg {
   background:#0d1626;
   border:1px solid var(--sky-edge);
@@ -1887,15 +1889,20 @@ dialog.login-dialog {
   box-shadow: none;
   background: transparent;
 }
-.login-dialog .auth-send-btn {
+body[data-page]:not([data-page="admin"]) dialog.login-dialog .auth-send-btn {
   background: transparent;
   color: var(--sky-accent);
   font-size: 14px;
   border: 0;
+  border-radius: 0 10px 10px 0;
   padding: 0 14px;
   font-weight: 600;
 }
-.login-dialog .auth-send-btn:disabled { color: #7e93b5; opacity: 1; }
+body[data-page]:not([data-page="admin"]) dialog.login-dialog .auth-send-btn:hover:not(:disabled) {
+  background: rgba(102,230,212,.1);
+  border-color: transparent;
+}
+body[data-page]:not([data-page="admin"]) dialog.login-dialog .auth-send-btn:disabled { color: #7e93b5; opacity: 1; }
 .login-dialog .auth-send-btn:not(:disabled):hover, .login-dialog summary:hover { text-decoration: underline; }
 .login-nickname summary { cursor: pointer; width: fit-content; color: #9eb8df; font-size: 13px; }
 .login-nickname input { margin-top: 8px; }
