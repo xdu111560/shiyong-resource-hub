@@ -4,8 +4,8 @@ const { httpError } = require('./errors');
 
 const defaults = {
   enabled: true,
-  newDaily: 3,
-  daily: 10,
+  newDaily: 5,
+  daily: 5,
   monthly: 150,
   deviceDaily: 20,
   ipDaily: 60,
@@ -13,9 +13,6 @@ const defaults = {
   dayCents: 200,
   monthCents: 5000,
 };
-
-// In-memory 60s window for cached preset hits so cache hits cannot bypass per-minute rate limits
-const cacheHitEvents = [];
 
 const dayOf = (at) => new Date(at + 8 * 3600000).toISOString().slice(0, 10);
 
@@ -105,49 +102,6 @@ function totals(day = dayOf(Date.now())) {
   );
 }
 
-function pruneCacheHits(now) {
-  const cutoff = now - 60000;
-  while (cacheHitEvents.length && cacheHitEvents[0].at <= cutoff) {
-    cacheHitEvents.shift();
-  }
-}
-
-function countCacheHits(uid, ip, now) {
-  pruneCacheHits(now);
-  let mine = 0;
-  let network = 0;
-  for (const ev of cacheHitEvents) {
-    if (ev.uid === uid) mine += 1;
-    if (ev.ip === ip) network += 1;
-  }
-  return { mine, network };
-}
-
-function checkCacheAccess(user, ip, now = Date.now()) {
-  const cfg = settings();
-  const remaining = quota(user, now);
-  if (!cfg.enabled || remaining.blocked) {
-    throw httpError(403, 'AI_DISABLED', 'AI 暂不可用，仍可使用普通搜索');
-  }
-  const rate = q.get(
-    "SELECT count(CASE WHEN uid=? AND at>? THEN 1 END) AS mine, count(CASE WHEN ip=? AND at>? THEN 1 END) AS network, count(CASE WHEN state='pending' AND uid=? THEN 1 END) AS busy, count(CASE WHEN state='pending' THEN 1 END) AS active FROM ai_usage WHERE at>?",
-    user.id,
-    now - 60000,
-    ip,
-    now - 60000,
-    user.id,
-    now - 90000
-  );
-  if (rate.busy || rate.active >= 5) {
-    throw httpError(429, 'AI_LIMIT', '有回答正在生成，请稍后再试');
-  }
-  const cached = countCacheHits(user.id, ip, now);
-  if (rate.mine + cached.mine >= 3 || rate.network + cached.network >= 10) {
-    throw httpError(429, 'AI_LIMIT', '提问太快，请稍后再试');
-  }
-  cacheHitEvents.push({ uid: user.id, ip, at: now });
-}
-
 function reserve(user, ip, device, bytes, topic, now = Date.now()) {
   return transaction(() => {
     const day = dayOf(now);
@@ -175,8 +129,7 @@ function reserve(user, ip, device, bytes, topic, now = Date.now()) {
     if (rate.busy || rate.active >= 5) {
       reject('有回答正在生成，请稍后再试');
     }
-    const cached = countCacheHits(user.id, ip, now);
-    if (rate.mine + cached.mine >= 3 || rate.network + cached.network >= 10) {
+    if (rate.mine >= 3 || rate.network >= 10) {
       reject('提问太快，请稍后再试');
     }
     const limits = q.get(
@@ -192,7 +145,8 @@ function reserve(user, ip, device, bytes, topic, now = Date.now()) {
     const capDay = cfg.dayCents * 10000;
     const capMonth = cfg.monthCents * 10000;
     const maxTokens = total.spentDay >= capDay * 0.9 || total.spentMonth >= capMonth * 0.9 ? 400 : 800;
-    const maxCost = (bytes + 1024) * 2 + maxTokens * 8;
+    // A cached answer uses one message but never incurs provider charges.
+    const maxCost = bytes === null ? 0 : (bytes + 1024) * 2 + maxTokens * 8;
     if (total.requests >= cfg.siteDaily || total.spentDay + maxCost > capDay || total.spentMonth + maxCost > capMonth) {
       reject('全站 AI 预算已达上限，请先使用普通搜索');
     }
@@ -224,10 +178,6 @@ function settle(job, success, usage) {
   );
 }
 
-function resetCacheRateForTest() {
-  cacheHitEvents.length = 0;
-}
-
 module.exports = {
   quota,
   settings,
@@ -237,6 +187,4 @@ module.exports = {
   set,
   dayOf,
   monthBounds,
-  checkCacheAccess,
-  resetCacheRateForTest,
 };

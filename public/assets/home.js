@@ -11,7 +11,8 @@
   const note = document.getElementById('results-note');
   const pager = document.getElementById('results-pager');
   const resultsSection = document.getElementById('latest');
-  const PAGE_SIZE = 6;
+  const LATEST_PAGE_SIZE = 9;
+  const SEARCH_PAGE_SIZE = 6;
   let seq = 0;
   let controller = null;
 
@@ -149,10 +150,11 @@
     controller = new AbortController();
     host.setAttribute('aria-busy', 'true');
     count.textContent = '正在读取…';
+    const pageSize = searching ? SEARCH_PAGE_SIZE : LATEST_PAGE_SIZE;
     const skelTimer = window.setTimeout(() => {
       if (mySeq !== seq) return;
       host.textContent = '';
-      for (let s = 0; s < 3; s += 1) {
+      for (let s = 0; s < pageSize; s += 1) {
         host.appendChild(el('div', { class: 'res-skeleton', 'aria-hidden': 'true' }, [
           el('div', { class: 'skel-row' }, [el('span', { class: 'skel-icon' }), el('span', { class: 'skel-title' })]),
           el('span', { class: 'skel-line' }),
@@ -161,7 +163,7 @@
       }
     }, 220);
     try {
-      const params = new URLSearchParams({ pageSize: String(PAGE_SIZE) });
+      const params = new URLSearchParams({ pageSize: String(pageSize) });
       if (!searching) params.set('omitFeatured','1');
       if (state.topic) params.set('topic', state.topic);
       if (state.q) params.set('q', state.q);

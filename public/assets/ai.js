@@ -81,7 +81,7 @@
     function showQuota(info) {
       if (!quotaBox) return;
       if (!info) {
-        quotaBox.textContent = '登录后可提问 · 新用户每日 3 次';
+        quotaBox.textContent = '登录后可提问 · 每日 5 次';
         return;
       }
       if (info.blocked) {
@@ -93,7 +93,7 @@
         return;
       }
       quotaBox.textContent =
-        '今日剩余 ' + info.left + ' 次 · 月剩余 ' + Math.max(0, info.monthly - info.month) + ' 次';
+        '今日剩余 ' + info.left + ' / ' + info.daily + ' 次 · 月剩余 ' + Math.max(0, info.monthly - info.month) + ' 次';
     }
 
     function count() {
@@ -367,7 +367,7 @@
               attach(reply.entry, item.cards);
               showQuota(item.quota);
               finished = true;
-              setStatus(item.cached ? '复用相同推荐，本次未扣额度' : '回答已生成 · 消耗 1 次');
+              setStatus(item.cached ? '已复用推荐 · 消耗 1 次' : '回答已生成 · 消耗 1 次');
             }
           }
         }

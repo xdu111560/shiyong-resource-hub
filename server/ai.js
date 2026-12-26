@@ -247,12 +247,8 @@ async function chat(req, res) {
   }
 
   const ipTag = visitors.visitorIpTag(req);
-  let job = null;
-  if (cached) {
-    budget.checkCacheAccess(user, ipTag);
-  } else {
-    job = budget.reserve(user, ipTag, req.device, Buffer.byteLength(JSON.stringify(messages)), data.topic);
-  }
+  const bytes = cached ? null : Buffer.byteLength(JSON.stringify(messages));
+  const job = budget.reserve(user, ipTag, req.device, bytes, data.topic);
 
   res.set({ 'Content-Type': 'text/event-stream; charset=utf-8', 'X-Accel-Buffering': 'no' });
   const send = (obj) => {
@@ -279,7 +275,7 @@ async function chat(req, res) {
     transaction(() => {
       if (thread && !past(uid, thread, 1).length) throw Error('deleted');
       if ((clearedAt.get(uid) || 0) >= startedAt) throw Error('cleared');
-      if (job) budget.settle(job, true, usage);
+      budget.settle(job, true, usage);
       q.run(
         'INSERT INTO ai_turns(uid,thread,at,question,answer,ids) VALUES(?,?,?,?,?,?)',
         uid,
@@ -298,7 +294,7 @@ async function chat(req, res) {
     if (key && !cached) cache.set(question, { key, result, expires: Date.now() + 3600000 });
     send({ done: true, thread: id, answer: result.answer, cards, cached, quota: budget.quota(user) });
   } catch {
-    if (job) budget.settle(job, false, usage);
+    budget.settle(job, false, usage);
     send({ error: '生成中断，未扣个人额度。请稍后重试，或使用普通搜索。' });
   } finally {
     clearTimeout(timer);

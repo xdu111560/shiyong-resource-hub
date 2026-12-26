@@ -151,7 +151,8 @@ const server = app.listen(0, '127.0.0.1', async () => {
     console.log('chat', response.status, result?.error || result?.answer?.slice(0, 80), result?.cards?.map((x) => x.name));
     assert(result?.done);
     assert.deepEqual(result.cards.map((x) => x.id), [1]);
-    assert.equal(result.quota.left, 2);
+    assert.equal(result.quota.daily, 5);
+    assert.equal(result.quota.left, 4);
     console.log('estimated cost in micro CNY', budget.totals().spentDay);
     if (real) return;
 
@@ -189,9 +190,12 @@ const server = app.listen(0, '127.0.0.1', async () => {
     assert(!parsed.answer.includes('evil.example'));
 
     // 5. Cache hit, device bypass, and cache rate-limit protection
+    const beforeCache = budget.totals().spentDay;
     const cachedRes = await (await ask()).text();
     assert(cachedRes.includes('"cached":true'));
     assert.equal(calls, 1);
+    assert.equal(budget.totals().spentDay, beforeCache);
+    assert(cachedRes.includes('"left":3'));
 
     // Preset with device preference must NOT hit public cache
     mode = 'inline-url';
@@ -204,7 +208,6 @@ const server = app.listen(0, '127.0.0.1', async () => {
     // Spamming cached preset must still respect 3/min rate limit (1 real + 1 cache + 1 real = 3 already in 60s!)
     const rateLimited = await ask();
     assert.equal(rateLimited.status, 429, 'cache hit must not bypass 3/min user rate limit');
-    budget.resetCacheRateForTest();
     db.q.run('UPDATE ai_usage SET at = at - 120000');
 
     // 6. Cross-user thread isolation
@@ -238,7 +241,7 @@ const server = app.listen(0, '127.0.0.1', async () => {
     const oldUser = { id: 1, created_at: '2026-01-01T00:00:00Z' };
     db.q.run("INSERT INTO ai_usage(uid,at,day,device,ip,state,cost,units,topic) VALUES(1,?,'2026-12-31','d','ip','ok',1000,10,'t')", day1);
     assert.equal(budget.quota(oldUser, day1).left, 0);
-    assert.equal(budget.quota(oldUser, day2).left, 10, 'Beijing midnight & new month must reset daily and monthly quota');
+    assert.equal(budget.quota(oldUser, day2).left, 5, 'Beijing midnight & new month must reset daily and monthly quota');
     assert.equal(budget.totals('2027-01-01').spentMonth, 0, 'New month totals must start at 0');
 
     // 90% budget shrinks maxTokens to 400
@@ -257,6 +260,11 @@ const server = app.listen(0, '127.0.0.1', async () => {
     const busyJob = budget.reserve(oldUser, 'test-ip', 'test-dev', 100, 'test');
     assert.throws(() => budget.reserve(oldUser, 'test-ip', 'test-dev', 100, 'test'), { status: 429 });
     budget.settle(busyJob, true, { prompt_tokens: 100, completion_tokens: 10 });
+
+    assert.equal(budget.quota(u).left, 0);
+    db.q.run('UPDATE ai_usage SET at = at - 120000');
+    assert.equal((await ask()).status, 429, 'sixth question blocked even for cached answers');
+    assert.equal((await ask({ question: '第六次提问' })).status, 429);
 
     // 9. Admin AI API: GET, PUT global, PUT user (rejects day), privacy
     const adm = await adminLogin();
