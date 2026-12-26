@@ -22,7 +22,7 @@
   }
 
   // B3-R4：只接受本站目录页作为返回目标，参数白名单化，绝不接受外部 returnUrl。
-  const LIST_PARAMS = ['q', 'category', 'sort', 'platform', 'page'];
+  const LIST_PARAMS = ['q', 'category', 'sort', 'platform', 'page', 'topic', 'type'];
 
   function sanitizeListHref(candidate) {
     if (!candidate) return null;
@@ -33,7 +33,7 @@
       return null;
     }
     if (url.origin !== window.location.origin) return null;
-    if (url.pathname !== '/websites' && url.pathname !== '/software') return null;
+    if (url.pathname !== '/' && url.pathname !== '/websites' && url.pathname !== '/software') return null;
     const params = new URLSearchParams();
     for (const [key, value] of url.searchParams) {
       if (LIST_PARAMS.includes(key) && value.length <= 80) params.append(key, value);
@@ -323,6 +323,21 @@
     );
     const grid = el('div', { class: 'detail-grid' }, [main, sideCard(resource)]);
     root.appendChild(grid);
+    // Tab-local, capped history. No tokens, outbound URLs or user profiles.
+    try {
+      const seen=JSON.parse(sessionStorage.getItem('sy:recent')||'[]');
+      sessionStorage.setItem('sy:recent',JSON.stringify([{id:resource.id,name:resource.name},...seen.filter(x=>x.id!==resource.id)].slice(0,12)));
+    } catch {}
+    if (resource.category?.slug || resource.category?.id) {
+      const params=new URLSearchParams({category:resource.category.slug||resource.category.id,pageSize:50});
+      api('/api/resources?'+params).then(({items})=>{
+        const score = x => x.tags.filter(t=>resource.tags.includes(t)).length;
+        const matches=items.filter(x=>x.id!==resource.id).sort((a,b)=>score(b)-score(a)).slice(0,3);
+        if (!matches.length || !grid.isConnected) return;
+        const related=el('section',{class:'related-tools'},[el('h2',{text:'同类工具'}),el('div',{class:'grid-res'},matches.map(window.SY.resourceCard))]);
+        grid.after(related);
+      }).catch(()=>{});
+    }
     const site = await window.SY.settings();
     document.body.setAttribute('data-title-locked', '');
     const siteName = (site && site.siteName) || '拾用';

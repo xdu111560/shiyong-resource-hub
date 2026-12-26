@@ -189,7 +189,7 @@ async function main() {
   await waitFor('Boolean(document.querySelector("#sub-name"))', '投稿表单');
 
   await check('F1 投稿页：必填字段有星号、选填字段无星号', async () => {
-    for (const fid of ['sub-name', 'sub-summary', 'sub-description', 'sub-url', 'sub-consent']) {
+    for (const fid of ['sub-name', 'sub-summary', 'sub-url', 'sub-consent']) {
       assert.equal(await STAR(fid), true, `${fid} 缺少星号`);
     }
     for (const fid of ['sub-platform', 'sub-tags', 'sub-contact-name', 'sub-contact-email']) {
@@ -200,7 +200,7 @@ async function main() {
   await check('F2 投稿页：星号 aria-hidden，必填字段带 required/aria-required', async () => {
     const hidden = await evaluate(`[...document.querySelectorAll('label .req-star')].every((s) => s.getAttribute('aria-hidden') === 'true')`);
     assert.equal(hidden, true, '星号必须 aria-hidden');
-    const states = await evaluate(`['sub-name','sub-summary','sub-description','sub-url','sub-consent'].map((id) => { const el = document.getElementById(id); return el.hasAttribute('required') || el.getAttribute('aria-required') === 'true'; })`);
+    const states = await evaluate(`['sub-name','sub-summary','sub-url','sub-consent'].map((id) => { const el = document.getElementById(id); return el.hasAttribute('required') || el.getAttribute('aria-required') === 'true'; })`);
     assert.ok(states.every(Boolean), `required 缺失：${states}`);
   });
   await shot('submit-1440.png');
@@ -235,6 +235,7 @@ async function main() {
     await waitFor('Boolean(document.querySelector("#sub-name"))', '投稿表单');
     await fill('#sub-name', `F4 星号验收 ${stamp}`);
     await fill('#sub-summary', '用于必填星号验收的临时投稿');
+    await evaluate('document.querySelector(".more-fields").open=true');
     await fill('#sub-description', '这是隔离数据目录中的测试投稿，仅用于验证必填提示与审核流程。');
     await fill('#sub-url', 'https://example.com/req-field');
     await evaluate('(() => { const c = document.getElementById("sub-consent"); if (!c.checked) c.click(); return c.checked; })()');
@@ -247,6 +248,7 @@ async function main() {
     await waitFor('Boolean(document.querySelector("#sub-name"))', '投稿表单');
     await fill('#sub-name', '缺少网址的投稿');
     await fill('#sub-summary', '验证错误反馈');
+    await evaluate('document.querySelector(".more-fields").open=true');
     await fill('#sub-description', '未填写网址时应停留在表单并显示错误。');
     await evaluate('(() => { const c = document.getElementById("sub-consent"); if (!c.checked) c.click(); return c.checked; })()');
     await click('#submit-button');

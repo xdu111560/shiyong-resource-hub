@@ -199,6 +199,7 @@
       pop.append(card);
       pop.append(menuItem('编辑资料与头像', '昵称锁定，可改简介和头像', openProfile));
       pop.append(menuItem('我的留言', '查看内容、审核状态与回复', openMyComments));
+      pop.append(menuItem('最近浏览', '仅保留在当前标签页', () => location.assign('/saved#recent')));
       pop.append(menuItem('我的收藏', '下次回来继续使用', () => location.assign('/saved')));
       pop.append(menuItem('我的反馈', '查看资源问题的处理进度', () => location.assign('/saved?tab=reports')));
       pop.append(menuItem('备份 / 恢复凭证', '换设备时用它找回身份', openBackup));
@@ -206,6 +207,7 @@
         menuItem('切换为游客', '只退出本浏览器，不删除资料与留言', () => {
           confirmDialog('切换为游客？', '当前浏览器会退出这个身份，资料与已提交的留言都会保留。换回来需要恢复凭证。', '切换为游客', async () => {
             await request('/api/visitor/logout', { method: 'POST', headers: csrfHeader(), body: {} });
+            try { sessionStorage.removeItem('sy:recent'); } catch {}
             setGuestMode(true);
             await refresh();
             toast('已切换为游客');
@@ -213,12 +215,12 @@
         })
       );
     } else {
-      pop.append(menuItem('游客进入', '只能浏览，创建身份后才能留言', async () => {
+      pop.append(menuItem('游客浏览', '只能浏览，创建身份后才能留言', async () => {
         setGuestMode(true);
         renderHeader();
         toast('以游客身份浏览');
       }));
-      pop.append(menuItem('创建我的身份', '设置昵称、头像与简介，免注册', openCreate));
+      pop.append(menuItem('创建我的身份', '免注册，收藏工具、留言和认识拾友', openCreate));
       pop.append(menuItem('恢复身份', '粘贴之前备份的恢复凭证', openRestore));
     }
     pop.hidden = false;
@@ -260,8 +262,8 @@
       entryButton.setAttribute('aria-label', '游客身份，打开进入菜单');
     } else {
       // 未进入：不显示头像，避免与「进入」文案叠成一个字
-      entryButton.append(el('span', { class: 'identity-name', text: '进入' }));
-      entryButton.setAttribute('aria-label', '进入，选择游客、创建或恢复身份');
+      entryButton.append(el('span', { class: 'identity-name', text: '登录' }));
+      entryButton.setAttribute('aria-label', '登录、创建身份或以游客身份浏览');
     }
   }
 

@@ -201,10 +201,37 @@ function listResources(params = {}, { admin = false } = {}) {
     where.push('r.featured = 1');
   }
   const keyword = cleanText(params.q, { max: 80, field: 'q' });
+  const discovery = require('./discovery');
+  let relevance = '';
+  const rankArgs = [];
   if (keyword) {
-    const like = `%${escapeLike(keyword)}%`;
-    where.push("(r.name LIKE ? ESCAPE '\\' OR r.summary LIKE ? ESCAPE '\\' OR r.description LIKE ? ESCAPE '\\' OR r.tags LIKE ? ESCAPE '\\')");
-    args.push(like, like, like, like);
+    const words = admin ? [keyword] : discovery.terms(keyword);
+    const match = field => words.map(word => {
+      args.push('%' + escapeLike(word) + '%');
+      // “上传文件” describes an upload control, not necessarily device transfer.
+      const source = word === '传文件' ? "replace("+field+",'上传文件','')" : field;
+      return source + " LIKE ? ESCAPE '\\'";
+    }).join(' OR ');
+    where.push('(' + ['r.name','r.summary','r.description','r.tags'].map(match).join(' OR ') + ')');
+    if (!admin && !params.sort) {
+      relevance = 'CASE WHEN r.name = ? COLLATE NOCASE THEN 0 WHEN ' +
+        words.map(() => "r.name LIKE ? ESCAPE '\\'").join(' OR ') + ' THEN 1 WHEN ' +
+        words.map(() => "r.tags LIKE ? ESCAPE '\\'").join(' OR ') + ' THEN 2 WHEN ' +
+        words.map(() => "r.summary LIKE ? ESCAPE '\\'").join(' OR ') + ' THEN 3 ELSE 4 END, ';
+      const patterns = words.map(w => '%'+escapeLike(w)+'%');
+      rankArgs.push(keyword, ...patterns, ...patterns, ...patterns);
+    }
+  }
+  if (!admin && params.topic) {
+    const topic = discovery.topics.get(params.topic);
+    if (!topic) throw fail('合集不存在','topic');
+    where.push('(' + topic.slice(1).map(name=>{
+      args.push(name);
+      return 'instr(lower(r.name),lower(?)) > 0';
+    }).join(' OR ') + ')');
+  }
+  if (!admin && params.omitFeatured === '1') {
+    where.push("r.id NOT IN (SELECT id FROM resources WHERE featured=1 AND status='published' AND deleted_at IS NULL ORDER BY updated_at DESC,id DESC LIMIT 6)");
   }
   if (params.sort !== undefined && params.sort !== '' && !SORTS[params.sort]) {
     throw fail('排序参数只能是 updated、created 或 name', 'sort');
@@ -248,8 +275,8 @@ function listResources(params = {}, { admin = false } = {}) {
   const total = q.get(`SELECT COUNT(*) AS n FROM resources r LEFT JOIN categories c ON c.id = r.category_id ${whereSql}`, ...args).n;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const rows = q.all(
-    `${SELECT_BASE} ${whereSql} ORDER BY ${SORTS[sortKey]} LIMIT ? OFFSET ?`,
-    ...args,
+    `${SELECT_BASE} ${whereSql} ORDER BY ${relevance}${SORTS[sortKey]} LIMIT ? OFFSET ?`,
+    ...args, ...rankArgs,
     pageSize,
     (page - 1) * pageSize
   );

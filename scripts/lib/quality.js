@@ -39,6 +39,11 @@ async function audit(items,{checkLink=probe,hasIcon=()=>false,network=true}={}) 
     if (key) seen.set(key,item.id);
     if (!hasIcon(item)) issues.push('缺少可用真实图标');
     if (!item.summary?.trim()) issues.push('缺少简介');
+    if ('description' in item) {
+      if (!item.description?.trim() || item.description.trim()===item.summary?.trim()) issues.push('建议补充独立使用说明');
+      if (!item.recommendation?.trim()) issues.push('缺少推荐理由');
+      if (!Date.parse(item.verifiedAt) || Date.now()-Date.parse(item.verifiedAt)>90*86400000) issues.push('缺少核验日期或超过 90 天未复核');
+    }
     if (item.type==='software' && !item.platformLinks?.length) issues.push('缺少平台信息');
     const entries=[primary,...(item.platformLinks||[]).map(l=>l.url)].filter(Boolean);
     results.push({id:item.id,name:item.name,issues,links:[...new Set(entries)].map(url=>({url}))});

@@ -34,3 +34,22 @@
   document.getElementById('saved-create').addEventListener('click',()=>SY.visitor.openCreate());document.getElementById('saved-restore').addEventListener('click',()=>SY.visitor.openRestore());
   SY.visitor.onChange(()=>{page=1;load();});if(!SY.visitor.state.loading)load();
 })();
+
+(function(){
+  const box=document.getElementById('recent');
+  const list=SY.el('div',{class:'topic-links'});
+  function show(){
+    list.replaceChildren();
+    try {
+      const seen=JSON.parse(sessionStorage.getItem('sy:recent')||'[]');
+      for(const item of seen) if(Number.isSafeInteger(item.id)) list.append(SY.el('a',{href:'/resources/'+item.id,text:item.name}));
+    } catch {}
+    if(!list.childElementCount) list.textContent='当前标签页还没有浏览记录';
+    else list.append(SY.el('button',{type:'button',class:'btn-line',text:'清空记录',onclick:()=>{sessionStorage.removeItem('sy:recent');show();}}));
+  }
+  box.append(list);
+  if(location.hash==='#recent') box.open=true;
+  window.addEventListener('pageshow',show);
+  box.addEventListener('toggle',show);
+  show();
+})();

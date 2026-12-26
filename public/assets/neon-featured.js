@@ -14,7 +14,7 @@
   const section = document.getElementById('featured');
   const note = document.getElementById('featured-note');
   const FEATURED_PATH = '/api/resources?featured=1&pageSize=6&sort=updated';
-  const FALLBACK_PATH = '/api/resources?pageSize=6&sort=updated';
+
   const MAX_CARDS = 6;
 
   const PRICING = {
@@ -79,7 +79,7 @@
     ]);
   }
 
-  function render(items, usedFallback) {
+  function render(items) {
     grid.textContent = '';
     if (!items.length) {
       grid.setAttribute('aria-busy', 'false');
@@ -93,9 +93,7 @@
     grid.appendChild(fragment);
     grid.setAttribute('aria-busy', 'false');
     if (note) {
-      note.textContent = usedFallback
-        ? '先看看最近更新的工具'
-        : '点开了解用途、费用和使用体验';
+      note.textContent = '编辑推荐';
     }
     if (section) section.hidden = false;
   }
@@ -104,11 +102,7 @@
     SY.api(FEATURED_PATH)
       .then(function (data) {
         const featured = (data && Array.isArray(data.items) ? data.items : []).filter(Boolean);
-        if (featured.length) return render(featured, false);
-        return SY.api(FALLBACK_PATH).then(function (fallback) {
-          const items = fallback && Array.isArray(fallback.items) ? fallback.items.filter(Boolean) : [];
-          render(items, true);
-        });
+        render(featured);
       })
       .catch(function () {
         // Keep the section out of the page and stop the busy state; no fake content.

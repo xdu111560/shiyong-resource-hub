@@ -934,6 +934,26 @@ async function main() {
     assertEqual(json.items[0].id, websiteA.id);
   });
 
+  await check('发现页：精选去重、合集边界、未登录统计不可读', async () => {
+    const latest = await anon.get('/api/resources?omitFeatured=1&pageSize=50');
+    assertEqual(latest.status, 200);
+    assert(!latest.json.items.some(item => item.id === websiteA.id), '精选重复');
+    const topics = await anon.get('/api/discovery');
+    assertEqual(topics.status, 200);
+    assertEqual(topics.json.popular.length, 0);
+    assertEqual((await anon.get('/api/resources?topic=unknown')).status,400);
+    assertEqual((await new Client(base).get('/api/admin/search-misses')).status,401);
+    const ranked = await anon.get('/api/resources?q='+encodeURIComponent('效率站'));
+    assertEqual(ranked.json.items[0].id,websiteA.id);
+    const aliasQuery = await anon.get('/api/resources?q='+encodeURIComponent('剪视频'));
+    assertEqual(aliasQuery.status,200);
+    const discovery = require('../server/discovery');
+    assert(discovery.terms('剪视频').includes('视频剪辑'));
+    assert(discovery.terms('谷歌浏览器').includes('Google Chrome'));
+    discovery.recordMiss('private-query@example.test');
+    assert(!JSON.stringify(discovery.stats()).includes('private-query'));
+  });
+
   await check('R5 组合筛选：type+category+sort+q 同时生效', async () => {
     const both = await anon.get('/api/resources?type=website&category=learning&sort=name');
     assertEqual(both.json.total, 1, 'learning 下的已发布网站应为 1 条');

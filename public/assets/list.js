@@ -97,10 +97,7 @@
       const labels = { created: '最近收录', name: '按名称' };
       chips.push({ key: 'sort', label: `排序：${labels[state.sort] || state.sort}` });
     }
-    if (!chips.length) {
-      note.appendChild(el('span', { text: '未使用筛选条件，显示全部已发布条目' }));
-      return;
-    }
+    if (!chips.length) return;
     note.appendChild(el('span', { text: '当前条件：' }));
     for (const chip of chips) {
       const pill = el('span', { class: 'pill' }, [chip.label]);

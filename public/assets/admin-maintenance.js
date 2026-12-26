@@ -18,7 +18,16 @@
    const flagged=(data.quality.items||[]).filter(r=>r.issues.length||r.links.some(l=>!['ok','unchecked'].includes(l.state)));
    if(!flagged.length)list.append(el('p',{text:data.quality.missing?'巡检运行后，这里会显示需要处理的条目':'本次检查没有发现需要复核的条目'}));
    for(const row of flagged){const item=el('article',{class:'maintenance-issue'});item.append(el('h4',{},[el('a',{href:'/resources/'+row.id,target:'_blank',rel:'noopener',text:row.name})]));for(const issue of row.issues)item.append(el('p',{text:issue}));for(const link of row.links.filter(l=>!['ok','unchecked'].includes(l.state)))item.append(el('p',{text:(labels[link.state]||'待复核')+'：'+link.url+(link.status?'（HTTP '+link.status+'）':'')}));list.append(item);}
+   const links=(data.quality.items||[]).flatMap(row=>row.links);
+   if(links.length) {
+     summary.append(el('dt',{text:'官网入口'}),el('dd',{text:Object.entries(labels).map(([key,label])=>label+' '+links.filter(l=>l.state===key).length).join(' · ')}));
+   }
    message.textContent='已读取最近一次记录';
+   const stats=await fetch('/api/admin/search-misses',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+   if(stats && sequence===ticket){
+     summary.append(el('dt',{text:'全站零结果搜索'}),el('dd',{text:'自 '+when(stats.started)+' 服务启动起，仅统计预设词，重启清零'}));
+     for(const [term,n] of stats.rows) summary.append(el('dt',{text:term}),el('dd',{text:n+' 次'}));
+   }
   }catch(e){if(ticket===sequence)message.textContent=e.message;}
  }
  document.querySelector('[data-tab="maintenance"]').addEventListener('click',load);document.getElementById('maintenance-refresh').addEventListener('click',load);

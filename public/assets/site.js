@@ -346,7 +346,8 @@
     const title = el('h3', null, [el('span', { class: 'res-title', text: item.name })]);
     // B2-R3 返工：至少展示一句完整、非疑问的用途说明；余文两行截断，避免整句被裁掉。
     // 若摘要以「……吗？」这类提问开头，首句会连同其后的陈述句一起展示（提问不单独成句）。
-    const usage = (item.summary || '').trim() || '暂无简介';
+    const raw = (item.summary || '').trim() || '暂无简介';
+    const usage = raw.replace(/^[^？。]{1,32}？(?=.{10})/u,'');
     const segments = usage.match(/[^。！？!?；;\n]+[。！？!?；;]?/g) || [usage];
     let leadText = '';
     for (const segment of segments) {
@@ -391,7 +392,22 @@
         ]),
       ])
       : null;
-    return el('article', { class: 'res', 'data-res-id': String(item.id) }, [link, foot].filter(Boolean));
+    const article = el('article', { class: 'res', 'data-res-id': String(item.id) }, [link, foot].filter(Boolean));
+    if (window.SY.library && ['home','software','websites'].includes(document.body.dataset.page)) {
+      const save = el('button',{class:'quick-save',type:'button',text:'＋ 收藏','aria-label':'收藏 '+item.name});
+      save.addEventListener('click',async()=>{
+        if (!window.SY.visitor.requireIdentity('创建或恢复身份后即可收藏工具')) return;
+        const key = window.SY.visitor.current()?.publicId;
+        save.disabled=true;
+        try {
+          await window.SY.library.call('/resources/'+item.id+'/favorite',{method:'POST'});
+          if (key===window.SY.visitor.current()?.publicId) toast('已收藏，可在个人菜单中查看');
+        } catch(e) { toast(e.message,'error'); }
+        finally { save.disabled=false; }
+      });
+      article.append(save);
+    }
+    return article;
   }
 
   window.SY = {

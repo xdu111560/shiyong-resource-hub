@@ -129,7 +129,7 @@ function normalizeSubmission(payload, { partial = false, existing = null } = {})
     out.description = cleanText(payload.description, {
       max: LIMITS.description,
       field: 'description',
-      required: true,
+      required: false,
       multiline: true,
     });
   }

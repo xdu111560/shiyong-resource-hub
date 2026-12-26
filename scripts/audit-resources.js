@@ -10,7 +10,7 @@ async function run(){
  const platforms=db.prepare('SELECT resource_id,platform,url FROM resource_platforms ORDER BY position').all();
  const icons=db.prepare('SELECT resource_id,file_name FROM resource_icons').all();db.close();
  const legacy=loadPrivateIcons(config.privateIconsDir);
- const items=rows.map(r=>({id:r.id,name:r.name,type:r.type,summary:r.summary,url:r.url,officialUrl:r.official_url,platformLinks:platforms.filter(p=>p.resource_id===r.id).map(({platform,url})=>({platform,url}))}));
+ const items=rows.map(r=>({id:r.id,name:r.name,type:r.type,summary:r.summary,description:r.description,verifiedAt:r.verified_at,recommendation:r.recommendation,url:r.url,officialUrl:r.official_url,platformLinks:platforms.filter(p=>p.resource_id===r.id).map(({platform,url})=>({platform,url}))}));
  // Legacy single-platform rows remain valid; explicitly configured platforms take precedence.
  items.forEach((item,i)=>{if(!item.platformLinks.length&&rows[i].platform)item.platformLinks=[{platform:rows[i].platform,url:item.officialUrl}];});
  const report=await audit(items,{network:!process.argv.includes('--offline'),hasIcon:item=>{

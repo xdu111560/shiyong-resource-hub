@@ -19,6 +19,7 @@
     const params = new URLSearchParams(window.location.search);
     const type = params.get('type');
     return {
+      topic: params.get('topic') || '',
       q: (params.get('q') || '').slice(0, 80),
       type: type === 'website' || type === 'software' ? type : '',
       page: Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1),
@@ -26,11 +27,12 @@
   }
 
   function hasFilters(state) {
-    return Boolean(state.q || state.type || state.page > 1);
+    return Boolean(state.q || state.type || state.topic || state.page > 1);
   }
 
   function urlFor(state) {
     const params = new URLSearchParams();
+    if (state.topic) params.set('topic', state.topic);
     if (state.q) params.set('q', state.q);
     if (state.type) params.set('type', state.type);
     if (state.page > 1) params.set('page', String(state.page));
@@ -45,7 +47,7 @@
 
   function scrollToResults() {
     if (!resultsSection) return;
-    resultsSection.scrollIntoView({
+    (document.body.classList.contains('searching') ? document.getElementById('hero') : resultsSection).scrollIntoView({
       block: 'start',
       behavior: isReducedMotion() ? 'auto' : 'smooth',
     });
@@ -77,6 +79,7 @@
   function renderNote(state, total) {
     note.textContent = '';
     const chips = [];
+    if (state.topic) chips.push('合集：' + (topics.get(state.topic) || '工具合集'));
     if (state.q) chips.push('关键词：' + state.q);
     if (state.type) chips.push('类型：' + (state.type === 'website' ? '网站' : '软件'));
     if (!chips.length) {
@@ -103,10 +106,12 @@
         el('a', { class: 'btn ghost sm', href: '/software' }, [el('span', { text: '浏览软件' }), el('span', { class: 'knob' }, [el('span', { class: 'dot' })])]),
       ]),
     ]);
-    if (hasFilters(state)) {
-      const clear = el('button', { class: 'btn ghost sm', type: 'button' }, [el('span', { text: '清除条件' })]);
-      clear.addEventListener('click', () => apply({ q: '', type: '', page: 1 }, { scroll: true, replace: true }));
-      box.querySelector('.cta-row').appendChild(clear);
+    if (state.q) {
+      box.appendChild(el('p',{text:'也可以试试其他用途'}));
+      for (const q of ['画流程图','传文件','剪视频'].filter(x=>x!==state.q)) {
+        box.appendChild(el('a',{class:'btn-line',href:urlFor({q,page:1}),text:q}));
+      }
+      box.appendChild(el('button', {class:'btn-line',type:'button',text:'修改关键词',onclick:()=>{input.focus();input.select();}}));
     }
     host.appendChild(box);
   }
@@ -136,13 +141,18 @@
 
   async function load(state, options) {
     const opts = options || {};
+    const searching = Boolean(state.q || state.type || state.topic);
+    document.body.classList.toggle('searching', searching);
+    document.getElementById('results-title').textContent = state.topic ? (topics.get(state.topic) || '工具合集') : searching ? '搜索结果' : '最近更新';
     const mySeq = ++seq;
     if (controller) controller.abort();
     controller = new AbortController();
     host.setAttribute('aria-busy', 'true');
     count.textContent = '正在读取…';
     try {
-      const params = new URLSearchParams({ pageSize: String(PAGE_SIZE), sort: 'updated' });
+      const params = new URLSearchParams({ pageSize: String(PAGE_SIZE) });
+      if (!searching) params.set('omitFeatured','1');
+      if (state.topic) params.set('topic', state.topic);
       if (state.q) params.set('q', state.q);
       if (state.type) params.set('type', state.type);
       if (state.page > 1) params.set('page', String(state.page));
@@ -150,7 +160,7 @@
       if (mySeq !== seq) return;
       host.textContent = '';
       host.setAttribute('aria-busy', 'false');
-      count.textContent = (hasFilters(state) ? '找到 ' : '最近更新 · 共 ') + data.total + ' 条';
+      count.textContent = (hasFilters(state) ? '找到 ' : '共 ') + data.total + ' 条';
       renderNote(state, data.total);
       renderPagination(state, data);
       if (!data.items.length) {
@@ -161,7 +171,7 @@
       }
       if (opts.scroll) scrollToResults();
       rememberListHref(state);
-      if (opts.focus) focusResultsHeading();
+      if (opts.focus || (opts.scroll && searching)) focusResultsHeading();
     } catch (error) {
       if (mySeq !== seq || (error && error.name === 'AbortError')) return;
       host.setAttribute('aria-busy', 'false');
@@ -196,6 +206,29 @@
     load(state, { scroll: false });
   });
 
+  const platformToggle = document.querySelector('.platform-toggle');
+  const desktop=matchMedia('(min-width: 761px)');
+  const syncPlatforms=()=>{platformToggle.open=desktop.matches;};
+  desktop.addEventListener('change',syncPlatforms);
+  syncPlatforms();
+  const topics = new Map();
+  const shelf = document.getElementById('topic-links');
+  api('/api/discovery').then(data=>{
+    for (const {key,label,total} of data.topics) {
+      topics.set(key,label);
+      shelf.append(el('a',{href:'/?topic='+encodeURIComponent(key),text:label+' · '+total}));
+    }
+    const current = readState();
+    if (topics.has(current.topic)) {
+      document.getElementById('results-title').textContent = topics.get(current.topic);
+      renderNote(current,host.querySelector('.empty') ? 0 : 1);
+    }
+    if (data.popular.length) {
+      const hot = document.getElementById('popular-links');
+      hot.append(el('strong',{text:'收藏榜'}));
+      for (const item of data.popular) hot.append(el('a',{href:'/resources/'+item.id,text:item.name}));
+    }
+  }).catch(()=>{ /* optional shelf */ });
   const initial = readState();
   syncForm(initial);
   load(initial, { scroll: hasFilters(initial) });

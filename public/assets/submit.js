@@ -78,11 +78,16 @@
     return node ? String(node.value || '').trim() : '';
   }
 
+  form.addEventListener('invalid', function(event) {
+    const group = event.target.closest('details');
+    if (group) group.open=true;
+  }, true);
+
   function validate() {
     var type = currentType();
     if (valueOf('sub-name').length < 2) return '名称至少 2 个字符。';
     if (!valueOf('sub-summary')) return '请填写一句话简介。';
-    if (!valueOf('sub-description')) return '请填写详细介绍。';
+
     var url = type === 'website' ? valueOf('sub-url') : valueOf('sub-url-software');
     if (!/^https?:\/\/[^\s]+$/i.test(url)) {
       return type === 'website'

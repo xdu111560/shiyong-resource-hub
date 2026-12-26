@@ -211,6 +211,8 @@ router.post('/password', requireAdmin, requireCsrf, (req, res, next) => {
 
 router.use(requireAdmin, requireSameOrigin, requireCsrf);
 router.use('/reports', require('./engagement').adminRouter);
+router.get('/search-misses', (_req,res) => res.set('Cache-Control','no-store').json(require('../discovery').stats()));
+
 router.get('/maintenance', (_req,res) => {
   res.set('Cache-Control','no-store');
   res.json(require('../maintenance-status').status());

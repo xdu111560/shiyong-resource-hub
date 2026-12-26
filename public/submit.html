@@ -16,6 +16,7 @@
     <script src="/assets/recovery-file.js" defer></script><script src="/assets/visitor.js" defer></script>
     <script src="/assets/effects.js" defer></script>
     <script src="/assets/submit.js" defer></script>
+    <link rel="stylesheet" href="/assets/directory.css" />
   </head>
   <body data-star-theme data-page="submit" data-page-title="推荐资源">
     <a class="skip-link" href="#main">跳到主要内容</a>
@@ -125,7 +126,7 @@
   </div>
 </a>
           </div>
-          <p class="submit-quick-hint">有工具想推荐？直接在下面填写名称、用途和官方地址，提交后等审核即可。</p>
+
         </div>
       </section>
 
@@ -154,12 +155,6 @@
                 <input class="input" id="sub-summary" name="summary" maxlength="200" required placeholder="用一句话说明它适合做什么" />
               </div>
 
-              <div class="field">
-                <label class="label" for="sub-description">详细介绍<span class="req-star" aria-hidden="true">*</span></label>
-                <textarea class="textarea" id="sub-description" name="description" rows="6" maxlength="4000" required placeholder="写明适用场景、基本用法与使用条件"></textarea>
-                <span class="hint">按纯文本保存，页面不会把标签当 HTML 解析。</span>
-              </div>
-
               <div class="field" data-when="website">
                 <label class="label" for="sub-url">网站地址<span class="req-star" aria-hidden="true">*</span></label>
                 <input class="input" id="sub-url" name="url" inputmode="url" maxlength="500" placeholder="https://example.com" aria-required="true" />
@@ -184,6 +179,13 @@
                 <label class="label" for="sub-url-software">官方页面或仓库地址<span class="req-star" aria-hidden="true">*</span></label>
                 <input class="input" id="sub-url-software" name="url" inputmode="url" maxlength="500" placeholder="https://soft.example.com/download" aria-required="true" />
                 <span class="hint">只接受软件官方域名或官方仓库地址，不接收安装包</span>
+              </div>
+
+              <details class="more-fields"><summary>补充介绍、分类与联系方式（选填）</summary>
+              <div class="field">
+                <label class="label" for="sub-description">详细介绍（选填）</label>
+                <textarea class="textarea" id="sub-description" name="description" rows="3" maxlength="4000" placeholder="写明适用场景、基本用法与使用条件"></textarea>
+                <span class="hint">可以补充适用场景或使用限制</span>
               </div>
 
               <div class="field-row">
@@ -211,6 +213,7 @@
               </div>
               <span class="hint">昵称与邮箱仅用于审核联系，不会公开</span>
 
+              </details>
               <div class="honey" aria-hidden="true">
                 <label for="sub-company">公司（不要填写）</label>
                 <input id="sub-company" name="company" tabindex="-1" autocomplete="off" />

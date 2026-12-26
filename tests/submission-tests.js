@@ -687,7 +687,7 @@ async function main() {
     await check('S6 已拒绝投稿不能批准，可删除记录', async () => {
       // 先造一条待审稿并拒绝，确保这条用例不依赖其它用例的残留状态。
       const config = await submitConfig(guest);
-      const created = await submit(guest, config.token, websiteFields({ name: '待拒绝的站点' }));
+      const created = await submit(guest, config.token, websiteFields({ name: '待拒绝的站点', description: '' }));
       assertEqual(created.status, 201, created.text.slice(0, 120));
       const pendingList = await adminGet(admin, adminCsrf, '/api/admin/submissions?status=pending&pageSize=50');
       const target = pendingList.json.items.find((item) => item.name === '待拒绝的站点');

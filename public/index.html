@@ -17,6 +17,7 @@
     <script src="/assets/site.js" defer></script>
     <script src="/assets/filter-select.js" defer></script>
     <script src="/assets/recovery-file.js" defer></script><script src="/assets/visitor.js" defer></script>
+    <script src="/assets/resource-experience.js" defer></script>
     <script src="/assets/effects.js" defer></script>
     <script src="/assets/home.js" defer></script>
     <script src="/assets/neon-featured.js" defer></script>
@@ -24,7 +25,8 @@
     <link rel="stylesheet" href="/assets/sy-editorial-cards.css" />
     <script src="/assets/sy-editorial-cards.js" defer></script>
     <script src="/assets/home-stars.js" defer></script>
-    <script type="module" src="/assets/effects/island.js"></script>
+    <script type="module" src="/assets/effects-loader.js"></script>
+    <link rel="stylesheet" href="/assets/directory.css" />
   </head>
   <body data-star-theme data-page="home">
     <a class="skip-link" href="#main">跳到主要内容</a>
@@ -157,7 +159,7 @@
               </div>
 
             </div>
-            <p class="home-search-hint">可以搜名称或用途，例如画流程图、传文件、剪视频</p>
+            <p class="home-search-hint">试试 <a href="/?q=画流程图">画流程图</a> · <a href="/?q=传文件">传文件</a> · <a href="/?q=剪视频">剪视频</a></p>
           </form>
           <div class="home-quick" aria-label="快捷入口">
             <div class="home-quick-main" role="group" aria-label="主要入口">
@@ -165,27 +167,31 @@
               <a href="/software">找软件</a>
               <a href="/friends">拾友</a>
             </div>
+            <details class="platform-toggle"><summary>按平台</summary>
             <div class="home-quick-platforms" role="group" aria-label="按平台找软件">
-              <span class="home-quick-label" aria-hidden="true">按平台</span>
+              <a href="/software">全部平台</a>
               <a href="/software?platform=windows">Windows</a>
               <a href="/software?platform=android">Android</a>
               <a href="/software?platform=macos">macOS</a>
               <a href="/software?platform=linux">Linux</a>
               <a href="/software?platform=ios">iOS</a>
-            </div>
+            </div></details>
           </div>
-          <!-- A5：分享网站（Uiverse hard-starfish-64）挂载点 -->
-          <div class="home-share-slot" data-sy-share="site"></div>
+
         </div>
       </section>
 
       <!-- A4：精选推荐（Uiverse odd-fly-66 霓虹卡片），内容全部来自数据库真实条目 -->
+      <div class="wrap discovery">
+        <nav class="topic-links" id="topic-links" aria-label="工具合集"></nav>
+        <nav class="topic-links" id="popular-links" aria-label="按收藏人数排名"></nav>
+      </div>
       <section class="section sy-neon-featured" id="featured" aria-labelledby="featured-title" hidden>
         <div class="wrap">
           <div class="section-head home-results-head">
             <div>
               <span class="eyebrow">精选</span>
-              <h2 id="featured-title">想先看看这些工具吗？</h2>
+              <h2 id="featured-title">拾用精选</h2>
             </div>
             <p class="results-count" id="featured-note">点开了解用途、费用和使用体验</p>
           </div>
@@ -197,8 +203,7 @@
         <div class="wrap">
           <div class="section-head home-results-head">
             <div>
-              <span class="eyebrow">最新与搜索</span>
-              <h2 id="results-title">这里有哪些工具？</h2>
+              <h2 id="results-title">最近更新</h2>
             </div>
             <p class="results-count" id="results-count" role="status" aria-live="polite">正在读取…</p>
           </div>
@@ -215,6 +220,8 @@
           <h2 id="note-title">这里收录些什么？</h2>
           <p>网站和软件按用途整理，每个条目提供介绍和官方链接</p>
           <p><a href="/about#standards">了解收录标准</a> · <a href="/submit">推荐资源</a></p>
+          <!-- A5：分享网站（Uiverse hard-starfish-64）挂载点 -->
+          <div class="home-share-slot" data-sy-share="site"></div>
           </div>
           <a class="sy-corners-card" href="/submit" aria-label="少了你常用的工具？推荐给拾用">少了你常用的工具？</a>
         </div>

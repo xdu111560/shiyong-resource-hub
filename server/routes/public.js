@@ -43,8 +43,17 @@ router.get('/categories', (req, res) => {
   res.json({ items: listCategories({ withCounts: true }) });
 });
 
+router.get('/discovery', (_req,res) => {
+  const topics = [...require('../discovery').topics].map(([key,[label]])=>({key,label,total:listResources({topic:key,pageSize:1}).total})).filter(t=>t.total);
+  const popular = q.all("SELECT r.id,r.name FROM visitor_favorites f JOIN resources r ON r.id=f.resource_id JOIN visitors v ON v.id=f.visitor_id WHERE r.status='published' AND r.deleted_at IS NULL AND v.status='active' GROUP BY r.id HAVING COUNT(*)>=3 ORDER BY COUNT(*) DESC, r.id DESC LIMIT 6");
+  res.json({topics,popular});
+});
+
 router.get('/resources', (req, res) => {
   const result = listResources(req.query, { admin: false });
+  if (!result.total && typeof req.query.q === 'string' && req.query.q.trim() && !req.query.category && !req.query.type && !req.query.platform && !req.query.topic && !req.query.omitFeatured && !req.query.featured) {
+    require('../discovery').recordMiss(req.query.q);
+  }
   res.json(result);
 });
 
