@@ -12,10 +12,15 @@ const aliases = [
 ];
 const groups = new Map(aliases.flatMap(group=>group.map(term=>[term.toLowerCase(),group])));
 const topics = new Map([
-  ['ai', ['本地 AI 与模型', 'Ollama','Chatbox','Hugging Face','魔搭','VoiceStudio','HuggingFace']],
-  ['diagram', ['画图与设计', 'Excalidraw','diagrams.net','Figma','Uiverse','React Bits','Blender']],
-  ['dev', ['开发工具箱', 'GitHub','Anaconda','Termux','Pydroid','VS Code','Visual Studio Code']],
-  ['play', ['游戏与模组', 'Steam','Epic Games Launcher','Phira','Wand']],
+  ['ai', ['AI 与本地模型', 'Ollama', 'Chatbox', 'Jan', 'Cherry Studio', 'Hugging Face', '魔搭', 'VoiceStudio', 'HuggingFace', 'Upscayl', 'Claude Desktop', 'ChatGPT', 'DeepSeek Harness', 'SkillsMP', 'WorkBuddy', 'CC Switch', 'MotionSites', '本地AI', '本地大模型', 'AI助手', 'AI模型', 'AI客户端', 'AI编程']],
+  ['diagram', ['画图与设计', 'Excalidraw', 'diagrams.net', 'Figma', 'Uiverse', 'React Bits', 'Blender', 'Krita', 'Pixelorama', 'darktable', 'ImageGlass', 'Magpie', 'Graphite', 'Flameshot', 'FreeCAD', 'Penpot', 'AFFiNE', '流程图', '白板', '矢量绘图', '3D建模']],
+  ['dev', ['开发工具箱', 'GitHub', 'Anaconda', 'Termux', 'Pydroid', 'VS Code', 'Visual Studio Code', 'Zed', 'Notepad++', 'PyCharm', 'DevToys', 'Bruno', 'DBeaver', 'Tabby', 'Lazygit', 'Windows Terminal', 'CC Switch', 'DeepSeek Harness']],
+  ['play', ['游戏与模组', 'Steam', 'Epic Games Launcher', 'Phira', 'Wand', 'Watt Toolkit', 'OBS Studio', 'Magpie']],
+]);
+const topicCategories = new Map([
+  ['diagram', ['design']],
+  ['dev', ['development']],
+  ['play', ['gaming']],
 ]);
 const terms = q => groups.get(q.toLowerCase()) || [q];
 // No arbitrary query strings or visitor identifiers in statistics.
@@ -30,4 +35,4 @@ function recordMiss(q) {
 function stats() {
   return {started, rows:[...misses].sort((a,b)=>b[1]-a[1])};
 }
-module.exports={terms,topics,recordMiss,stats};
+module.exports={terms,topics,topicCategories,recordMiss,stats};

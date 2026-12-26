@@ -224,11 +224,18 @@ function listResources(params = {}, { admin = false } = {}) {
   }
   if (!admin && params.topic) {
     const topic = discovery.topics.get(params.topic);
-    if (!topic) throw fail('合集不存在','topic');
-    where.push('(' + topic.slice(1).map(name=>{
-      args.push(name);
-      return 'instr(lower(r.name),lower(?)) > 0';
-    }).join(' OR ') + ')');
+    if (!topic) throw fail('合集不存在', 'topic');
+    const clauses = [];
+    const cats = (discovery.topicCategories && discovery.topicCategories.get(params.topic)) || [];
+    for (const slug of cats) {
+      args.push(slug);
+      clauses.push('c.slug = ?');
+    }
+    for (const term of topic.slice(1)) {
+      args.push(term, term);
+      clauses.push('(instr(lower(r.name),lower(?)) > 0 OR instr(lower(r.tags),lower(?)) > 0)');
+    }
+    where.push('(' + clauses.join(' OR ') + ')');
   }
   if (!admin && params.omitFeatured === '1') {
     where.push("r.id NOT IN (SELECT id FROM resources WHERE featured=1 AND status='published' AND deleted_at IS NULL ORDER BY updated_at DESC,id DESC LIMIT 6)");

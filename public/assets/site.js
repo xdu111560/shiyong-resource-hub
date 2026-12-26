@@ -1054,7 +1054,8 @@
       'aria-controls': 'sy-ai-drawer',
       title: '拾用 AI 帮你选工具',
     }, [
-      el('img', { src: '/assets/ai-star.svg', width: 32, height: 32, alt: '' }),
+      el('img', { src: '/assets/ai-star.svg', width: 26, height: 26, alt: '' }),
+      el('span', { class: 'ai-launch-label', text: '拾用 AI' }),
     ]);
     document.body.append(launcher);
 

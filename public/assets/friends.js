@@ -43,8 +43,8 @@
     grid.setAttribute('aria-busy', 'false');
     member.hidden = true;
     gate.hidden = false;
-    status.textContent = blocked ? '当前身份暂时无法查看拾友' : '创建或恢复身份后，即可查看拾友名录';
-    gate.querySelector('h2').textContent = blocked ? '当前身份无法查看拾友' : '先创建或恢复身份，再来认识拾友';
+    status.textContent = blocked ? '当前身份暂时无法查看拾友' : '登录后即可查看拾友名录';
+    gate.querySelector('h2').textContent = blocked ? '当前身份无法查看拾友' : '登录后再来认识拾友';
     gate.querySelector('.cta-row').hidden = Boolean(blocked);
   }
   function renderIdentity(visitor) {
@@ -142,7 +142,7 @@
   });
   pageInput.addEventListener('input', () => pageInput.setCustomValidity(''));
   retry.addEventListener('click', load);
-  create.addEventListener('click', () => SY.visitor.openCreate());
+  create.addEventListener('click', () => (SY.visitor.openAuth ? SY.visitor.openAuth('登录后即可查看拾友名录') : SY.visitor.openCreate()));
   restore.addEventListener('click', () => SY.visitor.openRestore());
   window.addEventListener('popstate', () => { state = readState(); input.value = state.q; load(); });
   SY.visitor.onChange(renderIdentity);

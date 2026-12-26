@@ -84,7 +84,7 @@
     owner=visitor?.publicId || '';const key=owner;
     root.textContent='';gate.hidden=Boolean(key);area.hidden=!key;retry.hidden=true;prev.disabled=true;next.disabled=true;
     renderProfileCard(visitor);
-    if(!key){status.textContent='创建或恢复身份后，可查看自己的收藏和反馈';return;}
+    if(!key){status.textContent='登录后可查看自己的收藏和反馈';return;}
     status.textContent='正在读取…';
     document.querySelectorAll('[data-saved-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.savedTab===mode)));
     try{
@@ -109,17 +109,15 @@
   document.querySelectorAll('[data-saved-tab]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.savedTab;page=1;history.replaceState(null,'','/saved'+(mode==='reports'?'?tab=reports':''));load();}));
   prev.addEventListener('click',()=>{page=Math.max(1,page-1);load();});next.addEventListener('click',()=>{page++;load();});retry.addEventListener('click',load);
   const savedCreateBtn = document.getElementById('saved-create');
-  if (savedCreateBtn && savedCreateBtn.parentElement && !document.getElementById('saved-auth-login')) {
-    const authBtn = el('button', {
-      type: 'button',
-      id: 'saved-auth-login',
-      class: 'btn-solid',
-      text: 'GitHub / 邮箱登录',
-      onclick: () => SY.visitor.openAuth && SY.visitor.openAuth(),
-    });
-    savedCreateBtn.parentElement.prepend(authBtn);
+  if (savedCreateBtn) {
+    savedCreateBtn.textContent = '登录拾用';
+    savedCreateBtn.addEventListener('click', () => (SY.visitor.openAuth ? SY.visitor.openAuth('登录后即可同步查看收藏和反馈') : SY.visitor.openCreate()));
   }
-  document.getElementById('saved-create').addEventListener('click',()=>SY.visitor.openCreate());document.getElementById('saved-restore').addEventListener('click',()=>SY.visitor.openRestore());
+  const savedRestoreBtn = document.getElementById('saved-restore');
+  if (savedRestoreBtn) {
+    savedRestoreBtn.textContent = '使用恢复凭证';
+    savedRestoreBtn.addEventListener('click', () => SY.visitor.openRestore());
+  }
   SY.visitor.onChange(()=>{page=1;load();});if(!SY.visitor.state.loading)load();
 })();
 

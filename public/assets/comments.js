@@ -217,7 +217,8 @@
   /* 身份状态变化时同步表单：游客只能看，创建身份后才能提交。 */
   function syncIdentity(visitor) {
     if (!visitor) {
-      identityText.textContent = '以游客身份浏览，创建昵称身份后即可留言';
+      identityText.textContent = '登录后即可发表留言';
+      enterBtn.textContent = '登录拾用';
       enterBtn.hidden = false;
       bodyInput.disabled = true;
       submit.disabled = true;
@@ -233,7 +234,8 @@
   }
 
   enterBtn.addEventListener('click', () => {
-    if (SY.visitor && SY.visitor.openCreate) SY.visitor.openCreate();
+    if (SY.visitor && SY.visitor.openAuth) SY.visitor.openAuth('登录后即可发表留言');
+    else if (SY.visitor && SY.visitor.openCreate) SY.visitor.openCreate();
   });
 
   if (SY.visitor) {
