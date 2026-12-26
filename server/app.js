@@ -44,6 +44,7 @@ app.use(createGlobalLimiter());
 
 app.use('/api/admin', adminRoutes);
 app.use('/api/ai', require('./ai').router);
+app.use('/api/visitor/auth', require('./visitor-auth').router);
 
 const submitRouter = express.Router();
 mountSubmitRoutes(submitRouter);

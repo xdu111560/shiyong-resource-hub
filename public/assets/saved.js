@@ -32,12 +32,26 @@
       ]),
     ]);
     const actions = el('div', { class: 'saved-id-actions' }, [
+      btn('账号绑定', 'user', () => SY.visitor.openBindings && SY.visitor.openBindings()),
       btn('编辑资料', 'edit', () => SY.visitor.openProfile && SY.visitor.openProfile()),
       btn('我的留言', 'message', () => SY.visitor.openMyComments && SY.visitor.openMyComments()),
       btn('备份凭证', 'key', () => SY.visitor.openBackup && SY.visitor.openBackup()),
       btn('切换游客', 'logout', () => SY.visitor.logout && SY.visitor.logout()),
     ]);
-    profileBox.append(head, actions);
+    const boundList = (SY.visitor.state.authMethods && SY.visitor.state.authMethods.bound) || [];
+    const boundRow = boundList.length
+      ? el(
+          'div',
+          { class: 'saved-bound-row' },
+          boundList.map((b) =>
+            el('span', {
+              class: 'auth-pill',
+              text: b.provider === 'github' ? `GitHub ${b.label}` : `邮箱 ${b.label}`,
+            })
+          )
+        )
+      : null;
+    profileBox.append(head, boundRow || '', actions);
 
     // Fetch real counts only; hide any stat with 0 or unavailable data.
     const key = visitor.publicId;
@@ -94,6 +108,17 @@
   }
   document.querySelectorAll('[data-saved-tab]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.savedTab;page=1;history.replaceState(null,'','/saved'+(mode==='reports'?'?tab=reports':''));load();}));
   prev.addEventListener('click',()=>{page=Math.max(1,page-1);load();});next.addEventListener('click',()=>{page++;load();});retry.addEventListener('click',load);
+  const savedCreateBtn = document.getElementById('saved-create');
+  if (savedCreateBtn && savedCreateBtn.parentElement && !document.getElementById('saved-auth-login')) {
+    const authBtn = el('button', {
+      type: 'button',
+      id: 'saved-auth-login',
+      class: 'btn-solid',
+      text: 'GitHub / 邮箱登录',
+      onclick: () => SY.visitor.openAuth && SY.visitor.openAuth(),
+    });
+    savedCreateBtn.parentElement.prepend(authBtn);
+  }
   document.getElementById('saved-create').addEventListener('click',()=>SY.visitor.openCreate());document.getElementById('saved-restore').addEventListener('click',()=>SY.visitor.openRestore());
   SY.visitor.onChange(()=>{page=1;load();});if(!SY.visitor.state.loading)load();
 })();

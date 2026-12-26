@@ -9,8 +9,13 @@ const app = require('./app');
 
 initDb();
 const cleanupAI = require('./ai').cleanup;
+const cleanupAuthCodes = require('./visitor-auth').cleanupExpiredEmailCodes;
 cleanupAI();
-setInterval(cleanupAI, 3600000).unref();
+cleanupAuthCodes();
+setInterval(() => {
+  cleanupAI();
+  cleanupAuthCodes();
+}, 3600000).unref();
 purgeExpiredSessions();
 
 migrateLegacyIcons()

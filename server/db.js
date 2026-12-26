@@ -118,7 +118,7 @@ CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status, created
 `;
 
 // 添加式迁移：只加表/索引/列，不删列不改老表，老库升级后原管理员、资源、附件都保持原样。
-const SCHEMA_VERSION = 15;
+const SCHEMA_VERSION = 16;
 
 // 本轮新增的资源列：官网与 B 站教程资料。老库用 ALTER TABLE 逐列补齐，可重复执行。
 const RESOURCE_EXTRA_COLUMNS = [
@@ -417,6 +417,32 @@ function initDb(options = {}) {
     CREATE INDEX IF NOT EXISTS ai_threads ON ai_turns(uid,thread,at);
     CREATE TABLE IF NOT EXISTS ai_settings(id INTEGER PRIMARY KEY, value TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS ai_events(id INTEGER PRIMARY KEY, at INTEGER, actor TEXT, uid INTEGER, change TEXT);
+  `);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS visitor_auth_accounts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      visitor_id INTEGER NOT NULL REFERENCES visitors(id) ON DELETE CASCADE,
+      provider TEXT NOT NULL CHECK (provider IN ('github', 'email')),
+      provider_uid TEXT NOT NULL,
+      display_label TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE(provider, provider_uid),
+      UNIQUE(visitor_id, provider)
+    );
+    CREATE INDEX IF NOT EXISTS idx_visitor_auth_visitor ON visitor_auth_accounts(visitor_id);
+    CREATE TABLE IF NOT EXISTS visitor_email_codes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email_hash TEXT NOT NULL,
+      code_hash TEXT NOT NULL,
+      purpose TEXT NOT NULL CHECK (purpose IN ('login', 'bind')),
+      visitor_id INTEGER,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      expires_at INTEGER NOT NULL,
+      consumed_at INTEGER,
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_email_codes_lookup ON visitor_email_codes(email_hash, purpose, expires_at);
   `);
   db.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`);
   seedDefaults();

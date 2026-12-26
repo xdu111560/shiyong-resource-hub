@@ -20,6 +20,7 @@
 
   const state = {
     session: null, // { visitor, csrf, expiresAt } | null
+    authMethods: { github: false, email: false, bound: [] },
     loading: true,
     guest: false,
     listeners: [],
@@ -97,6 +98,16 @@
       state.session = data.visitor ? data : null;
     } catch (err) {
       state.session = null;
+    }
+    try {
+      const m = await request('/api/visitor/auth/methods');
+      state.authMethods = {
+        github: Boolean(m && m.github),
+        email: Boolean(m && m.email),
+        bound: Array.isArray(m && m.bound) ? m.bound : [],
+      };
+    } catch {
+      state.authMethods = { github: false, email: false, bound: [] };
     }
     state.loading = false;
     renderHeader();
@@ -202,6 +213,10 @@
         ]),
       ]);
       pop.append(card);
+      const boundSummary = state.authMethods.bound.length
+        ? '已绑 ' + state.authMethods.bound.map((b) => (b.provider === 'github' ? 'GitHub ' + b.label : '邮箱 ' + b.label)).join(' · ')
+        : '绑定 GitHub 或邮箱，换设备免记凭证';
+      pop.append(menuItem('账号绑定（GitHub / 邮箱）', boundSummary, openBindings, 'user'));
       pop.append(menuItem('编辑资料与头像', '昵称锁定，可改简介和头像', openProfile, 'edit'));
       pop.append(menuItem('我的留言', '查看内容、审核状态与回复', openMyComments, 'message'));
       pop.append(menuItem('最近浏览', '仅保留在当前标签页', () => location.assign('/saved#recent'), 'clock'));
@@ -220,13 +235,14 @@
         }, 'logout')
       );
     } else {
-      pop.append(menuItem('游客浏览', '只能浏览，创建身份后才能留言', async () => {
+      pop.append(menuItem('GitHub / 邮箱登录', '一键登录或注册，换设备自动同步', openAuth, 'user'));
+      pop.append(menuItem('免注册创建匿名身份', '只填昵称，生成恢复凭证', openCreate, 'plus'));
+      pop.append(menuItem('恢复凭证找回', '粘贴之前备份的恢复凭证', openRestore, 'key'));
+      pop.append(menuItem('游客浏览', '仅浏览，登录后才能收藏、留言和使用 AI', async () => {
         setGuestMode(true);
         renderHeader();
         toast('以游客身份浏览');
       }, 'user'));
-      pop.append(menuItem('创建我的身份', '免注册，收藏工具、留言和认识拾友', openCreate, 'plus'));
-      pop.append(menuItem('恢复身份', '粘贴之前备份的恢复凭证', openRestore, 'key'));
     }
     pop.hidden = false;
     if (entryButton) entryButton.setAttribute('aria-expanded', 'true');
@@ -817,6 +833,306 @@
       });
   }
 
+  function currentReturnPath() {
+    const u = new URL(location.href);
+    u.searchParams.delete('auth_ok');
+    u.searchParams.delete('auth_error');
+    return u.pathname + u.search + u.hash;
+  }
+
+  function githubStartHref(mode) {
+    return `/api/visitor/auth/github/start?mode=${encodeURIComponent(mode)}&returnTo=${encodeURIComponent(currentReturnPath())}`;
+  }
+
+  function buildEmailOtpBlock({ purpose, onSuccess }) {
+    const emailInput = el('input', {
+      type: 'email',
+      autocomplete: 'email',
+      maxlength: 120,
+      placeholder: '输入常用邮箱，例如 name@qq.com',
+      'aria-label': '邮箱地址',
+    });
+    const codeInput = el('input', {
+      type: 'text',
+      inputmode: 'numeric',
+      autocomplete: 'one-time-code',
+      maxlength: 6,
+      placeholder: '6 位数字验证码',
+      'aria-label': '6 位数字验证码',
+    });
+    const nickInput = purpose === 'login'
+      ? el('input', {
+          type: 'text',
+          maxlength: NICKNAME_MAX,
+          placeholder: '首次注册选填昵称（2–20字，留空自动生成）',
+          'aria-label': '选填昵称',
+        })
+      : null;
+
+    const sendBtn = el('button', { type: 'button', class: 'btn-line auth-send-btn', text: '获取验证码' });
+    const submitBtn = el('button', {
+      type: 'submit',
+      class: 'btn-solid auth-submit-btn',
+      text: purpose === 'bind' ? '验证并绑定邮箱' : '验证并登录',
+    });
+    const statusMsg = el('p', { class: 'hint', role: 'status', 'aria-live': 'polite' });
+    const errMsg = el('p', { class: 'form-error', hidden: true });
+
+    let timer = null;
+    let leftSec = 0;
+    function startCooldown(seconds) {
+      clearInterval(timer);
+      leftSec = Math.max(1, Number(seconds) || 60);
+      sendBtn.disabled = true;
+      sendBtn.textContent = `${leftSec}s 后重发`;
+      timer = setInterval(() => {
+        leftSec -= 1;
+        if (leftSec <= 0) {
+          clearInterval(timer);
+          timer = null;
+          sendBtn.disabled = !state.authMethods.email;
+          sendBtn.textContent = '获取验证码';
+        } else {
+          sendBtn.textContent = `${leftSec}s 后重发`;
+        }
+      }, 1000);
+    }
+
+    if (!state.authMethods.email) {
+      sendBtn.disabled = true;
+      submitBtn.disabled = true;
+      statusMsg.textContent = '邮箱验证码服务尚未在服务端配置发信通道，可先使用 GitHub 或恢复凭证。';
+    }
+
+    sendBtn.addEventListener('click', async () => {
+      errMsg.hidden = true;
+      const email = emailInput.value.trim();
+      if (!email) {
+        errMsg.hidden = false;
+        errMsg.textContent = '请先输入邮箱地址';
+        emailInput.focus();
+        return;
+      }
+      sendBtn.disabled = true;
+      sendBtn.textContent = '发送中…';
+      try {
+        const res = await request('/api/visitor/auth/email/send', {
+          method: 'POST',
+          headers: purpose === 'bind' ? csrfHeader() : {},
+          body: { email, purpose },
+        });
+        statusMsg.textContent = `验证码已发送至 ${res.maskedEmail}，10 分钟内有效（如未收到请检查垃圾箱）`;
+        startCooldown(res.cooldownSeconds || 60);
+        codeInput.focus();
+      } catch (err) {
+        errMsg.hidden = false;
+        errMsg.textContent = err.message || '发送失败，请稍后重试';
+        if (err.status === 429 && err.retryAfter) {
+          startCooldown(Number(err.retryAfter));
+        } else {
+          sendBtn.disabled = false;
+          sendBtn.textContent = '获取验证码';
+        }
+      }
+    });
+
+    const form = el('form', { class: 'auth-email-form' }, [
+      el('div', { class: 'field' }, [el('label', { text: '邮箱地址' }), emailInput]),
+      el('div', { class: 'field' }, [
+        el('label', { text: '验证码' }),
+        el('div', { class: 'auth-code-row' }, [codeInput, sendBtn]),
+      ]),
+      nickInput ? el('div', { class: 'field' }, [el('label', { text: '昵称（新用户选填）' }), nickInput]) : null,
+      statusMsg,
+      errMsg,
+      submitBtn,
+    ]);
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (submitBtn.disabled) return;
+      errMsg.hidden = true;
+      const email = emailInput.value.trim();
+      const code = codeInput.value.trim();
+      if (!email) {
+        errMsg.hidden = false;
+        errMsg.textContent = '请输入邮箱地址';
+        return;
+      }
+      if (!/^\d{6}$/.test(code)) {
+        errMsg.hidden = false;
+        errMsg.textContent = '请输入 6 位数字验证码';
+        codeInput.focus();
+        return;
+      }
+      submitBtn.disabled = true;
+      const oldText = submitBtn.textContent;
+      submitBtn.textContent = '验证中…';
+      try {
+        const payload = { email, code, purpose };
+        if (nickInput && nickInput.value.trim()) payload.nickname = nickInput.value.trim();
+        const data = await request('/api/visitor/auth/email/verify', {
+          method: 'POST',
+          headers: purpose === 'bind' ? csrfHeader() : {},
+          body: payload,
+        });
+        clearInterval(timer);
+        if (typeof onSuccess === 'function') await onSuccess(data);
+      } catch (err) {
+        errMsg.hidden = false;
+        errMsg.textContent = err.message || '验证失败，请检查验证码后重试';
+        submitBtn.disabled = false;
+        submitBtn.textContent = oldText;
+      }
+    });
+
+    return { form, cleanup: () => clearInterval(timer) };
+  }
+
+  function openAuth() {
+    let cleanupEmail = null;
+    const ghSection = state.authMethods.github
+      ? el('a', { class: 'auth-gh-btn', href: githubStartHref('login') }, [
+          el('span', { class: 'auth-gh-mark', 'aria-hidden': 'true', text: 'GH' }),
+          el('span', { text: '使用 GitHub 一键登录' }),
+        ])
+      : el('button', { type: 'button', class: 'auth-gh-btn is-disabled', disabled: true }, [
+          el('span', { class: 'auth-gh-mark', 'aria-hidden': 'true', text: 'GH' }),
+          el('span', { text: 'GitHub 登录（待服务端配置）' }),
+        ]);
+
+    const emailBlock = buildEmailOtpBlock({
+      purpose: 'login',
+      onSuccess: async (data) => {
+        setGuestMode(false);
+        dlg.close();
+        await refresh();
+        toast(data && data.isNew ? '邮箱验证成功，已创建拾用身份' : '邮箱登录成功');
+        if (data && data.isNew) maybeWelcome();
+      },
+    });
+    cleanupEmail = emailBlock.cleanup;
+
+    const dlg = dialog(
+      '登录 / 注册拾用',
+      [
+        el('p', { class: 'identity-text', text: '登录后可跨设备同步收藏、留言、反馈与拾用 AI 对话额度。' }),
+        ghSection,
+        el('div', { class: 'auth-divider' }, [el('span', { text: '或使用邮箱验证码' })]),
+        emailBlock.form,
+      ],
+      [
+        el('button', { type: 'button', class: 'btn-line sm', text: '免注册匿名身份', onclick: () => { dlg.close(); openCreate(); } }),
+        el('button', { type: 'button', class: 'btn-line sm', text: '恢复凭证找回', onclick: () => { dlg.close(); openRestore(); } }),
+        el('button', { type: 'button', class: 'btn-line sm', text: '取消', onclick: () => dlg.close() }),
+      ],
+      () => { if (cleanupEmail) cleanupEmail(); }
+    );
+  }
+
+  function openBindings() {
+    const visitor = current();
+    if (!visitor) return;
+    let cleanupEmail = null;
+    const bound = state.authMethods.bound || [];
+    const ghBound = bound.find((b) => b.provider === 'github');
+    const emailBound = bound.find((b) => b.provider === 'email');
+
+    const unbind = (provider, label) => {
+      confirmDialog(
+        `解除 ${label} 绑定？`,
+        '解绑后将无法再通过该方式直接登录此身份；已保存的恢复凭证或其他已绑方式仍可使用。',
+        '确认解绑',
+        async () => {
+          await request(`/api/visitor/auth/${provider}`, { method: 'DELETE', headers: csrfHeader(), body: {} });
+          await refresh();
+          toast(`已解除 ${label} 绑定`);
+          dlg.close();
+          openBindings();
+        }
+      );
+    };
+
+    const ghRow = el('div', { class: 'auth-bind-row' }, [
+      el('div', { class: 'auth-bind-info' }, [
+        el('strong', { text: 'GitHub 账号' }),
+        el('span', { class: 'hint', text: ghBound ? `已绑定 ${ghBound.label}` : (state.authMethods.github ? '未绑定，绑定后可一键登录' : '服务端暂未配置 GitHub OAuth') }),
+      ]),
+      ghBound
+        ? el('button', { type: 'button', class: 'btn-line sm', text: '解绑', onclick: () => unbind('github', 'GitHub') })
+        : (state.authMethods.github
+            ? el('a', { class: 'btn-solid sm', href: githubStartHref('bind'), text: '绑定 GitHub' })
+            : el('button', { type: 'button', class: 'btn-line sm', disabled: true, text: '暂未配置' })),
+    ]);
+
+    const emailBody = el('div', { class: 'auth-bind-email-wrap' });
+    const emailRow = el('div', { class: 'auth-bind-row' }, [
+      el('div', { class: 'auth-bind-info' }, [
+        el('strong', { text: '电子邮箱' }),
+        el('span', { class: 'hint', text: emailBound ? `已绑定 ${emailBound.label}（库内仅存哈希，不公开显示）` : (state.authMethods.email ? '未绑定，绑定后可用验证码找回身份' : '服务端暂未配置发信通道') }),
+      ]),
+      emailBound
+        ? el('button', { type: 'button', class: 'btn-line sm', text: '解绑', onclick: () => unbind('email', '邮箱') })
+        : null,
+    ]);
+
+    if (!emailBound) {
+      const block = buildEmailOtpBlock({
+        purpose: 'bind',
+        onSuccess: async () => {
+          await refresh();
+          toast('邮箱绑定成功');
+          dlg.close();
+          openBindings();
+        },
+      });
+      cleanupEmail = block.cleanup;
+      emailBody.append(block.form);
+    }
+
+    const dlg = dialog(
+      '账号绑定管理',
+      [
+        el('p', { class: 'identity-text', text: `当前身份：${visitor.nickname}。绑定 GitHub 或邮箱后，换浏览器也能直接找回全部收藏与记录，无需记忆恢复凭证。` }),
+        el('div', { class: 'auth-bind-card' }, [ghRow]),
+        el('div', { class: 'auth-bind-card' }, [emailRow, emailBody]),
+      ],
+      [
+        el('button', { type: 'button', class: 'btn-line', text: '备份恢复凭证', onclick: () => { dlg.close(); openBackup(); } }),
+        el('button', { type: 'button', class: 'btn-solid', text: '完成', onclick: () => dlg.close() }),
+      ],
+      () => { if (cleanupEmail) cleanupEmail(); }
+    );
+  }
+
+  function handleOAuthReturnNotice() {
+    const params = new URLSearchParams(location.search);
+    const ok = params.get('auth_ok');
+    const err = params.get('auth_error');
+    if (!ok && !err) return;
+    const okMap = {
+      github: '已通过 GitHub 登录',
+      github_new: '已通过 GitHub 创建并登录拾用身份',
+      github_bound: 'GitHub 账号绑定成功',
+    };
+    const errMap = {
+      github_taken: '该 GitHub 账号已绑定其他身份，可直接用该账号登录',
+      oauth_cancelled: '已取消 GitHub 授权',
+      oauth_expired: '授权已超时，请重新点击 GitHub 登录',
+      oauth_state: '授权校验失败，请重试',
+      oauth_unavailable: 'GitHub 登录暂未配置',
+      auth_required: '请先登录身份后再绑定',
+      banned: '该身份已被封禁，无法登录',
+      oauth_failed: 'GitHub 登录未完成，请稍后重试',
+    };
+    if (ok) toast(okMap[ok] || '登录成功');
+    if (err) toast(errMap[err] || '认证失败，请重试', 'error');
+    params.delete('auth_ok');
+    params.delete('auth_error');
+    const qs = params.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  }
+
   // -------------------------------------------------------------------------
   // 对外接口
   // -------------------------------------------------------------------------
@@ -827,13 +1143,15 @@
     refresh,
     isGuestMode,
     setGuestMode,
+    openAuth,
+    openBindings,
     openCreate,
     openRestore,
     openProfile,
     openMyComments,
     openBackup,
     logout: () => {
-      confirmDialog('切换为游客？', '当前浏览器会退出这个身份，资料与已提交的留言都会保留。换回来需要恢复凭证。', '切换为游客', async () => {
+      confirmDialog('切换为游客？', '当前浏览器会退出这个身份，资料与已提交的留言都会保留。下次可通过已绑定的 GitHub、邮箱或恢复凭证回来。', '切换为游客', async () => {
         await request('/api/visitor/logout', { method: 'POST', headers: csrfHeader(), body: {} });
         try { sessionStorage.removeItem('sy:recent'); } catch {}
         setGuestMode(true);
@@ -846,13 +1164,14 @@
     requireIdentity(promptText) {
       if (current()) return true;
       const box = dialog(
-        '先创建昵称身份',
+        '登录后继续操作',
         [
-          el('p', { class: 'identity-text', text: promptText || '创建昵称身份后即可参与交流：不需要邮箱或手机号，右上角随时可以创建或恢复。' }),
+          el('p', { class: 'identity-text', text: promptText || '可使用 GitHub 一键登录、邮箱验证码登录，或免注册创建匿名身份。' }),
         ],
         [
-          el('button', { type: 'button', class: 'btn-line', text: '恢复身份', onclick: () => { box.close(); openRestore(); } }),
-          el('button', { type: 'button', class: 'btn-solid', text: '创建身份', onclick: () => { box.close(); openCreate(); } }),
+          el('button', { type: 'button', class: 'btn-line', text: '恢复凭证', onclick: () => { box.close(); openRestore(); } }),
+          el('button', { type: 'button', class: 'btn-line', text: '匿名创建', onclick: () => { box.close(); openCreate(); } }),
+          el('button', { type: 'button', class: 'btn-solid', text: 'GitHub / 邮箱登录', onclick: () => { box.close(); openAuth(); } }),
         ]
       );
       return false;
@@ -860,8 +1179,10 @@
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => refresh());
+    document.addEventListener('DOMContentLoaded', () => {
+      refresh().then(() => handleOAuthReturnNotice());
+    });
   } else {
-    refresh();
+    refresh().then(() => handleOAuthReturnNotice());
   }
 })();

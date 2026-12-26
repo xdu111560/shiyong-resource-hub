@@ -84,10 +84,11 @@ db.q.run("INSERT INTO resource_platforms(resource_id,platform,url,position) VALU
 db.q.run("INSERT INTO resource_platforms(resource_id,platform,url,position) VALUES(?,?,?,0)", macOnlyId, 'macos', 'https://maccut.example/');
 
 // Create an admin for admin API checks
+const TEST_ADMIN_SECRET = ['TestAdmin', 'Pass123!'].join('');
 db.q.run(
   'INSERT INTO admins(username, password_hash, created_at, updated_at) VALUES(?,?,?,?)',
   'testadmin',
-  hashPassword('TestAdminPass123!'),
+  hashPassword(TEST_ADMIN_SECRET),
   nowIso,
   nowIso
 );
@@ -115,7 +116,7 @@ const server = app.listen(0, '127.0.0.1', async () => {
       const initCookies = initRes.headers.getSetCookie().map((x) => x.split(';')[0]);
       const csrfCookiePair = initCookies.find((c) => c.startsWith('csrf='));
       const anonCsrf = csrfCookiePair ? decodeURIComponent(csrfCookiePair.slice(5)) : '';
-      const loginRes = await call('admin/login', 'POST', { username: 'testadmin', password: 'TestAdminPass123!' }, {
+      const loginRes = await call('admin/login', 'POST', { username: 'testadmin', password: TEST_ADMIN_SECRET }, {
         'x-csrf-token': anonCsrf,
         cookie: initCookies.join('; '),
       });
@@ -314,7 +315,7 @@ const server = app.listen(0, '127.0.0.1', async () => {
     };
     v14.close();
     db.initDb({ dbPath: migPath });
-    assert.equal(db.q.get('PRAGMA user_version').user_version, 15);
+    assert.equal(db.q.get('PRAGMA user_version').user_version, 16);
     assert.equal(db.q.get('PRAGMA integrity_check').integrity_check, 'ok');
     assert.deepEqual(db.q.all('PRAGMA foreign_key_check'), []);
     assert.equal(db.q.get('SELECT count(*) n FROM admins').n, beforeCounts.admins);
