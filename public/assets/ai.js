@@ -81,7 +81,7 @@
     function showQuota(info) {
       if (!quotaBox) return;
       if (!info) {
-        quotaBox.textContent = '登录后可提问 · 智谱免费，DeepSeek 每日 5 次';
+        quotaBox.textContent = '登录后可提问 · 每天有 5 次备用额度';
         return;
       }
       if (info.blocked) {
@@ -93,7 +93,7 @@
         return;
       }
       quotaBox.textContent =
-        'DeepSeek 今日剩余 ' + info.left + ' / ' + info.daily + ' 次 · 月剩余 ' + Math.max(0, info.monthly - info.month) + ' 次';
+        '备用额度 · 今日剩余 ' + info.left + ' / ' + info.daily + ' 次 · 月剩余 ' + Math.max(0, info.monthly - info.month) + ' 次';
     }
 
     function count() {
@@ -292,7 +292,7 @@
       event.preventDefault();
       const question = text.value.trim();
       if (pending || !question) return;
-      if (!visitor.requireIdentity('创建或恢复身份后即可使用拾用 AI，仅 DeepSeek 成功回答扣 1 次')) return;
+      if (!visitor.requireIdentity('创建或恢复身份后即可使用拾用 AI，仅使用备用额度成功回答时扣 1 次')) return;
       const csrf = visitor.state && visitor.state.session ? visitor.state.session.csrf : '';
       const ticket = epoch;
       ++seq;
@@ -367,7 +367,7 @@
               attach(reply.entry, item.cards);
               showQuota(item.quota);
               finished = true;
-              setStatus(item.cached ? '已复用推荐 · 不扣次数' : item.provider === 'deepseek' ? 'DeepSeek 已回答 · 消耗 1 次' : '智谱已回答 · 不扣次数');
+              setStatus(item.charged ? '本次消耗 1 次' : '本次未扣次数');
             }
           }
         }

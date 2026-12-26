@@ -85,7 +85,10 @@ function past(uid, thread, n = 40) {
       Date.now() - week,
       n
     )
-    .reverse();
+    .reverse()
+    .map((turn) => search.echoesInstructions(turn.answer)
+      ? { ...turn, answer: search.route(turn.question).answer || '这条旧回答包含内部说明，已隐藏。请重新提问。', ids: '[]' }
+      : turn);
 }
 
 router.get('/me', (req, res) => {
@@ -188,7 +191,7 @@ async function readStream(response, emit, usage) {
   if (!done) throw Object.assign(Error('incomplete'), { unavailable: true });
 }
 
-function answerStream(data, send) {
+function answerStream(data) {
   let ids = null;
   let buffer = '';
   let answer = '';
@@ -219,7 +222,7 @@ function answerStream(data, send) {
     if (!cleaned && !answer) return;
     const delta = (answer ? '\n' : '') + cleaned;
     answer += delta;
-    send({ delta });
+    // Do not expose incomplete output before checking the entire reply.
   };
 
   return {
@@ -233,6 +236,7 @@ function answerStream(data, send) {
     finish() {
       line(buffer);
       if (!answer.trim()) throw Error('empty');
+      if (search.echoesInstructions(answer)) throw Error('internal instructions');
       return { answer: answer.trim(), ids: ids || [] };
     },
   };
@@ -260,13 +264,15 @@ async function chat(req, res) {
   if (thread && !prior.length) throw httpError(404, 'AI_THREAD', '会话已过期，请新建对话');
 
   const id = thread || crypto.randomBytes(16).toString('hex');
-  const data = search.retrieve(question, prior, resourceId, device);
-  const messages = search.messages(data, prior, question, device);
+  const route = search.route(question);
+  const context = prior.filter((turn) => !search.route(turn.question).answer);
+  const data = route.answer ? route : { ...search.retrieve(question, context, resourceId, device), intent: route.intent };
+  const messages = route.answer ? [] : search.messages(data, context, question, device);
   const key = !thread && !device && !resourceId && presets.includes(question) ? JSON.stringify(messages) : null;
   const hit = key && cache.get(question);
   const cached = Boolean(hit && hit.key === key && hit.expires > Date.now());
   const status = budget.quota(user);
-  if (status.blocked || !status.enabled || !secret()) {
+  if (status.blocked || !status.enabled || (!route.answer && !secret())) {
     throw httpError(503, 'AI_DISABLED', '助手暂未开放，普通搜索可正常使用');
   }
 
@@ -283,12 +289,14 @@ async function chat(req, res) {
   const timer = setTimeout(() => controller.abort(), 45000);
   res.on('close', () => controller.abort());
   try {
-    send({ status: '正在核对 ' + data.items.length + ' 条站内资料' });
+    if (!route.answer) send({ status: data.items.length ? '正在核对 ' + data.items.length + ' 条站内资料' : '正在整理回答…' });
     let result;
-    if (cached) {
+    if (route.answer) {
+      result = { answer: route.answer, ids: [] };
+    } else if (cached) {
       result = hit.result;
     } else {
-      const out = answerStream(data, send);
+      const out = answerStream(data);
       const primary = new AbortController();
       const timeout = setTimeout(() => primary.abort(), 16000);
       let started = false;
@@ -309,7 +317,7 @@ async function chat(req, res) {
         const paid = budget.reserveFallback(job, user, Buffer.byteLength(JSON.stringify(messages)));
         if (!paid) throw Object.assign(Error('fallback unavailable'), { noFallback: true });
         job = paid;
-        send({ status: '智谱繁忙，正在切换至 DeepSeek' });
+        send({ status: '服务繁忙，正在尝试备用服务…' });
         await complete(messages, job, controller.signal, out.add, usage, true);
       } finally {
         clearTimeout(timeout);
@@ -339,10 +347,10 @@ async function chat(req, res) {
       );
     });
     if (key && !cached) cache.set(question, { key, result, expires: Date.now() + 3600000 });
-    send({ done: true, thread: id, answer: result.answer, cards, cached, provider: cached ? 'cache' : job.maxCost ? 'deepseek' : 'zhipu', quota: budget.quota(user) });
+    send({ done: true, thread: id, answer: result.answer, cards, cached, charged: Boolean(job.maxCost), quota: budget.quota(user) });
   } catch (err) {
     budget.settle(job, false, usage);
-    send({ error: err.noFallback ? '智谱暂时繁忙，DeepSeek 额度或预算不足。未扣次数，请稍后重试。' : '生成中断，未扣个人额度。请稍后重试，或使用普通搜索。' });
+    send({ error: err.noFallback ? '暂时繁忙，备用额度不可用。未扣次数，请稍后重试。' : '生成中断，未扣个人额度。请稍后重试，或使用普通搜索。' });
   } finally {
     clearTimeout(timer);
     res.end();

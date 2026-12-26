@@ -1148,7 +1148,7 @@
               el('input', { 'data-ai-device': '', hidden: true, maxlength: 120, 'aria-label': '设备和偏好', placeholder: '选填，例如 Windows 11、优先免费' }),
             ]),
             el('p', { class: 'ai-notice' }, [
-              '发送即同意将问题、偏好及近期摘要交由智谱 AI 处理，服务不可用时可能转交 DeepSeek（仅成功回答扣次）；勿填隐私或密钥。记录保留 7 天。',
+              '发送即同意将问题、偏好和近期对话摘要交由第三方 AI 服务处理。服务繁忙时可能自动切换，仅备用服务成功回答时扣次。勿填隐私或密钥。记录保留 7 天。',
               el('a', { href: fullHref, text: '完整页' }),
             ]),
           ]),
