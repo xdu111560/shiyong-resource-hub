@@ -365,7 +365,17 @@
     };
 
     if (!items.length) {
-      suggestPanel.appendChild(el('p', { class: 'sy-suggest-empty', text: `没有直接匹配「${queryText}」的建议，按回车可查看完整搜索` }));
+      const emptyBox = el('div', { class: 'sy-suggest-empty' }, [
+        el('span', { text: `没有直接匹配「${queryText}」的建议，按回车可查看完整搜索，或 ` }),
+        (() => {
+          const aiLink = el('a', { class: 'ai-ask', href: '/ai', text: '✦ 交给拾用 AI' });
+          aiLink.addEventListener('click', () => {
+            try { sessionStorage.setItem('sy:ai-draft', queryText); } catch {}
+          });
+          return aiLink;
+        })(),
+      ]);
+      suggestPanel.appendChild(emptyBox);
     } else {
       appendGroup('网站', websites);
       appendGroup('软件', software);

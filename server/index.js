@@ -8,6 +8,9 @@ const { migrateLegacyIcons } = require('./icons');
 const app = require('./app');
 
 initDb();
+const cleanupAI = require('./ai').cleanup;
+cleanupAI();
+setInterval(cleanupAI, 3600000).unref();
 purgeExpiredSessions();
 
 migrateLegacyIcons()

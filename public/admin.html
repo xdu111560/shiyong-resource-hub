@@ -10,7 +10,8 @@
     <script src="/assets/site.js" defer></script>
     <script src="/assets/filter-select.js" defer></script>
     <script src="/assets/admin.js" defer></script>
-  <link rel="stylesheet" href="/assets/resource-experience.css" /><script src="/assets/admin-engagement.js" defer></script></head>
+  <link rel="stylesheet" href="/assets/resource-experience.css" /><script src="/assets/admin-engagement.js" defer></script>  <link rel="stylesheet" href="/assets/ai.css" />
+  </head>
   <body class="admin-body" data-page="admin" data-page-title="管理后台">
     <a class="skip-link" href="#admin-main">跳到主要内容</a>
 
@@ -65,6 +66,7 @@
           <button type="button" data-tab="submissions" aria-selected="false">投稿审核 <span class="tab-badge" id="pending-count" hidden>0</span></button>
         <button type="button" data-tab="comments" aria-selected="false">留言管理 <span class="tab-badge" id="comment-count" hidden>0</span></button>
         <button type="button" data-tab="reports" aria-selected="false">资源纠错</button>
+        <button type="button" data-tab="ai" aria-selected="false">拾用 AI</button>
         <button type="button" data-tab="maintenance" aria-selected="false">维护检查</button>
         <button type="button" data-tab="visitors" aria-selected="false">访客管理</button>
         <button type="button" data-tab="audit" aria-selected="false">修改记录</button>
@@ -109,6 +111,15 @@
           </div>
         </section>
 
+        <section data-panel="ai" class="hidden" aria-label="拾用 AI 管理">
+          <h2>用量与预算</h2>
+          <p id="ai-admin-status" role="status"></p>
+          <div id="ai-admin-settings"></div>
+          <h2>个人额度</h2>
+          <form id="ai-admin-search"><input class="input" aria-label="查找昵称" maxlength="32" placeholder="按昵称查找" /><button class="btn-line">查找</button></form>
+          <p>显示最近 40 个匹配身份。个人日、月额度填 0 继承默认值。补发为今日额外总量，仍受月额度与全站预算限制。</p>
+          <div id="ai-admin-users"></div>
+        </section>
         <section data-panel="resources" aria-label="资源管理" class="hidden">
           <div class="panel">
             <div class="panel-head">

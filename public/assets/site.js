@@ -1038,7 +1038,180 @@
     });
   }
 
+  function mountAiLauncher() {
+    if (!document.body.hasAttribute('data-star-theme') || ['ai', 'admin'].includes(document.body.dataset.page)) {
+      return;
+    }
+    const detailMatch = /^\/resources\/(\d+)$/.exec(location.pathname);
+    const resourceId = detailMatch ? Number(detailMatch[1]) : null;
+    const fullHref = resourceId ? `/ai?resource=${resourceId}` : '/ai';
+
+    const launcher = el('button', {
+      type: 'button',
+      class: 'ai-launch',
+      'aria-label': '打开拾用 AI 助手',
+      'aria-expanded': 'false',
+      'aria-controls': 'sy-ai-drawer',
+      title: '拾用 AI 帮你选工具',
+    }, [
+      el('img', { src: '/assets/ai-star.svg', width: 32, height: 32, alt: '' }),
+    ]);
+    document.body.append(launcher);
+
+    document.getElementById('ask-home')?.addEventListener('click', () => {
+      try {
+        const input = document.getElementById('home-q');
+        if (input && input.value) sessionStorage.setItem('sy:ai-draft', input.value);
+      } catch {}
+    });
+
+    let drawer = null;
+    let backdrop = null;
+    let mounted = null;
+    let loading = false;
+
+    function loadAssetOnce(tag, attr, url) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`${tag}[${attr}="${url}"]`)) return resolve();
+        const node = document.createElement(tag);
+        if (tag === 'link') {
+          node.rel = 'stylesheet';
+          node.href = url;
+        } else {
+          node.src = url;
+          node.defer = true;
+        }
+        node.onload = () => resolve();
+        node.onerror = () => reject(new Error('资源加载失败'));
+        document.head.append(node);
+      });
+    }
+
+    function closeDrawer() {
+      if (!drawer || drawer.hidden) return;
+      if (mounted) mounted.closeRail();
+      drawer.hidden = true;
+      backdrop.hidden = true;
+      launcher.setAttribute('aria-expanded', 'false');
+      launcher.focus();
+    }
+
+    function buildDrawerDom() {
+      backdrop = el('div', { class: 'ai-drawer-backdrop', hidden: true });
+      const railToggle = el('button', { type: 'button', 'data-ai-rail-toggle': '', 'aria-expanded': 'false', text: '历史' });
+      const fullLink = el('a', { href: fullHref, text: '完整页 ↗' });
+      const closeBtn = el('button', { type: 'button', 'aria-label': '关闭拾用 AI', text: '×' });
+
+      const head = el('div', { class: 'ai-drawer-head' }, [
+        el('span', { class: 'ai-drawer-title' }, [
+          el('img', { src: '/assets/ai-star.svg', width: 20, height: 20, alt: '' }),
+          '拾用 AI',
+        ]),
+        el('div', { class: 'ai-drawer-head-actions' }, [railToggle, fullLink, closeBtn]),
+      ]);
+
+      const body = el('div', { class: 'ai-drawer-body' }, [
+        el('div', { class: 'ai-rail-backdrop', 'data-ai-rail-backdrop': '', 'aria-hidden': 'true' }),
+        el('aside', { class: 'ai-rail', 'data-ai-rail': '', 'aria-label': '历史对话' }, [
+          el('div', { class: 'ai-rail-head' }, [
+            el('strong', { text: '历史对话' }),
+            el('div', { class: 'ai-rail-actions' }, [
+              el('button', { type: 'button', 'data-ai-new': '', text: '＋ 新对话' }),
+              el('button', { type: 'button', class: 'ai-rail-close', 'data-ai-rail-close': '', 'aria-label': '收起历史', text: '×' }),
+            ]),
+          ]),
+          el('div', { class: 'ai-rail-head' }, [
+            el('small', { text: '最近 7 天' }),
+            el('button', { type: 'button', 'data-ai-clear': '', text: '清空' }),
+          ]),
+          el('div', { class: 'ai-history', 'data-ai-history': '' }),
+          el('p', { class: 'ai-quota', 'data-ai-quota': '', 'aria-live': 'polite', text: '正在确认身份…' }),
+        ]),
+        el('section', { class: 'ai-stage', 'aria-label': '工具咨询' }, [
+          el('div', { class: 'ai-intro', 'data-ai-intro': '' }, [
+            el('img', { class: 'ai-mark', src: '/assets/ai-star.svg', width: 56, height: 56, alt: '' }),
+            el('h2', {}, ['想找什么', el('span', { text: '好用的工具？' })]),
+            el('p', { text: '说出用途、设备和预算，我来检索拾用目录帮你对比挑选' }),
+            el('div', { class: 'ai-presets', 'data-ai-presets': '' }),
+          ]),
+          el('div', { class: 'ai-messages', 'data-ai-messages': '', role: 'log', 'aria-label': '对话' }),
+          el('div', { class: 'ai-bottom' }, [
+            el('div', { class: 'ai-status', 'data-ai-status': '', role: 'status', 'aria-live': 'polite' }),
+            el('form', { class: 'ai-compose', 'data-ai-compose': '' }, [
+              el('textarea', { 'data-ai-text': '', 'aria-label': '你的问题', rows: 2, maxlength: 1000, placeholder: '说说你想做什么，或问两款工具怎么选' }),
+              el('div', { class: 'ai-controls' }, [
+                el('button', { type: 'button', 'data-ai-device-toggle': '', 'aria-expanded': 'false', text: '＋ 偏好' }),
+                el('span', { class: 'ai-len', 'data-ai-len': '', text: '0 / 1000' }),
+                el('button', { type: 'button', 'data-ai-stop': '', hidden: true, text: '停止' }),
+                el('button', { type: 'submit', 'data-ai-send': '', 'aria-label': '发送问题', text: '发送 ↑' }),
+              ]),
+              el('input', { 'data-ai-device': '', hidden: true, maxlength: 120, 'aria-label': '设备和偏好', placeholder: '选填，例如 Windows 11、优先免费' }),
+            ]),
+            el('p', { class: 'ai-notice' }, [
+              '发送即同意将问题、偏好及近期摘要交由 DeepSeek 处理；勿填隐私或密钥。记录保留 7 天。',
+              el('a', { href: fullHref, text: '完整页' }),
+            ]),
+          ]),
+        ]),
+      ]);
+
+      drawer = el('aside', {
+        id: 'sy-ai-drawer',
+        class: 'ai-drawer',
+        role: 'dialog',
+        'aria-label': '拾用 AI 助手',
+        hidden: true,
+      }, [head, body]);
+
+      closeBtn.addEventListener('click', closeDrawer);
+      backdrop.addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && drawer && !drawer.hidden) {
+          if (mounted && mounted.isRailOpen()) {
+            mounted.closeRail();
+          } else {
+            closeDrawer();
+          }
+        }
+      });
+
+      document.body.append(backdrop, drawer);
+      return { body, railToggle };
+    }
+
+    launcher.addEventListener('click', async () => {
+      if (drawer && !drawer.hidden) {
+        closeDrawer();
+        return;
+      }
+      if (loading) return;
+      loading = true;
+      try {
+        await loadAssetOnce('link', 'href', '/assets/ai.css');
+        if (!window.SY.library) {
+          await loadAssetOnce('script', 'src', '/assets/resource-experience.js');
+        }
+        if (!window.SY.mountAI) {
+          await loadAssetOnce('script', 'src', '/assets/ai.js');
+        }
+        if (!drawer) {
+          const { body, railToggle } = buildDrawerDom();
+          mounted = window.SY.mountAI(body, { drawer: true, resourceId, railToggle });
+        }
+        drawer.hidden = false;
+        backdrop.hidden = false;
+        launcher.setAttribute('aria-expanded', 'true');
+        if (mounted) mounted.focusInput();
+      } catch {
+        location.href = fullHref;
+      } finally {
+        loading = false;
+      }
+    });
+  }
+
   function init() {
+    mountAiLauncher();
     // Load the small brand interaction independently of page-specific effects and identity UI.
     if (document.querySelector('header[data-nav] .brand > img, header.nav .brand > img') && !document.querySelector('script[data-logo-interaction]')) {
       const logoStyle = document.createElement('link');

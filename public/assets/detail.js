@@ -268,6 +268,7 @@
     );
     headerCard.appendChild(el('p', { class: 'summary', text: resource.summary || '详细介绍正在补充，可先查看用途与来源' }));
     headerCard.appendChild(window.SY.library.mount(resource));
+    headerCard.appendChild(el('a',{class:'ai-ask',href:'/ai?resource='+resource.id,text:'✦ 问问拾用 AI'}));
     if (resource.tags && resource.tags.length) {
       const tags = el('div', { class: 'tags' }, resource.tags.map((tag) => el('span', { class: 'tag-pill', text: tag })));
       headerCard.appendChild(tags);

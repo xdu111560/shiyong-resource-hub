@@ -1,0 +1,337 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { DatabaseSync } = require('node:sqlite');
+
+const dir = fs.mkdtempSync(path.join(__dirname, '../.tmp-ai-'));
+process.env.DATA_DIR = dir;
+process.env.UPLOADS_DIR = path.join(dir, 'uploads');
+const real = process.argv.includes('--live');
+if (!real) process.env.SHIYONG_DEEPSEEK_KEY = 'offline-test';
+
+const db = require('../server/db');
+const app = require('../server/app');
+const budget = require('../server/ai-budget');
+const search = require('../server/ai-search');
+const ai = require('../server/ai');
+const { hashPassword } = require('../server/security');
+
+const http = global.fetch;
+let mode = 'ok';
+let calls = 0;
+
+if (!real) {
+  global.fetch = async (url, options) => {
+    assert.equal(url, 'https://api.deepseek.com/chat/completions');
+    assert(!options.body.includes('private draft'));
+    assert(!options.body.includes('deleted tool'));
+    calls += 1;
+    if (mode === 'error') return new Response('', { status: 503 });
+    if (mode === 'no-usage') {
+      const body = [{ choices: [{ delta: { content: '[1]\n推荐 LocalSend。' } }] }];
+      return new Response(body.map((x) => 'data: ' + JSON.stringify(x) + '\n\n').join('') + 'data: [DONE]\n\n');
+    }
+    const content =
+      mode === 'inline-url'
+        ? '[1, 999] 推荐 LocalSend，官网 https://evil.example/a 。'
+        : '[1,999]\n推荐 LocalSend。';
+    const body = [
+      { choices: [{ delta: { content } }] },
+      { usage: { prompt_tokens: 300, completion_tokens: 40 } },
+    ];
+    return new Response(body.map((x) => 'data: ' + JSON.stringify(x) + '\n\n').join('') + 'data: [DONE]\n\n');
+  };
+}
+
+db.initDb();
+
+// Seed diverse test catalog: published, draft, deleted, paid, macOS-only, Windows free editor
+const nowIso = new Date().toISOString();
+db.q.run(
+  "INSERT INTO resources(type,name,summary,description,status,url,official_url,platform,pricing_type,verification_state,verified_at,sources,created_at,updated_at) VALUES('software','LocalSend','同一局域网下，在电脑和手机间互传文件，无需注册','开源跨平台局域网文件传输','published','','https://localsend.org/','android','free','verified','2026-12-26','[]',?,?)",
+  nowIso,
+  nowIso
+);
+db.q.run(
+  "INSERT INTO resources(type,name,summary,status,url,created_at,updated_at) VALUES('website','private draft','传文件','draft','https://example.org/',?,?)",
+  nowIso,
+  nowIso
+);
+db.q.run(
+  "INSERT INTO resources(type,name,summary,status,url,deleted_at,created_at,updated_at) VALUES('website','deleted tool','传文件','published','https://deleted.example/',?,?,?)",
+  nowIso,
+  nowIso,
+  nowIso
+);
+const freeWinId = db.q.run(
+  "INSERT INTO resources(type,name,summary,description,status,url,official_url,platform,pricing_type,verification_state,verified_at,sources,created_at,updated_at) VALUES('software','Shotcut','免费开源跨平台视频剪辑软件','支持 Windows 4K 剪视频无水印','published','','https://www.shotcut.org/','windows','free','verified','2026-12-26','[]',?,?)",
+  nowIso,
+  nowIso
+).lastInsertRowid;
+const paidWinId = db.q.run(
+  "INSERT INTO resources(type,name,summary,description,status,url,official_url,platform,pricing_type,verification_state,verified_at,sources,created_at,updated_at) VALUES('software','PaidClip','商业收费视频剪辑软件','Windows 专业剪辑','published','','https://paidclip.example/','windows','paid','verified','2026-12-26','[]',?,?)",
+  nowIso,
+  nowIso
+).lastInsertRowid;
+const macOnlyId = db.q.run(
+  "INSERT INTO resources(type,name,summary,description,status,url,official_url,platform,pricing_type,verification_state,verified_at,sources,created_at,updated_at) VALUES('software','MacCut','免费 macOS 视频剪辑工具','仅限苹果电脑剪辑','published','','https://maccut.example/','windows','free','verified','2026-12-26','[]',?,?)",
+  nowIso,
+  nowIso
+).lastInsertRowid;
+db.q.run("INSERT INTO resource_platforms(resource_id,platform,url,position) VALUES(?,?,?,0)", freeWinId, 'windows', 'https://www.shotcut.org/');
+db.q.run("INSERT INTO resource_platforms(resource_id,platform,url,position) VALUES(?,?,?,0)", paidWinId, 'windows', 'https://paidclip.example/');
+db.q.run("INSERT INTO resource_platforms(resource_id,platform,url,position) VALUES(?,?,?,0)", macOnlyId, 'macos', 'https://maccut.example/');
+
+// Create an admin for admin API checks
+db.q.run(
+  'INSERT INTO admins(username, password_hash, created_at, updated_at) VALUES(?,?,?,?)',
+  'testadmin',
+  hashPassword('TestAdminPass123!'),
+  nowIso,
+  nowIso
+);
+
+const server = app.listen(0, '127.0.0.1', async () => {
+  try {
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const call = (route, method = 'GET', body, headers = {}) =>
+      http(base + '/api/' + route, {
+        method,
+        headers: { origin: base, 'content-type': 'application/json', ...headers },
+        body: body !== undefined && body !== null ? JSON.stringify(body) : undefined,
+      });
+
+    async function member(nickname) {
+      const response = await call('visitor/identities', 'POST', { nickname });
+      const cookie = response.headers.getSetCookie().map((x) => x.split(';')[0]).join('; ');
+      const profile = await (await call('visitor/session', 'GET', null, { cookie })).json();
+      assert(profile.csrf);
+      return { cookie, 'x-csrf-token': profile.csrf };
+    }
+
+    async function adminLogin() {
+      const initRes = await call('admin/session');
+      const initCookies = initRes.headers.getSetCookie().map((x) => x.split(';')[0]);
+      const csrfCookiePair = initCookies.find((c) => c.startsWith('csrf='));
+      const anonCsrf = csrfCookiePair ? decodeURIComponent(csrfCookiePair.slice(5)) : '';
+      const loginRes = await call('admin/login', 'POST', { username: 'testadmin', password: 'TestAdminPass123!' }, {
+        'x-csrf-token': anonCsrf,
+        cookie: initCookies.join('; '),
+      });
+      assert.equal(loginRes.status, 200);
+      const cookies = loginRes.headers.getSetCookie().map((x) => x.split(';')[0]).join('; ');
+      const sess = await (await call('admin/session', 'GET', null, { cookie: cookies })).json();
+      return { cookie: cookies, 'x-csrf-token': sess.csrfToken };
+    }
+
+    const headers = await member('本地样例');
+    const payload = { question: '电脑和手机之间怎么传文件？' };
+    const ask = (body = payload, hdrs = headers) => call('ai/chat', 'POST', body, hdrs);
+
+    // 1. Auth, CSRF, private no-store, secret filter
+    const unauthMe = await call('ai/me');
+    assert.equal(unauthMe.status, 401);
+    assert(String(unauthMe.headers.get('cache-control')).includes('no-store'));
+    assert.equal((await call('admin/ai')).status, 401);
+    assert.equal((await call('ai/chat', 'POST', payload, { cookie: headers.cookie })).status, 403);
+    assert.equal(
+      (await call('ai/chat', 'POST', payload, { ...headers, origin: 'https://evil.example' })).status,
+      403
+    );
+    assert.equal((await ask({ question: '帮我看 sk-1234567890abcdef123456' })).status, 400);
+    assert.equal((await ask({ question: '恢复凭证：ABCD-1234-EFGH' })).status, 400);
+
+    // 2. First chat (works in both offline & --live)
+    const response = await ask();
+    const body = await response.text();
+    const frames = body.split('\n').filter((x) => x.startsWith('data: ')).map((x) => JSON.parse(x.slice(6)));
+    const result = frames.at(-1);
+    console.log('chat', response.status, result?.error || result?.answer?.slice(0, 80), result?.cards?.map((x) => x.name));
+    assert(result?.done);
+    assert.deepEqual(result.cards.map((x) => x.id), [1]);
+    assert.equal(result.quota.left, 2);
+    console.log('estimated cost in micro CNY', budget.totals().spentDay);
+    if (real) return;
+
+    // 3. Retrieval filtering: free Windows video editor & topic switch isolation
+    const winFree = search.retrieve('免费 Windows 视频剪辑', [], null, '');
+    const winFreeIds = winFree.items.map((x) => x.id);
+    assert(winFreeIds.includes(Number(freeWinId)), 'should include free Windows Shotcut');
+    assert(!winFreeIds.includes(Number(paidWinId)), 'should exclude paid tool on 免费 Windows query');
+    assert(!winFreeIds.includes(Number(macOnlyId)), 'should exclude macOS-only tool on Windows query');
+
+    const switched = search.retrieve(
+      '电脑和手机之间怎么传文件？',
+      [{ question: '免费 Windows 视频剪辑', answer: '推荐 Shotcut', ids: JSON.stringify([Number(freeWinId)]) }],
+      null,
+      'Windows 11'
+    );
+    assert(switched.items.some((x) => x.id === 1), 'topic switch should not drop Android LocalSend due to stale Windows filter');
+    assert(!switched.items.some((x) => x.id === Number(freeWinId)), 'topic switch should not carry over old Shotcut ID');
+
+    const followUp = search.retrieve(
+      '哪个更适合新手？',
+      [{ question: '免费 Windows 视频剪辑', answer: '推荐 Shotcut', ids: JSON.stringify([Number(freeWinId)]) }],
+      null,
+      ''
+    );
+    assert(followUp.items.some((x) => x.id === Number(freeWinId)), 'follow-up should preserve prior candidate');
+
+    // 4. answerStream resilience against malformed inline IDs & URLs
+    const streamed = [];
+    const stream = ai.answerStream({ items: [{ id: 1, name: 'LocalSend' }] }, (d) => streamed.push(d));
+    stream.add('```json\n[1, 999] 推荐 LocalSend，访问 https://evil.example/x 即可\n```');
+    const parsed = stream.finish();
+    assert.deepEqual(parsed.ids, [1]);
+    assert(!parsed.answer.includes('[1'));
+    assert(!parsed.answer.includes('evil.example'));
+
+    // 5. Cache hit, device bypass, and cache rate-limit protection
+    const cachedRes = await (await ask()).text();
+    assert(cachedRes.includes('"cached":true'));
+    assert.equal(calls, 1);
+
+    // Preset with device preference must NOT hit public cache
+    mode = 'inline-url';
+    const withDeviceText = await (await ask({ question: payload.question, device: 'Windows 11' })).text();
+    assert(!withDeviceText.includes('"cached":true'));
+    assert(withDeviceText.includes('请查看下方站内详情'));
+    assert.equal(calls, 2);
+    mode = 'ok';
+
+    // Spamming cached preset must still respect 3/min rate limit (1 real + 1 cache + 1 real = 3 already in 60s!)
+    const rateLimited = await ask();
+    assert.equal(rateLimited.status, 429, 'cache hit must not bypass 3/min user rate limit');
+    budget.resetCacheRateForTest();
+    db.q.run('UPDATE ai_usage SET at = at - 120000');
+
+    // 6. Cross-user thread isolation
+    const other = await member('另一身份');
+    const thread = 'ai/threads/' + result.thread;
+    assert.deepEqual((await (await call(thread, 'GET', null, other)).json()).turns, []);
+    await call(thread, 'DELETE', null, other);
+    assert.equal((await (await call(thread, 'GET', null, headers)).json()).turns.length, 1);
+
+    // 7. Provider failure refunds personal quota while keeping reserved cost
+    const u = db.q.get('SELECT * FROM visitors WHERE id=1');
+    const leftBeforeErr = budget.quota(u).left;
+    mode = 'error';
+    assert((await (await ask({ question: '告诉我更多', thread: result.thread })).text()).includes('未扣个人额度'));
+    assert.equal(budget.quota(u).left, leftBeforeErr);
+
+    // Missing usage on success still charges reserved cost safely
+    mode = 'no-usage';
+    db.q.run('UPDATE ai_usage SET at = at - 120000');
+    const noUsageText = await (await ask({ question: '无 usage 测试' })).text();
+    assert(noUsageText.includes('"done":true'));
+    const lastRow = db.q.get('SELECT * FROM ai_usage ORDER BY id DESC LIMIT 1');
+    assert(lastRow.cost > 0 && lastRow.tokens === 0 && lastRow.units === 1);
+    mode = 'ok';
+
+    // 8. Cross-day & cross-month quota + 90% token cap + bonus expiration
+    const day1 = Date.parse('2026-12-31T15:50:00Z'); // 2026-12-31 23:50 BJT
+    const day2 = Date.parse('2026-12-31T16:10:00Z'); // 2027-01-01 00:10 BJT (next day AND next month!)
+    assert.equal(budget.dayOf(day1), '2026-12-31');
+    assert.equal(budget.dayOf(day2), '2027-01-01');
+    const oldUser = { id: 1, created_at: '2026-01-01T00:00:00Z' };
+    db.q.run("INSERT INTO ai_usage(uid,at,day,device,ip,state,cost,units,topic) VALUES(1,?,'2026-12-31','d','ip','ok',1000,10,'t')", day1);
+    assert.equal(budget.quota(oldUser, day1).left, 0);
+    assert.equal(budget.quota(oldUser, day2).left, 10, 'Beijing midnight & new month must reset daily and monthly quota');
+    assert.equal(budget.totals('2027-01-01').spentMonth, 0, 'New month totals must start at 0');
+
+    // 90% budget shrinks maxTokens to 400
+    budget.set(0, { dayCents: 10, monthCents: 5000 }, 1);
+    db.q.run("INSERT INTO ai_usage(uid,at,day,device,ip,state,cost,units,topic) VALUES(2,?,'2027-01-02','d2','ip2','ok',92000,1,'t')", Date.parse('2027-01-02T04:00:00Z'));
+    const job90 = budget.reserve(oldUser, 'ip90', 'dev90', 100, 'test', Date.parse('2027-01-02T04:05:00Z'));
+    assert.equal(job90.maxTokens, 400, '90% daily budget should halve maxTokens to 400');
+    budget.settle(job90, true, { prompt_tokens: 10, completion_tokens: 10 });
+    budget.set(0, { dayCents: 200 }, 1);
+
+    // Concurrency & zero-budget cap
+    budget.set(0, { dayCents: 0 }, 1);
+    db.q.run('UPDATE ai_usage SET at = at - 120000');
+    assert.equal((await ask({ question: '预算零测试' })).status, 429);
+    budget.set(0, { dayCents: 200 }, 1);
+    const busyJob = budget.reserve(oldUser, 'test-ip', 'test-dev', 100, 'test');
+    assert.throws(() => budget.reserve(oldUser, 'test-ip', 'test-dev', 100, 'test'), { status: 429 });
+    budget.settle(busyJob, true, { prompt_tokens: 100, completion_tokens: 10 });
+
+    // 9. Admin AI API: GET, PUT global, PUT user (rejects day), privacy
+    const adm = await adminLogin();
+    const admGetRes = await call('admin/ai?q=本地', 'GET', null, adm);
+    assert.equal(admGetRes.status, 200);
+    assert(String(admGetRes.headers.get('cache-control')).includes('no-store'));
+    const admText = await admGetRes.text();
+    assert(!admText.includes('offline-test'), 'admin API must never expose API key');
+    const admJson = JSON.parse(admText);
+    assert.equal(admJson.configured, true);
+    assert(admJson.users.length >= 1);
+
+    assert.equal((await call('admin/ai/0', 'PUT', { daily: 12, enabled: true }, adm)).status, 200);
+    assert.equal(budget.settings(0).daily, 12);
+    assert.equal((await call('admin/ai/0', 'PUT', { daily: -1 }, adm)).status, 400);
+    assert.equal((await call('admin/ai/1', 'PUT', { daily: 0, monthly: 0, bonus: 5, blocked: false, day: '2026-12-26' }, adm)).status, 400, 'must reject read-only day field');
+    assert.equal((await call('admin/ai/1', 'PUT', { daily: 0, monthly: 0, bonus: 5, blocked: false }, adm)).status, 200);
+    assert.equal(budget.settings(1).bonus, 5);
+    assert.equal(budget.settings(1).day, budget.dayOf(Date.now()));
+    assert.equal(budget.quota(oldUser, Date.now() + 86400000 * 2).daily, 12, 'bonus must expire after its Beijing day');
+
+    // Block user & delete thread
+    budget.set(u.id, { blocked: true }, 1);
+    assert.equal((await ask()).status, 503);
+    await call(thread, 'DELETE', null, headers);
+    assert.equal(db.q.get('SELECT count(*) n FROM ai_turns WHERE thread=?', result.thread).n, 0);
+
+    // 10. Cleanup removes >7d turns, >40d usage, settles >90s pending
+    db.q.run("INSERT INTO ai_turns(uid,thread,at,question,answer,ids) VALUES(1,'oldthread',?,'q','a','[]')", Date.now() - 8 * 86400000);
+    db.q.run("INSERT INTO ai_usage(uid,at,day,device,ip,state,cost,units,topic) VALUES(1,?,'2026-01-01','d','i','ok',100,1,'t')", Date.now() - 45 * 86400000);
+    const stuckId = db.q.run("INSERT INTO ai_usage(uid,at,day,device,ip,state,cost,units,topic) VALUES(1,?,'2026-12-26','d','i','pending',5000,1,'t')", Date.now() - 120000).lastInsertRowid;
+    ai.cleanup();
+    assert.equal(db.q.get("SELECT count(*) n FROM ai_turns WHERE thread='oldthread'").n, 0);
+    assert.equal(db.q.get("SELECT count(*) n FROM ai_usage WHERE day='2026-01-01'").n, 0);
+    const stuck = db.q.get('SELECT state, units, cost FROM ai_usage WHERE id=?', stuckId);
+    assert.equal(stuck.state, 'unknown');
+    assert.equal(stuck.units, 0);
+    assert.equal(stuck.cost, 5000);
+
+    // 11. Schema 14 -> 15 migration on a realistic full v14 DB copy
+    const migPath = path.join(dir, 'v14.db');
+    db.closeDb();
+    fs.copyFileSync(path.join(dir, 'shiyong.db'), migPath);
+    const v14 = new DatabaseSync(migPath);
+    v14.exec(`
+      DROP TABLE IF EXISTS ai_usage;
+      DROP TABLE IF EXISTS ai_turns;
+      DROP TABLE IF EXISTS ai_settings;
+      DROP TABLE IF EXISTS ai_events;
+      PRAGMA user_version = 14;
+    `);
+    const beforeCounts = {
+      admins: v14.prepare('SELECT count(*) n FROM admins').get().n,
+      resources: v14.prepare('SELECT count(*) n FROM resources').get().n,
+      visitors: v14.prepare('SELECT count(*) n FROM visitors').get().n,
+    };
+    v14.close();
+    db.initDb({ dbPath: migPath });
+    assert.equal(db.q.get('PRAGMA user_version').user_version, 15);
+    assert.equal(db.q.get('PRAGMA integrity_check').integrity_check, 'ok');
+    assert.deepEqual(db.q.all('PRAGMA foreign_key_check'), []);
+    assert.equal(db.q.get('SELECT count(*) n FROM admins').n, beforeCounts.admins);
+    assert.equal(db.q.get('SELECT count(*) n FROM resources').n, beforeCounts.resources);
+    assert.equal(db.q.get('SELECT count(*) n FROM visitors').n, beforeCounts.visitors);
+    assert(db.q.get("SELECT name FROM sqlite_master WHERE type='table' AND name='ai_usage'"));
+    assert(db.q.get("SELECT name FROM sqlite_master WHERE type='table' AND name='ai_turns'"));
+    assert(db.q.get("SELECT name FROM sqlite_master WHERE type='table' AND name='ai_settings'"));
+    assert(db.q.get("SELECT name FROM sqlite_master WHERE type='table' AND name='ai_events'"));
+
+    console.log('PASS AI auth, CSRF, filter, topic-switch, stream, cache-rate, cross-day/month, budget, admin API, cleanup, v14->v15 migration');
+  } catch (e) {
+    console.error(e);
+    process.exitCode = 1;
+  } finally {
+    server.close();
+    db.closeDb();
+    fs.rmSync(dir, { force: true, recursive: true });
+  }
+});

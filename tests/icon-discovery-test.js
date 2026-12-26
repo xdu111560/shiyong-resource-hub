@@ -81,7 +81,7 @@ async function main(){
  db.initDb();const {hashPassword}=require('../server/security'),resources=require('../server/resources'),now=new Date().toISOString();
  for(const username of ['fixture-admin','other-admin'])db.q.run('INSERT INTO admins(username,password_hash,created_at,updated_at) VALUES(?,?,?,?)',username,hashPassword('Fixture-Admin-2026'),now,now);
  const item=resources.createResource({type:'website',name:'Fixture website',summary:'Official icon fixture',status:'published',url:fixture});
- await check('schema 14 keeps existing bindings and supports provenance columns',async()=>{assert.equal(db.q.get('PRAGMA user_version').user_version,14);assert.ok(db.q.all('PRAGMA table_info(resource_icons)').some(c=>c.name==='source_url'));});
+ await check('schema 15 keeps existing bindings and supports provenance columns',async()=>{assert.equal(db.q.get('PRAGMA user_version').user_version,15);assert.ok(db.q.all('PRAGMA table_info(resource_icons)').some(c=>c.name==='source_url'));});
  const originalDiscover=discovery.discover;
  await check('three unique candidates, actual dimensions, manifest, ranking and no binding before save',async()=>{
   const result=await originalDiscover(fixture,{ownerId:1,read:readFixture});assert.equal(result.candidates.length,3);assert.equal(result.candidates[0].width,128);assert.equal(result.candidates[0].recommended,true);assert.ok(result.candidates.some(c=>c.width===32&&c.lowResolution));assert.equal(db.q.get('SELECT COUNT(*) n FROM resource_icons').n,0);
@@ -126,7 +126,7 @@ async function main(){
  });
  await check('v13 icon table migrates additively and retains stored image hash',async()=>{
   db.q.exec("ALTER TABLE resource_icons DROP COLUMN source_url; ALTER TABLE resource_icons DROP COLUMN source_page; ALTER TABLE resource_icons DROP COLUMN fetched_at; PRAGMA user_version=13;");
-  db.closeDb();db.initDb();assert.equal(db.q.get('PRAGMA user_version').user_version,14);
+  db.closeDb();db.initDb();assert.equal(db.q.get('PRAGMA user_version').user_version,15);
   const row=db.q.get('SELECT * FROM resource_icons WHERE resource_id=?',item.id);assert.equal(row.sha256,candidate.sha256);assert.equal(row.source_url,'');
  });
  await check('discard cannot delete another admin candidate or bound file; failures preserve old binding',async()=>{

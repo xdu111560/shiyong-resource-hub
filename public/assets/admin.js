@@ -105,6 +105,7 @@
     comments: '留言管理',
     reports: '资源纠错',
     maintenance: '维护检查',
+    ai: '拾用 AI',
     visitors: '访客管理',
     settings: '站点设置',
   };
@@ -128,6 +129,7 @@
   for (const button of document.querySelectorAll('#admin-tabs button')) {
     button.addEventListener('click', () => {
       setTab(button.dataset.tab);
+      if (button.dataset.tab === 'ai') loadAI();
       if (button.dataset.tab === 'dashboard') loadDashboard();
       if (button.dataset.tab === 'resources') loadResources();
       if (button.dataset.tab === 'categories') loadCategories();
@@ -2039,6 +2041,254 @@ async function toggleStatus(item, button) {
       loadVisitors();
     }
   });
+
+  // ---------- 拾用 AI 管理 ----------
+  let aiLoadSeq = 0;
+  let aiSearchBound = false;
+  let aiLastQuery = '';
+
+  function formatYuanFromMicro(micro) {
+    return (Number(micro || 0) / 1000000).toFixed(4);
+  }
+
+  function formatYuanFromCents(cents) {
+    return (Number(cents || 0) / 100).toFixed(2);
+  }
+
+  function aiProgressCard(title, valueText, ratio, subText) {
+    const pct = Math.max(0, Math.min(100, Math.round(ratio * 100)));
+    const level = ratio >= 1 ? 'is-danger' : ratio >= 0.7 ? 'is-warn' : '';
+    const bar = el('div', { class: `ai-admin-bar ${level}`.trim() }, [el('span')]);
+    bar.firstChild.style.width = `${pct}%`;
+    return el('div', { class: 'ai-admin-metric' }, [
+      el('small', { text: title }),
+      el('strong', { text: valueText }),
+      bar,
+      el('small', { text: subText }),
+    ]);
+  }
+
+  async function loadAI(queryOverride) {
+    const statusEl = $('#ai-admin-status');
+    const settingsBox = $('#ai-admin-settings');
+    const usersBox = $('#ai-admin-users');
+    const searchForm = $('#ai-admin-search');
+    if (!statusEl || !settingsBox || !usersBox) return;
+
+    if (!aiSearchBound && searchForm) {
+      aiSearchBound = true;
+      searchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = searchForm.querySelector('input');
+        aiLastQuery = input ? input.value.trim() : '';
+        loadAI(aiLastQuery);
+      });
+    }
+
+    if (typeof queryOverride === 'string') aiLastQuery = queryOverride;
+    const seq = ++aiLoadSeq;
+    statusEl.className = '';
+    statusEl.textContent = '正在读取拾用 AI 状态与用量…';
+
+    try {
+      const qs = aiLastQuery ? `?q=${encodeURIComponent(aiLastQuery)}` : '';
+      const data = await adminFetch(`/ai${qs}`);
+      if (seq !== aiLoadSeq) return;
+
+      const cfg = data.settings || {};
+      const totals = data.totals || {};
+      const dayCapMicro = Number(cfg.dayCents || 0) * 10000;
+      const monthCapMicro = Number(cfg.monthCents || 0) * 10000;
+      const dayRatio = dayCapMicro > 0 ? Number(totals.spentDay || 0) / dayCapMicro : (Number(totals.spentDay || 0) > 0 ? 1 : 0);
+      const monthRatio = monthCapMicro > 0 ? Number(totals.spentMonth || 0) / monthCapMicro : (Number(totals.spentMonth || 0) > 0 ? 1 : 0);
+      const reqRatio = Number(cfg.siteDaily || 0) > 0 ? Number(totals.requests || 0) / Number(cfg.siteDaily) : 0;
+      const maxRatio = Math.max(dayRatio, monthRatio, reqRatio);
+
+      const statusParts = [
+        data.configured ? '密钥已配置' : '未配置密钥（SHIYONG_DEEPSEEK_KEY）',
+        cfg.enabled ? '全站开关：已开启' : '全站开关：已暂停',
+      ];
+      statusEl.className = '';
+      if (!data.configured || !cfg.enabled) {
+        statusEl.classList.add('is-warn');
+      } else if (maxRatio >= 1) {
+        statusEl.classList.add('is-danger');
+        statusParts.push('已触发 100% 预算/次数上限，付费请求已自动暂停');
+      } else if (maxRatio >= 0.7) {
+        statusEl.classList.add('is-warn');
+        statusParts.push(`预算预警：已达上限的 ${Math.round(maxRatio * 100)}%（超过 70% 阈值）`);
+      }
+      statusEl.textContent = statusParts.join(' · ');
+
+      settingsBox.replaceChildren();
+      const metrics = el('div', { class: 'ai-admin-metrics' }, [
+        aiProgressCard(
+          '今日估算费用（估算，非账单）',
+          `¥${formatYuanFromMicro(totals.spentDay)} / ¥${formatYuanFromCents(cfg.dayCents)}`,
+          dayRatio,
+          `已用约 ${Math.round(dayRatio * 100)}% · 日上限 ${cfg.dayCents ?? 0} 分`
+        ),
+        aiProgressCard(
+          '本月估算费用（估算，非账单）',
+          `¥${formatYuanFromMicro(totals.spentMonth)} / ¥${formatYuanFromCents(cfg.monthCents)}`,
+          monthRatio,
+          `已用约 ${Math.round(monthRatio * 100)}% · 月上限 ${cfg.monthCents ?? 0} 分`
+        ),
+        aiProgressCard(
+          '今日全站请求次数',
+          `${totals.requests || 0} / ${cfg.siteDaily ?? 0}`,
+          reqRatio,
+          `今日独立提问身份 ${totals.users || 0} 人`
+        ),
+      ]);
+      settingsBox.append(
+        metrics,
+        el('p', {
+          class: 'ai-admin-note',
+          text: '说明：费用按 DeepSeek Flash 高峰未缓存口径（输入 2 元/百万 tokens、输出 8 元/百万 tokens）保守估算，仅用于站内预算保护，不等同供应商实际账单。',
+        })
+      );
+
+      // 全局配置表单
+      const enabledInput = el('input', { type: 'checkbox' });
+      enabledInput.checked = Boolean(cfg.enabled);
+      const fieldSpecs = [
+        ['newDaily', '新身份（<24h）日额度', cfg.newDaily],
+        ['daily', '普通身份日额度', cfg.daily],
+        ['monthly', '普通身份月额度', cfg.monthly],
+        ['deviceDaily', '同设备日上限', cfg.deviceDaily],
+        ['ipDaily', '同 IP 日上限', cfg.ipDaily],
+        ['siteDaily', '全站日请求上限', cfg.siteDaily],
+        ['dayCents', '全站日预算上限（分）', cfg.dayCents],
+        ['monthCents', '全站月预算上限（分）', cfg.monthCents],
+      ];
+      const fieldInputs = {};
+      const grid = el('div', { class: 'ai-admin-grid' });
+      for (const [key, label, val] of fieldSpecs) {
+        const input = el('input', { type: 'number', min: 0, max: 1000000, step: 1 });
+        input.value = String(val ?? 0);
+        fieldInputs[key] = input;
+        grid.append(el('label', { class: 'ai-admin-field' }, [el('span', { text: label }), input]));
+      }
+      const saveGlobalBtn = el('button', { type: 'submit', class: 'btn-solid', text: '保存全局配置' });
+      const refreshBtn = el('button', { type: 'button', class: 'btn-line', text: '刷新统计' });
+      refreshBtn.addEventListener('click', () => loadAI());
+
+      const globalForm = el('form', { class: 'ai-admin-card' }, [
+        el('label', { class: 'ai-admin-switch' }, [enabledInput, el('span', { text: '开放拾用 AI 助手（关闭后全站暂停生成，保留普通搜索）' })]),
+        grid,
+        el('div', { class: 'ai-admin-actions' }, [saveGlobalBtn, refreshBtn]),
+      ]);
+      globalForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (saveGlobalBtn.disabled) return;
+        const payload = { enabled: enabledInput.checked };
+        for (const [key] of fieldSpecs) {
+          const parsed = Number.parseInt(fieldInputs[key].value, 10);
+          if (!Number.isSafeInteger(parsed) || parsed < 0 || parsed > 1000000) {
+            toast('请填写 0–1000000 之间的合法整数', 'error');
+            return;
+          }
+          payload[key] = parsed;
+        }
+        saveGlobalBtn.disabled = true;
+        saveGlobalBtn.textContent = '保存中…';
+        try {
+          await adminFetch('/ai/0', { method: 'PUT', body: payload });
+          toast('拾用 AI 全局配置已保存');
+          await loadAI();
+        } catch (err) {
+          toast(errorText(err), 'error');
+          saveGlobalBtn.disabled = false;
+          saveGlobalBtn.textContent = '保存全局配置';
+        }
+      });
+      settingsBox.append(globalForm);
+
+      // 近 7 天主题分布
+      const topics = Array.isArray(data.topics) ? data.topics : [];
+      const topicCard = el('div', { class: 'ai-admin-card' }, [
+        el('strong', { text: '近 7 天提问主题分布' }),
+        el(
+          'div',
+          { class: 'ai-admin-topics', style: 'margin-top:10px' },
+          topics.length
+            ? topics.map((t) => el('span', { class: 'ai-admin-topic', text: `${t.topic || '其他'}：${t.n} 次` }))
+            : [el('span', { class: 'ai-admin-note', text: '近 7 天暂无提问记录' })]
+        ),
+      ]);
+      settingsBox.append(topicCard);
+
+      // 个人额度列表
+      usersBox.replaceChildren();
+      const users = Array.isArray(data.users) ? data.users : [];
+      if (!users.length) {
+        usersBox.append(el('p', { class: 'ai-admin-note', text: '没有匹配的访客身份' }));
+        return;
+      }
+      for (const u of users) {
+        const limits = u.limits || {};
+        const qInfo = u.quota || {};
+        const dailyInput = el('input', { type: 'number', min: 0, max: 1000000, step: 1 });
+        dailyInput.value = String(limits.daily ?? 0);
+        const monthlyInput = el('input', { type: 'number', min: 0, max: 1000000, step: 1 });
+        monthlyInput.value = String(limits.monthly ?? 0);
+        const bonusInput = el('input', { type: 'number', min: 0, max: 1000000, step: 1 });
+        bonusInput.value = String(limits.bonus ?? 0);
+        const blockedInput = el('input', { type: 'checkbox' });
+        blockedInput.checked = Boolean(limits.blocked);
+
+        const saveUserBtn = el('button', { type: 'button', class: 'btn-line', text: '保存个人配置' });
+        saveUserBtn.addEventListener('click', async () => {
+          if (saveUserBtn.disabled) return;
+          const daily = Number.parseInt(dailyInput.value, 10);
+          const monthly = Number.parseInt(monthlyInput.value, 10);
+          const bonus = Number.parseInt(bonusInput.value, 10);
+          if (![daily, monthly, bonus].every((v) => Number.isSafeInteger(v) && v >= 0 && v <= 1000000)) {
+            toast('个人额度必须是 0–1000000 的整数', 'error');
+            return;
+          }
+          saveUserBtn.disabled = true;
+          saveUserBtn.textContent = '保存中…';
+          try {
+            // 严格不提交只读 day 字段
+            await adminFetch(`/ai/${u.id}`, {
+              method: 'PUT',
+              body: { daily, monthly, bonus, blocked: blockedInput.checked },
+            });
+            toast(`已更新 ${u.name} 的 AI 额度`);
+            await loadAI();
+          } catch (err) {
+            toast(errorText(err), 'error');
+            saveUserBtn.disabled = false;
+            saveUserBtn.textContent = '保存个人配置';
+          }
+        });
+
+        const card = el('div', { class: 'ai-admin-user' }, [
+          el('div', { class: 'ai-admin-user-head' }, [
+            el('strong', { text: `${u.name || '未命名'}（#${u.id}）` }),
+            el('span', {
+              class: 'ai-admin-user-meta',
+              text: `今日 ${qInfo.today ?? 0}/${qInfo.daily ?? 0} · 本月 ${qInfo.month ?? 0}/${qInfo.monthly ?? 0} · 剩余 ${qInfo.left ?? 0}${limits.blocked ? ' · 已禁用' : ''}`,
+            }),
+          ]),
+          el('div', { class: 'ai-admin-user-controls' }, [
+            el('label', {}, [el('span', { text: '日额度（0=默认）' }), dailyInput]),
+            el('label', {}, [el('span', { text: '月额度（0=默认）' }), monthlyInput]),
+            el('label', {}, [el('span', { text: '今日额外额度' }), bonusInput]),
+            el('label', { class: 'ai-admin-block-toggle' }, [blockedInput, el('span', { text: '禁用 AI' })]),
+            saveUserBtn,
+          ]),
+        ]);
+        usersBox.append(card);
+      }
+    } catch (err) {
+      if (seq !== aiLoadSeq) return;
+      statusEl.className = 'is-danger';
+      statusEl.textContent = `加载失败：${errorText(err)}`;
+    }
+  }
 
   // ---------- boot ----------
   (async function boot() {

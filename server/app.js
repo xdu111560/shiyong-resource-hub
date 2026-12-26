@@ -43,6 +43,7 @@ app.use((req, res, next) => {
 app.use(createGlobalLimiter());
 
 app.use('/api/admin', adminRoutes);
+app.use('/api/ai', require('./ai').router);
 
 const submitRouter = express.Router();
 mountSubmitRoutes(submitRouter);
@@ -114,6 +115,7 @@ const PAGE_FILES = new Map([
   ['/submit', 'submit.html'],
   ['/friends', 'friends.html'],
   ['/saved', 'saved.html'],
+  ['/ai', 'ai.html'],
   ['/admin', 'admin.html'],
 ]);
 

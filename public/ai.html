@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>拾用 AI · 拾用</title>
+    <meta name="description" content="拾用 AI 选工具助手：根据用途、设备和预算检索站内收录，帮你比较和挑选工具" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/assets/home-stars.css" />
+    <link rel="stylesheet" href="/assets/friends.css" />
+    <script src="/assets/home-stars.js" defer></script>
+    <script src="/assets/site.js" defer></script>
+    <script src="/assets/recovery-file.js" defer></script><script src="/assets/visitor.js" defer></script>
+    <script src="/assets/effects.js" defer></script>
+    <link rel="stylesheet" href="/assets/resource-experience.css" /><script src="/assets/resource-experience.js" defer></script><script src="/assets/ai.js" defer></script>
+    <link rel="stylesheet" href="/assets/directory.css" />
+    <link rel="stylesheet" href="/assets/ai.css" />
+  </head>
+  <body data-star-theme data-page="ai" data-page-title="拾用 AI">
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <div class="sy-home-stars" id="home-stars" aria-hidden="true">
+      <div class="sy-home-stars__near"></div>
+      <div class="sy-home-stars__middle"></div>
+      <div class="sy-home-stars__far"></div>
+    </div>
+    <header class="nav">
+      <a class="brand" href="/">
+        <img src="/assets/logo.svg" alt="" width="26" height="26" />
+        <span data-site-name>拾用</span>
+        <span class="brand-en">SHIYONG</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/websites">找网站</a>
+        <a href="/software">找软件</a>
+        <a href="/friends" >拾友</a>
+        <a href="/about">关于拾用</a>
+        <a href="/submit">推荐资源</a>
+      </nav>
+      <span class="nav-spacer"></span>
+      <div class="nav-side">
+        <a class="btn sm" href="/websites">
+          <span>浏览资源</span>
+          <span class="knob"><span class="dot"></span>
+            <svg class="arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </span>
+        </a>
+      </div>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单"><span></span></button>
+    </header>
+    <div class="mobile-menu" id="mobile-menu">
+      <a href="/">首页</a>
+      <a href="/websites">找网站</a>
+      <a href="/software">找软件</a>
+      <a href="/friends">拾友</a>
+      <a href="/about">关于拾用</a>
+      <a href="/submit">推荐资源</a>
+    </div>
+
+    <main class="ai-layout" id="main">
+      <div class="ai-rail-backdrop" id="ai-rail-backdrop" data-ai-rail-backdrop aria-hidden="true"></div>
+      <aside class="ai-rail" id="ai-rail" data-ai-rail aria-label="历史对话">
+        <div class="ai-rail-head">
+          <strong>拾用 AI</strong>
+          <div class="ai-rail-actions">
+            <button type="button" id="ai-new" data-ai-new>＋ 新对话</button>
+            <button type="button" class="ai-rail-close" id="ai-rail-close" data-ai-rail-close aria-label="收起历史对话">×</button>
+          </div>
+        </div>
+        <div class="ai-rail-head"><small>最近 7 天</small><button type="button" id="ai-clear" data-ai-clear>清空</button></div>
+        <div class="ai-history" id="ai-history" data-ai-history></div>
+        <p class="ai-quota" id="ai-quota" data-ai-quota aria-live="polite">正在确认身份…</p>
+      </aside>
+      <section class="ai-stage" aria-label="工具咨询">
+        <div class="ai-mobile-bar">
+          <button type="button" id="ai-rail-toggle" data-ai-rail-toggle aria-expanded="false" aria-controls="ai-rail">☰ 历史对话</button>
+          <button type="button" data-ai-new-mobile>＋ 新对话</button>
+        </div>
+        <div class="ai-intro" id="ai-intro" data-ai-intro>
+          <img class="ai-mark" src="/assets/ai-star.svg" width="84" height="84" alt="" />
+          <h1>今天想用工具<span>解决什么？</span></h1>
+          <p>告诉我用途、设备和预算，我来查拾用目录，帮你比较和挑选</p>
+          <div class="ai-presets" id="ai-presets" data-ai-presets></div>
+        </div>
+        <div class="ai-messages" id="ai-messages" data-ai-messages role="log" aria-label="对话"></div>
+        <div class="ai-bottom">
+          <div class="ai-status" id="ai-status" data-ai-status role="status" aria-live="polite"></div>
+          <form class="ai-compose" id="ai-compose" data-ai-compose>
+            <textarea id="ai-text" data-ai-text aria-label="你的问题" rows="2" maxlength="1000" placeholder="说说你想做什么，也可以问我两款工具怎么选"></textarea>
+            <div class="ai-controls">
+              <button type="button" id="ai-device-toggle" data-ai-device-toggle aria-expanded="false" aria-controls="ai-device">＋ 设备与偏好</button>
+              <span class="ai-len" id="ai-len" data-ai-len>0 / 1000</span>
+              <button type="button" id="ai-stop" data-ai-stop hidden>停止生成</button>
+              <button type="submit" id="ai-send" data-ai-send aria-label="发送问题">发送 ↑</button>
+            </div>
+            <input id="ai-device" data-ai-device hidden maxlength="120" aria-label="设备和偏好" placeholder="选填，例如 Windows 11、8GB 内存、优先免费" />
+          </form>
+          <p class="ai-notice">发送即同意将问题、所填偏好及最近对话摘要交给 DeepSeek 处理。请勿输入隐私或密钥。AI 回答仅供参考，记录保留 7 天，可随时删除。<a href="/">普通搜索</a></p>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <a class="brand" href="/">
+              <img src="/assets/logo-mono.svg" alt="" width="26" height="26" />
+              <span data-site-name>拾用</span>
+              <span class="brand-en">SHIYONG</span>
+            </a>
+            <p data-site-tagline>网站与软件目录</p>
+          </div>
+          <div>
+            <h4>浏览</h4>
+            <a href="/websites">找网站</a>
+            <a href="/software">找软件</a>
+            <a href="/friends">拾友</a>
+            <a href="/software?platform=windows">Windows</a>
+            <a href="/software?platform=android">Android</a>
+            <a href="/software?platform=macos">macOS</a>
+            <a href="/software?platform=linux">Linux</a>
+            <a href="/software?platform=ios">iOS</a>
+          </div>
+          <div>
+            <h4>站点</h4>
+            <a href="/about">关于拾用</a>
+            <a href="/submit">推荐资源</a>
+            <a href="/about#standards">收录标准</a>
+          </div>
+        </div>
+        <div class="foot-disclaimer">
+          <p><strong>免责声明</strong>资源仅供个人学习与交流，未经授权请勿用于商业用途；本站提供介绍与官方链接，不托管安装包；访问、下载或使用第三方资源的后果由使用者自行承担，本站不承担相关责任</p>
+          <p>合作与交流　<a href="mailto:mse320769@gmail.com">mse320769@gmail.com</a></p>
+          <p><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">豫ICP备2026067589号</a></p>
+        </div>
+        <div class="foot-bottom">
+          <span>© <span data-year>2026</span> <span data-site-name>拾用</span> SHIYONG · 本站不提供破解、激活与盗版资源</span>
+          <span>内容整理中 · 介绍先于链接</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

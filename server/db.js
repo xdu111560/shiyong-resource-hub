@@ -118,7 +118,7 @@ CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status, created
 `;
 
 // 添加式迁移：只加表/索引/列，不删列不改老表，老库升级后原管理员、资源、附件都保持原样。
-const SCHEMA_VERSION = 14;
+const SCHEMA_VERSION = 15;
 
 // 本轮新增的资源列：官网与 B 站教程资料。老库用 ALTER TABLE 逐列补齐，可重复执行。
 const RESOURCE_EXTRA_COLUMNS = [
@@ -401,6 +401,22 @@ function initDb(options = {}) {
     CREATE INDEX IF NOT EXISTS idx_reports_owner ON resource_reports(visitor_id,id);
     CREATE INDEX IF NOT EXISTS idx_reports_queue ON resource_reports(status,id);
     CREATE UNIQUE INDEX IF NOT EXISTS idx_reports_open ON resource_reports(visitor_id,resource_id) WHERE status IN ('pending','working');
+  `);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS ai_usage(
+      id INTEGER PRIMARY KEY, uid INTEGER NOT NULL, at INTEGER NOT NULL, day TEXT NOT NULL,
+      device TEXT NOT NULL, ip TEXT NOT NULL, state TEXT NOT NULL, cost INTEGER NOT NULL,
+      units INTEGER NOT NULL, tokens INTEGER DEFAULT 0, topic TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS ai_period ON ai_usage(day,uid);
+    CREATE INDEX IF NOT EXISTS ai_rate ON ai_usage(at);
+    CREATE TABLE IF NOT EXISTS ai_turns(
+      id INTEGER PRIMARY KEY, uid INTEGER NOT NULL REFERENCES visitors(id) ON DELETE CASCADE,
+      thread TEXT NOT NULL, at INTEGER NOT NULL, question TEXT NOT NULL, answer TEXT NOT NULL, ids TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS ai_threads ON ai_turns(uid,thread,at);
+    CREATE TABLE IF NOT EXISTS ai_settings(id INTEGER PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS ai_events(id INTEGER PRIMARY KEY, at INTEGER, actor TEXT, uid INTEGER, change TEXT);
   `);
   db.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`);
   seedDefaults();

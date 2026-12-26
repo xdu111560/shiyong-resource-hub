@@ -1,0 +1,339 @@
+'use strict';
+const crypto = require('node:crypto');
+const express = require('express');
+const { q, transaction, getSecret, setSecret } = require('./db');
+const visitors = require('./visitors');
+const budget = require('./ai-budget');
+const search = require('./ai-search');
+const { httpError } = require('./errors');
+const config = require('./config');
+
+const router = express.Router();
+const admin = express.Router();
+const week = 7 * 86400000;
+const cache = new Map();
+const clearedAt = new Map();
+const presets = [
+  '电脑和手机之间怎么传文件？',
+  '有哪些画流程图的工具？',
+  'Ollama 和 Chatbox 有什么区别？',
+  '新电脑适合安装哪些工具？',
+];
+const secret = () => process.env.SHIYONG_DEEPSEEK_KEY?.trim();
+
+function cleanup() {
+  const now = Date.now();
+  q.run('DELETE FROM ai_turns WHERE at<?', now - week);
+  q.run('DELETE FROM ai_usage WHERE at<?', now - 40 * 86400000);
+  q.run("UPDATE ai_usage SET state='unknown',units=0 WHERE state='pending' AND at<?", now - 90000);
+  for (const [k, v] of cache) {
+    if (!v || v.expires <= now) cache.delete(k);
+  }
+  for (const [uid, ts] of clearedAt) {
+    if (now - ts > 120000) clearedAt.delete(uid);
+  }
+}
+
+function deviceTag(req, res) {
+  let key = getSecret('ai-device');
+  if (!key) {
+    key = crypto.randomBytes(32).toString('hex');
+    setSecret('ai-device', key);
+  }
+  const sign = (id) => crypto.createHmac('sha256', key).update(id).digest('hex');
+  const found = /(?:^|;\s*)sy_ai=([a-f0-9]{32})\.([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '');
+  if (found && sign(found[1]) === found[2]) return found[1];
+  const id = crypto.randomBytes(16).toString('hex');
+  res.cookie('sy_ai', id + '.' + sign(id), {
+    httpOnly: true,
+    secure: config.cookieSecure,
+    sameSite: 'lax',
+    maxAge: 90 * 86400000,
+    path: '/api/ai',
+  });
+  return id;
+}
+
+function noStore(req, res, next) {
+  res.set('Cache-Control', 'private, no-store');
+  res.vary('Cookie');
+  next();
+}
+
+router.use(noStore, express.json({ limit: '10kb' }), (req, res, next) => {
+  const current = visitors.getVisitorSession(req);
+  if (!current) throw httpError(401, 'AUTH_REQUIRED', '请先创建或恢复身份');
+  if (current.visitor.status !== 'active') throw httpError(403, 'AI_DISABLED', '当前身份暂不可用');
+  if (!['GET', 'HEAD'].includes(req.method)) {
+    visitors.requireSameOrigin(req);
+    visitors.requireVisitorCsrf(req, current.session);
+  }
+  req.viewer = current.visitor;
+  req.device = deviceTag(req, res);
+  next();
+});
+
+function past(uid, thread, n = 40) {
+  return q
+    .all(
+      'SELECT question,answer,ids FROM ai_turns WHERE uid=? AND thread=? AND at>=? ORDER BY id DESC LIMIT ?',
+      uid,
+      thread,
+      Date.now() - week,
+      n
+    )
+    .reverse();
+}
+
+router.get('/me', (req, res) => {
+  const threads = q.all(
+    'SELECT thread,max(at) AS at FROM ai_turns WHERE uid=? AND at>=? GROUP BY thread ORDER BY at DESC LIMIT 30',
+    req.viewer.id,
+    Date.now() - week
+  );
+  for (const t of threads) {
+    t.title = q.get(
+      'SELECT substr(question,1,32) title FROM ai_turns WHERE uid=? AND thread=? AND at>=? ORDER BY id LIMIT 1',
+      req.viewer.id,
+      t.thread,
+      Date.now() - week
+    )?.title;
+  }
+  res.json({ quota: budget.quota(req.viewer), configured: !!secret(), threads, presets });
+});
+
+router.get('/threads/:thread', (req, res) =>
+  res.json({
+    turns: past(req.viewer.id, req.params.thread).map((x) => ({
+      question: x.question,
+      answer: x.answer,
+      cards: search.cards(JSON.parse(x.ids)),
+    })),
+  })
+);
+
+router.delete('/threads/:thread', (req, res) => {
+  q.run('DELETE FROM ai_turns WHERE uid=? AND thread=?', req.viewer.id, req.params.thread);
+  res.json({ ok: true });
+});
+
+router.delete('/threads', (req, res) => {
+  clearedAt.set(req.viewer.id, Date.now());
+  q.run('DELETE FROM ai_turns WHERE uid=?', req.viewer.id);
+  res.json({ ok: true });
+});
+
+// Split SSE frames across arbitrary network chunk boundaries. Never forward provider errors or reasoning.
+async function complete(messages, job, signal, emit, usage) {
+  const response = await fetch('https://api.deepseek.com/chat/completions', {
+    method: 'POST',
+    redirect: 'error',
+    signal,
+    headers: { authorization: 'Bearer ' + secret(), 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: 'deepseek-flash',
+      thinking: { type: 'disabled' },
+      messages,
+      max_tokens: job.maxTokens,
+      stream: true,
+      stream_options: { include_usage: true },
+    }),
+  });
+  if (!response.ok) throw Error('provider ' + response.status);
+  let pending = '';
+  let done = false;
+  for await (const part of response.body.pipeThrough(new TextDecoderStream())) {
+    pending += part;
+    if (pending.length > 131072) throw Error('frame limit');
+    const lines = pending.split('\n');
+    pending = lines.pop();
+    for (const line of lines) {
+      if (!line.startsWith('data:')) continue;
+      const raw = line.slice(5).trim();
+      if (raw === '[DONE]') {
+        done = true;
+        break;
+      }
+      const frame = JSON.parse(raw);
+      if (frame.usage) Object.assign(usage, frame.usage);
+      const piece = frame.choices?.[0]?.delta?.content;
+      if (typeof piece === 'string') emit(piece);
+    }
+    if (done) break;
+  }
+  if (!done) throw Error('incomplete');
+}
+
+function answerStream(data, send) {
+  let ids = null;
+  let buffer = '';
+  let answer = '';
+  const validIds = new Set((data.items || []).map((r) => r.id));
+
+  const line = (text) => {
+    let content = text;
+    if (ids === null) {
+      const trimmed = text.trim();
+      if (!trimmed || /^```(?:json)?$/i.test(trimmed)) return;
+      const match = trimmed.match(/^\[([\d,\s]*)\](.*)$/);
+      if (match) {
+        try {
+          const parsed = JSON.parse('[' + match[1] + ']');
+          ids = [...new Set(parsed)].filter((id) => validIds.has(id)).slice(0, 5);
+        } catch {
+          ids = [];
+        }
+        const rest = match[2].trim();
+        if (!rest) return;
+        content = rest;
+      } else {
+        ids = [];
+      }
+    }
+    if (/^```$/.test(content.trim())) return;
+    const cleaned = content.replace(/(?:https?:\/\/|www\.)[^\s]+/gi, '（请查看下方站内详情）').trimEnd();
+    if (!cleaned && !answer) return;
+    const delta = (answer ? '\n' : '') + cleaned;
+    answer += delta;
+    send({ delta });
+  };
+
+  return {
+    add(piece) {
+      buffer += piece;
+      if (buffer.length + answer.length > 12000) throw Error('output limit');
+      const parts = buffer.split('\n');
+      buffer = parts.pop();
+      parts.forEach(line);
+    },
+    finish() {
+      line(buffer);
+      if (!answer.trim()) throw Error('empty');
+      return { answer: answer.trim(), ids: ids || [] };
+    },
+  };
+}
+
+async function chat(req, res) {
+  const { question, thread, device = '', resourceId = null } = req.body || {};
+  if (
+    typeof question !== 'string' ||
+    !question.trim() ||
+    question.length > 1000 ||
+    typeof device !== 'string' ||
+    device.length > 120 ||
+    (resourceId !== null && !Number.isSafeInteger(resourceId)) ||
+    (thread != null && (typeof thread !== 'string' || !/^[a-f0-9]{32}$/.test(thread)))
+  ) {
+    throw httpError(400, 'AI_INPUT', '请输入 1–1000 字的问题');
+  }
+  if (/sk-[a-z0-9_-]{16,}|恢复凭证[：:]\s*\S+|-----BEGIN .*PRIVATE KEY/i.test(question + device)) {
+    throw httpError(400, 'AI_PRIVATE', '请移除密钥或恢复凭证后重试');
+  }
+  const user = req.viewer;
+  const uid = user.id;
+  const prior = thread ? past(uid, thread, 6) : [];
+  if (thread && !prior.length) throw httpError(404, 'AI_THREAD', '会话已过期，请新建对话');
+
+  const id = thread || crypto.randomBytes(16).toString('hex');
+  const data = search.retrieve(question, prior, resourceId, device);
+  const messages = search.messages(data, prior, question, device);
+  const key = !thread && !device && !resourceId && presets.includes(question) ? JSON.stringify(messages) : null;
+  const hit = key && cache.get(question);
+  const cached = Boolean(hit && hit.key === key && hit.expires > Date.now());
+  const status = budget.quota(user);
+  if (status.blocked || !status.enabled || !secret()) {
+    throw httpError(503, 'AI_DISABLED', '助手暂未开放，普通搜索可正常使用');
+  }
+
+  const ipTag = visitors.visitorIpTag(req);
+  let job = null;
+  if (cached) {
+    budget.checkCacheAccess(user, ipTag);
+  } else {
+    job = budget.reserve(user, ipTag, req.device, Buffer.byteLength(JSON.stringify(messages)), data.topic);
+  }
+
+  res.set({ 'Content-Type': 'text/event-stream; charset=utf-8', 'X-Accel-Buffering': 'no' });
+  const send = (obj) => {
+    if (!res.destroyed) res.write('data: ' + JSON.stringify(obj) + '\n\n');
+  };
+  const controller = new AbortController();
+  const usage = {};
+  const startedAt = Date.now();
+  const timer = setTimeout(() => controller.abort(), 45000);
+  res.on('close', () => controller.abort());
+  try {
+    send({ status: '正在核对 ' + data.items.length + ' 条站内资料' });
+    let result;
+    if (cached) {
+      result = hit.result;
+    } else {
+      const out = answerStream(data, send);
+      await complete(messages, job, controller.signal, out.add, usage);
+      result = out.finish();
+    }
+    const current = visitors.getVisitorSession(req);
+    if (!current || current.visitor.status !== 'active' || res.destroyed) throw Error('session ended');
+    const cards = search.cards(result.ids);
+    transaction(() => {
+      if (thread && !past(uid, thread, 1).length) throw Error('deleted');
+      if ((clearedAt.get(uid) || 0) >= startedAt) throw Error('cleared');
+      if (job) budget.settle(job, true, usage);
+      q.run(
+        'INSERT INTO ai_turns(uid,thread,at,question,answer,ids) VALUES(?,?,?,?,?,?)',
+        uid,
+        id,
+        Date.now(),
+        question,
+        result.answer,
+        JSON.stringify(result.ids)
+      );
+      q.run(
+        'DELETE FROM ai_turns WHERE uid=? AND id NOT IN (SELECT id FROM ai_turns WHERE uid=? ORDER BY id DESC LIMIT 150)',
+        uid,
+        uid
+      );
+    });
+    if (key && !cached) cache.set(question, { key, result, expires: Date.now() + 3600000 });
+    send({ done: true, thread: id, answer: result.answer, cards, cached, quota: budget.quota(user) });
+  } catch {
+    if (job) budget.settle(job, false, usage);
+    send({ error: '生成中断，未扣个人额度。请稍后重试，或使用普通搜索。' });
+  } finally {
+    clearTimeout(timer);
+    res.end();
+  }
+}
+
+router.post('/chat', (req, res, next) => chat(req, res).catch(next));
+
+admin.use(noStore);
+admin.get('/', (req, res) => {
+  const term = String(req.query.q || '').slice(0, 32);
+  const users = q.all(
+    'SELECT id,nickname,created_at FROM visitors WHERE instr(nickname,?)>0 ORDER BY id DESC LIMIT 40',
+    term
+  );
+  res.json({
+    configured: !!secret(),
+    settings: budget.settings(),
+    totals: budget.totals(),
+    topics: q.all('SELECT topic,count(*) n FROM ai_usage WHERE at>=? GROUP BY topic ORDER BY n DESC', Date.now() - week),
+    users: users.map((u) => ({
+      id: u.id,
+      name: u.nickname,
+      limits: budget.settings(u.id),
+      quota: budget.quota(u),
+    })),
+  });
+});
+
+admin.put('/:id', (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isSafeInteger(id) || id < 0) throw httpError(400, 'AI_CONFIG', '编号无效');
+  budget.set(id, req.body, req.admin.adminId);
+  res.json({ ok: true });
+});
+
+module.exports = { router, admin, cleanup, answerStream };
