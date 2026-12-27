@@ -118,7 +118,7 @@ CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status, created
 `;
 
 // 添加式迁移：只加表/索引/列，不删列不改老表，老库升级后原管理员、资源、附件都保持原样。
-const SCHEMA_VERSION = 17;
+const SCHEMA_VERSION = 18;
 
 // 本轮新增的资源列：官网与 B 站教程资料。老库用 ALTER TABLE 逐列补齐，可重复执行。
 const RESOURCE_EXTRA_COLUMNS = [
@@ -338,6 +338,21 @@ function migrateAdminColumns() {
   db.exec("UPDATE admins SET role = 'super' WHERE LOWER(username) = 'admin' AND role != 'super';");
 }
 
+/** 管理员团队聊天多媒体与永久保存扩展（v18）。 */
+function migrateAdminChatColumns() {
+  const columns = new Set(db.prepare('PRAGMA table_info(admin_messages)').all().map((row) => row.name));
+  if (!columns.has('msg_type')) db.exec("ALTER TABLE admin_messages ADD COLUMN msg_type TEXT NOT NULL DEFAULT 'text';");
+  if (!columns.has('media_file')) db.exec("ALTER TABLE admin_messages ADD COLUMN media_file TEXT NOT NULL DEFAULT '';");
+  if (!columns.has('media_mime')) db.exec("ALTER TABLE admin_messages ADD COLUMN media_mime TEXT NOT NULL DEFAULT '';");
+  if (!columns.has('media_name')) db.exec("ALTER TABLE admin_messages ADD COLUMN media_name TEXT NOT NULL DEFAULT '';");
+  if (!columns.has('media_size')) db.exec('ALTER TABLE admin_messages ADD COLUMN media_size INTEGER NOT NULL DEFAULT 0;');
+  if (!columns.has('is_pinned')) db.exec('ALTER TABLE admin_messages ADD COLUMN is_pinned INTEGER NOT NULL DEFAULT 0;');
+  if (!columns.has('pinned_by')) db.exec('ALTER TABLE admin_messages ADD COLUMN pinned_by INTEGER;');
+  if (!columns.has('pinned_at')) db.exec('ALTER TABLE admin_messages ADD COLUMN pinned_at TEXT;');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_admin_messages_retention ON admin_messages(is_pinned, created_at);');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_admin_messages_channel_time ON admin_messages(channel, created_at);');
+}
+
 const DEFAULT_SETTINGS = {
   siteName: '拾用',
   tagline: '网站与软件目录',
@@ -468,6 +483,7 @@ function initDb(options = {}) {
     );
     CREATE INDEX IF NOT EXISTS idx_admin_messages_channel ON admin_messages(channel, id);
   `);
+  migrateAdminChatColumns();
   db.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`);
   seedDefaults();
   return db;

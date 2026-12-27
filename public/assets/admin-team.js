@@ -71,16 +71,80 @@
   let renderedMessages = [];
   let chatStream = null;
   let unreadCount = 0;
+  let retentionDays = 30;
+  let imageMaxMb = 10;
+  let videoMaxMb = 30;
+  let pendingFile = null;
+  let pendingPreviewUrl = null;
+  let searchState = { offset: 0, total: 0, hasMore: false, items: [] };
+
+  const EMOJI_GROUPS = [
+    {
+      label: '常用',
+      items: ['😀', '😄', '😁', '😂', '🥹', '😉', '😊', '😎', '🥳', '🤔', '😅', '😮', '😭', '😤', '😴', '🤯', '🫡', '🤝', '🫶', '🙏', '🔥', '✨', '🎉', '💯'],
+    },
+    {
+      label: '手势',
+      items: ['👍', '👎', '👌', '✌️', '🤞', '👏', '🙌', '💪', '👀', '✍️', '📌', '📍', '✅', '❌', '⚠️', '❓', '❗', '💡', '🚀', '⚡', '🛠️', '📦', '📁', '🔗'],
+    },
+    {
+      label: '运营',
+      items: ['📢', '📊', '📈', '📝', '🔍', '🔎', '🧪', '🐛', '🛡️', '🔒', '🔑', '🌐', '💻', '📱', '🖥️', '🎮', '🎬', '🖼️', '🎨', '🤖', '⏰', '📅', '☕', '🍵'],
+    },
+    {
+      label: '符号',
+      items: ['❤️', '🧡', '💛', '💚', '💙', '💜', '⭐', '🌟', '💎', '🏆', '🎯', '🔔', '🔕', '💬', '💭', '🏷️', '🔖', '➡️', '⬆️', '🔄', '🆕', '🆗', '🔝', '🏁'],
+    },
+  ];
 
   // ---------- 2. 团队实时聊天 ----------
   const channelListEl = document.getElementById('chat-channel-list');
   const chatTitleEl = document.getElementById('chat-active-title');
+  const chatRetentionHintEl = document.getElementById('chat-retention-hint');
   const chatLiveEl = document.getElementById('chat-live-status');
   const chatMessagesEl = document.getElementById('chat-messages');
   const chatFormEl = document.getElementById('chat-form');
   const chatInputEl = document.getElementById('chat-input');
   const chatSendBtn = document.getElementById('chat-send');
   const chatRefreshBtn = document.getElementById('chat-refresh-peers');
+  const chatDropzoneEl = document.getElementById('chat-dropzone');
+  const chatEmojiBtn = document.getElementById('chat-emoji-btn');
+  const chatEmojiPopover = document.getElementById('chat-emoji-popover');
+  const chatImageBtn = document.getElementById('chat-image-btn');
+  const chatVideoBtn = document.getElementById('chat-video-btn');
+  const chatImageInput = document.getElementById('chat-image-input');
+  const chatVideoInput = document.getElementById('chat-video-input');
+  const chatPendingEl = document.getElementById('chat-pending-media');
+  const chatPinOnSendEl = document.getElementById('chat-pin-on-send');
+  const chatSearchToggle = document.getElementById('chat-search-toggle');
+  const chatSearchDrawer = document.getElementById('chat-search-drawer');
+  const chatSearchForm = document.getElementById('chat-search-form');
+  const chatSearchQ = document.getElementById('chat-search-q');
+  const chatSearchScope = document.getElementById('chat-search-scope');
+  const chatSearchType = document.getElementById('chat-search-type');
+  const chatSearchFrom = document.getElementById('chat-search-from');
+  const chatSearchTo = document.getElementById('chat-search-to');
+  const chatSearchPinned = document.getElementById('chat-search-pinned');
+  const chatSearchReset = document.getElementById('chat-search-reset');
+  const chatSearchStatus = document.getElementById('chat-search-status');
+  const chatSearchResults = document.getElementById('chat-search-results');
+  const chatLightbox = document.getElementById('chat-lightbox');
+  const chatLightboxTitle = document.getElementById('chat-lightbox-title');
+  const chatLightboxImg = document.getElementById('chat-lightbox-img');
+  const chatLightboxClose = document.getElementById('chat-lightbox-close');
+
+  function formatBytes(n) {
+    const num = Number(n || 0);
+    if (num < 1024) return `${num} B`;
+    if (num < 1024 * 1024) return `${(num / 1024).toFixed(1)} KB`;
+    return `${(num / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function channelLabelByKey(key) {
+    const found = channelCache.find((c) => c.key === key);
+    if (found) return (found.kind === 'lobby' ? '# ' : '私聊 · ') + found.label;
+    return key === 'lobby' ? '# 全部管理员群聊' : key;
+  }
 
   function setUnread(n) {
     unreadCount = Math.max(0, n);
@@ -91,6 +155,195 @@
 
   function isChatVisible() {
     return chatPanel && !chatPanel.classList.contains('hidden');
+  }
+
+  function clearPendingFile() {
+    pendingFile = null;
+    if (pendingPreviewUrl) {
+      URL.revokeObjectURL(pendingPreviewUrl);
+      pendingPreviewUrl = null;
+    }
+    if (chatImageInput) chatImageInput.value = '';
+    if (chatVideoInput) chatVideoInput.value = '';
+    if (chatPendingEl) {
+      chatPendingEl.textContent = '';
+      chatPendingEl.hidden = true;
+    }
+  }
+
+  function attachFile(file) {
+    if (!file) return;
+    const isImage = /^image\/(png|jpeg|gif|webp)$/i.test(file.type) || /\.(png|jpe?g|gif|webp)$/i.test(file.name);
+    const isVideo = /^video\/(mp4|webm|quicktime)$/i.test(file.type) || /\.(mp4|webm|mov)$/i.test(file.name);
+    if (!isImage && !isVideo) {
+      alert('仅支持 PNG/JPEG/GIF/WebP 图片，或 MP4/WebM/MOV 视频');
+      return;
+    }
+    const maxBytes = (isImage ? imageMaxMb : videoMaxMb) * 1024 * 1024;
+    if (file.size > maxBytes) {
+      alert(`${isImage ? '图片' : '视频'}大小超过上限（最大 ${isImage ? imageMaxMb : videoMaxMb}MB）`);
+      return;
+    }
+    clearPendingFile();
+    pendingFile = file;
+    if (!chatPendingEl) return;
+    chatPendingEl.textContent = '';
+
+    const infoParts = [];
+    if (isImage) {
+      const thumbImg = el('img', { class: 'chat-pending-thumb', alt: file.name });
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (pendingFile === file && typeof reader.result === 'string') {
+          thumbImg.src = reader.result;
+        }
+      };
+      reader.readAsDataURL(file);
+      infoParts.push(thumbImg);
+    } else {
+      infoParts.push(el('span', { class: 'chat-pending-thumb is-video', text: '🎬' }));
+    }
+    infoParts.push(
+      el('div', { class: 'chat-pending-meta' }, [
+        el('span', { class: 'chat-pending-name', text: file.name || (isImage ? '截图.png' : '视频.mp4') }),
+        el('span', { class: 'muted', text: `${isImage ? '图片' : '视频'} · ${formatBytes(file.size)}` }),
+      ])
+    );
+    const removeBtn = el('button', { type: 'button', class: 'mini', text: '移除' });
+    removeBtn.addEventListener('click', clearPendingFile);
+    chatPendingEl.append(el('div', { class: 'chat-pending-info' }, infoParts), removeBtn);
+    chatPendingEl.hidden = false;
+    if (chatInputEl) chatInputEl.focus();
+  }
+
+  function openLightbox(url, title) {
+    if (!chatLightbox || !chatLightboxImg) return;
+    chatLightboxImg.src = url;
+    if (chatLightboxTitle) chatLightboxTitle.textContent = title || '查看图片';
+    chatLightbox.showModal();
+  }
+  if (chatLightboxClose && chatLightbox) {
+    chatLightboxClose.addEventListener('click', () => chatLightbox.close());
+    chatLightbox.addEventListener('click', (e) => {
+      if (e.target === chatLightbox) chatLightbox.close();
+    });
+  }
+
+  // 表情选择器
+  let emojiTabIdx = 0;
+  function insertEmoji(emoji) {
+    if (!chatInputEl) return;
+    const start = chatInputEl.selectionStart ?? chatInputEl.value.length;
+    const end = chatInputEl.selectionEnd ?? chatInputEl.value.length;
+    const before = chatInputEl.value.slice(0, start);
+    const after = chatInputEl.value.slice(end);
+    chatInputEl.value = before + emoji + after;
+    const caret = start + emoji.length;
+    chatInputEl.focus();
+    try { chatInputEl.setSelectionRange(caret, caret); } catch { /* ignore */ }
+  }
+
+  function renderEmojiPopover() {
+    if (!chatEmojiPopover) return;
+    chatEmojiPopover.textContent = '';
+    const tabs = el(
+      'div',
+      { class: 'chat-emoji-tabs' },
+      EMOJI_GROUPS.map((g, idx) => {
+        const btn = el('button', {
+          type: 'button',
+          class: 'chat-emoji-tab' + (idx === emojiTabIdx ? ' is-active' : ''),
+          text: g.label,
+        });
+        btn.addEventListener('click', () => {
+          emojiTabIdx = idx;
+          renderEmojiPopover();
+        });
+        return btn;
+      })
+    );
+    const grid = el(
+      'div',
+      { class: 'chat-emoji-grid' },
+      EMOJI_GROUPS[emojiTabIdx].items.map((emoji) => {
+        const btn = el('button', { type: 'button', class: 'chat-emoji-cell', text: emoji, title: emoji });
+        btn.addEventListener('click', () => insertEmoji(emoji));
+        return btn;
+      })
+    );
+    chatEmojiPopover.append(tabs, grid);
+  }
+
+  function closeEmojiPopover() {
+    if (!chatEmojiPopover || !chatEmojiBtn) return;
+    chatEmojiPopover.hidden = true;
+    chatEmojiBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  if (chatEmojiBtn && chatEmojiPopover) {
+    renderEmojiPopover();
+    chatEmojiPopover.addEventListener('click', (e) => e.stopPropagation());
+    chatEmojiBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = chatEmojiPopover.hidden;
+      chatEmojiPopover.hidden = !willOpen;
+      chatEmojiBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+    document.addEventListener('click', (e) => {
+      if (!chatEmojiPopover.hidden && !chatEmojiPopover.contains(e.target) && e.target !== chatEmojiBtn) {
+        closeEmojiPopover();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !chatEmojiPopover.hidden) closeEmojiPopover();
+    });
+  }
+
+  if (chatImageBtn && chatImageInput) {
+    chatImageBtn.addEventListener('click', () => chatImageInput.click());
+    chatImageInput.addEventListener('change', () => {
+      if (chatImageInput.files && chatImageInput.files[0]) attachFile(chatImageInput.files[0]);
+    });
+  }
+  if (chatVideoBtn && chatVideoInput) {
+    chatVideoBtn.addEventListener('click', () => chatVideoInput.click());
+    chatVideoInput.addEventListener('change', () => {
+      if (chatVideoInput.files && chatVideoInput.files[0]) attachFile(chatVideoInput.files[0]);
+    });
+  }
+  if (chatInputEl) {
+    chatInputEl.addEventListener('paste', (e) => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.kind === 'file' && /^image\//.test(item.type)) {
+          const f = item.getAsFile();
+          if (f) {
+            e.preventDefault();
+            attachFile(f);
+            break;
+          }
+        }
+      }
+    });
+  }
+  if (chatDropzoneEl) {
+    chatDropzoneEl.addEventListener('dragover', (e) => {
+      if (e.dataTransfer && e.dataTransfer.types && e.dataTransfer.types.includes('Files')) {
+        e.preventDefault();
+        chatDropzoneEl.classList.add('is-dragover');
+      }
+    });
+    chatDropzoneEl.addEventListener('dragleave', (e) => {
+      if (!chatDropzoneEl.contains(e.relatedTarget)) chatDropzoneEl.classList.remove('is-dragover');
+    });
+    chatDropzoneEl.addEventListener('drop', (e) => {
+      chatDropzoneEl.classList.remove('is-dragover');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        e.preventDefault();
+        attachFile(e.dataTransfer.files[0]);
+      }
+    });
   }
 
   function renderChannels() {
@@ -121,13 +374,38 @@
     }
   }
 
-  function renderMessages() {
+  function renderMessages(options = {}) {
     if (!chatMessagesEl) return;
     chatMessagesEl.textContent = '';
     if (!renderedMessages.length) {
-      chatMessagesEl.append(el('p', { class: 'chat-empty', text: '当前频道还没有消息，发一句开启沟通吧。' }));
+      chatMessagesEl.append(el('p', { class: 'chat-empty', text: '当前频道还没有消息，发一句或发张图开启沟通吧。' }));
       return;
     }
+
+    if (renderedMessages.length >= 40) {
+      const olderBtn = el('button', { type: 'button', class: 'mini chat-load-older', text: '加载更早记录' });
+      olderBtn.addEventListener('click', async () => {
+        const oldestId = renderedMessages[0]?.id;
+        if (!oldestId) return;
+        olderBtn.disabled = true;
+        try {
+          const data = await api(`/chat/messages?channel=${encodeURIComponent(activeChannel)}&beforeId=${oldestId}&limit=40`);
+          const older = data.items || [];
+          if (!older.length) {
+            olderBtn.textContent = '已显示最早记录';
+            return;
+          }
+          const existing = new Set(renderedMessages.map((m) => m.id));
+          renderedMessages = [...older.filter((m) => !existing.has(m.id)), ...renderedMessages];
+          renderMessages({ preserveTop: true });
+        } catch (err) {
+          alert(err.message);
+          olderBtn.disabled = false;
+        }
+      });
+      chatMessagesEl.append(olderBtn);
+    }
+
     const myId = sessionInfo?.adminId;
     const iAmSuper = Boolean(sessionInfo?.isSuper);
     for (const msg of renderedMessages) {
@@ -136,14 +414,42 @@
       if (msg.senderRole === 'super') {
         metaParts.push(el('span', { class: 'chat-role-pill is-super', text: '总管理员' }));
       }
+      if (msg.isPinned) {
+        metaParts.push(el('span', { class: 'chat-pin-pill', text: '📌 永久保存' }));
+      }
       metaParts.push(el('span', { text: formatTime(msg.createdAt) }));
+
+      const pinBtn = el('button', {
+        type: 'button',
+        class: 'chat-pin-btn' + (msg.isPinned ? ' is-active' : ''),
+        text: msg.isPinned ? '取消永久' : '永久保存',
+      });
+      pinBtn.addEventListener('click', async () => {
+        pinBtn.disabled = true;
+        try {
+          const res = await api(`/chat/messages/${msg.id}/pin`, {
+            method: 'PATCH',
+            body: { pinned: !msg.isPinned },
+          });
+          if (res.message) {
+            const idx = renderedMessages.findIndex((m) => m.id === msg.id);
+            if (idx >= 0) renderedMessages[idx] = res.message;
+            renderMessages({ keepScroll: true });
+          }
+        } catch (err) {
+          alert(err.message);
+          pinBtn.disabled = false;
+        }
+      });
+      metaParts.push(pinBtn);
+
       if (isMe || iAmSuper) {
         const delBtn = el('button', { type: 'button', class: 'chat-recall', text: isMe ? '撤回' : '删除' });
         delBtn.addEventListener('click', async () => {
           try {
             await api(`/chat/messages/${msg.id}`, { method: 'DELETE' });
             renderedMessages = renderedMessages.filter((m) => m.id !== msg.id);
-            renderMessages();
+            renderMessages({ keepScroll: true });
             loadChatPeers();
           } catch (err) {
             alert(err.message);
@@ -151,20 +457,209 @@
         });
         metaParts.push(delBtn);
       }
+
+      const bubbleChildren = [];
+      if (msg.media && msg.msgType === 'image') {
+        const img = el('img', {
+          class: 'chat-media-img',
+          src: msg.media.url,
+          alt: msg.media.name || '聊天图片',
+          loading: 'lazy',
+        });
+        img.addEventListener('click', () => openLightbox(msg.media.url, msg.media.name));
+        bubbleChildren.push(img);
+        bubbleChildren.push(el('span', { class: 'chat-media-caption', text: `${msg.media.name} · ${formatBytes(msg.media.size)}` }));
+      } else if (msg.media && msg.msgType === 'video') {
+        const video = el('video', {
+          class: 'chat-media-video',
+          src: msg.media.url,
+          controls: true,
+          preload: 'metadata',
+          playsinline: true,
+        });
+        bubbleChildren.push(video);
+        bubbleChildren.push(el('span', { class: 'chat-media-caption', text: `🎬 ${msg.media.name} · ${formatBytes(msg.media.size)}` }));
+      }
+      if (msg.body) {
+        bubbleChildren.push(el('div', { text: msg.body }));
+      }
+
       chatMessagesEl.append(
-        el('article', { class: 'chat-item' + (isMe ? ' is-me' : ''), dataset: { messageId: String(msg.id) } }, [
-          el('div', { class: 'chat-meta' }, metaParts),
-          el('div', { class: 'chat-bubble', text: msg.body }),
-        ])
+        el(
+          'article',
+          {
+            class: 'chat-item' + (isMe ? ' is-me' : '') + (msg.isPinned ? ' is-pinned' : ''),
+            dataset: { messageId: String(msg.id) },
+          },
+          [
+            el('div', { class: 'chat-meta' }, metaParts),
+            el('div', { class: 'chat-bubble' }, bubbleChildren),
+          ]
+        )
       );
     }
-    chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+
+    if (options.highlightId) {
+      const target = chatMessagesEl.querySelector(`[data-message-id="${options.highlightId}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('is-flash');
+        setTimeout(() => target.classList.remove('is-flash'), 2400);
+        return;
+      }
+    }
+    if (!options.keepScroll && !options.preserveTop) {
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+  }
+
+  // 查询聊天记录
+  function appendHighlightedText(container, text, keyword) {
+    const str = String(text || '');
+    const kw = String(keyword || '').trim();
+    if (!kw) {
+      container.textContent = str;
+      return;
+    }
+    const lower = str.toLowerCase();
+    const needle = kw.toLowerCase();
+    let pos = 0;
+    while (pos < str.length) {
+      const idx = lower.indexOf(needle, pos);
+      if (idx === -1) {
+        container.append(document.createTextNode(str.slice(pos)));
+        break;
+      }
+      if (idx > pos) container.append(document.createTextNode(str.slice(pos, idx)));
+      container.append(el('mark', { text: str.slice(idx, idx + kw.length) }));
+      pos = idx + kw.length;
+    }
+  }
+
+  async function runChatSearch(append = false) {
+    if (!chatSearchResults || !chatSearchStatus) return;
+    const scope = chatSearchScope?.value === 'all' ? 'all' : activeChannel;
+    const qVal = String(chatSearchQ?.value || '').trim();
+    const typeVal = chatSearchType?.value || 'all';
+    const fromVal = chatSearchFrom?.value || '';
+    const toVal = chatSearchTo?.value || '';
+    const pinnedVal = chatSearchPinned?.checked ? '1' : '';
+    const nextOffset = append ? searchState.offset : 0;
+
+    const qs = new URLSearchParams({
+      channel: scope,
+      type: typeVal,
+      limit: '25',
+      offset: String(nextOffset),
+    });
+    if (qVal) qs.set('q', qVal);
+    if (fromVal) qs.set('from', fromVal);
+    if (toVal) qs.set('to', toVal);
+    if (pinnedVal) qs.set('pinned', '1');
+
+    chatSearchStatus.textContent = '正在查询聊天记录…';
+    try {
+      const data = await api('/chat/search?' + qs.toString());
+      const items = data.items || [];
+      searchState = {
+        total: Number(data.total || 0),
+        hasMore: Boolean(data.hasMore),
+        offset: nextOffset + items.length,
+        items: append ? [...searchState.items, ...items] : items,
+      };
+      chatSearchStatus.textContent = `共找到 ${searchState.total} 条记录（默认保留 ${retentionDays} 天，永久保存不受清理）`;
+      chatSearchResults.textContent = '';
+      if (!searchState.items.length) {
+        chatSearchResults.append(el('p', { class: 'muted small', text: '没有符合条件的聊天记录。' }));
+        return;
+      }
+      for (const item of searchState.items) {
+        const metaNodes = [
+          el('strong', { text: item.senderName }),
+          el('span', { class: 'chat-role-pill', text: channelLabelByKey(item.channel) }),
+          el('span', { text: formatTime(item.createdAt) }),
+        ];
+        if (item.isPinned) metaNodes.push(el('span', { class: 'chat-pin-pill', text: '📌 永久' }));
+        if (item.msgType === 'image') metaNodes.push(el('span', { text: `🖼️ ${item.media?.name || '图片'}` }));
+        if (item.msgType === 'video') metaNodes.push(el('span', { text: `🎬 ${item.media?.name || '视频'}` }));
+
+        const textEl = el('div', { class: 'chat-search-item-text' });
+        const snippet = item.body || (item.media ? item.media.name : '');
+        appendHighlightedText(textEl, snippet, qVal);
+
+        const jumpBtn = el('button', { type: 'button', class: 'mini', text: '定位到对话' });
+        jumpBtn.addEventListener('click', () => jumpToMessage(item.channel, item.id));
+
+        chatSearchResults.append(
+          el('div', { class: 'chat-search-item' }, [
+            el('div', { class: 'chat-search-item-body' }, [
+              el('div', { class: 'chat-search-item-meta' }, metaNodes),
+              textEl,
+            ]),
+            jumpBtn,
+          ])
+        );
+      }
+      if (searchState.hasMore) {
+        const moreBtn = el('button', { type: 'button', class: 'mini', text: '加载更多查询结果' });
+        moreBtn.addEventListener('click', () => runChatSearch(true));
+        chatSearchResults.append(moreBtn);
+      }
+    } catch (err) {
+      chatSearchStatus.textContent = err.message;
+    }
+  }
+
+  async function jumpToMessage(channelKey, messageId) {
+    activeChannel = channelKey || 'lobby';
+    if (chatTitleEl) chatTitleEl.textContent = channelLabelByKey(activeChannel);
+    renderChannels();
+    try {
+      const data = await api(`/chat/messages?channel=${encodeURIComponent(activeChannel)}&aroundId=${encodeURIComponent(String(messageId))}&limit=60`);
+      renderedMessages = data.items || [];
+      renderMessages({ highlightId: messageId });
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  if (chatSearchToggle && chatSearchDrawer) {
+    chatSearchToggle.addEventListener('click', () => {
+      const open = chatSearchDrawer.hidden;
+      chatSearchDrawer.hidden = !open;
+      chatSearchToggle.setAttribute('aria-expanded', String(open));
+      if (open && chatSearchQ) chatSearchQ.focus();
+    });
+  }
+  if (chatSearchForm) {
+    chatSearchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      runChatSearch(false);
+    });
+  }
+  if (chatSearchReset) {
+    chatSearchReset.addEventListener('click', () => {
+      if (chatSearchQ) chatSearchQ.value = '';
+      if (chatSearchScope) chatSearchScope.value = 'current';
+      if (chatSearchType) chatSearchType.value = 'all';
+      if (chatSearchFrom) chatSearchFrom.value = '';
+      if (chatSearchTo) chatSearchTo.value = '';
+      if (chatSearchPinned) chatSearchPinned.checked = false;
+      if (chatSearchStatus) chatSearchStatus.textContent = '';
+      if (chatSearchResults) chatSearchResults.textContent = '';
+    });
   }
 
   async function loadChatPeers() {
     try {
       const data = await api('/chat/peers');
       if (data.me) sessionInfo = { ...(sessionInfo || {}), adminId: data.me.id, ...data.me };
+      if (data.retentionDays) retentionDays = data.retentionDays;
+      if (data.imageMaxMb) imageMaxMb = data.imageMaxMb;
+      if (data.videoMaxMb) videoMaxMb = data.videoMaxMb;
+      if (chatRetentionHintEl) {
+        chatRetentionHintEl.textContent = `默认保存 ${retentionDays} 天 · 可手动永久保存`;
+      }
       channelCache = data.channels || [];
       if (!channelCache.some((c) => c.key === activeChannel)) activeChannel = 'lobby';
       const activeObj = channelCache.find((c) => c.key === activeChannel);
@@ -225,12 +720,23 @@
       }
       loadChatPeers();
     });
+    es.addEventListener('pin', (evt) => {
+      let data;
+      try { data = JSON.parse(evt.data); } catch { return; }
+      if (data && data.channel === activeChannel) {
+        const idx = renderedMessages.findIndex((m) => m.id === data.id);
+        if (idx >= 0) {
+          renderedMessages[idx] = { ...renderedMessages[idx], isPinned: Boolean(data.isPinned), pinnedAt: data.pinnedAt || null };
+          renderMessages({ keepScroll: true });
+        }
+      }
+    });
     es.addEventListener('delete', (evt) => {
       let data;
       try { data = JSON.parse(evt.data); } catch { return; }
       if (data && data.channel === activeChannel) {
         renderedMessages = renderedMessages.filter((m) => m.id !== data.id);
-        renderMessages();
+        renderMessages({ keepScroll: true });
       }
       loadChatPeers();
     });
@@ -243,14 +749,44 @@
     chatFormEl.addEventListener('submit', async (e) => {
       e.preventDefault();
       const body = String(chatInputEl?.value || '').trim();
-      if (!body || !chatSendBtn) return;
+      const pinned = Boolean(chatPinOnSendEl?.checked);
+      if ((!body && !pendingFile) || !chatSendBtn) return;
+      closeEmojiPopover();
       chatSendBtn.disabled = true;
+      const origLabel = chatSendBtn.textContent;
+      chatSendBtn.textContent = pendingFile ? '上传中…' : '发送中…';
       try {
-        const res = await api('/chat/messages', {
-          method: 'POST',
-          body: { channel: activeChannel, body },
-        });
+        let res;
+        if (pendingFile) {
+          const qs = new URLSearchParams({
+            channel: activeChannel,
+            filename: pendingFile.name || 'attachment',
+            pinned: pinned ? '1' : '0',
+          });
+          const headers = {
+            'x-csrf-token': csrfToken(),
+            'content-type': pendingFile.type || 'application/octet-stream',
+            'x-file-name': encodeURIComponent(pendingFile.name || 'attachment'),
+          };
+          if (body) headers['x-chat-caption'] = encodeURIComponent(body);
+          const resp = await fetch('/api/admin/chat/upload?' + qs.toString(), {
+            method: 'POST',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers,
+            body: pendingFile,
+          });
+          res = await resp.json().catch(() => ({}));
+          if (!resp.ok) throw new Error(res?.error?.message || `上传失败（HTTP ${resp.status}）`);
+          clearPendingFile();
+        } else {
+          res = await api('/chat/messages', {
+            method: 'POST',
+            body: { channel: activeChannel, body, pinned },
+          });
+        }
         if (chatInputEl) chatInputEl.value = '';
+        if (chatPinOnSendEl) chatPinOnSendEl.checked = false;
         if (res.message && !renderedMessages.some((m) => m.id === res.message.id)) {
           renderedMessages.push(res.message);
           renderMessages();
@@ -260,6 +796,7 @@
         alert(err.message);
       } finally {
         chatSendBtn.disabled = false;
+        chatSendBtn.textContent = origLabel;
         if (chatInputEl) chatInputEl.focus();
       }
     });

@@ -945,19 +945,86 @@
         </div>
         <div class="chat-channel-list" id="chat-channel-list"></div>
       </aside>
-      <div class="chat-main">
+      <div class="chat-main" id="chat-dropzone">
         <div class="chat-main-head">
-          <h3 id="chat-active-title"># 全部管理员群聊</h3>
-          <span class="chat-live-pill" id="chat-live-status"></span>
+          <div class="chat-head-left">
+            <h3 id="chat-active-title"># 全部管理员群聊</h3>
+            <span class="chat-retention-pill" id="chat-retention-hint">默认保存 30 天 · 可手动永久保存</span>
+          </div>
+          <div class="chat-head-right">
+            <span class="chat-live-pill" id="chat-live-status"></span>
+            <button type="button" class="mini" id="chat-search-toggle" aria-expanded="false">🔍 查询记录</button>
+          </div>
         </div>
+
+        <div class="chat-search-drawer" id="chat-search-drawer" hidden>
+          <form class="chat-search-form" id="chat-search-form">
+            <input class="input" type="search" id="chat-search-q" maxlength="100" placeholder="搜索文字、文件名或发言人…" aria-label="搜索聊天关键词" />
+            <select class="input" id="chat-search-scope" aria-label="查询范围">
+              <option value="current">当前频道</option>
+              <option value="all">全部我的频道</option>
+            </select>
+            <select class="input" id="chat-search-type" aria-label="消息类型">
+              <option value="all">全部类型</option>
+              <option value="text">纯文本</option>
+              <option value="image">图片</option>
+              <option value="video">视频</option>
+            </select>
+            <input class="input" type="date" id="chat-search-from" aria-label="起始日期" />
+            <input class="input" type="date" id="chat-search-to" aria-label="截止日期" />
+            <label class="chat-check-label">
+              <input type="checkbox" id="chat-search-pinned" />
+              <span>仅永久保存</span>
+            </label>
+            <button type="submit" class="btn-solid sm">查询</button>
+            <button type="button" class="btn-line sm" id="chat-search-reset">重置</button>
+          </form>
+          <div class="chat-search-status" id="chat-search-status"></div>
+          <div class="chat-search-results" id="chat-search-results"></div>
+        </div>
+
         <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
-        <form class="chat-composer" id="chat-form">
-          <label class="sr-only" for="chat-input">输入聊天消息</label>
-          <textarea id="chat-input" maxlength="1500" placeholder="输入消息，按 Enter 发送，Shift+Enter 换行…"></textarea>
-          <button type="submit" class="btn-solid" id="chat-send">发送</button>
-        </form>
+
+        <div class="chat-composer-wrap">
+          <div class="chat-toolbar">
+            <div class="chat-toolbar-left">
+              <div class="chat-emoji-anchor">
+                <button type="button" class="mini chat-tool-btn" id="chat-emoji-btn" aria-expanded="false" aria-controls="chat-emoji-popover">😊 表情</button>
+                <div class="chat-emoji-popover" id="chat-emoji-popover" role="dialog" aria-label="选择表情" hidden></div>
+              </div>
+              <button type="button" class="mini chat-tool-btn" id="chat-image-btn">🖼️ 图片</button>
+              <button type="button" class="mini chat-tool-btn" id="chat-video-btn">🎬 视频</button>
+              <input type="file" id="chat-image-input" accept="image/png,image/jpeg,image/gif,image/webp" hidden />
+              <input type="file" id="chat-video-input" accept="video/mp4,video/webm,video/quicktime" hidden />
+            </div>
+            <div class="chat-toolbar-right">
+              <label class="chat-check-label" title="勾选后，本条消息不会被 30 天定时清理">
+                <input type="checkbox" id="chat-pin-on-send" />
+                <span>📌 发送即永久保存</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="chat-pending-media" id="chat-pending-media" hidden></div>
+
+          <form class="chat-composer" id="chat-form">
+            <label class="sr-only" for="chat-input">输入聊天消息</label>
+            <textarea id="chat-input" maxlength="1500" placeholder="输入消息、粘贴截图或拖入图片/视频，Enter 发送，Shift+Enter 换行…"></textarea>
+            <button type="submit" class="btn-solid" id="chat-send">发送</button>
+          </form>
+        </div>
       </div>
     </section>
+
+    <dialog class="modal chat-lightbox" id="chat-lightbox" aria-label="查看原图">
+      <div class="modal-head">
+        <h2 id="chat-lightbox-title">查看图片</h2>
+        <button type="button" class="icon-btn" id="chat-lightbox-close" aria-label="关闭">✕</button>
+      </div>
+      <div class="chat-lightbox-body">
+        <img id="chat-lightbox-img" alt="聊天图片预览" />
+      </div>
+    </dialog>
 
     <section class="hidden" data-panel="team" id="admin-team-panel" aria-label="管理员账号管理">
       <div class="team-card">

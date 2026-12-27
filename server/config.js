@@ -80,6 +80,14 @@ const config = {
   // 后台补发恢复凭证：每个管理员每窗口最多调用次数（含失败），防止口令泄露后被刷接口。
   visitorReissueRateMax: envInt('ADMIN_REISSUE_RATE_MAX', 10),
   visitorReissueRateWindowMs: envInt('ADMIN_REISSUE_RATE_WINDOW_MINUTES', 60) * 60 * 1000,
+  // 后台团队聊天：私有媒体目录、单图/单视频上限、默认保留天数（标记永久保存除外）。
+  adminChatMediaDir: path.resolve(
+    process.env.ADMIN_CHAT_MEDIA_DIR ||
+      path.join(process.env.DATA_DIR || path.join(ROOT, 'data'), 'admin-chat-media')
+  ),
+  adminChatImageMaxBytes: envInt('ADMIN_CHAT_IMAGE_MAX_MB', 10) * 1024 * 1024,
+  adminChatVideoMaxBytes: envInt('ADMIN_CHAT_VIDEO_MAX_MB', 30) * 1024 * 1024,
+  adminChatRetentionDays: envInt('ADMIN_CHAT_RETENTION_DAYS', 30),
   // 可信公开源：只读服务端环境变量，绝不从 Host/X-Forwarded-Host 推导。
   publicOrigin: process.env.PUBLIC_ORIGIN || '',
 };

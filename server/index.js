@@ -10,11 +10,14 @@ const app = require('./app');
 initDb();
 const cleanupAI = require('./ai').cleanup;
 const cleanupAuthCodes = require('./visitor-auth').cleanupExpiredEmailCodes;
+const cleanupAdminChat = require('./admin-team').purgeExpiredChatMessages;
 cleanupAI();
 cleanupAuthCodes();
+cleanupAdminChat();
 setInterval(() => {
   cleanupAI();
   cleanupAuthCodes();
+  cleanupAdminChat();
 }, 3600000).unref();
 purgeExpiredSessions();
 
