@@ -45,6 +45,28 @@
     return b;
   }));
   if (!new URLSearchParams(location.search).get('resource')) {
+    const examples = [
+      'Mac 上有什么离线录音转文字软件？',
+      'Windows 上剪视频，哪款免费又没有水印？',
+      '安卓手机和电脑怎么互传文件？',
+      '想背英语单词，有哪些工具能提醒我复习？',
+      'LM Studio 和 Ollama 怎么选？',
+      '怎么给图片去背景？',
+    ];
+    const input = document.querySelector('#ai-text');
+    let last = '';
+    const sample = action('随机一问', () => {
+      if (input.readOnly) return;
+      if (!input.value.trim() || input.value === last) {
+        const pool = examples.filter(item => item !== last);
+        last = pool[Math.floor(Math.random() * pool.length)];
+        input.value = last;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      input.focus();
+    });
+    sample.prepend(icon('M6 3h12q3 0 3 3v12q0 3-3 3H6q-3 0-3-3V6q0-3 3-3ZM8 8h.6M12 12h.6M16 16h.6M8 16h.6M16 8h.6'));
+    launcher.append(sample);
     document.querySelector('#ai-presets').replaceWith(launcher);
   }
   const tools = action('工具箱',()=>open('menu'),'lab-trigger');

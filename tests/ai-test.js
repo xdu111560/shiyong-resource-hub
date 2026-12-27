@@ -185,8 +185,8 @@ const server = app.listen(0, '127.0.0.1', async () => {
 
     // Site help works without provider calls and doesn't expose routing metadata.
     const localUser = await member('站内测试');
-    const local = async (question, thread) => {
-      const text = await (await ask({question, thread}, localUser)).text();
+    const local = async (question, thread, user = localUser) => {
+      const text = await (await ask({question, thread}, user)).text();
       assert(!/provider|deepseek|zhipu|智谱|GLM-|候选数字ID/i.test(text));
       const last = JSON.parse(text.trim().split('\n').at(-1).slice(6));
       assert(last.done && !last.charged && !last.cards.length);
@@ -241,6 +241,36 @@ const server = app.listen(0, '127.0.0.1', async () => {
       ''
     );
     assert(followUp.items.some((x) => x.id === Number(freeWinId)), 'follow-up should preserve prior candidate');
+
+    const seeker = await member('检索测试');
+    const beforeAsk = calls;
+    const clarification = await local('推荐一个剪辑软件', undefined, seeker);
+    assert(clarification.choices.includes('Windows'));
+    assert.equal(calls, beforeAsk);
+    const saved = await (await call('ai/threads/' + clarification.thread, 'GET', null, seeker)).json();
+    assert.deepEqual(saved.turns[0].choices, clarification.choices);
+    assert.equal(search.clarify('推荐一个剪辑软件', [], null, 'Windows 11'), null);
+    assert.equal(search.clarify('推荐一个剪辑软件', [], 1, ''), null);
+    const picks = (question, history = []) => search.retrieve(question, history, null, '').items.map(x => x.name);
+    const session = [{ question: '推荐一个免费剪辑软件', answer: clarification.answer, ids: '[]' }];
+    assert.deepEqual(picks('Windows', session), ['Shotcut']);
+    session.push({ question: 'Windows', answer: 'Shotcut', ids: JSON.stringify([Number(freeWinId)]) });
+    assert.deepEqual(picks('换一批', session), []);
+    assert.deepEqual(picks('换一批', [{question:'免费 Windows 视频剪辑',ids:session[1].ids}]), []);
+    for (const [name,summary,os] of [
+      ['Buzz','本地音频转写与字幕','macos'], ['Anki','记忆卡片与间隔复习','windows'],
+      ['KeePassXC','开源密码管理器','windows'], ['RustDesk','开源远程桌面','windows'],
+      ['GIMP','图层编辑和修图','windows'], ['Kdenlive','多轨视频剪辑','windows']
+    ]) {
+      const r = db.q.run("INSERT INTO resources(type,name,summary,status,url,official_url,platform,pricing_type,created_at,updated_at) VALUES('software',?,?,'published','','https://example.com/','windows','free',?,?)",name,summary,nowIso,nowIso);
+      db.q.run("INSERT INTO resource_platforms(resource_id,platform,url,position) VALUES(?,?,?,0)",r.lastInsertRowid,os,'https://example.com/');
+    }
+    assert.deepEqual(picks('换一批', session), ['Kdenlive']);
+    assert.deepEqual(picks('Mac 上有什么离线录音转文字软件'), ['Buzz']);
+    assert.deepEqual(picks('我想背英语单词'), ['Anki']);
+    assert.deepEqual(picks('找个免费开源的密码管理器'), ['KeePassXC']);
+    assert.deepEqual(picks('找个 Photoshop 的免费替代品'), ['GIMP']);
+    assert.equal(picks('Windows 上免费剪视频，不要水印')[0], 'Shotcut');
 
     // 4. answerStream resilience against malformed inline IDs & URLs
     const streamed = [];

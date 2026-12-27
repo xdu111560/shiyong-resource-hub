@@ -113,6 +113,7 @@ router.get('/threads/:thread', (req, res) =>
     turns: past(req.viewer.id, req.params.thread).map((x) => ({
       question: x.question,
       answer: x.answer,
+      choices: search.choicesFor(x.answer),
       cards: search.cards(JSON.parse(x.ids)),
     })),
   })
@@ -264,9 +265,15 @@ async function chat(req, res) {
   if (thread && !prior.length) throw httpError(404, 'AI_THREAD', '会话已过期，请新建对话');
 
   const id = thread || crypto.randomBytes(16).toString('hex');
-  const route = search.route(question);
+  let route = search.route(question);
   const context = prior.filter((turn) => !search.route(turn.question).answer);
+  if (!route.answer && route.intent !== '教程' && route.intent !== '比较') {
+    route = search.clarify(question, context, resourceId, device) || route;
+  }
   const data = route.answer ? route : { ...search.retrieve(question, context, resourceId, device), intent: route.intent };
+  if (data.changing && !data.items.length) {
+    route = { answer: '符合刚才条件的工具已经推荐完了。要不要放宽平台或费用限制？' };
+  }
   const messages = route.answer ? [] : search.messages(data, context, question, device);
   const key = !thread && !device && !resourceId && presets.includes(question) ? JSON.stringify(messages) : null;
   const hit = key && cache.get(question);
@@ -347,7 +354,7 @@ async function chat(req, res) {
       );
     });
     if (key && !cached) cache.set(question, { key, result, expires: Date.now() + 3600000 });
-    send({ done: true, thread: id, answer: result.answer, cards, cached, charged: Boolean(job.maxCost), quota: budget.quota(user) });
+    send({ done: true, thread: id, answer: result.answer, choices: route.choices, cards, cached, charged: Boolean(job.maxCost), quota: budget.quota(user) });
   } catch (err) {
     budget.settle(job, false, usage);
     send({ error: err.noFallback ? '暂时繁忙，备用额度不可用。未扣次数，请稍后重试。' : '生成中断，未扣个人额度。请稍后重试，或使用普通搜索。' });

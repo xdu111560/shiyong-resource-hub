@@ -157,6 +157,21 @@
       return { entry, answer };
     }
 
+    function choices(entry, options) {
+      if (!Array.isArray(options) || !options.length) return;
+      const group = el('div', { class: 'ai-choices' });
+      for (const label of options) {
+        group.append(button(label, () => {
+          if (pending || messages.lastElementChild !== entry) return;
+          if (text.value.trim()) { text.focus(); return; }
+          text.value = label;
+          count();
+          composeForm.requestSubmit();
+        }));
+      }
+      entry.append(group);
+    }
+
     function attach(entry, cards) {
       if (!Array.isArray(cards) || !cards.length) return;
       const validCards = cards.filter((item) => item && Number.isSafeInteger(Number(item.id)) && Number(item.id) > 0);
@@ -224,7 +239,9 @@
         setStatus('');
         for (const t of data.turns) {
           bubble('user', t.question);
-          attach(bubble('assistant', t.answer).entry, t.cards);
+          const reply = bubble('assistant', t.answer);
+          attach(reply.entry, t.cards);
+          choices(reply.entry, t.choices);
         }
         renderHistory();
         if (messages.lastElementChild) messages.lastElementChild.scrollIntoView({ block: 'nearest' });
@@ -365,6 +382,7 @@
               active = item.thread;
               reply.answer.textContent = item.answer;
               attach(reply.entry, item.cards);
+              choices(reply.entry, item.choices);
               showQuota(item.quota);
               finished = true;
               setStatus(item.charged ? '本次消耗 1 次' : '本次未扣次数');
