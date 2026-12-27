@@ -659,10 +659,11 @@
 })();
 ;
 /* home.js */
-/* 首页：统一搜索网站与软件 + 最近更新列表。
+/* 首页：统一搜索网站与软件 + 随机发现列表。
    查询与地址栏同步（q/type/page），复用 /api/resources；无数据时不构造示意条目。 */
 (function () {
   'use strict';
+  const seed = window.SY.randomSeed();
   const { api, el, resourceCard, isReducedMotion } = window.SY;
   const form = document.getElementById('home-search');
   const input = document.getElementById('home-q');
@@ -805,7 +806,7 @@
     const opts = options || {};
     const searching = Boolean(state.q || state.type || state.topic);
     document.body.classList.toggle('searching', searching);
-    document.getElementById('results-title').textContent = state.topic ? (topics.get(state.topic) || '工具合集') : searching ? '搜索结果' : '最近更新';
+    document.getElementById('results-title').textContent = state.topic ? (topics.get(state.topic) || '工具合集') : searching ? '搜索结果' : '随机发现';
     const mySeq = ++seq;
     if (controller) controller.abort();
     controller = new AbortController();
@@ -826,6 +827,10 @@
     try {
       const params = new URLSearchParams({ pageSize: String(pageSize) });
       if (!searching) params.set('omitFeatured','1');
+      if (!state.q && !state.topic) {
+        params.set('sort', 'random');
+        params.set('seed', seed);
+      }
       if (state.topic) params.set('topic', state.topic);
       if (state.q) params.set('q', state.q);
       if (state.type) params.set('type', state.type);

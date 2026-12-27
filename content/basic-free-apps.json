@@ -1,0 +1,2695 @@
+{
+  "checkedAt": "2026-12-27",
+  "apps": [
+    {
+      "name": "Anki",
+      "slug": "net.ankiweb.Anki",
+      "categorySlug": "learning",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://apps.ankiweb.net/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://apps.ankiweb.net/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://apps.ankiweb.net/"
+        }
+      ],
+      "officialUrl": "https://apps.ankiweb.net/",
+      "iconSourceUrl": "https://dl.flathub.org/media/net/ankiweb/Anki/0581709dda14f1257d9707e9252e488e/icons/128x128/net.ankiweb.Anki.png",
+      "iconHash": "8dddddb8e512067663c5fde24ff829956385359df2c9372287e4706d49e0d21e",
+      "summary": "总是反复背会的单词？把生词做成问答卡片，答错的会更早回来。",
+      "description": "怎么开始？\n建一个课程牌组，把一道错题和答案分别放在正反面，翻面后按记忆程度评分。\n\n搭配使用\nAnkiDroid",
+      "tags": [
+        "记忆卡片",
+        "背单词",
+        "间隔复习"
+      ],
+      "audience": [
+        "备考学生"
+      ],
+      "recommendation": "",
+      "limitations": "同步需 AnkiWeb 账号，现成牌组的质量有差异",
+      "pricingType": "free",
+      "pricingNote": "桌面版免费，官方 iOS 客户端另收费。安卓可用 AnkiDroid",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://apps.ankiweb.net/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/net.ankiweb.Anki"
+        }
+      ]
+    },
+    {
+      "name": "Obsidian",
+      "slug": "md.obsidian.Obsidian",
+      "categorySlug": "learning",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://obsidian.md/download"
+        },
+        {
+          "platform": "macos",
+          "url": "https://obsidian.md/download"
+        },
+        {
+          "platform": "linux",
+          "url": "https://obsidian.md/download"
+        },
+        {
+          "platform": "android",
+          "url": "https://obsidian.md/download"
+        },
+        {
+          "platform": "ios",
+          "url": "https://obsidian.md/download"
+        }
+      ],
+      "officialUrl": "https://obsidian.md/download",
+      "iconSourceUrl": "https://dl.flathub.org/media/md/obsidian/Obsidian/dfa8211e78424343af3f86c029f1e8bd/icons/128x128/md.obsidian.Obsidian.png",
+      "iconHash": "a7fdb9e5a6e964b59047a5cd29ac42df15f6743d6d1a85c510adb24740037577",
+      "summary": "读到两篇结论相反的论文，怎么放在一起看？用双向链接把它们连到同一个研究问题。",
+      "description": "怎么开始？\n建一个本地仓库，每篇论文写一页，在页内输入双方括号链接到主题笔记。\n\n也可以看看\nJoplin",
+      "tags": [
+        "双链笔记",
+        "知识库",
+        "Markdown"
+      ],
+      "audience": [
+        "写论文的学生"
+      ],
+      "recommendation": "",
+      "limitations": "本地笔记可离线编辑，跨设备前要安排好备份",
+      "pricingType": "freemium",
+      "pricingNote": "本地写作和双向链接免费，官方 Sync 和 Publish 另收费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://obsidian.md/download"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/md.obsidian.Obsidian"
+        }
+      ]
+    },
+    {
+      "name": "GeoGebra",
+      "slug": "org.geogebra.GeoGebra",
+      "categorySlug": "learning",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://www.geogebra.org/download"
+        },
+        {
+          "platform": "macos",
+          "url": "https://www.geogebra.org/download"
+        },
+        {
+          "platform": "android",
+          "url": "https://www.geogebra.org/download"
+        },
+        {
+          "platform": "ios",
+          "url": "https://www.geogebra.org/download"
+        },
+        {
+          "platform": "linux",
+          "url": "https://www.geogebra.org/download"
+        }
+      ],
+      "officialUrl": "https://www.geogebra.org/download",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/geogebra/GeoGebra/a827e241647ea95613e331aaeb29206c/icons/128x128/org.geogebra.GeoGebra.png",
+      "iconHash": "01211fb19adc667b8a293307baf58222916958aedbbd36c46c47f2c9fc4ea226",
+      "summary": "二次函数的系数变了，抛物线会怎么动？拖动滑块，观察曲线和坐标的变化。",
+      "description": "怎么开始？\n在图形计算器中输入 y=a*x^2，创建参数 a 的滑块，比较正负值对应的开口方向。\n\n也可以看看\nDesmos",
+      "tags": [
+        "数学",
+        "函数图像",
+        "动态几何"
+      ],
+      "audience": [
+        "中学生和数学教师"
+      ],
+      "recommendation": "",
+      "limitations": "不同计算器的工具集有差异，课堂或考试前确认允许使用的版本",
+      "pricingType": "freemium",
+      "pricingNote": "非商业教学和个人学习可免费使用，商业用途需另核授权",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://www.geogebra.org/download"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.geogebra.GeoGebra"
+        }
+      ]
+    },
+    {
+      "name": "GNU Octave",
+      "slug": "org.octave.Octave",
+      "categorySlug": "learning",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://octave.org/download"
+        },
+        {
+          "platform": "macos",
+          "url": "https://octave.org/download"
+        },
+        {
+          "platform": "linux",
+          "url": "https://octave.org/download"
+        }
+      ],
+      "officialUrl": "https://octave.org/download",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/octave/Octave/1b9d23c5c48717ef0d904047c1271ccb/icons/128x128/org.octave.Octave.png",
+      "iconHash": "8e4c747b22ab3f351cb46403eedc980cf8161bc94736be0830c8631067d78cb2",
+      "summary": "想把实验数据画成曲线？用脚本做矩阵运算、拟合和绘图，换一组数据还能重新跑。",
+      "description": "怎么开始？\n在编辑器里定义两列数据，用 plot 绘图，再把脚本和原始数据一起保存。\n\n也可以看看\nAnaconda Distribution",
+      "tags": [
+        "矩阵",
+        "数值计算",
+        "MATLAB"
+      ],
+      "audience": [
+        "理工科学生"
+      ],
+      "recommendation": "",
+      "limitations": "部分 MATLAB 工具箱函数不兼容，选修课作业要先核对依赖",
+      "pricingType": "free",
+      "pricingNote": "本地数值计算和绘图免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://octave.org/download"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.octave.Octave"
+        }
+      ]
+    },
+    {
+      "name": "Stellarium",
+      "slug": "org.stellarium.Stellarium",
+      "categorySlug": "learning",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://stellarium.org/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://stellarium.org/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://stellarium.org/"
+        }
+      ],
+      "officialUrl": "https://stellarium.org/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/stellarium/Stellarium/66fc4724e8e6e302e4759a465838d714/icons/128x128/org.stellarium.Stellarium.png",
+      "iconHash": "ed48bff6c2e00f7ea95972a721a95eb550cc683d41f30a53de8a5eef16a4b716",
+      "summary": "今晚在哪个方向能看到木星？把星空切换到所在城市和观测时间，提前认清方位。",
+      "description": "怎么开始？\n设置观测地和时间，搜索木星并打开方位网格，记录升起时间与方向。\n\n也可以看看\nKStars",
+      "tags": [
+        "天文",
+        "星图",
+        "观星"
+      ],
+      "audience": [
+        "观星爱好者"
+      ],
+      "recommendation": "",
+      "limitations": "模拟星空无法预测现场云量和遮挡，扩展星表要另行下载",
+      "pricingType": "free",
+      "pricingNote": "桌面版免费，不包含移动端付费功能",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://stellarium.org/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.stellarium.Stellarium"
+        }
+      ]
+    },
+    {
+      "name": "GCompris",
+      "slug": "org.kde.gcompris",
+      "categorySlug": "learning",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://gcompris.net/downloads-en.html"
+        },
+        {
+          "platform": "macos",
+          "url": "https://gcompris.net/downloads-en.html"
+        },
+        {
+          "platform": "linux",
+          "url": "https://gcompris.net/downloads-en.html"
+        },
+        {
+          "platform": "android",
+          "url": "https://gcompris.net/downloads-en.html"
+        }
+      ],
+      "officialUrl": "https://gcompris.net/downloads-en.html",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/kde/gcompris/6b4a73b3e227329bd88ac50017e42bbb/icons/128x128/org.kde.gcompris.png",
+      "iconHash": "fdb43ac989550e6958c7c1c04519e2c76852e55f84be494d6c2daa1ec44a2165",
+      "summary": "想让孩子练习数数、认字母或使用鼠标？可以按难度挑一项小游戏，做完立刻看到反馈。",
+      "description": "怎么开始？\n先切换界面语言，选一个符合年龄的计数活动，再按完成情况调整难度。\n\n也可以看看\nGeoGebra",
+      "tags": [
+        "儿童教育",
+        "数学启蒙",
+        "键盘练习"
+      ],
+      "audience": [
+        "家长和小学教师"
+      ],
+      "recommendation": "",
+      "limitations": "语音和语言资源可能需要联网下载，低龄儿童建议由家长陪同",
+      "pricingType": "free",
+      "pricingNote": "官网提供免费版本，可按设备选择下载渠道",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://gcompris.net/downloads-en.html"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.kde.gcompris"
+        }
+      ]
+    },
+    {
+      "name": "AnkiDroid",
+      "slug": "com.ichi2.anki",
+      "categorySlug": "learning",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/com.ichi2.anki/"
+        }
+      ],
+      "officialUrl": "https://github.com/ankidroid/Anki-Android",
+      "iconSourceUrl": "https://f-droid.org/repo/com.ichi2.anki/en-US/icon_VE0ysf8rdK-8bnOG2EmdljR6CgRc0tru3v1tCFCTy0c=.png",
+      "iconHash": "22bb9faed215f7ca74efa8c27efb2f136ff4b596e448b36e2f3958d1c2281d56",
+      "summary": "想在地铁上继续复习电脑里的卡片？把牌组同步到安卓，没信号也能做当天的复习。",
+      "description": "怎么开始？\n在电脑端先完成同步，再用同一个 AnkiWeb 账号下载牌组。只在手机上使用也能直接建卡。\n\n搭配使用\nAnki",
+      "tags": [
+        "安卓背单词",
+        "闪卡",
+        "复习"
+      ],
+      "audience": [
+        "通勤备考者"
+      ],
+      "recommendation": "",
+      "limitations": "本地使用无需注册，跨端同步前注意上传和下载方向",
+      "pricingType": "free",
+      "pricingNote": "安卓本地制卡和复习免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://github.com/ankidroid/Anki-Android"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/com.ichi2.anki/"
+        }
+      ]
+    },
+    {
+      "name": "KStars",
+      "slug": "org.kde.kstars",
+      "categorySlug": "learning",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://kstars.kde.org/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://kstars.kde.org/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://kstars.kde.org/"
+        }
+      ],
+      "officialUrl": "https://kstars.kde.org/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/kde/kstars.desktop/7d27896ef9097b95e423b07945699b78/icons/128x128/org.kde.kstars.desktop.png",
+      "iconHash": "94fcce9f76305364da6695dad3aeceec22dcede975d4a516f2e8dcc821068439",
+      "summary": "准备一晚的观测计划？查找目标天体，比较不同时间的高度，挑出适合观测的时段。",
+      "description": "怎么开始？\n选择城市和日期，搜索目标星体，打开天体信息检查升落时间。\n\n也可以看看\nStellarium",
+      "tags": [
+        "天文",
+        "星表",
+        "天体观测"
+      ],
+      "audience": [
+        "天文社团"
+      ],
+      "recommendation": "",
+      "limitations": "望远镜控制需要兼容设备与驱动，新手只看星空可从基础星图开始",
+      "pricingType": "free",
+      "pricingNote": "桌面星图和观测规划免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://kstars.kde.org/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.kde.kstars"
+        }
+      ]
+    },
+    {
+      "name": "Freeplane",
+      "slug": "org.freeplane.App",
+      "categorySlug": "learning",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://www.freeplane.org/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://www.freeplane.org/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://www.freeplane.org/"
+        }
+      ],
+      "officialUrl": "https://www.freeplane.org/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/freeplane/App/62537997bd47f3dd9c69603699ebda2c/icons/128x128/org.freeplane.App.png",
+      "iconHash": "1be619ec81fd26a4fedf92478c584941b74f8ce663d631865e676111bee0e07c",
+      "summary": "课本章节太多，怎么梳理考点？按章节展开分支，把易混概念和例题挂在同一节点下。",
+      "description": "怎么开始？\n以课程名为中心节点，为每章新增分支。复习时折叠答案，只看题目回忆。\n\n也可以看看\ndiagrams.net",
+      "tags": [
+        "思维导图",
+        "复习提纲",
+        "知识结构"
+      ],
+      "audience": [
+        "整理课程笔记的人"
+      ],
+      "recommendation": "",
+      "limitations": "部分发行包需要 Java 环境，跨软件交换时样式可能变化",
+      "pricingType": "free",
+      "pricingNote": "本地绘图和导出免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://www.freeplane.org/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.freeplane.App"
+        }
+      ]
+    },
+    {
+      "name": "Xournal++",
+      "slug": "com.github.xournalpp.xournalpp",
+      "categorySlug": "learning",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://xournalpp.github.io/installation/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://xournalpp.github.io/installation/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://xournalpp.github.io/installation/"
+        }
+      ],
+      "officialUrl": "https://xournalpp.github.io/installation/",
+      "iconSourceUrl": "https://dl.flathub.org/media/com/github/xournalpp.xournalpp/f0516ea8c409064337376e947813ec7b/icons/128x128/com.github.xournalpp.xournalpp.png",
+      "iconHash": "83f2e4329296e7923cfcb705ac588480fd8d46cb5bea8ec121b65e9177f09ae6",
+      "summary": "想直接在老师的 PDF 讲义旁边演算？用手写笔标重点、补公式，再导出带批注的讲义。",
+      "description": "怎么开始？\n打开 PDF 作为背景，在新图层书写。保留 xopp 工程，再导出 PDF 给同学。\n\n也可以看看\nRnote",
+      "tags": [
+        "手写笔记",
+        "PDF批注",
+        "课件"
+      ],
+      "audience": [
+        "习惯用笔记课的学生"
+      ],
+      "recommendation": "",
+      "limitations": "压感要有兼容的笔和驱动，移动工程时注意保留原始 PDF",
+      "pricingType": "free",
+      "pricingNote": "本地书写、批注和导出免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://xournalpp.github.io/installation/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/com.github.xournalpp.xournalpp"
+        }
+      ]
+    },
+    {
+      "name": "LibreOffice",
+      "slug": "org.libreoffice.LibreOffice",
+      "categorySlug": "productivity",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://www.libreoffice.org/download/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://www.libreoffice.org/download/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://www.libreoffice.org/download/"
+        }
+      ],
+      "officialUrl": "https://www.libreoffice.org/download/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/libreoffice/LibreOffice/3769c6be26c9f9197365491234c3694d/icons/128x128/org.libreoffice.LibreOffice.png",
+      "iconHash": "44a93b95e1d62520652dffed12c68e2460ab61dd42293364342f05bbe8b61a7b",
+      "summary": "没装 Office 怎么改表格？Writer 写文档、Calc 算数据、Impress 做演示，都能在电脑上离线完成。",
+      "description": "怎么开始？\n用 Calc 打开表格副本，检查公式和格式，再按接收方需要保存为 XLSX 或导出 PDF。\n\n也可以看看\nONLYOFFICE",
+      "tags": [
+        "办公套件",
+        "表格",
+        "文档",
+        "PPT"
+      ],
+      "audience": [
+        "日常办公人员"
+      ],
+      "recommendation": "",
+      "limitations": "复杂宏、特殊字体和精细排版可能有差异，交付前检查预览",
+      "pricingType": "free",
+      "pricingNote": "桌面办公套件免费，本地使用无需注册",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://www.libreoffice.org/download/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.libreoffice.LibreOffice"
+        }
+      ]
+    },
+    {
+      "name": "ONLYOFFICE Desktop Editors",
+      "slug": "org.onlyoffice.desktopeditors",
+      "categorySlug": "productivity",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://www.onlyoffice.com/download-desktop"
+        },
+        {
+          "platform": "macos",
+          "url": "https://www.onlyoffice.com/download-desktop"
+        },
+        {
+          "platform": "linux",
+          "url": "https://www.onlyoffice.com/download-desktop"
+        },
+        {
+          "platform": "android",
+          "url": "https://www.onlyoffice.com/download-desktop"
+        },
+        {
+          "platform": "ios",
+          "url": "https://www.onlyoffice.com/download-desktop"
+        }
+      ],
+      "officialUrl": "https://www.onlyoffice.com/download-desktop",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/onlyoffice/desktopeditors/68f205d57e6648e88c5da62c5200b58a/icons/128x128/org.onlyoffice.desktopeditors.png",
+      "iconHash": "966220c5f133c042bc5b4c6612b84e662ae23be0b74170c0d27201f5dfbd8c46",
+      "summary": "同事发来的文档、表格、演示稿能一起改吗？用桌面编辑器在多个标签页之间切换。",
+      "description": "怎么开始？\n打开一份 DOCX 副本，开启修订后修改，保存并重新打开核对版式。\n\n也可以看看\nLibreOffice",
+      "tags": [
+        "办公套件",
+        "Word",
+        "Excel",
+        "PPT"
+      ],
+      "audience": [
+        "常收发 Office 文件的人"
+      ],
+      "recommendation": "",
+      "limitations": "在线协作需要连接相应服务，复杂宏请先测试",
+      "pricingType": "freemium",
+      "pricingNote": "桌面本地编辑免费，云端和企业服务另计，移动端部分功能可能收费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://www.onlyoffice.com/download-desktop"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.onlyoffice.desktopeditors"
+        }
+      ]
+    },
+    {
+      "name": "Thunderbird",
+      "slug": "org.mozilla.Thunderbird",
+      "categorySlug": "productivity",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://www.thunderbird.net/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://www.thunderbird.net/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://www.thunderbird.net/"
+        },
+        {
+          "platform": "android",
+          "url": "https://www.thunderbird.net/"
+        }
+      ],
+      "officialUrl": "https://www.thunderbird.net/",
+      "iconSourceUrl": "https://dl.flathub.org/media/icons/128x128/org.mozilla.Thunderbird.png",
+      "iconHash": "24446334332dcd3c9587c38af2b794d198b647f27d48e6b12662b52897e60ab2",
+      "summary": "学校、工作和私人邮箱来回切换？把多个账户放进同一客户端，再用过滤器整理来信。",
+      "description": "怎么开始？\n添加邮箱并按服务商要求授权，给课程通知建立文件夹，用发件人地址设置过滤规则。\n\n也可以看看\n如果只想订阅博客，不需要管理邮件，可以试试 Feeder。",
+      "tags": [
+        "电子邮件",
+        "邮件管理",
+        "日历"
+      ],
+      "audience": [
+        "多邮箱用户"
+      ],
+      "recommendation": "",
+      "limitations": "需要已有邮箱，部分服务商要先开通 IMAP 或使用专用授权，手机与桌面功能有差异",
+      "pricingType": "free",
+      "pricingNote": "基础收发与本地管理免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://www.thunderbird.net/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.mozilla.Thunderbird"
+        }
+      ]
+    },
+    {
+      "name": "Joplin",
+      "slug": "net.cozic.joplin_desktop",
+      "categorySlug": "productivity",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://joplinapp.org/help/install/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://joplinapp.org/help/install/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://joplinapp.org/help/install/"
+        },
+        {
+          "platform": "android",
+          "url": "https://joplinapp.org/help/install/"
+        },
+        {
+          "platform": "ios",
+          "url": "https://joplinapp.org/help/install/"
+        }
+      ],
+      "officialUrl": "https://joplinapp.org/help/install/",
+      "iconSourceUrl": "https://dl.flathub.org/media/net/cozic/joplin_desktop/16a38c41f2f235230c729682e4801b53/icons/128x128/net.cozic.joplin_desktop.png",
+      "iconHash": "44d483adaf0f5a2a54adc5323624b4a20e3feb831c804fac13c20a37c44ec0ab",
+      "summary": "断网还能查笔记吗？把文字、图片和附件保存在本地，按笔记本和标签整理。",
+      "description": "怎么开始？\n建一个项目笔记本，写下会议纪要并附上文件，用标签区分待办和已完成。\n\n也可以看看\nObsidian",
+      "tags": [
+        "笔记",
+        "待办",
+        "Markdown"
+      ],
+      "audience": [
+        "跨设备记录资料的人"
+      ],
+      "recommendation": "",
+      "limitations": "本地使用无需账号，跨设备要先配置同步目标",
+      "pricingType": "freemium",
+      "pricingNote": "本地笔记免费，官方 Joplin Cloud 订阅另计",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://joplinapp.org/help/install/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/net.cozic.joplin_desktop"
+        }
+      ]
+    },
+    {
+      "name": "Okular",
+      "slug": "org.kde.okular",
+      "categorySlug": "productivity",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://okular.kde.org/download/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://okular.kde.org/download/"
+        }
+      ],
+      "officialUrl": "https://okular.kde.org/download/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/kde/okular.desktop/24548807a5002398665bd8095874c17e/icons/128x128/org.kde.okular.desktop.png",
+      "iconHash": "029cff2eb39b4822e0060c724288d243cdd96ccc434be3e2ac68e9d2cd6bde1f",
+      "summary": "长 PDF 里有几十处要改？用高亮和批注标出问题，再从批注列表逐条回看。",
+      "description": "怎么开始？\n打开 PDF，圈出需要修改的段落并添加备注，另存副本后用另一款阅读器检查。\n\n也可以看看\nXournal++",
+      "tags": [
+        "PDF",
+        "阅读器",
+        "文档批注"
+      ],
+      "audience": [
+        "审阅文件的人"
+      ],
+      "recommendation": "",
+      "limitations": "适合审阅，无法像文字处理器一样重排原文",
+      "pricingType": "free",
+      "pricingNote": "阅读和常用批注免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://okular.kde.org/download/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.kde.okular"
+        }
+      ]
+    },
+    {
+      "name": "Rnote",
+      "slug": "com.github.flxzt.rnote",
+      "categorySlug": "productivity",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://rnote.flxzt.net/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://rnote.flxzt.net/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://rnote.flxzt.net/"
+        }
+      ],
+      "officialUrl": "https://rnote.flxzt.net/",
+      "iconSourceUrl": "https://dl.flathub.org/media/com/github/flxzt.rnote/93b04722947997f1b9c5cc51f10e3ced/icons/128x128/com.github.flxzt.rnote.png",
+      "iconHash": "f05f73ffc3de4b864a8033a7975a0db4f99be1b39691af3d47675fd5af6b5a44",
+      "summary": "会议中途发现画布不够大？把草图往旁边接着画，框选一组笔迹就能挪动整个方案。",
+      "description": "怎么开始？\n创建空白文档，画出流程框和箭头，用选择工具移动分支，导出图片分享。\n\n也可以看看\nXournal++",
+      "tags": [
+        "电子白板",
+        "手写",
+        "草图"
+      ],
+      "audience": [
+        "开会画草图的人"
+      ],
+      "recommendation": "",
+      "limitations": "手写体验依赖输入设备，建议保留可编辑的源文件",
+      "pricingType": "free",
+      "pricingNote": "手写、绘图和本地导出免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://rnote.flxzt.net/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/com.github.flxzt.rnote"
+        }
+      ]
+    },
+    {
+      "name": "ghostwriter",
+      "slug": "org.kde.ghostwriter",
+      "categorySlug": "productivity",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://ghostwriter.kde.org/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://ghostwriter.kde.org/"
+        }
+      ],
+      "officialUrl": "https://ghostwriter.kde.org/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/kde/ghostwriter.desktop/47a37d5c142371f464b58329f6302503/icons/128x128/org.kde.ghostwriter.desktop.png",
+      "iconHash": "901cb463f49690798b015526e6c6da8e1b8003838a3476cb7420d99a2b396a4b",
+      "summary": "写作时总被格式打断？用纯文本标标题、引用和列表，随时打开预览检查段落。",
+      "description": "怎么开始？\n创建 Markdown 文件，写下各节标题，再打开专注模式逐段补充内容。\n\n也可以看看\nObsidian",
+      "tags": [
+        "Markdown",
+        "写作",
+        "专注模式"
+      ],
+      "audience": [
+        "写长文的人"
+      ],
+      "recommendation": "",
+      "limitations": "某些导出格式需要额外安装转换程序",
+      "pricingType": "free",
+      "pricingNote": "本地写作和预览免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://ghostwriter.kde.org/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.kde.ghostwriter"
+        }
+      ]
+    },
+    {
+      "name": "Notally",
+      "slug": "com.omgodse.notally",
+      "categorySlug": "productivity",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/com.omgodse.notally/"
+        }
+      ],
+      "officialUrl": "https://github.com/OmGodse/Notally",
+      "iconSourceUrl": "https://f-droid.org/repo/com.omgodse.notally/en-US/icon_IFXaz8dy-Vo9RHOuCuPSvslGZGerMdK6vLai6gC3GqA=.png",
+      "iconHash": "dc7b22cf84f3d2aa8ed3e59827fdbc759a1376c0a03684913514a3c6040d6fdc",
+      "summary": "买菜清单和临时想法总混在聊天记录里？单独建一张便签，重要的放在顶部。",
+      "description": "怎么开始？\n新建清单，逐项填写采购内容，完成一项勾选一项。换机前先导出备份。\n\n也可以看看\nJoplin",
+      "tags": [
+        "便签",
+        "清单",
+        "随手记"
+      ],
+      "audience": [
+        "安卓轻量笔记用户"
+      ],
+      "recommendation": "",
+      "limitations": "侧重单机速记，不适合多人同时编辑",
+      "pricingType": "free",
+      "pricingNote": "本地便签和清单免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://github.com/OmGodse/Notally"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/com.omgodse.notally/"
+        }
+      ]
+    },
+    {
+      "name": "Kate",
+      "slug": "org.kde.kate",
+      "categorySlug": "productivity",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://kate-editor.org/get-it/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://kate-editor.org/get-it/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://kate-editor.org/get-it/"
+        }
+      ],
+      "officialUrl": "https://kate-editor.org/get-it/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/kde/kate.desktop/d9aa56ac7c51548f96093a486ff44182/icons/128x128/org.kde.kate.desktop.png",
+      "iconHash": "e1cf23e9150860973a203596437580568414bed3fdf56e7f7a787909c0fb94be",
+      "summary": "一批文本里的日期格式都要改？先在多个文件中搜索，检查匹配结果再统一替换。",
+      "description": "怎么开始？\n打开工作目录，限定文件扩展名，先预览命中行，再对备份副本执行替换。\n\n也可以看看\nNotepad++",
+      "tags": [
+        "文本编辑",
+        "批量替换",
+        "正则表达式"
+      ],
+      "audience": [
+        "经常清洗文本的人"
+      ],
+      "recommendation": "",
+      "limitations": "正则替换可能误改内容，先在少量文件上试跑",
+      "pricingType": "free",
+      "pricingNote": "本地文本编辑和搜索免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://kate-editor.org/get-it/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.kde.kate"
+        }
+      ]
+    },
+    {
+      "name": "Tasks.org",
+      "slug": "org.tasks",
+      "categorySlug": "productivity",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/org.tasks/"
+        }
+      ],
+      "officialUrl": "https://tasks.org/",
+      "iconSourceUrl": "https://f-droid.org/repo/org.tasks/en-US/icon_hj4Uw7qW4b2sruhcSPVU6kuNoHV4QGWgIXjyUqJ36KA=.png",
+      "iconHash": "06b382b58f60755d79b80eb2a829bd7ffcd1cbf0c1756909072f506c029bbec5",
+      "summary": "有些事每周都要做，怎样避免反复建提醒？给任务设定重复规则，再用列表区分工作和生活。",
+      "description": "怎么开始？\n新建任务，选择到期日期、提醒和重复周期，确认手机允许发送通知。\n\n也可以看看\nFossify Calendar",
+      "tags": [
+        "任务管理",
+        "待办",
+        "提醒"
+      ],
+      "audience": [
+        "安卓日程管理用户"
+      ],
+      "recommendation": "",
+      "limitations": "跨设备要配置同步服务，通知可能受系统省电设置影响",
+      "pricingType": "freemium",
+      "pricingNote": "本地基础待办可免费使用，托管同步等服务可能需要订阅",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://tasks.org/"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/org.tasks/"
+        }
+      ]
+    },
+    {
+      "name": "Material Files",
+      "slug": "me.zhanghai.android.files",
+      "categorySlug": "system",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/me.zhanghai.android.files/"
+        }
+      ],
+      "officialUrl": "https://github.com/zhanghai/MaterialFiles",
+      "iconSourceUrl": "https://f-droid.org/repo/me.zhanghai.android.files/en-US/icon_BFY8kIAZkrB0kKwXt1uVDgghMociormUlcOIedEh2mA=.png",
+      "iconHash": "909740eb569170002d1b8b4bf81df45d2b1e276ae97effc402500cf4caaa677d",
+      "summary": "下载目录越用越乱？按文件类型和时间找到文档，批量移动到课程或项目文件夹。",
+      "description": "怎么开始？\n授权访问需要整理的目录，长按多选文件，先复制到目标目录，确认后再清理原件。\n\n也可以看看\nFossify File Manager",
+      "tags": [
+        "文件管理",
+        "安卓",
+        "压缩包"
+      ],
+      "audience": [
+        "需要整理手机文件的人"
+      ],
+      "recommendation": "",
+      "limitations": "受 Android 存储权限限制，有些应用目录无法直接打开",
+      "pricingType": "free",
+      "pricingNote": "本地浏览和文件管理免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://github.com/zhanghai/MaterialFiles"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/me.zhanghai.android.files/"
+        }
+      ]
+    },
+    {
+      "name": "Aves Libre",
+      "slug": "deckers.thibault.aves.libre",
+      "categorySlug": "media",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/deckers.thibault.aves.libre/"
+        }
+      ],
+      "officialUrl": "https://github.com/deckerst/aves",
+      "iconSourceUrl": "https://f-droid.org/repo/deckers.thibault.aves.libre/en-US/icon_GH5gV0fwEdeDoKaG3fRGgig1tdXzVQ9W7ULgoCprtEg=.png",
+      "iconHash": "3965379c4ac8d4b1adc175b1f450d8c3297504bf95dfc7d4455409be7c31366f",
+      "summary": "手机照片太多，想找某台相机拍的原片？按拍摄日期、文件类型和照片元数据筛选。",
+      "description": "怎么开始？\n打开相册并授权访问照片，等索引完成后按日期筛选，查看单张的拍摄信息。\n\n也可以看看\nFossify Gallery",
+      "tags": [
+        "相册",
+        "照片整理",
+        "元数据"
+      ],
+      "audience": [
+        "拍照爱好者"
+      ],
+      "recommendation": "",
+      "limitations": "这里收录的是 Libre 版，地图等功能与其他版本可能不同",
+      "pricingType": "free",
+      "pricingNote": "开源版浏览和筛选免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://github.com/deckerst/aves"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/deckers.thibault.aves.libre/"
+        }
+      ]
+    },
+    {
+      "name": "Fossify Calendar",
+      "slug": "org.fossify.calendar",
+      "categorySlug": "productivity",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/org.fossify.calendar/"
+        }
+      ],
+      "officialUrl": "https://github.com/FossifyOrg/Calendar",
+      "iconSourceUrl": "https://f-droid.org/repo/org.fossify.calendar/en-US/icon_BAhUc7CcTB0Q-Lko-Vlp3ywXIZoeMf7r2gkDB8fIyRM=.png",
+      "iconHash": "71359641a61128c4829633ce946f1aa4772f4ad9bc4c981fea8e7588640a5c2d",
+      "summary": "课程表和项目截止日容易撞车？把重复课程和一次性事项放在同一张日历上。",
+      "description": "怎么开始？\n添加一节课，选择每周重复和结束日期，再为考试单独添加提醒。\n\n也可以看看\nTasks.org",
+      "tags": [
+        "日历",
+        "日程",
+        "提醒"
+      ],
+      "audience": [
+        "按周安排学习和工作的人"
+      ],
+      "recommendation": "",
+      "limitations": "同步依赖系统日历账户或同步组件，手机禁用通知会影响提醒",
+      "pricingType": "free",
+      "pricingNote": "本地日历和基础提醒免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://github.com/FossifyOrg/Calendar"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/org.fossify.calendar/"
+        }
+      ]
+    },
+    {
+      "name": "F-Droid",
+      "slug": "org.fdroid.fdroid",
+      "categorySlug": "system",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/org.fdroid.fdroid/"
+        }
+      ],
+      "officialUrl": "https://f-droid.org/",
+      "iconSourceUrl": "https://f-droid.org/repo/org.fdroid.fdroid/en-US/icon_0slNR8J9edqDZDoyWABFZrqQONU9EyiNVwM6B3Jui_Q=.png",
+      "iconHash": "9143cc784777c890564057eace29d880f090c3c7759b0e1f734fe35fa3c6b1d3",
+      "summary": "想看看一款安卓软件的源码、权限和更新记录？在 F-Droid 里可以先查项目介绍再决定是否安装。",
+      "description": "怎么开始？\n从官网了解客户端，更新软件源后搜索应用，核对包名、权限和项目主页。\n\n也可以看看\nUptodown App Store",
+      "tags": [
+        "开源",
+        "应用商店",
+        "软件更新"
+      ],
+      "audience": [
+        "寻找开源安卓软件的人"
+      ],
+      "recommendation": "",
+      "limitations": "同一应用在不同商店可能签名不同，切换来源前备份应用数据",
+      "pricingType": "free",
+      "pricingNote": "默认仓库浏览和客户端下载免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://f-droid.org/"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/org.fdroid.fdroid/"
+        }
+      ]
+    },
+    {
+      "name": "KDE Connect",
+      "slug": "org.kde.kdeconnect_tp",
+      "categorySlug": "system",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/org.kde.kdeconnect_tp/"
+        },
+        {
+          "platform": "windows",
+          "url": "https://kdeconnect.kde.org/download.html"
+        },
+        {
+          "platform": "macos",
+          "url": "https://kdeconnect.kde.org/download.html"
+        },
+        {
+          "platform": "linux",
+          "url": "https://kdeconnect.kde.org/download.html"
+        },
+        {
+          "platform": "ios",
+          "url": "https://kdeconnect.kde.org/download.html"
+        }
+      ],
+      "officialUrl": "https://kdeconnect.kde.org/download.html",
+      "iconSourceUrl": "https://f-droid.org/repo/org.kde.kdeconnect_tp/en-US/icon_XJXXjUP0BrUH-hGNaCgoKnwUsJ0c2QNgTdISfc_KivI=.png",
+      "iconHash": "0e42c835a7187741de0d96f80cc44bac749a0d2cc79fc0ef4bb61dee1b11ed10",
+      "summary": "讲演示时想用手机翻页？让手机和电脑配对，还能互传文件、发送链接。",
+      "description": "怎么开始？\n让两端连入可信的同一局域网，核对设备名并确认配对，按需开启插件。\n\n也可以看看\nLocalSend",
+      "tags": [
+        "手机互联",
+        "传文件",
+        "跨设备"
+      ],
+      "audience": [
+        "手机电脑协同用户"
+      ],
+      "recommendation": "",
+      "limitations": "网络隔离可能影响发现设备，iOS 与其他系统可用功能不同",
+      "pricingType": "free",
+      "pricingNote": "基础设备配对与文件传输免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://kdeconnect.kde.org/download.html"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/org.kde.kdeconnect_tp/"
+        }
+      ]
+    },
+    {
+      "name": "Breezy Weather",
+      "slug": "org.breezyweather",
+      "categorySlug": "productivity",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/org.breezyweather/"
+        }
+      ],
+      "officialUrl": "https://github.com/breezy-weather/breezy-weather",
+      "iconSourceUrl": "https://f-droid.org/repo/org.breezyweather/en-US/icon_e18rWq0tKc__3173BVXmiiasM_F7yrUbs6kh7lQffto=.png",
+      "iconHash": "ad20f922e9ba78063b8415880a0745489d928cff6cf714fc71ecc9ae9e1c97f2",
+      "summary": "明早要不要带伞？把常住地和出差城市放在一起，查看逐小时降雨和温度变化。",
+      "description": "怎么开始？\n手动添加城市，选择当地可用的数据源，再把天气小组件放到桌面。\n\n也可以看看\n系统天气应用",
+      "tags": [
+        "天气",
+        "天气预报",
+        "桌面小组件"
+      ],
+      "audience": [
+        "经常出门通勤的人"
+      ],
+      "recommendation": "",
+      "limitations": "更新依赖网络和数据源覆盖范围，预报会随时间变化",
+      "pricingType": "freemium",
+      "pricingNote": "基础天气查询免费，部分外部数据源需要单独的密钥",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://github.com/breezy-weather/breezy-weather"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/org.breezyweather/"
+        }
+      ]
+    },
+    {
+      "name": "Loop Habit Tracker",
+      "slug": "org.isoron.uhabits",
+      "categorySlug": "productivity",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/org.isoron.uhabits/"
+        }
+      ],
+      "officialUrl": "https://github.com/iSoron/uhabits",
+      "iconSourceUrl": "https://f-droid.org/repo/org.isoron.uhabits/en-US/icon_dhJtIjNYdwt-e9Ky5Xm91xiWo0HtQPSEiEHTCAigQeQ=.png",
+      "iconHash": "bb04a38ef657060f8178b8984b576d4716239c2ee07aee48851edbea24eb8ed0",
+      "summary": "这周读了几天书？每天勾一下完成情况，月底就能从图表看出哪些日子最容易中断。",
+      "description": "怎么开始？\n新建一个具体习惯，设置每周目标次数和提醒，在日历里记录完成情况。\n\n也可以看看\nTasks.org",
+      "tags": [
+        "习惯打卡",
+        "自律",
+        "数据统计"
+      ],
+      "audience": [
+        "希望养成习惯的人"
+      ],
+      "recommendation": "",
+      "limitations": "以本机记录为主，换设备前需要自行备份",
+      "pricingType": "free",
+      "pricingNote": "本地打卡和统计免费，无需账号",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://github.com/iSoron/uhabits"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/org.isoron.uhabits/"
+        }
+      ]
+    },
+    {
+      "name": "Organic Maps",
+      "slug": "app.organicmaps",
+      "categorySlug": "productivity",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/app.organicmaps/"
+        },
+        {
+          "platform": "ios",
+          "url": "https://organicmaps.app/"
+        }
+      ],
+      "officialUrl": "https://organicmaps.app/",
+      "iconSourceUrl": "https://f-droid.org/repo/app.organicmaps/en-US/icon_dE7f4P95-uKZwu7cI89Q0xSi_-gvU4DD-XnLoDG9RLg=.png",
+      "iconHash": "1377c5c85032bd38161d5cf9813f7f924f796143f626c580bb97b2296d0b41a8",
+      "summary": "出门前能把整座城市的地图存进手机吗？提前下载区域地图，断网后也能查看街道和规划路线。",
+      "description": "怎么开始？\n联网时下载目的地区域，收藏住处和车站，出发前离线试搜一次。\n\n也可以看看\nOsmAnd",
+      "tags": [
+        "离线地图",
+        "导航",
+        "徒步"
+      ],
+      "audience": [
+        "旅行和户外爱好者"
+      ],
+      "recommendation": "",
+      "limitations": "地图占用存储空间，地点数据可能过时，不能代替实时路况",
+      "pricingType": "free",
+      "pricingNote": "基础离线地图和路线规划免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://organicmaps.app/"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/app.organicmaps/"
+        }
+      ]
+    },
+    {
+      "name": "Fossify Voice Recorder",
+      "slug": "org.fossify.voicerecorder",
+      "categorySlug": "media",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/org.fossify.voicerecorder/"
+        }
+      ],
+      "officialUrl": "https://github.com/FossifyOrg/Voice-Recorder",
+      "iconSourceUrl": "https://f-droid.org/repo/org.fossify.voicerecorder/en-US/icon_KYvcDjpflfCG2E4kPN6ipz-Q9rSdLJfGiU2mJ3MuNlo=.png",
+      "iconHash": "2370a00637adbea7842fbf2210df02d97c03feb687f236d3734b3e9d7805ae4a",
+      "summary": "临时想到一句文案？用手机录下来，按主题命名，回到电脑前再整理。",
+      "description": "怎么开始？\n允许使用麦克风，试录十秒并回放，确认声音清楚后再开始录制。\n\n也可以看看\n系统录音机",
+      "tags": [
+        "录音",
+        "语音备忘",
+        "会议记录"
+      ],
+      "audience": [
+        "需要快速录音的人"
+      ],
+      "recommendation": "",
+      "limitations": "录制他人发言前先征得同意，录音本身不包含自动转写",
+      "pricingType": "free",
+      "pricingNote": "本地录音和回放免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://github.com/FossifyOrg/Voice-Recorder"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/org.fossify.voicerecorder/"
+        }
+      ]
+    },
+    {
+      "name": "Feeder",
+      "slug": "com.nononsenseapps.feeder",
+      "categorySlug": "productivity",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/com.nononsenseapps.feeder/"
+        }
+      ],
+      "officialUrl": "https://news.nononsenseapps.com/",
+      "iconSourceUrl": "https://f-droid.org/repo/com.nononsenseapps.feeder/en-US/icon_Ab31f6rFiG70NRqjyOH87znJd2y38yiEg2Tz_lY791w=.png",
+      "iconHash": "c724f3263f5a6e7588fa92b15669923cf103cec75f017d8c1fe4bbad2530353d",
+      "summary": "不想每天逐个打开技术博客？把 RSS 订阅放到一个阅读列表，按时间看更新。",
+      "description": "怎么开始？\n复制博客的 RSS 或 Atom 地址，在应用中添加订阅，刷新后查看未读文章。\n\n也可以看看\nThunderbird",
+      "tags": [
+        "RSS",
+        "订阅",
+        "新闻阅读"
+      ],
+      "audience": [
+        "经常阅读博客的人"
+      ],
+      "recommendation": "",
+      "limitations": "网站要提供可用的订阅源；只发摘要的站点仍需跳转原文",
+      "pricingType": "free",
+      "pricingNote": "本地订阅和阅读免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://news.nononsenseapps.com/"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/com.nononsenseapps.feeder/"
+        }
+      ]
+    },
+    {
+      "name": "LM Studio",
+      "slug": "lmstudio",
+      "categorySlug": "productivity",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://lmstudio.ai/download"
+        },
+        {
+          "platform": "macos",
+          "url": "https://lmstudio.ai/download"
+        },
+        {
+          "platform": "linux",
+          "url": "https://lmstudio.ai/download"
+        }
+      ],
+      "officialUrl": "https://lmstudio.ai/download",
+      "iconSourceUrl": "https://lmstudio.ai/assets/apple-touch-icon.png",
+      "iconHash": "903587e38313fb2fa21b4edb0b279bc414c06d90630a87bd9b32e48621c5d116",
+      "summary": "想断网也能问答？先下载适合电脑内存的小模型，再在本机聊天",
+      "description": "怎么开始？\n从 Discover 下载一个小模型，在聊天窗口选中它再提问\n\n免费版能做什么？\n桌面端本地推理免费。\n\n使用前留意\n模型文件占用磁盘，授权取决于所选模型。\n\n也可以看看\nJan",
+      "tags": [
+        "AI",
+        "本地模型",
+        "离线对话"
+      ],
+      "audience": [
+        "想在电脑上运行模型的人"
+      ],
+      "recommendation": "从 Discover 下载一个小模型，在聊天窗口选中它再提问",
+      "limitations": "模型文件占用磁盘，授权取决于所选模型",
+      "pricingType": "free",
+      "pricingNote": "桌面端本地推理免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://lmstudio.ai/download"
+        }
+      ]
+    },
+    {
+      "name": "AnythingLLM Desktop",
+      "slug": "anythinglm",
+      "categorySlug": "productivity",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://anythingllm.com/download"
+        },
+        {
+          "platform": "macos",
+          "url": "https://anythingllm.com/download"
+        },
+        {
+          "platform": "linux",
+          "url": "https://anythingllm.com/download"
+        }
+      ],
+      "officialUrl": "https://anythingllm.com/download",
+      "iconSourceUrl": "https://anythingllm.com/icon.png?0a59f488e9ddf54c",
+      "iconHash": "8441dc0bb9cec453e940b04ba1f454c23e0a18f56bf5a719e4cde27498a9d29a",
+      "summary": "把手册放进独立工作区，按问题找出相关段落，再回原文核对",
+      "description": "怎么开始？\n新建工作区，选择本地模型，上传文档并完成索引\n\n免费版能做什么？\n桌面版本地文档问答免费。\n\n使用前留意\n接入第三方付费模型会另行计费。\n\n也可以看看\nGPT4All",
+      "tags": [
+        "AI",
+        "知识库",
+        "文档问答"
+      ],
+      "audience": [
+        "经常查阅项目资料的人"
+      ],
+      "recommendation": "新建工作区，选择本地模型，上传文档并完成索引",
+      "limitations": "接入第三方付费模型会另行计费",
+      "pricingType": "free",
+      "pricingNote": "桌面版本地文档问答免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://anythingllm.com/download"
+        }
+      ]
+    },
+    {
+      "name": "ComfyUI",
+      "slug": "comfy",
+      "categorySlug": "productivity",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://comfy.org/download"
+        },
+        {
+          "platform": "macos",
+          "url": "https://comfy.org/download"
+        }
+      ],
+      "officialUrl": "https://comfy.org/download",
+      "iconSourceUrl": "https://comfy.org/apple-touch-icon.png",
+      "iconHash": "5a716d9d09f39bd5c147691e4bf16f8131e32dbe2908e1ce0b0dab7eaff1e00f",
+      "summary": "把模型、提示词和采样步骤连成一张图，方便反复调整同一套出图流程",
+      "description": "怎么开始？\n从模板打开基础工作流，按提示准备模型后运行\n\n免费版能做什么？\n本地工作流免费，云端服务另收费。\n\n使用前留意\n桌面版有显卡与系统要求，模型可能另有许可。\n\n也可以看看\nKrita",
+      "tags": [
+        "AI",
+        "工作流",
+        "图像生成"
+      ],
+      "audience": [
+        "想复用出图参数的人"
+      ],
+      "recommendation": "从模板打开基础工作流，按提示准备模型后运行",
+      "limitations": "桌面版有显卡与系统要求，模型可能另有许可",
+      "pricingType": "freemium",
+      "pricingNote": "本地工作流免费，云端服务另收费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://comfy.org/download"
+        }
+      ]
+    },
+    {
+      "name": "Cursor",
+      "slug": "cursor",
+      "categorySlug": "development",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://cursor.com/download"
+        },
+        {
+          "platform": "macos",
+          "url": "https://cursor.com/download"
+        },
+        {
+          "platform": "linux",
+          "url": "https://cursor.com/download"
+        }
+      ],
+      "officialUrl": "https://cursor.com/download",
+      "iconSourceUrl": "https://cursor.com/marketing-static/icon-192x192-light.png",
+      "iconHash": "ed639da8bf722cf3324d7a26dca8b84fdb7566fe02bae237f56b0d65a7d5efba",
+      "summary": "选中一段代码，直接在编辑器里询问用途、查看修改建议和差异",
+      "description": "怎么开始？\n打开项目，选中一个函数，请助手解释输入和返回值\n\n免费版能做什么？\nHobby 免费方案含有限的补全和助手请求。\n\n使用前留意\n需要账号，额度用完后需等待重置或升级。\n\n也可以看看\nVisual Studio Code",
+      "tags": [
+        "AI",
+        "编程",
+        "代码编辑"
+      ],
+      "audience": [
+        "经常阅读陌生项目的开发者"
+      ],
+      "recommendation": "打开项目，选中一个函数，请助手解释输入和返回值",
+      "limitations": "需要账号，额度用完后需等待重置或升级",
+      "pricingType": "freemium",
+      "pricingNote": "Hobby 免费方案含有限的补全和助手请求",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://cursor.com/download"
+        }
+      ]
+    },
+    {
+      "name": "DeepSeek",
+      "slug": "deepseekapp",
+      "categorySlug": "productivity",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://download.deepseek.com/"
+        },
+        {
+          "platform": "ios",
+          "url": "https://download.deepseek.com/"
+        }
+      ],
+      "officialUrl": "https://download.deepseek.com/",
+      "iconSourceUrl": "https://cdn.deepseek.com/chat/icon.png",
+      "iconHash": "afb64343210d9a8ca6de7a145625998daf3f08a98f46d9b8ce5cc40495ff23ad",
+      "summary": "把零散笔记整理成提纲，或让助手用例子解释一个陌生概念",
+      "description": "怎么开始？\n在手机上打开新对话，贴入笔记并说明希望保留的重点\n\n免费版能做什么？\n应用基础对话免费，开发者 API 单独计费。\n\n使用前留意\n联网使用，重要结论请核对原文。\n\n也可以看看\n豆包",
+      "tags": [
+        "AI",
+        "问答",
+        "写作"
+      ],
+      "audience": [
+        "想随手整理思路的人"
+      ],
+      "recommendation": "在手机上打开新对话，贴入笔记并说明希望保留的重点",
+      "limitations": "联网使用，重要结论请核对原文",
+      "pricingType": "free",
+      "pricingNote": "应用基础对话免费，开发者 API 单独计费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://download.deepseek.com/"
+        }
+      ]
+    },
+    {
+      "name": "豆包",
+      "slug": "doubao",
+      "categorySlug": "productivity",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://www.doubao.com/download"
+        }
+      ],
+      "officialUrl": "https://www.doubao.com/download",
+      "iconSourceUrl": "https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/doubao_avatar_red_favicon_v2.png",
+      "iconHash": "4dbdc5af1bb0378aea0b284bf1f86939a7d8a8dff33276fa027610d67bf16d53",
+      "summary": "用语音模拟面试，一次练一个问题，再让助手指出回答里没讲清楚的地方",
+      "description": "怎么开始？\n告诉助手目标岗位，要求一次只问一题，再用语音作答\n\n免费版能做什么？\n基础对话可免费使用。\n\n使用前留意\n部分功能有额度或会员限制，语音需授权麦克风。\n\n也可以看看\nDeepSeek",
+      "tags": [
+        "AI",
+        "语音",
+        "对话"
+      ],
+      "audience": [
+        "想用手机练习表达的人"
+      ],
+      "recommendation": "告诉助手目标岗位，要求一次只问一题，再用语音作答",
+      "limitations": "部分功能有额度或会员限制，语音需授权麦克风",
+      "pricingType": "freemium",
+      "pricingNote": "基础对话可免费使用",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://www.doubao.com/download"
+        }
+      ]
+    },
+    {
+      "name": "Buzz",
+      "slug": "io.github.chidiwilliams.Buzz",
+      "categorySlug": "productivity",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://buzzcaptions.com/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://buzzcaptions.com/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://buzzcaptions.com/"
+        }
+      ],
+      "officialUrl": "https://buzzcaptions.com/",
+      "iconSourceUrl": "https://dl.flathub.org/media/io/github/chidiwilliams.Buzz/3b21cecd9ebc6658547de57af32ba7d1/icons/128x128/io.github.chidiwilliams.Buzz.png",
+      "iconHash": "b6bae4e0830c9b7f67f7f7029ba170b3a191345ada3f38f6de2623f8e3d8e05a",
+      "summary": "把音视频转成带时间轴的字幕，适合剪辑前先把口误和停顿找出来",
+      "description": "怎么开始？\n导入录音，选本地模型和语言，完成后导出 SRT\n\n免费版能做什么？\n开源版本支持免费离线转写。\n\n使用前留意\n首次运行需下载模型，长录音耗时取决于硬件。\n\n也可以看看\nWhisper 输入法",
+      "tags": [
+        "AI",
+        "转录",
+        "字幕"
+      ],
+      "audience": [
+        "要给访谈加字幕的创作者"
+      ],
+      "recommendation": "导入录音，选本地模型和语言，完成后导出 SRT",
+      "limitations": "首次运行需下载模型，长录音耗时取决于硬件",
+      "pricingType": "free",
+      "pricingNote": "开源版本支持免费离线转写",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://buzzcaptions.com/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/io.github.chidiwilliams.Buzz"
+        }
+      ]
+    },
+    {
+      "name": "GPT4All",
+      "slug": "io.gpt4all.gpt4all",
+      "categorySlug": "productivity",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://www.nomic.ai/gpt4all"
+        },
+        {
+          "platform": "macos",
+          "url": "https://www.nomic.ai/gpt4all"
+        },
+        {
+          "platform": "linux",
+          "url": "https://www.nomic.ai/gpt4all"
+        }
+      ],
+      "officialUrl": "https://www.nomic.ai/gpt4all",
+      "iconSourceUrl": "https://dl.flathub.org/media/io/gpt4all/gpt4all/1ee7ca0d1b164d3843c20316bf440a88/icons/128x128/io.gpt4all.gpt4all.png",
+      "iconHash": "703e78e6d05799cb6eb019ba60f5580c7332b0f380318922f667dd5959c080ec",
+      "summary": "用 LocalDocs 给资料文件夹建索引，边聊天边定位相关文档",
+      "description": "怎么开始？\n下载模型，在 LocalDocs 添加文件夹，再在对话里选择它\n\n免费版能做什么？\n本地聊天和文档检索免费。\n\n使用前留意\n不同模型的内存需求和使用许可不同。\n\n也可以看看\nAnythingLLM Desktop",
+      "tags": [
+        "AI",
+        "本地模型",
+        "文档问答"
+      ],
+      "audience": [
+        "想在电脑上查阅本地资料的人"
+      ],
+      "recommendation": "下载模型，在 LocalDocs 添加文件夹，再在对话里选择它",
+      "limitations": "不同模型的内存需求和使用许可不同",
+      "pricingType": "free",
+      "pricingNote": "本地聊天和文档检索免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://www.nomic.ai/gpt4all"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/io.gpt4all.gpt4all"
+        }
+      ]
+    },
+    {
+      "name": "Whisper 输入法",
+      "slug": "org.woheller69.whisper",
+      "categorySlug": "productivity",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/org.woheller69.whisper/"
+        }
+      ],
+      "officialUrl": "https://github.com/woheller69/whisperIME",
+      "iconSourceUrl": "https://f-droid.org/repo/org.woheller69.whisper/en-US/icon_py2oEetDqe6GxETL393Wd0wGu8iH-W39KrMSryoFj1s=.png",
+      "iconHash": "11930eeab8b805d0696b7edbbac256c284a2e49ba3788b520c23723ef66b0dfc",
+      "summary": "把语音识别放到输入法里，在笔记应用内就能直接口述文字",
+      "description": "怎么开始？\n下载识别模型，在系统键盘设置中启用后切换输入法\n\n免费版能做什么？\n本地语音识别免费。\n\n使用前留意\n需要麦克风权限，识别速度取决于手机性能。\n\n也可以看看\nBuzz",
+      "tags": [
+        "AI",
+        "Android",
+        "语音输入"
+      ],
+      "audience": [
+        "想离线听写的安卓用户"
+      ],
+      "recommendation": "下载识别模型，在系统键盘设置中启用后切换输入法",
+      "limitations": "需要麦克风权限，识别速度取决于手机性能",
+      "pricingType": "free",
+      "pricingNote": "本地语音识别免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://github.com/woheller69/whisperIME"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/org.woheller69.whisper/"
+        }
+      ]
+    },
+    {
+      "name": "SherpaTTS",
+      "slug": "org.woheller69.ttsengine",
+      "categorySlug": "productivity",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/org.woheller69.ttsengine/"
+        }
+      ],
+      "officialUrl": "https://github.com/woheller69/ttsengine",
+      "iconSourceUrl": "https://f-droid.org/repo/org.woheller69.ttsengine/en-US/icon_ji2Av2e3APyHZFOFdkWPStN2NZF1NTj21ElU3Xwx7Lg=.png",
+      "iconHash": "2e93f72eb17d8474e8af78d33d6cf1d5596eb59c2c4f6a29f65d7fe92dda36ec",
+      "summary": "让支持系统朗读的阅读器用本地语音读出文章，适合通勤时听长文",
+      "description": "怎么开始？\n先下载对应语言的声音，再到系统文字转语音设置中选中它\n\n免费版能做什么？\n本地语音合成免费。\n\n使用前留意\n阅读器需支持系统语音引擎，声音包单独下载。\n\n也可以看看\nFossify Music Player",
+      "tags": [
+        "AI",
+        "Android",
+        "朗读"
+      ],
+      "audience": [
+        "想听文章的安卓用户"
+      ],
+      "recommendation": "先下载对应语言的声音，再到系统文字转语音设置中选中它",
+      "limitations": "阅读器需支持系统语音引擎，声音包单独下载",
+      "pricingType": "free",
+      "pricingNote": "本地语音合成免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://github.com/woheller69/ttsengine"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/org.woheller69.ttsengine/"
+        }
+      ]
+    },
+    {
+      "name": "GIMP",
+      "slug": "org.gimp.GIMP",
+      "categorySlug": "design",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://www.gimp.org/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://www.gimp.org/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://www.gimp.org/"
+        }
+      ],
+      "officialUrl": "https://www.gimp.org/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/gimp/GIMP/800933a572869e1c8daee367dc2287cb/icons/128x128/org.gimp.GIMP.png",
+      "iconHash": "8461a807fe9164d5571b538af74814bc0bcf44c53fe24abd53dabd6d96581c18",
+      "summary": "用蒙版抠出主体、修掉杂物，保留图层方便以后继续修改",
+      "description": "怎么开始？\n打开照片，复制图层后添加蒙版，完成后导出 PNG\n\n免费版能做什么？\n修图与导出免费。\n\n使用前留意\n保留可编辑图层请另存 XCF。\n\n也可以看看\nPinta",
+      "tags": [
+        "修图",
+        "抠图",
+        "图层"
+      ],
+      "audience": [
+        "需要精细处理图片的人"
+      ],
+      "recommendation": "打开照片，复制图层后添加蒙版，完成后导出 PNG",
+      "limitations": "保留可编辑图层请另存 XCF",
+      "pricingType": "free",
+      "pricingNote": "修图与导出免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://www.gimp.org/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.gimp.GIMP"
+        }
+      ]
+    },
+    {
+      "name": "Inkscape",
+      "slug": "org.inkscape.Inkscape",
+      "categorySlug": "design",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://inkscape.org/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://inkscape.org/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://inkscape.org/"
+        }
+      ],
+      "officialUrl": "https://inkscape.org/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/inkscape/Inkscape/d06b79da7ad6df73032683fbcf8c4d56/icons/128x128/org.inkscape.Inkscape.png",
+      "iconHash": "19e838f0aeb9791dbc950e2e542e88ea780a45d434b466ee73860b22bb60a79f",
+      "summary": "用曲线和形状绘制图标，同一份 SVG 可以导出多种尺寸",
+      "description": "怎么开始？\n用形状搭好轮廓，用节点工具调整，再保存 SVG\n\n免费版能做什么？\n矢量绘制和导出免费。\n\n使用前留意\n交付前检查字体是否缺失。\n\n也可以看看\nPenpot",
+      "tags": [
+        "矢量图",
+        "SVG",
+        "图标"
+      ],
+      "audience": [
+        "制作标志和插图的设计者"
+      ],
+      "recommendation": "用形状搭好轮廓，用节点工具调整，再保存 SVG",
+      "limitations": "交付前检查字体是否缺失",
+      "pricingType": "free",
+      "pricingNote": "矢量绘制和导出免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://inkscape.org/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.inkscape.Inkscape"
+        }
+      ]
+    },
+    {
+      "name": "digiKam",
+      "slug": "org.kde.digikam",
+      "categorySlug": "design",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://www.digikam.org/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://www.digikam.org/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://www.digikam.org/"
+        }
+      ],
+      "officialUrl": "https://www.digikam.org/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/kde/digikam.desktop/4f2a47b6d8d802210a575de395ac3f94/icons/128x128/org.kde.digikam.desktop.png",
+      "iconHash": "e266771ec4c3ff9055e45d26e4a8984202a3765e2a9cfb5d76dd184ad371db8c",
+      "summary": "按日期、评分和标签整理散落在硬盘里的照片，快速挑出值得保留的几张",
+      "description": "怎么开始？\n添加照片目录，建立相册，再按评分筛选\n\n免费版能做什么？\n桌面相册管理免费。\n\n使用前留意\n首次扫描大图库需要一些时间。\n\n也可以看看\ndarktable",
+      "tags": [
+        "照片管理",
+        "相册",
+        "标签"
+      ],
+      "audience": [
+        "积累了大量照片的人"
+      ],
+      "recommendation": "添加照片目录，建立相册，再按评分筛选",
+      "limitations": "首次扫描大图库需要一些时间",
+      "pricingType": "free",
+      "pricingNote": "桌面相册管理免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://www.digikam.org/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.kde.digikam"
+        }
+      ]
+    },
+    {
+      "name": "Pinta",
+      "slug": "com.github.PintaProject.Pinta",
+      "categorySlug": "design",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://www.pinta-project.com/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://www.pinta-project.com/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://www.pinta-project.com/"
+        }
+      ],
+      "officialUrl": "https://www.pinta-project.com/",
+      "iconSourceUrl": "https://dl.flathub.org/media/com/github/PintaProject.Pinta/3d838c1bc7087f7f33cad13a670c93ae/icons/128x128/com.github.PintaProject.Pinta.png",
+      "iconHash": "afbbf670445a3d072618c292b0f2504426fe91a4ba36b816973dc312483ffed1",
+      "summary": "给截图加箭头、圈重点或裁去空白，几步就能做出说明图",
+      "description": "怎么开始？\n粘贴截图，新增图层画箭头，导出图片\n\n免费版能做什么？\n绘画和图层编辑免费。\n\n使用前留意\n复杂的蒙版和精修更适合 GIMP。\n\n也可以看看\nGIMP",
+      "tags": [
+        "绘画",
+        "标注",
+        "截图"
+      ],
+      "audience": [
+        "经常标注截图的人"
+      ],
+      "recommendation": "粘贴截图，新增图层画箭头，导出图片",
+      "limitations": "复杂的蒙版和精修更适合 GIMP",
+      "pricingType": "free",
+      "pricingNote": "绘画和图层编辑免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://www.pinta-project.com/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/com.github.PintaProject.Pinta"
+        }
+      ]
+    },
+    {
+      "name": "Kdenlive",
+      "slug": "org.kde.kdenlive",
+      "categorySlug": "media",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://kdenlive.org/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://kdenlive.org/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://kdenlive.org/"
+        }
+      ],
+      "officialUrl": "https://kdenlive.org/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/kde/kdenlive.desktop/7857254a05677ecb995ff77ef549db66/icons/128x128/org.kde.kdenlive.desktop.png",
+      "iconHash": "174514225d1598a4aecf0c7ad76579d6984b09dd6a7747020108d0f0c5ea5845",
+      "summary": "把画面、旁白和字幕分轨剪辑，电脑吃力时可用代理素材预览",
+      "description": "怎么开始？\n导入视频拖到时间线，剪去多余片段后渲染导出\n\n免费版能做什么？\n多轨编辑和导出免费。\n\n使用前留意\n代理文件会额外占用磁盘。\n\n也可以看看\nShotcut",
+      "tags": [
+        "剪辑",
+        "视频",
+        "字幕"
+      ],
+      "audience": [
+        "需要多轨剪辑的创作者"
+      ],
+      "recommendation": "导入视频拖到时间线，剪去多余片段后渲染导出",
+      "limitations": "代理文件会额外占用磁盘",
+      "pricingType": "free",
+      "pricingNote": "多轨编辑和导出免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://kdenlive.org/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.kde.kdenlive"
+        }
+      ]
+    },
+    {
+      "name": "OpenShot",
+      "slug": "org.openshot.OpenShot",
+      "categorySlug": "media",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://www.openshot.org/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://www.openshot.org/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://www.openshot.org/"
+        }
+      ],
+      "officialUrl": "https://www.openshot.org/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/openshot/OpenShot/9df2756d4bf074c3403437afebabe405/icons/128x128/org.openshot.OpenShot.png",
+      "iconHash": "ce51831177819091fc68ef79ddc87f1c52cc740b480ec7ddbc018c40bc8c10cd",
+      "summary": "把几段旅行视频拼在一起，补上片头和淡入淡出效果",
+      "description": "怎么开始？\n把素材依次拖到时间线，让相邻片段略微重叠形成转场\n\n免费版能做什么？\n剪辑和视频导出免费。\n\n使用前留意\n高分辨率素材预览可能卡顿。\n\n也可以看看\nKdenlive",
+      "tags": [
+        "剪辑",
+        "视频",
+        "转场"
+      ],
+      "audience": [
+        "第一次剪视频的人"
+      ],
+      "recommendation": "把素材依次拖到时间线，让相邻片段略微重叠形成转场",
+      "limitations": "高分辨率素材预览可能卡顿",
+      "pricingType": "free",
+      "pricingNote": "剪辑和视频导出免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://www.openshot.org/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.openshot.OpenShot"
+        }
+      ]
+    },
+    {
+      "name": "MuseScore Studio",
+      "slug": "org.musescore.MuseScore",
+      "categorySlug": "media",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://musescore.org/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://musescore.org/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://musescore.org/"
+        }
+      ],
+      "officialUrl": "https://musescore.org/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/musescore/MuseScore/b1040343a921d781b75a9371abfbf80a/icons/128x128/org.musescore.MuseScore.png",
+      "iconHash": "8064a2f7d3ab1eab166b38212bdb34f4ae250dec5d1b551cd9bc4e1c4504a025",
+      "summary": "在五线谱上输入音符、回放校对，最后导出方便打印的分谱",
+      "description": "怎么开始？\n新建乐谱，选择乐器和拍号，再进入音符输入模式\n\n免费版能做什么？\n桌面制谱与导出免费。\n\n使用前留意\n在线曲谱订阅与桌面编辑器分开。\n\n也可以看看\nTenacity",
+      "tags": [
+        "乐谱",
+        "制谱",
+        "音乐"
+      ],
+      "audience": [
+        "需要排版乐谱的人"
+      ],
+      "recommendation": "新建乐谱，选择乐器和拍号，再进入音符输入模式",
+      "limitations": "在线曲谱订阅与桌面编辑器分开",
+      "pricingType": "free",
+      "pricingNote": "桌面制谱与导出免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://musescore.org/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.musescore.MuseScore"
+        }
+      ]
+    },
+    {
+      "name": "Tenacity",
+      "slug": "org.tenacityaudio.Tenacity",
+      "categorySlug": "media",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://tenacityaudio.org/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://tenacityaudio.org/"
+        }
+      ],
+      "officialUrl": "https://tenacityaudio.org/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/tenacityaudio/Tenacity/19996380d8c2810beb9e2eceacf05827/icons/128x128/org.tenacityaudio.Tenacity.png",
+      "iconHash": "fa762f582019ffc82833a10983296819da6aeffff346e33dc2f7869d14b68f1b",
+      "summary": "从波形中剪掉停顿，调整片段音量，再把多段录音合成一个文件",
+      "description": "怎么开始？\n导入音频，选中静音段删除，试听后导出\n\n免费版能做什么？\n录音和音频编辑免费。\n\n使用前留意\n降噪过强可能影响人声清晰度。\n\n也可以看看\nAudacity",
+      "tags": [
+        "录音",
+        "音频",
+        "剪辑"
+      ],
+      "audience": [
+        "需要整理口播录音的人"
+      ],
+      "recommendation": "导入音频，选中静音段删除，试听后导出",
+      "limitations": "降噪过强可能影响人声清晰度",
+      "pricingType": "free",
+      "pricingNote": "录音和音频编辑免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://tenacityaudio.org/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.tenacityaudio.Tenacity"
+        }
+      ]
+    },
+    {
+      "name": "Glaxnimate",
+      "slug": "org.kde.glaxnimate",
+      "categorySlug": "media",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://glaxnimate.org/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://glaxnimate.org/"
+        }
+      ],
+      "officialUrl": "https://glaxnimate.org/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/kde/glaxnimate/5ef27e7b3258a9b6f8ad9ddfe16a868e/icons/128x128/org.kde.glaxnimate.png",
+      "iconHash": "0577ba8077d88748c6db5adb9b89087913152cda8ec7beca897bce03265c91d0",
+      "summary": "给图形的位置和透明度设置关键帧，制作可循环的小动画",
+      "description": "怎么开始？\n创建形状，在时间线首尾记录不同位置，预览后导出\n\n免费版能做什么？\n动画编辑和导出免费。\n\n使用前留意\n不同播放器对 Lottie 特性的支持有差异。\n\n也可以看看\nInkscape",
+      "tags": [
+        "矢量动画",
+        "Lottie",
+        "动效"
+      ],
+      "audience": [
+        "制作小型界面动效的人"
+      ],
+      "recommendation": "创建形状，在时间线首尾记录不同位置，预览后导出",
+      "limitations": "不同播放器对 Lottie 特性的支持有差异",
+      "pricingType": "free",
+      "pricingNote": "动画编辑和导出免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://glaxnimate.org/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.kde.glaxnimate"
+        }
+      ]
+    },
+    {
+      "name": "Fossify Music Player",
+      "slug": "org.fossify.musicplayer",
+      "categorySlug": "media",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/org.fossify.musicplayer/"
+        }
+      ],
+      "officialUrl": "https://github.com/FossifyOrg/Music-Player",
+      "iconSourceUrl": "https://f-droid.org/repo/org.fossify.musicplayer/en-US/icon_zzf2uvu5LZyKQfhABXa1teA7OM6nT8AP73RNxobt6xs=.png",
+      "iconHash": "9c0eeb0e19e00ce726424a9b9f04af968b0483152ecb7f9b25a216bd13d64c5f",
+      "summary": "按专辑和文件夹播放手机里的音乐，把常听曲目编成播放列表",
+      "description": "怎么开始？\n授权媒体访问，选中本地曲目加入播放列表\n\n免费版能做什么？\n本地播放免费。\n\n使用前留意\n需要自备音频文件。\n\n也可以看看\nVLC media player",
+      "tags": [
+        "音乐",
+        "Android",
+        "离线播放"
+      ],
+      "audience": [
+        "手机里存着本地歌曲的人"
+      ],
+      "recommendation": "授权媒体访问，选中本地曲目加入播放列表",
+      "limitations": "需要自备音频文件",
+      "pricingType": "free",
+      "pricingNote": "本地播放免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://github.com/FossifyOrg/Music-Player"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/org.fossify.musicplayer/"
+        }
+      ]
+    },
+    {
+      "name": "Bitwarden",
+      "slug": "com.bitwarden.desktop",
+      "categorySlug": "system",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://bitwarden.com/download/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://bitwarden.com/download/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://bitwarden.com/download/"
+        },
+        {
+          "platform": "android",
+          "url": "https://bitwarden.com/download/"
+        },
+        {
+          "platform": "ios",
+          "url": "https://bitwarden.com/download/"
+        }
+      ],
+      "officialUrl": "https://bitwarden.com/download/",
+      "iconSourceUrl": "https://dl.flathub.org/media/com/bitwarden/desktop/bffbbc246a152456af41c9135ca3ba94/icons/128x128/com.bitwarden.desktop.png",
+      "iconHash": "add210744147867d1ed2b916f29089fb3767d7702786a4d589d1e2585c0ad277",
+      "summary": "把不同网站的登录信息放进密码库，在手机和电脑上同步使用",
+      "description": "怎么开始？\n注册个人账户，保存一条登录记录，再在另一台设备确认同步\n\n免费版能做什么？\n个人免费版支持密码保存和跨设备同步。\n\n使用前留意\n高级验证功能等需订阅，妥善保管主密码。\n\n也可以看看\nKeePassXC",
+      "tags": [
+        "密码管理",
+        "同步",
+        "自动填充"
+      ],
+      "audience": [
+        "在多台设备登录账号的人"
+      ],
+      "recommendation": "注册个人账户，保存一条登录记录，再在另一台设备确认同步",
+      "limitations": "高级验证功能等需订阅，妥善保管主密码",
+      "pricingType": "freemium",
+      "pricingNote": "个人免费版支持密码保存和跨设备同步",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://bitwarden.com/download/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/com.bitwarden.desktop"
+        }
+      ]
+    },
+    {
+      "name": "Brave",
+      "slug": "com.brave.Browser",
+      "categorySlug": "system",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://brave.com/download/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://brave.com/download/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://brave.com/download/"
+        },
+        {
+          "platform": "android",
+          "url": "https://brave.com/download/"
+        },
+        {
+          "platform": "ios",
+          "url": "https://brave.com/download/"
+        }
+      ],
+      "officialUrl": "https://brave.com/download/",
+      "iconSourceUrl": "https://dl.flathub.org/media/com/brave/Browser/323473b33bbb383bb2cbcb4714288f3c/icons/128x128/com.brave.Browser.png",
+      "iconHash": "c62af21e3fcf8cdc2381603f70adfb014bb2be946a5b9ab92c7825c3c02d21ae",
+      "summary": "按站点调整跟踪防护，遇到网页显示异常时可单独调整当前站点",
+      "description": "怎么开始？\n打开网页，点击地址栏旁的狮子图标查看防护选项\n\n免费版能做什么？\n基础浏览与跟踪防护免费。\n\n使用前留意\n附加 VPN 等服务收费。\n\n也可以看看\nFirefox",
+      "tags": [
+        "浏览器",
+        "隐私",
+        "阅读"
+      ],
+      "audience": [
+        "想减少网页干扰的人"
+      ],
+      "recommendation": "打开网页，点击地址栏旁的狮子图标查看防护选项",
+      "limitations": "附加 VPN 等服务收费",
+      "pricingType": "freemium",
+      "pricingNote": "基础浏览与跟踪防护免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://brave.com/download/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/com.brave.Browser"
+        }
+      ]
+    },
+    {
+      "name": "Firefox",
+      "slug": "org.mozilla.firefox",
+      "categorySlug": "system",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://www.mozilla.org/firefox/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://www.mozilla.org/firefox/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://www.mozilla.org/firefox/"
+        },
+        {
+          "platform": "android",
+          "url": "https://www.mozilla.org/firefox/"
+        },
+        {
+          "platform": "ios",
+          "url": "https://www.mozilla.org/firefox/"
+        }
+      ],
+      "officialUrl": "https://www.mozilla.org/firefox/",
+      "iconSourceUrl": "https://dl.flathub.org/media/icons/128x128/org.mozilla.firefox.png",
+      "iconHash": "2e2163a17ed69a1af351267b55159397d13430a5df919141013d52166ad4e7da",
+      "summary": "用扩展和书签整理日常浏览环境，也能把标签页同步到手机",
+      "description": "怎么开始？\n导入书签，在扩展管理页按需添加工具\n\n免费版能做什么？\n浏览器和书签同步免费。\n\n使用前留意\n跨设备同步需要 Mozilla 账号。\n\n也可以看看\nBrave",
+      "tags": [
+        "浏览器",
+        "扩展",
+        "同步"
+      ],
+      "audience": [
+        "喜欢定制浏览器的人"
+      ],
+      "recommendation": "导入书签，在扩展管理页按需添加工具",
+      "limitations": "跨设备同步需要 Mozilla 账号",
+      "pricingType": "free",
+      "pricingNote": "浏览器和书签同步免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://www.mozilla.org/firefox/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.mozilla.firefox"
+        }
+      ]
+    },
+    {
+      "name": "Cryptomator",
+      "slug": "org.cryptomator.Cryptomator",
+      "categorySlug": "system",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://cryptomator.org/downloads/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://cryptomator.org/downloads/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://cryptomator.org/downloads/"
+        }
+      ],
+      "officialUrl": "https://cryptomator.org/downloads/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/cryptomator/Cryptomator/afea81fd174f7c98ef4048f6256ab5f5/icons/128x128/org.cryptomator.Cryptomator.png",
+      "iconHash": "7a6100f62187829be5b71aa5de81f9a617aabedb4936cb69f7f2bc19a8ab9353",
+      "summary": "在电脑上创建加密文件库，再通过自己的云盘同步文件",
+      "description": "怎么开始？\n新建文件库，解锁后放入测试文件，锁定再重新打开确认\n\n免费版能做什么？\n桌面端核心功能免费。\n\n使用前留意\n手机端授权另计，请单独备份恢复密钥。\n\n也可以看看\nKeePassXC",
+      "tags": [
+        "云盘",
+        "文件加密",
+        "隐私"
+      ],
+      "audience": [
+        "经常同步工作文档的人"
+      ],
+      "recommendation": "新建文件库，解锁后放入测试文件，锁定再重新打开确认",
+      "limitations": "手机端授权另计，请单独备份恢复密钥",
+      "pricingType": "free",
+      "pricingNote": "桌面端核心功能免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://cryptomator.org/downloads/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.cryptomator.Cryptomator"
+        }
+      ]
+    },
+    {
+      "name": "Aegis Authenticator",
+      "slug": "com.beemdevelopment.aegis",
+      "categorySlug": "system",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/com.beemdevelopment.aegis/"
+        }
+      ],
+      "officialUrl": "https://getaegis.app/",
+      "iconSourceUrl": "https://f-droid.org/repo/com.beemdevelopment.aegis/en-US/icon_C951ZFTL5UuK5VK6KaIOnVy5NNb0Wqe8asl4v1fSXLI=.png",
+      "iconHash": "e79120559aa97a2997a67b42b82dd666e8e88d2a388090b00ce00ebd09288f01",
+      "summary": "把多个账号的动态验证码收在手机里，可分组管理并导出加密备份",
+      "description": "怎么开始？\n在账号安全设置启用验证器，扫码绑定并确认验证码\n\n免费版能做什么？\n动态验证码和加密备份免费。\n\n使用前留意\n更换手机前请确认备份可用并保留恢复码。\n\n也可以看看\nEnte Auth",
+      "tags": [
+        "二步验证",
+        "Android",
+        "验证码"
+      ],
+      "audience": [
+        "需要管理动态验证码的人"
+      ],
+      "recommendation": "在账号安全设置启用验证器，扫码绑定并确认验证码",
+      "limitations": "更换手机前请确认备份可用并保留恢复码",
+      "pricingType": "free",
+      "pricingNote": "动态验证码和加密备份免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://getaegis.app/"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/com.beemdevelopment.aegis/"
+        }
+      ]
+    },
+    {
+      "name": "KeePassDX",
+      "slug": "com.kunzisoft.keepass.libre",
+      "categorySlug": "system",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/com.kunzisoft.keepass.libre/"
+        }
+      ],
+      "officialUrl": "https://www.keepassdx.com/",
+      "iconSourceUrl": "https://f-droid.org/repo/com.kunzisoft.keepass.libre/en-US/icon_eLwXEQD9l2URrUS3t8esDXnsKGBaH02E-ddEYhV_i7Q=.png",
+      "iconHash": "c167ac64f29a9fe38fe815a7a63247d5ad72799abe66421f40e9640dea68ecbc",
+      "summary": "在安卓手机上打开 KDBX 密码库，配合系统自动填充登录信息",
+      "description": "怎么开始？\n打开已有密码库，在系统中选为自动填充服务\n\n免费版能做什么？\nLibre 版读写密码库免费。\n\n使用前留意\n文件备份和多设备同步需自行安排。\n\n也可以看看\nKeePassXC",
+      "tags": [
+        "密码管理",
+        "Android",
+        "离线"
+      ],
+      "audience": [
+        "已有 KeePass 密码库的人"
+      ],
+      "recommendation": "打开已有密码库，在系统中选为自动填充服务",
+      "limitations": "文件备份和多设备同步需自行安排",
+      "pricingType": "free",
+      "pricingNote": "Libre 版读写密码库免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://www.keepassdx.com/"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/com.kunzisoft.keepass.libre/"
+        }
+      ]
+    },
+    {
+      "name": "NetGuard",
+      "slug": "eu.faircode.netguard",
+      "categorySlug": "system",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/eu.faircode.netguard/"
+        }
+      ],
+      "officialUrl": "https://netguard.me/",
+      "iconSourceUrl": "https://f-droid.org/repo/eu.faircode.netguard/en-US/icon_oXzrL0L5zkVjbKLZLGDbHB9sH6lNsk4aOIE0yapHbTU=.png",
+      "iconHash": "55bfa990ba6148db6ebb1b04809cb1170408d83a7bd9b414fc07026f747cf9a6",
+      "summary": "分别控制每个应用能否使用移动数据和 Wi-Fi，方便节省流量",
+      "description": "怎么开始？\n开启本地 VPN 授权，再选一个应用调整联网规则\n\n免费版能做什么？\n按应用控制联网免费。\n\n使用前留意\n高级日志等功能收费，可能与其他 VPN 冲突。\n\n也可以看看\nRethink DNS",
+      "tags": [
+        "防火墙",
+        "Android",
+        "流量"
+      ],
+      "audience": [
+        "想管理后台流量的人"
+      ],
+      "recommendation": "开启本地 VPN 授权，再选一个应用调整联网规则",
+      "limitations": "高级日志等功能收费，可能与其他 VPN 冲突",
+      "pricingType": "freemium",
+      "pricingNote": "按应用控制联网免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://netguard.me/"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/eu.faircode.netguard/"
+        }
+      ]
+    },
+    {
+      "name": "Rethink DNS",
+      "slug": "com.celzero.bravedns",
+      "categorySlug": "system",
+      "platform": "android",
+      "platformLinks": [
+        {
+          "platform": "android",
+          "url": "https://f-droid.org/en/packages/com.celzero.bravedns/"
+        }
+      ],
+      "officialUrl": "https://rethinkdns.com/",
+      "iconSourceUrl": "https://f-droid.org/repo/com.celzero.bravedns/en-US/icon_1LYCbwQOGxYH9GDQZoFTraB2-nClFIEhkveS67mTONQ=.png",
+      "iconHash": "0c90eb721f205cfdf4ec8af62e1d95b9803230a675d697c64d18603860191081",
+      "summary": "查看哪些应用正在联网，并按应用设置防火墙和 DNS 规则",
+      "description": "怎么开始？\n按引导启用本地 VPN，打开网络日志查看最近请求\n\n免费版能做什么？\n基础防火墙与 DNS 设置免费。\n\n使用前留意\n部分服务收费，系统通常只能同时启用一个 VPN。\n\n也可以看看\nNetGuard",
+      "tags": [
+        "DNS",
+        "Android",
+        "防火墙"
+      ],
+      "audience": [
+        "想排查手机联网问题的人"
+      ],
+      "recommendation": "按引导启用本地 VPN，打开网络日志查看最近请求",
+      "limitations": "部分服务收费，系统通常只能同时启用一个 VPN",
+      "pricingType": "freemium",
+      "pricingNote": "基础防火墙与 DNS 设置免费",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://rethinkdns.com/"
+        },
+        {
+          "label": "F-Droid 应用资料",
+          "url": "https://f-droid.org/en/packages/com.celzero.bravedns/"
+        }
+      ]
+    },
+    {
+      "name": "FileZilla Client",
+      "slug": "org.filezillaproject.Filezilla",
+      "categorySlug": "system",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://filezilla-project.org/"
+        },
+        {
+          "platform": "macos",
+          "url": "https://filezilla-project.org/"
+        },
+        {
+          "platform": "linux",
+          "url": "https://filezilla-project.org/"
+        }
+      ],
+      "officialUrl": "https://filezilla-project.org/",
+      "iconSourceUrl": "https://dl.flathub.org/media/org/filezillaproject/Filezilla/52028f3ab918be9b66a3d94a0fbf552a/icons/128x128/org.filezillaproject.Filezilla.png",
+      "iconHash": "20e14e989ef1e1243a03b4c6be413cd0a7902ab9fcd8b513361dd8815d1600e7",
+      "summary": "并排查看本地和远端文件夹，上传网页素材时能直接核对目录",
+      "description": "怎么开始？\n用站点管理器添加自己的 SFTP 站点，核对主机指纹后传输文件\n\n免费版能做什么？\n标准客户端支持免费 SFTP 传输。\n\n使用前留意\n需已有服务器访问权限，部分云存储集成属于 Pro 版。\n\n也可以看看\nSyncthing",
+      "tags": [
+        "文件传输",
+        "SFTP",
+        "站点管理"
+      ],
+      "audience": [
+        "维护自己网站的人"
+      ],
+      "recommendation": "用站点管理器添加自己的 SFTP 站点，核对主机指纹后传输文件",
+      "limitations": "需已有服务器访问权限，部分云存储集成属于 Pro 版",
+      "pricingType": "freemium",
+      "pricingNote": "标准客户端支持免费 SFTP 传输",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://filezilla-project.org/"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/org.filezillaproject.Filezilla"
+        }
+      ]
+    },
+    {
+      "name": "Mullvad Browser",
+      "slug": "net.mullvad.MullvadBrowser",
+      "categorySlug": "system",
+      "platform": "windows",
+      "platformLinks": [
+        {
+          "platform": "windows",
+          "url": "https://mullvad.net/browser"
+        },
+        {
+          "platform": "macos",
+          "url": "https://mullvad.net/browser"
+        },
+        {
+          "platform": "linux",
+          "url": "https://mullvad.net/browser"
+        }
+      ],
+      "officialUrl": "https://mullvad.net/browser",
+      "iconSourceUrl": "https://dl.flathub.org/media/net/mullvad/MullvadBrowser/fd210f5eecd4d31fec93e752bfdd9e83/icons/128x128/net.mullvad.MullvadBrowser.png",
+      "iconHash": "0d796bda20714e4cdd03a4202e7fc48db0f7a81f7471e206d1f42df9a27d2381",
+      "summary": "通过统一浏览器配置减少可识别特征，适合与日常浏览环境分开使用",
+      "description": "怎么开始？\n安装后保持默认设置，先试用常访问的网页\n\n免费版能做什么？\n浏览器可免费独立使用。\n\n使用前留意\n浏览器本身不会隐藏公网 IP，VPN 服务另计。\n\n也可以看看\nFirefox",
+      "tags": [
+        "隐私",
+        "浏览器",
+        "跟踪防护"
+      ],
+      "audience": [
+        "想减少浏览器指纹差异的人"
+      ],
+      "recommendation": "安装后保持默认设置，先试用常访问的网页",
+      "limitations": "浏览器本身不会隐藏公网 IP，VPN 服务另计",
+      "pricingType": "free",
+      "pricingNote": "浏览器可免费独立使用",
+      "sources": [
+        {
+          "label": "官方项目",
+          "url": "https://mullvad.net/browser"
+        },
+        {
+          "label": "Flathub 应用资料",
+          "url": "https://flathub.org/apps/net.mullvad.MullvadBrowser"
+        }
+      ]
+    }
+  ]
+}

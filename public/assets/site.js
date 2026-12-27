@@ -636,7 +636,21 @@
     return article;
   }
 
+  // Keep the permutation when returning from a detail page, reshuffle on a fresh first-page visit.
+  function randomSeed() {
+    const key = 'sy:shuffle:' + location.pathname;
+    const fresh = String(Math.floor(Math.random() * 2147483647));
+    try {
+      const first = !new URLSearchParams(location.search).has('page');
+      const returning = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+      const seed = (first && !returning ? null : sessionStorage.getItem(key)) || fresh;
+      sessionStorage.setItem(key, seed);
+      return seed;
+    } catch { return fresh; }
+  }
+
   window.SY = {
+    randomSeed,
     el,
     api,
     formatDate,

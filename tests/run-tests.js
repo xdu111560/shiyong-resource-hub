@@ -895,6 +895,11 @@ async function main() {
     const byCreated = await anon.get('/api/resources?sort=created&pageSize=50');
     const createdTimes = byCreated.json.items.map((item) => item.createdAt);
     assertEqual(createdTimes.join('|'), [...createdTimes].sort().reverse().join('|'), 'created 排序不是倒序');
+    const shuffled = async (page, size) => (await anon.get('/api/resources?sort=random&seed=667&page=' + page + '&pageSize=' + size)).json.items.map(x => x.id);
+    const firstFour = await shuffled(1, 4);
+    const split = [...await shuffled(1, 2), ...await shuffled(2, 2)];
+    assertEqual(split.join(','), firstFour.join(','));
+    assertEqual(new Set(split).size, firstFour.length);
     const byUpdated = await anon.get('/api/resources?sort=updated&pageSize=50');
     const updatedTimes = byUpdated.json.items.map((item) => item.updatedAt);
     assertEqual(updatedTimes.join('|'), [...updatedTimes].sort().reverse().join('|'), 'updated 排序不是倒序');

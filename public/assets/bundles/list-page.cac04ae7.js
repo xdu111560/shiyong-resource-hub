@@ -722,6 +722,7 @@
   const status = document.getElementById('list-status');
   const results = document.getElementById('results');
   const pager = document.getElementById('pagination');
+  const seed = window.SY.randomSeed();
   const PAGE_SIZE = 12;
   let categories = [];
 
@@ -731,7 +732,7 @@
     return {
       q: (params.get('q') || '').slice(0, 80),
       category: params.get('category') || '',
-      sort: ['updated', 'created', 'name'].includes(params.get('sort')) ? params.get('sort') : 'updated',
+      sort: ['random', 'updated', 'created', 'name'].includes(params.get('sort')) ? params.get('sort') : 'random',
       page: Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1),
       platform: type === 'software' && ['windows','android','macos','linux','ios'].includes(platform) ? platform : '',
     };
@@ -742,7 +743,7 @@
     params.set('type', type);
     if (state.q) params.set('q', state.q);
     if (state.category) params.set('category', state.category);
-    if (state.sort !== 'updated') params.set('sort', state.sort);
+    if (state.sort !== 'random') params.set('sort', state.sort);
     if (state.platform) params.set('platform', state.platform);
     if (state.page > 1) params.set('page', String(state.page));
     return params;
@@ -803,8 +804,8 @@
       chips.push({ key: 'category', label: `分类：${found ? found.name : state.category}` });
     }
     if (state.platform) chips.push({ key: 'platform', label: `平台：${({android:'Android',windows:'Windows',macos:'macOS',linux:'Linux',ios:'iOS'})[state.platform]}` });
-    if (state.sort !== 'updated') {
-      const labels = { created: '最近收录', name: '按名称' };
+    if (state.sort !== 'random') {
+      const labels = { updated: '最近更新', created: '最近收录', name: '按名称' };
       chips.push({ key: 'sort', label: `排序：${labels[state.sort] || state.sort}` });
     }
     if (!chips.length) return;
@@ -814,14 +815,14 @@
       const remove = el('button', { type: 'button', text: '移除', 'aria-label': `移除${chip.label}` });
       remove.addEventListener('click', () => {
         const next = Object.assign({}, state, { page: 1 });
-        next[chip.key] = chip.key === 'sort' ? 'updated' : '';
+        next[chip.key] = chip.key === 'sort' ? 'random' : '';
         navigate(next, false);
       });
       pill.appendChild(remove);
       note.appendChild(pill);
     }
     const clear = el('button', { type: 'button', text: '清除全部筛选' });
-    clear.addEventListener('click', () => navigate({ q: '', category: '', sort: 'updated', page: 1, platform: '' }, false));
+    clear.addEventListener('click', () => navigate({ q: '', category: '', sort: 'random', page: 1, platform: '' }, false));
     note.appendChild(clear);
   }
 
@@ -835,7 +836,7 @@
         el('span', { text: '清除筛选' }),
         el('span', { class: 'knob' }, [el('span', { class: 'dot' })]),
       ]);
-      clear.addEventListener('click', () => navigate({ q: '', category: '', sort: 'updated', page: 1, platform: '' }, false));
+      clear.addEventListener('click', () => navigate({ q: '', category: '', sort: 'random', page: 1, platform: '' }, false));
       const row = el('div', { class: 'cta-row' }, [clear]);
       box.appendChild(row);
     } else {
@@ -908,12 +909,16 @@
     if (!stopLoading) status.textContent = '正在读取资源库…';
     try {
       const params = buildQuery(state);
+      if (state.sort === 'random') {
+        params.set('sort', 'random');
+        params.set('seed', seed);
+      }
       params.set('pageSize', String(PAGE_SIZE));
       const endpoint = `/api/resources?${params.toString()}`;
       const data = await api(endpoint, renderAbort ? { signal: renderAbort.signal } : undefined);
       if (seq !== renderSeq) return;
       if (stopLoading) stopLoading();
-      const hasFilters = Boolean(state.q || state.category || state.platform || state.sort !== 'updated');
+      const hasFilters = Boolean(state.q || state.category || state.platform || state.sort !== 'random');
       status.textContent = data.total === 0 ? '共 0 条' : `共 ${data.total} 条 · 第 ${data.page} / ${data.totalPages} 页`;
       if (!data.items.length) {
         renderEmpty(state, hasFilters);
@@ -969,6 +974,10 @@
     const state = readState();
     if (state.page > 1) {
       const params = buildQuery(state);
+      if (state.sort === 'random') {
+        params.set('sort', 'random');
+        params.set('seed', seed);
+      }
       params.set('pageSize', String(PAGE_SIZE));
       try {
         const probe = await api(`/api/resources?${params.toString()}`);

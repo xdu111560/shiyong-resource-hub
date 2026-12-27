@@ -51,6 +51,8 @@ const SELECT_BASE = `
 `;
 
 const SORTS = {
+  // Square a seeded 31-bit value before pagination. Keep intermediate products within SQLite integers.
+  random: '(((r.id * 1103515245 + ?) & 2147483647) * ((r.id * 1103515245 + ?) & 2147483647)) % 2147483647, r.id',
   updated: 'r.updated_at DESC, r.id DESC',
   created: 'r.created_at DESC, r.id DESC',
   name: 'r.name COLLATE NOCASE ASC, r.id ASC',
@@ -213,7 +215,7 @@ function listResources(params = {}, { admin = false } = {}) {
       return source + " LIKE ? ESCAPE '\\'";
     }).join(' OR ');
     where.push('(' + ['r.name','r.summary','r.description','r.tags'].map(match).join(' OR ') + ')');
-    if (!admin && !params.sort) {
+    if (!admin && (!params.sort || params.sort === 'random')) {
       relevance = 'CASE WHEN r.name = ? COLLATE NOCASE THEN 0 WHEN ' +
         words.map(() => "r.name LIKE ? ESCAPE '\\'").join(' OR ') + ' THEN 1 WHEN ' +
         words.map(() => "r.tags LIKE ? ESCAPE '\\'").join(' OR ') + ' THEN 2 WHEN ' +
@@ -240,7 +242,7 @@ function listResources(params = {}, { admin = false } = {}) {
   if (!admin && params.omitFeatured === '1') {
     where.push("r.id NOT IN (SELECT id FROM resources WHERE featured=1 AND status='published' AND deleted_at IS NULL ORDER BY updated_at DESC,id DESC LIMIT 6)");
   }
-  if (params.sort !== undefined && params.sort !== '' && !SORTS[params.sort]) {
+  if (params.sort !== undefined && params.sort !== '' && (!Object.hasOwn(SORTS, params.sort) || (admin && params.sort === 'random'))) {
     throw fail('排序参数只能是 updated、created 或 name', 'sort');
   }
   if (params.pageSize !== undefined && params.pageSize !== '') {
@@ -251,7 +253,11 @@ function listResources(params = {}, { admin = false } = {}) {
     const pageNumber = Number(params.page);
     if (!Number.isInteger(pageNumber) || pageNumber < 1) throw fail('页码必须是从 1 开始的整数', 'page');
   }
-  const sortKey = params.sort && SORTS[params.sort] ? params.sort : 'updated';
+  const sortKey = params.sort || 'updated';
+  if (sortKey === 'random') {
+    const seed = Number(params.seed) >>> 0;
+    rankArgs.push(seed, seed);
+  }
   const pageSize = Math.min(50, Math.max(1, Number.parseInt(String(params.pageSize || (admin ? '20' : '12')), 10) || (admin ? 20 : 12)));
   const page = Math.max(1, Number.parseInt(String(params.page || '1'), 10) || 1);
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';

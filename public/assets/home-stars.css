@@ -1185,3 +1185,17 @@ body[data-page="home"] .hero .lede { text-wrap: balance; }
   body[data-page="home"] .home-note h2,
   body[data-page="home"] .home-note p { color: #0b1d3a; }
 }
+
+/* Keep the native scrolling affordance on dark public pages and floating filters. */
+html:has(body[data-star-theme]),
+body[data-star-theme] .select-panel {
+  color-scheme: dark;
+  scrollbar-color: #526985 #0e1929;
+  scrollbar-width: thin;
+}
+@supports not (scrollbar-color: auto) {
+  html:has(body[data-star-theme])::-webkit-scrollbar,
+  body[data-star-theme] .select-panel::-webkit-scrollbar { width: 8px; background: #0e1929; }
+  html:has(body[data-star-theme])::-webkit-scrollbar-thumb,
+  body[data-star-theme] .select-panel::-webkit-scrollbar-thumb { background: #526985; border-radius: 8px; }
+}

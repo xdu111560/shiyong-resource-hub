@@ -4,6 +4,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+// Only this offline CLI batch needs 30 slots. Respect explicit operator limits.
+const basicFree = process.argv.includes('--basic-free');
+if (basicFree) process.env.SHIYONG_ICON_MAX_STAGED ??= '80';
 const config = require('../server/config');
 const { initDb, closeDb, handle, q, transaction } = require('../server/db');
 const { createResource, validateResourcePayload } = require('../server/resources');
@@ -11,9 +14,10 @@ const icons = require('../server/icons');
 const root = path.resolve(__dirname, '..');
 const communityGames = process.argv.includes('--community-games');
 const additionalApps = process.argv.includes('--additional-apps');
-if (communityGames && additionalApps) throw new Error('Choose one collection');
-const sourcePath = path.join(root, additionalApps ? 'content/additional-apps.json' : communityGames ? 'content/community-games.json' : 'content/official-apps.json');
-const planPath = path.join(config.dataDir, additionalApps ? 'additional-apps-plan.json' : communityGames ? 'community-games-plan.json' : 'official-apps-plan.json');
+if ([communityGames, additionalApps, basicFree].filter(Boolean).length > 1) throw new Error('Choose one collection');
+const collection = basicFree ? 'basic-free-apps' : additionalApps ? 'additional-apps' : communityGames ? 'community-games' : 'official-apps';
+const sourcePath = path.join(root, 'content', collection + '.json');
+const planPath = path.join(config.dataDir, collection + '-plan.json');
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const baseline = () => hash(JSON.stringify([q.all('SELECT * FROM resources ORDER BY id'), q.all('SELECT * FROM categories ORDER BY id')]));
 const counts = () => Object.fromEntries(['resources', 'admins', 'submissions', 'visitors', 'comments'].map(table => [table, q.get(`SELECT COUNT(*) n FROM ${table}`).n]));
@@ -36,10 +40,22 @@ const allowed = new Map(additionalApps ? [
 ]);
 
 async function main() {
-  const args = process.argv.slice(2).filter(x => !['--community-games', '--additional-apps'].includes(x));
+  const args = process.argv.slice(2).filter(x => !['--community-games', '--additional-apps', '--basic-free'].includes(x));
   if (args.length !== 1 || !['--dry-run', '--apply'].includes(args[0])) throw new Error('Usage: node scripts/import-official-apps.js --dry-run | --apply');
   const sourceBytes = fs.readFileSync(sourcePath);
   const source = JSON.parse(sourceBytes);
+  const localIcons = new Map();
+  if (basicFree) {
+    // Pin the reviewed manifest (including platform URLs and icon checksums).
+    if (hash(sourceBytes.toString().replace(/\r\n/g, '\n')) !== '0e28a803cbe1f4348fda41bae0733c8a941265580514de50118099b646dfe812') throw new Error('Review changed basic-free manifest before importing');
+    allowed.clear();
+    for (const app of source.apps) {
+      const bytes = fs.readFileSync(path.join(root, 'content/basic-free-icons', app.slug + '.webp'));
+      if (hash(bytes) !== app.iconHash) throw new Error('Icon mismatch: ' + app.slug);
+      localIcons.set(app.slug, bytes);
+      allowed.set(app.slug, app.officialUrl);
+    }
+  }
   if (source.apps.length !== allowed.size || new Set(source.apps.map(x => x.slug)).size !== allowed.size) throw new Error('Unexpected source entries');
   initDb();
   const staged = [];
@@ -49,6 +65,7 @@ async function main() {
       if (allowed.get(app.slug) !== app.officialUrl) throw new Error('Unexpected official URL');
       const iconUrl = new URL(app.iconSourceUrl);
       const officialIconHosts = additionalApps ? ['api.github.com', 'img.utdstc.com'] : communityGames ? ['avatars.githubusercontent.com', 'github.githubassets.com', 'cdn.fastly.steamstatic.com', 'store.fastly.steamstatic.com', 'cdn2.unrealengine.com', 'launcher.epicgames.com'] : [];
+      if (basicFree) officialIconHosts.push('dl.flathub.org', 'f-droid.org', 'cdn.deepseek.com', 'lf-flow-web-cdn.doubao.com');
       if (iconUrl.protocol !== 'https:' || ![new URL(app.officialUrl).hostname, ...officialIconHosts].includes(iconUrl.hostname)) throw new Error('Icon must come from an approved official host');
       const type = app.type || 'software';
       if (!['website', 'software'].includes(type)) throw new Error('Unsupported type');
@@ -56,7 +73,7 @@ async function main() {
       if (matches.length > 1 || (matches.length && ((matches[0].official_url || matches[0].url) !== app.officialUrl || matches[0].name !== app.name || matches[0].platform !== (app.platform || null)))) throw new Error('Ambiguous existing entry: ' + app.slug);
       const category = q.get('SELECT id FROM categories WHERE slug=?', app.categorySlug);
       if (!category && !((communityGames || additionalApps) && app.categorySlug === 'gaming')) throw new Error('Unknown category: ' + app.categorySlug);
-      const { slug, categorySlug, iconSourceUrl, ...fields } = app;
+      const { slug, categorySlug, iconSourceUrl, iconHash, ...fields } = app;
       const payload = { ...fields, type, url: type === 'website' ? app.officialUrl : '', categoryId: category ? category.id : null, status: 'published', featured: false, version: '', versionSource: type === 'software' ? '仅提供官方发布渠道，不固定版本号；以官网当前版本为准' : '', verifiedAt: source.checkedAt, verificationState: 'verified', tutorialUrl: '' };
       validateResourcePayload(payload);
       return { slug, payload, categorySlug, iconSourceUrl, action: matches.length ? (matches[0].deleted_at ? 'skip-trashed' : 'skip-existing') : 'create' };
@@ -74,6 +91,11 @@ async function main() {
     handle().exec("VACUUM INTO '" + backupPath.replace(/'/g, "''") + "'");
     icons.ensureIconDirs();
     for (const entry of entries.filter(x => x.action === 'create')) {
+      if (basicFree) {
+        const upload = await icons.stageUpload(localIcons.get(entry.slug));
+        staged.push({ slug: entry.slug, token: upload.token });
+        continue;
+      }
       const headers = new URL(entry.iconSourceUrl).hostname === 'api.github.com' ? { Accept: 'application/vnd.github.raw+json' } : {};
       const response = await fetch(entry.iconSourceUrl, { headers, redirect: 'error', signal: AbortSignal.timeout(20000) });
       if (!response.ok || Number(response.headers.get('content-length') || 0) > icons.MAX_BYTES) throw new Error('Official icon download failed: ' + entry.slug);
