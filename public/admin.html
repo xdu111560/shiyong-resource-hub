@@ -10,7 +10,7 @@
     <script src="/assets/site.js" defer></script>
     <script src="/assets/filter-select.js" defer></script>
     <script src="/assets/admin.js" defer></script>
-  <link rel="stylesheet" href="/assets/resource-experience.css" /><script src="/assets/admin-engagement.js" defer></script>  <link rel="stylesheet" href="/assets/ai.css" /><link rel="stylesheet" href="/assets/admin-agent.css" />
+  <link rel="stylesheet" href="/assets/resource-experience.css" /><script src="/assets/admin-engagement.js" defer></script>  <link rel="stylesheet" href="/assets/ai.css" /><link rel="stylesheet" href="/assets/admin-agent.css" /><link rel="stylesheet" href="/assets/admin-team.css" />
   </head>
   <body class="admin-body" data-page="admin" data-page-title="管理后台">
     <a class="skip-link" href="#admin-main">跳到主要内容</a>
@@ -68,6 +68,8 @@
         <button type="button" data-tab="reports" aria-selected="false">资源纠错</button>
         <button type="button" data-tab="ai" aria-selected="false">拾用 AI</button>
         <button type="button" data-tab="agent" aria-selected="false">运营 Agent</button>
+        <button type="button" data-tab="chat" aria-selected="false">团队聊天 <span class="tab-badge" id="chat-unread-badge" hidden>0</span></button>
+        <button type="button" data-tab="team" aria-selected="false" hidden>管理员管理</button>
         <button type="button" data-tab="maintenance" aria-selected="false">维护检查</button>
         <button type="button" data-tab="visitors" aria-selected="false">访客管理</button>
         <button type="button" data-tab="audit" aria-selected="false">修改记录</button>
@@ -85,7 +87,14 @@
       <main class="admin-main" id="admin-main">
         <div class="admin-top">
           <h1 id="admin-title">概览</h1>
-          <span class="who" id="admin-who"></span>
+          <div class="admin-top-right">
+            <div class="admin-theme-switcher" role="group" aria-label="切换后台页面风格">
+              <button type="button" class="admin-theme-btn" data-theme-choice="light" aria-pressed="true">晴空</button>
+              <button type="button" class="admin-theme-btn" data-theme-choice="dark" aria-pressed="false">深空</button>
+              <button type="button" class="admin-theme-btn" data-theme-choice="warm" aria-pressed="false">暖纸</button>
+            </div>
+            <span class="who" id="admin-who"></span>
+          </div>
         </div>
 
         <section data-panel="dashboard" aria-label="概览">
@@ -928,7 +937,104 @@
         </aside>
       </div>
     </section>
+    <section class="hidden" data-panel="chat" id="admin-chat-panel" aria-label="管理员团队聊天">
+      <aside class="chat-sidebar" aria-label="频道与成员">
+        <div class="chat-sidebar-head">
+          <h2>团队聊天</h2>
+          <button type="button" class="mini" id="chat-refresh-peers">刷新</button>
+        </div>
+        <div class="chat-channel-list" id="chat-channel-list"></div>
+      </aside>
+      <div class="chat-main">
+        <div class="chat-main-head">
+          <h3 id="chat-active-title"># 全部管理员群聊</h3>
+          <span class="chat-live-pill" id="chat-live-status"></span>
+        </div>
+        <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+        <form class="chat-composer" id="chat-form">
+          <label class="sr-only" for="chat-input">输入聊天消息</label>
+          <textarea id="chat-input" maxlength="1500" placeholder="输入消息，按 Enter 发送，Shift+Enter 换行…"></textarea>
+          <button type="submit" class="btn-solid" id="chat-send">发送</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="hidden" data-panel="team" id="admin-team-panel" aria-label="管理员账号管理">
+      <div class="team-card">
+        <div class="panel-head">
+          <h2>新增管理员（仅总管理员 admin 可操作）</h2>
+        </div>
+        <form id="team-create-form" class="team-form-grid">
+          <div class="field">
+            <label for="team-new-user">用户名（3–32 位字母/数字）</label>
+            <input class="input" id="team-new-user" name="username" required minlength="3" maxlength="32" placeholder="如 ops_zhang" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="team-new-name">显示昵称</label>
+            <input class="input" id="team-new-name" name="displayName" maxlength="32" placeholder="如 运营小张" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="team-new-pass">初始密码（至少 10 位含大小写与数字）</label>
+            <input class="input" id="team-new-pass" name="password" type="password" required minlength="10" maxlength="200" autocomplete="new-password" />
+          </div>
+          <button type="submit" class="btn-solid">创建管理员</button>
+        </form>
+        <p class="hint" id="team-status-msg" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="team-card">
+        <div class="panel-head">
+          <h2>管理员列表</h2>
+          <button type="button" class="mini" id="team-refresh">刷新列表</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>用户名</th><th>昵称</th><th>角色</th><th>状态</th><th>最近登录</th><th>操作</th></tr>
+            </thead>
+            <tbody id="team-admin-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <dialog class="modal" id="team-edit-modal" aria-labelledby="team-edit-title">
+      <form method="dialog" id="team-edit-form" novalidate>
+        <div class="modal-head">
+          <h2 id="team-edit-title">编辑管理员</h2>
+          <button type="button" class="icon-btn" data-close aria-label="关闭">✕</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="team-edit-id" />
+          <div class="form-grid">
+            <p><strong>账号：</strong><span id="team-edit-username"></span></p>
+            <div class="field">
+              <label for="team-edit-displayname">显示昵称</label>
+              <input class="input" id="team-edit-displayname" maxlength="32" required />
+            </div>
+            <div class="field">
+              <label for="team-edit-status">账号状态</label>
+              <select class="input" id="team-edit-status">
+                <option value="active">正常启用</option>
+                <option value="disabled">停用（立即强制下线）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="team-edit-password">重设密码（留空则不修改）</label>
+              <input class="input" id="team-edit-password" type="password" minlength="10" maxlength="200" placeholder="至少 10 位含大小写与数字" autocomplete="new-password" />
+            </div>
+            <p class="form-error" id="team-edit-error" role="alert" hidden></p>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-line" data-close>取消</button>
+          <button type="submit" class="btn-solid">保存修改</button>
+        </div>
+      </form>
+    </dialog>
+
     <script src="/assets/admin-agent.js" defer></script>
+    <script src="/assets/admin-team.js" defer></script>
     <script src="/assets/admin-maintenance.js" defer></script>
   </body>
 </html>

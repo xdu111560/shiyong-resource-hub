@@ -104,17 +104,26 @@ function getSession(req) {
   const sid = cookies.sid;
   if (!sid) return null;
   const row = q.get(
-    `SELECT s.id, s.admin_id, s.csrf, s.expires_at, a.username
+    `SELECT s.id, s.admin_id, s.csrf, s.expires_at, a.username, a.role, a.display_name, a.status
 			 FROM sessions s JOIN admins a ON a.id = s.admin_id
 			 WHERE s.id = ?`,
     sid
   );
   if (!row) return null;
-  if (row.expires_at < Date.now()) {
+  if (row.expires_at < Date.now() || row.status !== 'active') {
     q.run('DELETE FROM sessions WHERE id = ?', sid);
     return null;
   }
-  return { id: row.id, adminId: row.admin_id, csrf: row.csrf, username: row.username };
+  const isSuper = row.role === 'super' || String(row.username || '').toLowerCase() === 'admin';
+  return {
+    id: row.id,
+    adminId: row.admin_id,
+    csrf: row.csrf,
+    username: row.username,
+    displayName: row.display_name || row.username,
+    role: isSuper ? 'super' : (row.role || 'admin'),
+    isSuper,
+  };
 }
 
 function destroySession(sessionId) {

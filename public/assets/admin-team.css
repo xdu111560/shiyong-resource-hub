@@ -1,0 +1,481 @@
+/* ============================================================================
+   拾用管理后台：页面风格切换（晴空 / 深空 / 暖纸） + 团队聊天 + 总管理员账号管理
+   严格限定在 body.admin-body 下，绝不影响公开前台样式。
+   ============================================================================ */
+
+/* ---------- 1. 风格切换控件 ---------- */
+body.admin-body .admin-top-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+body.admin-body .admin-theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #edf2f9;
+  border: 1px solid #d5dfee;
+}
+body.admin-body .admin-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #4b5e7a;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+body.admin-body .admin-theme-btn:hover {
+  color: #162947;
+}
+body.admin-body .admin-theme-btn[aria-pressed="true"] {
+  background: #fff;
+  color: #1c44b8;
+  border-color: #c8d8f4;
+  box-shadow: 0 1px 4px rgba(15, 28, 56, 0.08);
+  font-weight: 600;
+}
+
+/* ---------- 2. 深空暗夜风格（Dark Space） ---------- */
+body.admin-body[data-admin-theme="dark"] {
+  background: #090d16 !important;
+  color: #e6eefc !important;
+}
+body.admin-body[data-admin-theme="dark"] .login-shell {
+  background: radial-gradient(circle at 20% 20%, #152544 0%, #090d16 65%) !important;
+}
+body.admin-body[data-admin-theme="dark"] .login-card,
+body.admin-body[data-admin-theme="dark"] .admin-side,
+body.admin-body[data-admin-theme="dark"] .panel,
+body.admin-body[data-admin-theme="dark"] .stat,
+body.admin-body[data-admin-theme="dark"] .ai-admin-card,
+body.admin-body[data-admin-theme="dark"] #admin-agent-panel .agent-header-card,
+body.admin-body[data-admin-theme="dark"] #admin-agent-panel .agent-chat-card,
+body.admin-body[data-admin-theme="dark"] #admin-agent-panel .agent-proposals-card,
+body.admin-body[data-admin-theme="dark"] #admin-chat-panel .chat-sidebar,
+body.admin-body[data-admin-theme="dark"] #admin-chat-panel .chat-main,
+body.admin-body[data-admin-theme="dark"] #admin-team-panel .team-card {
+  background: #111b2e !important;
+  border-color: #273957 !important;
+  color: #e6eefc !important;
+  box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.85) !important;
+}
+body.admin-body[data-admin-theme="dark"] .admin-main {
+  background: #090d16 !important;
+  color: #e6eefc !important;
+}
+body.admin-body[data-admin-theme="dark"] .admin-top {
+  border-bottom-color: #22324d !important;
+}
+body.admin-body[data-admin-theme="dark"] :is(h1, h2, h3, h4, .brand, .stat .n, .cell-name, strong) {
+  color: #f2f6ff !important;
+}
+body.admin-body[data-admin-theme="dark"] :is(.sub, .who, .hint, .muted, .stat .k, #side-who) {
+  color: #9bb1d2 !important;
+}
+body.admin-body[data-admin-theme="dark"] .admin-tabs button {
+  color: #b4c7e4 !important;
+}
+body.admin-body[data-admin-theme="dark"] .admin-tabs button:hover {
+  background: rgba(49, 90, 220, 0.16) !important;
+  color: #f2f6ff !important;
+}
+body.admin-body[data-admin-theme="dark"] .admin-tabs button[aria-selected="true"] {
+  background: rgba(49, 90, 220, 0.28) !important;
+  color: #79efe0 !important;
+}
+body.admin-body[data-admin-theme="dark"] .admin-theme-switcher {
+  background: #0d1626;
+  border-color: #293c5c;
+}
+body.admin-body[data-admin-theme="dark"] .admin-theme-btn {
+  color: #9ab2d4;
+}
+body.admin-body[data-admin-theme="dark"] .admin-theme-btn[aria-pressed="true"] {
+  background: #233b6d;
+  color: #f2f6ff;
+  border-color: rgba(102, 230, 212, 0.45);
+}
+body.admin-body[data-admin-theme="dark"] :is(.input, .textarea, select, textarea, input[type="text"], input[type="password"], input[type="search"], input[type="url"], input[type="number"]) {
+  background: #0b1322 !important;
+  border-color: #2c4061 !important;
+  color: #f2f6ff !important;
+}
+body.admin-body[data-admin-theme="dark"] :is(.btn-line, .mini, .icon-btn) {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: #32496e !important;
+  color: #dce7fa !important;
+}
+body.admin-body[data-admin-theme="dark"] :is(.btn-line, .mini, .icon-btn):hover:not(:disabled) {
+  background: rgba(49, 90, 220, 0.25) !important;
+  border-color: rgba(102, 230, 212, 0.5) !important;
+  color: #fff !important;
+}
+body.admin-body[data-admin-theme="dark"] .table th,
+body.admin-body[data-admin-theme="dark"] .table td {
+  border-bottom-color: #1f2f4a !important;
+  color: #dce7fa !important;
+}
+body.admin-body[data-admin-theme="dark"] .table th {
+  background: #0d1626 !important;
+  color: #9cb3d6 !important;
+}
+body.admin-body[data-admin-theme="dark"] .table tr:hover td {
+  background: rgba(49, 90, 220, 0.09) !important;
+}
+body.admin-body[data-admin-theme="dark"] dialog.modal {
+  background: #111b2e !important;
+  border: 1px solid #2d4266 !important;
+  color: #e6eefc !important;
+}
+body.admin-body[data-admin-theme="dark"] dialog.modal :is(.modal-head, .modal-foot) {
+  background: #0d1526 !important;
+  border-color: #22324d !important;
+}
+body.admin-body[data-admin-theme="dark"] #admin-agent-panel .agent-guard-pill,
+body.admin-body[data-admin-theme="dark"] #admin-agent-panel .agent-preset-btn,
+body.admin-body[data-admin-theme="dark"] #admin-agent-panel .agent-msg.is-assistant,
+body.admin-body[data-admin-theme="dark"] #admin-agent-panel .prop-card,
+body.admin-body[data-admin-theme="dark"] #admin-agent-panel .prop-diff-item {
+  background: #0c1525 !important;
+  border-color: #283b5c !important;
+  color: #dbe7fb !important;
+}
+body.admin-body[data-admin-theme="dark"] #admin-agent-panel .agent-steps {
+  background: #13213a !important;
+  border-color: #2b426a !important;
+  color: #a9c6f0 !important;
+}
+body.admin-body[data-admin-theme="dark"] #admin-agent-panel .agent-badge.is-ok {
+  background: rgba(16, 128, 102, 0.25) !important;
+  border-color: rgba(102, 230, 212, 0.45) !important;
+  color: #7ff0e2 !important;
+}
+body.admin-body[data-admin-theme="dark"] #admin-chat-panel .chat-channel-btn {
+  color: #c2d4ef;
+}
+body.admin-body[data-admin-theme="dark"] #admin-chat-panel .chat-channel-btn:hover {
+  background: rgba(49, 90, 220, 0.16);
+}
+body.admin-body[data-admin-theme="dark"] #admin-chat-panel .chat-channel-btn.is-active {
+  background: rgba(49, 90, 220, 0.28);
+  border-color: rgba(102, 230, 212, 0.42);
+  color: #f2f6ff;
+}
+body.admin-body[data-admin-theme="dark"] #admin-chat-panel .chat-bubble {
+  background: #17253e;
+  border-color: #2b3f63;
+  color: #e6eefc;
+}
+body.admin-body[data-admin-theme="dark"] #admin-chat-panel .chat-item.is-me .chat-bubble {
+  background: #274ec7;
+  border-color: #4672f0;
+  color: #fff;
+}
+
+/* ---------- 3. 护眼暖纸风格（Warm Paper） ---------- */
+body.admin-body[data-admin-theme="warm"] {
+  background: #f4efe6 !important;
+  color: #2b2620 !important;
+}
+body.admin-body[data-admin-theme="warm"] .admin-main {
+  background: #f4efe6 !important;
+}
+body.admin-body[data-admin-theme="warm"] .login-card,
+body.admin-body[data-admin-theme="warm"] .admin-side,
+body.admin-body[data-admin-theme="warm"] .panel,
+body.admin-body[data-admin-theme="warm"] .stat,
+body.admin-body[data-admin-theme="warm"] .ai-admin-card,
+body.admin-body[data-admin-theme="warm"] #admin-agent-panel .agent-header-card,
+body.admin-body[data-admin-theme="warm"] #admin-agent-panel .agent-chat-card,
+body.admin-body[data-admin-theme="warm"] #admin-agent-panel .agent-proposals-card,
+body.admin-body[data-admin-theme="warm"] #admin-chat-panel .chat-sidebar,
+body.admin-body[data-admin-theme="warm"] #admin-chat-panel .chat-main,
+body.admin-body[data-admin-theme="warm"] #admin-team-panel .team-card {
+  background: #fdfaf3 !important;
+  border-color: #dfd5c5 !important;
+  color: #2b2620 !important;
+}
+body.admin-body[data-admin-theme="warm"] .admin-top {
+  border-bottom-color: #dfd5c5 !important;
+}
+body.admin-body[data-admin-theme="warm"] .admin-tabs button[aria-selected="true"] {
+  background: #efe5d5 !important;
+  color: #7c4218 !important;
+}
+body.admin-body[data-admin-theme="warm"] .admin-theme-switcher {
+  background: #eae1d3;
+  border-color: #d7cab6;
+}
+body.admin-body[data-admin-theme="warm"] .admin-theme-btn[aria-pressed="true"] {
+  background: #fdfaf3;
+  color: #7c4218;
+  border-color: #d7c3a8;
+}
+body.admin-body[data-admin-theme="warm"] :is(.input, .textarea, select, textarea) {
+  background: #fffdf9 !important;
+  border-color: #d6cab7 !important;
+  color: #2b2620 !important;
+}
+body.admin-body[data-admin-theme="warm"] .table th {
+  background: #f5eee2 !important;
+  color: #6b5d4e !important;
+}
+body.admin-body[data-admin-theme="warm"] .table td {
+  border-bottom-color: #ece3d4 !important;
+}
+
+/* ---------- 4. 团队聊天面板 (#admin-chat-panel) ---------- */
+#admin-chat-panel {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  min-height: 540px;
+}
+#admin-chat-panel.hidden {
+  display: none;
+}
+@media (max-width: 900px) {
+  #admin-chat-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#admin-chat-panel .chat-sidebar,
+#admin-chat-panel .chat-main {
+  background: #fff;
+  border: 1px solid #d8e1ef;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#admin-chat-panel .chat-sidebar {
+  padding: 14px;
+  gap: 10px;
+}
+#admin-chat-panel .chat-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#admin-chat-panel .chat-sidebar-head h2,
+#admin-chat-panel .chat-main-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+#admin-chat-panel .chat-channel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  max-height: 480px;
+}
+#admin-chat-panel .chat-channel-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #203352;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+#admin-chat-panel .chat-channel-btn:hover {
+  background: #f2f6fd;
+}
+#admin-chat-panel .chat-channel-btn.is-active {
+  background: #eaf1ff;
+  border-color: #bfd4fa;
+}
+#admin-chat-panel .chat-channel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+#admin-chat-panel .chat-channel-preview {
+  font-size: 12px;
+  color: #6b7f9c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#admin-chat-panel .chat-role-pill,
+#admin-team-panel .team-role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #e6f0ff;
+  color: #1f4cb8;
+}
+#admin-chat-panel .chat-role-pill.is-super,
+#admin-team-panel .team-role-pill.is-super {
+  background: #fef3c7;
+  color: #92400e;
+}
+#admin-team-panel .team-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #e8faf3;
+  color: #0e6b54;
+}
+#admin-team-panel .team-status-pill.is-disabled {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+#admin-chat-panel .chat-main {
+  padding: 14px 16px;
+  gap: 12px;
+}
+#admin-chat-panel .chat-main-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e4ebf5;
+}
+#admin-chat-panel .chat-live-pill {
+  font-size: 12px;
+  color: #0e6b54;
+}
+#admin-chat-panel .chat-messages {
+  flex: 1 1 auto;
+  min-height: 320px;
+  max-height: 460px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 2px;
+}
+#admin-chat-panel .chat-empty {
+  margin: auto;
+  color: #6b7f9c;
+  font-size: 13.5px;
+  text-align: center;
+}
+#admin-chat-panel .chat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 82%;
+}
+#admin-chat-panel .chat-item.is-me {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+#admin-chat-panel .chat-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #667b99;
+}
+#admin-chat-panel .chat-bubble {
+  padding: 9px 13px;
+  border-radius: 12px;
+  background: #f4f7fd;
+  border: 1px solid #dde6f5;
+  color: #162845;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+#admin-chat-panel .chat-item.is-me .chat-bubble {
+  background: #274ec7;
+  border-color: #274ec7;
+  color: #fff;
+}
+#admin-chat-panel .chat-recall {
+  border: 0;
+  background: transparent;
+  color: #8a9bb8;
+  font-size: 11.5px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+#admin-chat-panel .chat-recall:hover {
+  color: #dc2626;
+  text-decoration: underline;
+}
+#admin-chat-panel .chat-composer {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  padding-top: 10px;
+  border-top: 1px solid #e4ebf5;
+}
+#admin-chat-panel .chat-composer textarea {
+  flex: 1 1 auto;
+  min-height: 44px;
+  max-height: 130px;
+  resize: vertical;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #c5d4ea;
+  font: inherit;
+  font-size: 14px;
+}
+
+/* ---------- 5. 总管理员账号管理面板 (#admin-team-panel) ---------- */
+#admin-team-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+#admin-team-panel.hidden {
+  display: none;
+}
+#admin-team-panel .team-card {
+  background: #fff;
+  border: 1px solid #d8e1ef;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+#admin-team-panel .team-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 10px;
+  align-items: end;
+}
+@media (max-width: 900px) {
+  #admin-team-panel .team-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+#admin-team-panel .team-actions-cell {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}

@@ -72,6 +72,10 @@ const ACTIONS = new Set([
   'agent.batchUpdate',
   'agent.reviewSubmission',
   'agent.reviewComment',
+  // 总管理员（admin）多管理员账号管理
+  'admin.create',
+  'admin.update',
+  'admin.delete',
 ]);
 const SOURCES = new Set(['admin', 'submission', 'cli', 'system']);
 

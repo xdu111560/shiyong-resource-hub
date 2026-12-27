@@ -429,7 +429,7 @@ const server = app.listen(0, '127.0.0.1', async () => {
     };
     v14.close();
     db.initDb({ dbPath: migPath });
-    assert.equal(db.q.get('PRAGMA user_version').user_version, 16);
+    assert.equal(db.q.get('PRAGMA user_version').user_version, 17);
     assert.equal(db.q.get('PRAGMA integrity_check').integrity_check, 'ok');
     assert.deepEqual(db.q.all('PRAGMA foreign_key_check'), []);
     assert.equal(db.q.get('SELECT count(*) n FROM admins').n, beforeCounts.admins);

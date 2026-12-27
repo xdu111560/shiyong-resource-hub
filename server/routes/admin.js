@@ -134,7 +134,15 @@ router.get('/session', (req, res) => {
   const session = getSession(req);
   if (session) {
     res.setHeader('Set-Cookie', csrfCookie(session.csrf, config.sessionTtlMs));
-    res.json({ authenticated: true, username: session.username, csrfToken: session.csrf });
+    res.json({
+      authenticated: true,
+      adminId: session.adminId,
+      username: session.username,
+      displayName: session.displayName,
+      role: session.role,
+      isSuper: session.isSuper,
+      csrfToken: session.csrf,
+    });
     return;
   }
   const anonymous = `anon-${randomToken(18)}`;
@@ -165,14 +173,27 @@ router.post('/login', (req, res, next) => {
       recordLoginFailure(req, username);
       throw httpError(401, 'INVALID_CREDENTIALS', '用户名或密码不正确');
     }
+    if (admin.status && admin.status !== 'active') {
+      throw httpError(403, 'ACCOUNT_DISABLED', '该管理员账号已被总管理员停用');
+    }
     clearLoginFailures(req, username);
     purgeExpiredSessions();
+    q.run('UPDATE admins SET last_login_at = ? WHERE id = ?', new Date().toISOString(), admin.id);
     const session = createSession(admin.id);
+    const isSuper = admin.role === 'super' || String(admin.username || '').toLowerCase() === 'admin';
     res.setHeader('Set-Cookie', [
       sessionCookie(session.id, config.sessionTtlMs),
       csrfCookie(session.csrf, config.sessionTtlMs),
     ]);
-    res.json({ ok: true, username: admin.username, csrfToken: session.csrf });
+    res.json({
+      ok: true,
+      adminId: admin.id,
+      username: admin.username,
+      displayName: admin.display_name || admin.username,
+      role: isSuper ? 'super' : (admin.role || 'admin'),
+      isSuper,
+      csrfToken: session.csrf,
+    });
   } catch (err) {
     next(err);
   }
@@ -212,6 +233,9 @@ router.post('/password', requireAdmin, requireCsrf, (req, res, next) => {
 router.use(requireAdmin, requireSameOrigin, requireCsrf);
 router.use('/ai', require('../ai').admin);
 router.use('/agent', require('../admin-agent').router);
+const adminTeam = require('../admin-team');
+router.use('/admins', adminTeam.adminsRouter);
+router.use('/chat', adminTeam.chatRouter);
 router.use('/reports', require('./engagement').adminRouter);
 router.get('/search-misses', (_req,res) => res.set('Cache-Control','no-store').json(require('../discovery').stats()));
 

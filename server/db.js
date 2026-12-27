@@ -118,7 +118,7 @@ CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status, created
 `;
 
 // 添加式迁移：只加表/索引/列，不删列不改老表，老库升级后原管理员、资源、附件都保持原样。
-const SCHEMA_VERSION = 16;
+const SCHEMA_VERSION = 17;
 
 // 本轮新增的资源列：官网与 B 站教程资料。老库用 ALTER TABLE 逐列补齐，可重复执行。
 const RESOURCE_EXTRA_COLUMNS = [
@@ -328,6 +328,16 @@ function migrateCommentColumns() {
   db.exec('CREATE INDEX IF NOT EXISTS idx_comments_visitor ON comments(visitor_id, id DESC);');
 }
 
+/** 管理员多账号与角色扩展（v17）：admin 自动标记为总管理员 super。 */
+function migrateAdminColumns() {
+  const columns = new Set(db.prepare('PRAGMA table_info(admins)').all().map((row) => row.name));
+  if (!columns.has('role')) db.exec("ALTER TABLE admins ADD COLUMN role TEXT NOT NULL DEFAULT 'admin';");
+  if (!columns.has('display_name')) db.exec("ALTER TABLE admins ADD COLUMN display_name TEXT NOT NULL DEFAULT '';");
+  if (!columns.has('status')) db.exec("ALTER TABLE admins ADD COLUMN status TEXT NOT NULL DEFAULT 'active';");
+  if (!columns.has('last_login_at')) db.exec('ALTER TABLE admins ADD COLUMN last_login_at TEXT;');
+  db.exec("UPDATE admins SET role = 'super' WHERE LOWER(username) = 'admin' AND role != 'super';");
+}
+
 const DEFAULT_SETTINGS = {
   siteName: '拾用',
   tagline: '网站与软件目录',
@@ -443,6 +453,20 @@ function initDb(options = {}) {
       created_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_email_codes_lookup ON visitor_email_codes(email_hash, purpose, expires_at);
+  `);
+  migrateAdminColumns();
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS admin_messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      channel TEXT NOT NULL DEFAULT 'lobby',
+      sender_id INTEGER,
+      sender_username TEXT NOT NULL,
+      sender_name TEXT NOT NULL,
+      sender_role TEXT NOT NULL DEFAULT 'admin',
+      body TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_admin_messages_channel ON admin_messages(channel, id);
   `);
   db.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`);
   seedDefaults();

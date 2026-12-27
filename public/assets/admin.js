@@ -79,6 +79,7 @@
     }
     const input = $('#login-username');
     if (input instanceof HTMLInputElement) input.focus();
+    window.dispatchEvent(new CustomEvent('sy:admin-logout'));
   }
 
   function enterAdmin(name) {
@@ -88,6 +89,7 @@
     loginError.hidden = true;
     $('#side-who').textContent = `已登录：${operator}`;
     $('#admin-who').textContent = `当前账号：${operator}`;
+    window.dispatchEvent(new CustomEvent('sy:admin-enter', { detail: { username: operator } }));
     setTab(activeTab);
     loadDashboard();
     loadResources();
@@ -107,6 +109,8 @@
     maintenance: '维护检查',
     ai: '拾用 AI',
     agent: '运营 Agent',
+    chat: '团队聊天',
+    team: '管理员管理',
     visitors: '访客管理',
     settings: '站点设置',
   };

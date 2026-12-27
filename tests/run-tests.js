@@ -433,8 +433,8 @@ async function main() {
     }
   });
 
-  await check('R6 已登录管理员也无法通过 HTTP 创建/重置管理员（404）', async () => {
-    const probes = ['/api/admin/init', '/api/admin/register', '/api/admin/users', '/api/admin/admins', '/api/admin/reset'];
+  await check('R6 未开放的初始化/注册/重置类管理员端点保持 404（仅总管理员经 /api/admin/admins 管理）', async () => {
+    const probes = ['/api/admin/init', '/api/admin/register', '/api/admin/users', '/api/admin/reset'];
     for (const endpoint of probes) {
       const { status } = await admin.post(
         endpoint,
