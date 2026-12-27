@@ -1,0 +1,372 @@
+/* 后台运营 Agent 专属样式（严格限定在 #admin-agent-panel 内，不污染其他后台标签页） */
+#admin-agent-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+#admin-agent-panel.hidden {
+  display: none;
+}
+
+#admin-agent-panel .agent-header-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid #d8e1ef;
+  border-radius: 14px;
+  box-shadow: 0 4px 16px -12px rgba(15, 28, 56, 0.16);
+}
+#admin-agent-panel .agent-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#admin-agent-panel .agent-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#admin-agent-panel .agent-title-wrap h2 {
+  margin: 0;
+  font-size: 18px;
+}
+#admin-agent-panel .agent-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #edf4ff;
+  color: #1f4799;
+  border: 1px solid #c5d9ff;
+}
+#admin-agent-panel .agent-badge.is-ok {
+  background: #e9fbf5;
+  color: #0e6b54;
+  border-color: #a9ead7;
+}
+#admin-agent-panel .agent-badge.is-warn {
+  background: #fff4e5;
+  color: #9a4a00;
+  border-color: #ffd59e;
+}
+#admin-agent-panel .agent-guards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#admin-agent-panel .agent-guard-pill {
+  font-size: 12px;
+  color: #3d5270;
+  background: #f4f7fc;
+  border: 1px solid #dce5f2;
+  border-radius: 8px;
+  padding: 4px 9px;
+}
+#admin-agent-panel .agent-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#admin-agent-panel .agent-preset-btn {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid #c9d8ee;
+  background: #f8fbff;
+  color: #1e355a;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+#admin-agent-panel .agent-preset-btn:hover:not(:disabled) {
+  background: #eaf2ff;
+  border-color: #315adc;
+  color: #193b9e;
+}
+#admin-agent-panel .agent-preset-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#admin-agent-panel .agent-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 1040px) {
+  #admin-agent-panel .agent-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+#admin-agent-panel .agent-chat-card,
+#admin-agent-panel .agent-proposals-card {
+  background: #fff;
+  border: 1px solid #d8e1ef;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+#admin-agent-panel .agent-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#admin-agent-panel .agent-section-head h3 {
+  margin: 0;
+  font-size: 15px;
+  color: #172844;
+}
+#admin-agent-panel .agent-stream {
+  min-height: 300px;
+  max-height: 540px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 2px;
+}
+#admin-agent-panel .agent-empty {
+  margin: auto;
+  padding: 28px 14px;
+  text-align: center;
+  color: #607491;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+#admin-agent-panel .agent-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.65;
+  word-break: break-word;
+}
+#admin-agent-panel .agent-msg.is-user {
+  align-self: flex-end;
+  max-width: 88%;
+  background: #274ec7;
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+#admin-agent-panel .agent-msg.is-assistant {
+  align-self: stretch;
+  background: #f6f9fe;
+  border: 1px solid #dde6f5;
+  color: #162742;
+}
+#admin-agent-panel .agent-msg.is-error {
+  background: #fff3f3;
+  border: 1px solid #f5c2c7;
+  color: #9e1f2c;
+}
+#admin-agent-panel .agent-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #edf3fc;
+  border: 1px solid #d5e2f7;
+  font-size: 12.5px;
+  color: #2f4a73;
+}
+#admin-agent-panel .agent-step-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#admin-agent-panel .agent-step-item.is-fail {
+  color: #b42318;
+}
+#admin-agent-panel .agent-msg-body {
+  white-space: pre-wrap;
+  margin: 0;
+}
+#admin-agent-panel .agent-usage {
+  font-size: 11.5px;
+  color: #687c9b;
+}
+
+#admin-agent-panel .agent-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid #e4ebf5;
+  padding-top: 12px;
+}
+#admin-agent-panel .agent-composer textarea {
+  width: 100%;
+  min-height: 76px;
+  resize: vertical;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #c5d4ea;
+  font: inherit;
+  font-size: 14px;
+  color: #14243e;
+  box-sizing: border-box;
+}
+#admin-agent-panel .agent-composer textarea:focus {
+  outline: none;
+  border-color: #315adc;
+  box-shadow: 0 0 0 3px rgba(49, 90, 220, 0.14);
+}
+#admin-agent-panel .agent-composer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#admin-agent-panel .agent-composer-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Proposal cards (Plan -> Confirm) */
+#admin-agent-panel .agent-proposal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 620px;
+  overflow-y: auto;
+}
+#admin-agent-panel .prop-card {
+  border: 1px solid #cad8ee;
+  border-radius: 12px;
+  padding: 13px 14px;
+  background: #fbfdff;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+#admin-agent-panel .prop-card.is-confirmed {
+  border-color: #9be2cc;
+  background: #f2fcf8;
+}
+#admin-agent-panel .prop-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+#admin-agent-panel .prop-head h4 {
+  margin: 0;
+  font-size: 14.5px;
+  color: #132542;
+}
+#admin-agent-panel .prop-kind {
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e8f0ff;
+  color: #2149a8;
+}
+#admin-agent-panel .prop-summary {
+  margin: 0;
+  font-size: 13px;
+  color: #455c7d;
+}
+#admin-agent-panel .prop-icon-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #eef4fc;
+}
+#admin-agent-panel .prop-icon-row img {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: #131f32;
+  padding: 4px;
+}
+#admin-agent-panel .prop-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: #364d6d;
+}
+#admin-agent-panel .prop-field input,
+#admin-agent-panel .prop-field textarea,
+#admin-agent-panel .prop-field select {
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid #c5d4ea;
+  font: inherit;
+  font-size: 13px;
+  color: #14243e;
+  background: #fff;
+  box-sizing: border-box;
+}
+#admin-agent-panel .prop-diff-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+}
+#admin-agent-panel .prop-diff-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f1f5fc;
+  border: 1px solid #dce6f7;
+}
+#admin-agent-panel .prop-diff-item strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #162947;
+}
+#admin-agent-panel .prop-diff-line {
+  margin: 2px 0;
+  color: #395071;
+}
+#admin-agent-panel .prop-risk {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #fff7e8;
+  border: 1px solid #fbdba7;
+  color: #8a4b00;
+  font-size: 12.5px;
+}
+#admin-agent-panel .prop-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+#admin-agent-panel .prop-result {
+  margin: 0;
+  font-size: 12.5px;
+  color: #0e6b54;
+  font-weight: 500;
+}
+#admin-agent-panel .prop-error {
+  margin: 0;
+  font-size: 12.5px;
+  color: #b42318;
+}

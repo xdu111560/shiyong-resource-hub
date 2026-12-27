@@ -106,6 +106,7 @@
     reports: '资源纠错',
     maintenance: '维护检查',
     ai: '拾用 AI',
+    agent: '运营 Agent',
     visitors: '访客管理',
     settings: '站点设置',
   };

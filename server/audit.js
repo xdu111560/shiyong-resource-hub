@@ -67,6 +67,11 @@ const ACTIONS = new Set([
   'visitor.rename',
   'visitor.resetBio',
   'visitor.resetAvatar',
+  // 后台运营 Agent 经管理员确认执行的变更
+  'agent.create',
+  'agent.batchUpdate',
+  'agent.reviewSubmission',
+  'agent.reviewComment',
 ]);
 const SOURCES = new Set(['admin', 'submission', 'cli', 'system']);
 

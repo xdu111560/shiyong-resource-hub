@@ -10,7 +10,7 @@
     <script src="/assets/site.js" defer></script>
     <script src="/assets/filter-select.js" defer></script>
     <script src="/assets/admin.js" defer></script>
-  <link rel="stylesheet" href="/assets/resource-experience.css" /><script src="/assets/admin-engagement.js" defer></script>  <link rel="stylesheet" href="/assets/ai.css" />
+  <link rel="stylesheet" href="/assets/resource-experience.css" /><script src="/assets/admin-engagement.js" defer></script>  <link rel="stylesheet" href="/assets/ai.css" /><link rel="stylesheet" href="/assets/admin-agent.css" />
   </head>
   <body class="admin-body" data-page="admin" data-page-title="管理后台">
     <a class="skip-link" href="#admin-main">跳到主要内容</a>
@@ -67,6 +67,7 @@
         <button type="button" data-tab="comments" aria-selected="false">留言管理 <span class="tab-badge" id="comment-count" hidden>0</span></button>
         <button type="button" data-tab="reports" aria-selected="false">资源纠错</button>
         <button type="button" data-tab="ai" aria-selected="false">拾用 AI</button>
+        <button type="button" data-tab="agent" aria-selected="false">运营 Agent</button>
         <button type="button" data-tab="maintenance" aria-selected="false">维护检查</button>
         <button type="button" data-tab="visitors" aria-selected="false">访客管理</button>
         <button type="button" data-tab="audit" aria-selected="false">修改记录</button>
@@ -886,6 +887,48 @@
       <p class="hint">403、429和连接超时可能来自访问限制。请人工复核后修改资源，不会自动删除或下架。</p>
       <div id="maintenance-quality"></div>
     </section>
+    <section class="hidden" data-panel="agent" id="admin-agent-panel" aria-label="后台运营 Agent">
+      <div class="agent-header-card">
+        <div class="agent-top-row">
+          <div class="agent-title-wrap">
+            <h2>后台运营 Agent</h2>
+            <span class="agent-badge" id="agent-status-badge">等待连接…</span>
+          </div>
+          <button type="button" class="mini" id="agent-refresh-status">刷新状态</button>
+        </div>
+        <div class="agent-guards" id="agent-guards" aria-label="已启用的安全边界"></div>
+        <div class="agent-presets" id="agent-presets" aria-label="快捷运营指令"></div>
+      </div>
+
+      <div class="agent-workspace">
+        <div class="agent-chat-card">
+          <div class="agent-section-head">
+            <h3>指令与执行过程</h3>
+            <button type="button" class="mini" id="agent-clear">清空对话</button>
+          </div>
+          <div class="agent-stream" id="agent-stream" aria-live="polite"></div>
+          <form class="agent-composer" id="agent-form">
+            <label class="sr-only" for="agent-input">输入后台运营指令</label>
+            <textarea id="agent-input" maxlength="2000" placeholder="例如：帮我抓取 https://excalidraw.com 生成收录草稿 / 全站体检并抽检链接 / 初审待处理投稿（Ctrl+Enter 发送）"></textarea>
+            <div class="agent-composer-foot">
+              <span class="hint">读操作自动执行，写操作先生成右侧待确认卡片</span>
+              <div class="agent-composer-actions">
+                <button type="button" class="btn-line" id="agent-stop" hidden>停止</button>
+                <button type="submit" class="btn-solid" id="agent-send">发送指令</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <aside class="agent-proposals-card" aria-label="待确认写操作">
+          <div class="agent-section-head">
+            <h3>待确认操作（Plan → Confirm）</h3>
+          </div>
+          <div class="agent-proposal-list" id="agent-proposals"></div>
+        </aside>
+      </div>
+    </section>
+    <script src="/assets/admin-agent.js" defer></script>
     <script src="/assets/admin-maintenance.js" defer></script>
   </body>
 </html>
