@@ -27,14 +27,18 @@ body.searching .orbit-pet {
 }
 
 .orbit-pet .tabby-eyes,
-.orbit-pet .tabby-smile {
-  transition: opacity 0.16s ease;
+.orbit-pet .tabby-smile,
+.orbit-pet .cat-blush {
+  transition: opacity 0.18s ease, fill-opacity 0.18s ease;
 }
 .orbit-pet.petted .tabby-eyes {
   opacity: 0;
 }
 .orbit-pet.petted :is(.tabby-love, .tabby-smile) {
   opacity: 1;
+}
+.orbit-pet.petted .cat-blush {
+  fill-opacity: 0.78;
 }
 
 @media (min-width: 1550px) {
@@ -55,43 +59,42 @@ body.searching .orbit-pet {
     left: auto;
     right: 2.5%;
     width: min(30vw, 118px);
-    opacity: 0.94;
+    opacity: 0.96;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .orbit-float {
-    animation: orbit-drift 6.4s ease-in-out infinite;
+    animation: orbit-drift 6s ease-in-out infinite;
   }
   .orbit-celestial {
-    animation: orbit-breathe 5.2s ease-in-out infinite alternate;
+    animation: orbit-breathe 5s ease-in-out infinite alternate;
   }
   .tabby-tail {
-    transform-origin: 266px 226px;
-    animation: tail-idle 5.6s ease-in-out infinite;
+    transform-origin: 280px 196px;
+    animation: tail-idle 4.8s ease-in-out infinite;
   }
   .orbit-pet:is(:hover, :focus-visible) .tabby-tail {
-    animation: tail-swish 1.8s ease-in-out infinite;
+    animation: tail-swish 1.5s ease-in-out infinite;
   }
   .tabby-eyes {
-    transform-origin: 195.5px 124px;
-    animation: cat-blink 6.2s ease-in-out infinite;
+    transform-origin: 198px 134px;
+    animation: cat-blink 5.8s ease-in-out infinite;
   }
   .orbit-pet.petted .tabby-eyes {
     animation: none;
   }
   .orbit-pet.petted .tabby-ear-r {
-    transform-origin: 215px 98px;
+    transform-origin: 222px 92px;
     animation: ear-twitch 0.42s ease-out;
   }
   .orbit-pet.petted .tabby-love {
-    transform-origin: 248px 92px;
+    transform-origin: 270px 88px;
     animation: purr-rise 1.15s ease-out both;
   }
-  .orbit-pet.petted .cat-body,
-  .orbit-pet.petted .tabby-head {
-    transform-origin: 206px 222px;
-    animation: pet-settle 0.46s ease-out;
+  .orbit-pet.petted .tabby {
+    transform-origin: 210px 218px;
+    animation: pet-bounce 0.45s ease-out;
   }
 
   @keyframes orbit-drift {
@@ -99,16 +102,16 @@ body.searching .orbit-pet {
     50% { transform: translateY(-7px); }
   }
   @keyframes orbit-breathe {
-    from { opacity: 0.92; }
-    to { opacity: 0.52; }
+    from { opacity: 0.94; }
+    to { opacity: 0.54; }
   }
   @keyframes tail-idle {
     0%, 100% { transform: rotate(0deg); }
-    50% { transform: rotate(5deg); }
+    50% { transform: rotate(6deg); }
   }
   @keyframes tail-swish {
     0%, 100% { transform: rotate(0deg); }
-    40% { transform: rotate(10deg); }
+    40% { transform: rotate(11deg); }
     72% { transform: rotate(-6deg); }
   }
   @keyframes cat-blink {
@@ -117,17 +120,17 @@ body.searching .orbit-pet {
   }
   @keyframes ear-twitch {
     0%, 100% { transform: rotate(0deg); }
-    35% { transform: rotate(10deg); }
+    35% { transform: rotate(9deg); }
     70% { transform: rotate(-4deg); }
   }
   @keyframes purr-rise {
-    0% { transform: translate(-4px, 14px) scale(0.5); opacity: 0; }
-    28% { transform: translate(0, 2px) scale(1); opacity: 0.95; }
-    80% { opacity: 0.85; }
-    100% { transform: translate(6px, -14px) scale(0.95); opacity: 0; }
+    0% { transform: translate(-6px, 16px) scale(0.45); opacity: 0; }
+    30% { transform: translate(0, 2px) scale(1.06); opacity: 1; }
+    80% { opacity: 0.9; }
+    100% { transform: translate(5px, -14px) scale(0.95); opacity: 0; }
   }
-  @keyframes pet-settle {
-    32% { transform: scale(1.02, 0.965); }
-    68% { transform: scale(0.992, 1.015); }
+  @keyframes pet-bounce {
+    32% { transform: scale(1.03, 0.955); }
+    68% { transform: scale(0.99, 1.02); }
   }
 }

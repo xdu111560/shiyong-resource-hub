@@ -19,21 +19,21 @@
       const matrix = cat.getScreenCTM();
       if (point && matrix && matrix.a) {
         const { x: px, y: py } = point.matrixTransform(matrix.inverse());
-        const dx = px - 196;
-        const dy = py - 124;
+        const dx = px - 198;
+        const dy = py - 134;
         const distance = Math.hypot(dx, dy);
         const scale = 1 / Math.hypot(distance, 120);
-        tx = dx * scale * 3.4;
-        ty = dy * scale * 1.9;
-        angle = 3.6 * Math.tanh(dx / 95) * Math.exp(-distance / 360);
+        tx = dx * scale * 2.8;
+        ty = dy * scale * 2.1;
+        angle = 4.2 * Math.tanh(dx / 92) * Math.exp(-distance / 360);
       }
     }
     const dt = last ? Math.min(50, now - last) : 16;
     last = now;
-    const follow = 1 - Math.exp(-dt / 90);
+    const follow = 1 - Math.exp(-dt / 88);
     x += (tx - x) * follow;
     y += (ty - y) * follow;
-    tilt += (angle - tilt) * (1 - Math.exp(-dt / 175));
+    tilt += (angle - tilt) * (1 - Math.exp(-dt / 170));
     if (Math.max(Math.abs(tx - x), Math.abs(ty - y), Math.abs(angle - tilt)) > 0.015) {
       frame = requestAnimationFrame(animate);
     } else {
@@ -42,7 +42,7 @@
     const t = 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')';
     pupilsL.setAttribute('transform', t);
     pupilsR.setAttribute('transform', t);
-    head.setAttribute('transform', 'rotate(' + tilt.toFixed(2) + ' 196 150)');
+    head.setAttribute('transform', 'rotate(' + tilt.toFixed(2) + ' 198 174)');
   }
 
   function reset() {
