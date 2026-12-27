@@ -1,0 +1,85 @@
+/* Shared site navigation. The signed-in profile keeps its own avatar. */
+#identity-btn:not(.has-avatar) {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  gap:7px;
+  min-width:0;
+  height:40px;
+  padding:0 15px;
+  color:#edfaff;
+  background:linear-gradient(115deg,#183349,#172643);
+  border:1px solid #365873;
+  border-radius:999px;
+  box-shadow:inset 0 1px 0 #ffffff0c;
+}
+#identity-btn:not(.has-avatar) .identity-name {
+  font-size:14px;
+  font-weight:600;
+  letter-spacing:.04em;
+  color:inherit;
+}
+#identity-btn:not(.has-avatar):hover {
+  background:#1c4155;
+  border-color:#69dddb;
+}
+#identity-btn:not(.has-avatar)::before,
+#mobile-menu a::before {
+  content:"";
+  width:19px;
+  height:19px;
+  flex:none;
+  background:currentColor;
+  mask:url("/assets/nav-symbols.svg") center var(--symbol,0%) / 100% 800% no-repeat;
+}
+#identity-btn:not(.has-avatar)::before {color:#80eee1}
+#mobile-menu.mobile-menu {
+  left:auto;
+  width:min(214px,calc(100vw - 32px));
+  max-height:calc(100dvh - 108px);
+  overflow:auto;
+  padding:7px;
+  border-radius:18px;
+  background:linear-gradient(155deg,#18273cef,#0e192bfa);
+}
+#mobile-menu.mobile-menu a {
+  padding:9px 14px;
+  gap:12px;
+  font-size:15px;
+  line-height:1.4;
+  border-radius:11px;
+  min-height:44px;
+}
+#mobile-menu a::before {color:#99b5d7}
+#mobile-menu a[href="/"] {--symbol:14.2857%}
+#mobile-menu a[href="/websites"] {--symbol:28.5714%}
+#mobile-menu a[href="/software"] {--symbol:42.8571%}
+#mobile-menu a[href="/ai"] {--symbol:57.1429%}
+#mobile-menu a[href="/friends"] {--symbol:71.4286%}
+#mobile-menu a[href="/about"] {--symbol:85.7143%}
+#mobile-menu a[href="/submit"] {--symbol:100%}
+#mobile-menu a:is(:hover,[aria-current="page"])::before {color:#76eee0}
+#mobile-menu a[aria-current="page"] {
+  box-shadow:none;
+  background:linear-gradient(110deg,#204356,#213968);
+}
+#mobile-menu a[aria-current="page"]::after {
+  content:"";
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  margin-left:auto;
+  background:#67e6d5;
+}
+@media(max-width:600px) {
+  #identity-btn:not(.has-avatar){padding:0 10px;gap:4px}
+  #identity-btn:not(.has-avatar)::before{width:16px;height:16px}
+}
+@media(max-width:359px) {
+  #identity-btn:not(.has-avatar)::before{display:none}
+}
+@media(min-width:940px) and (max-width:1190px) {
+  .nav .nav-search-kbd,.nav .brand-en{display:none}
+  .nav .nav-links {gap:16px;white-space:nowrap}
+}

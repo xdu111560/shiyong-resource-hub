@@ -1,0 +1,29 @@
+.orbit-pet.petted .tabby-eyes {opacity:0}
+.orbit-pet.petted :is(.tabby-love,.tabby-smile) {opacity:1}
+@media(prefers-reduced-motion:no-preference){
+  .tabby-tail {transform-origin:340px 196px}
+  .orbit-pet:is(:hover,:focus-visible) .tabby-tail {animation:tail-swish 1.6s ease-in-out infinite}
+  .orbit-pet.petted .tabby-love {animation:heart-pop 1.1s ease-out both;transform-origin:301px 68px}
+  .orbit-pet.petted .tabby {animation:pet-bounce .45s ease-out;transform-origin:239px 243px}
+  @keyframes tail-swish {0%,100%{transform:rotate(0)}45%{transform:rotate(12deg)}75%{transform:rotate(-6deg)}}
+  @keyframes heart-pop {0%{transform:translate(-10px,28px) scale(.2);opacity:0}30%{transform:translate(0,8px) scale(1.15);opacity:1}80%{opacity:1}100%{transform:translate(4px,-10px);opacity:0}}
+  @keyframes pet-bounce {30%{transform:scale(1.035,.93)}65%{transform:scale(.985,1.03)}}
+}
+
+.orbit-pet {
+  position:absolute; top:132px; left:63%; z-index:4;
+  width:clamp(310px,31vw,480px); padding:0; border:0; border-radius:50%;
+  background:transparent; cursor:pointer; touch-action:manipulation;
+}
+.orbit-pet svg {display:block;width:100%;height:auto}
+.orbit-pet:focus-visible{outline:2px solid #70e4e0}
+body.searching .orbit-pet{display:none}
+@media(min-width:1550px){.orbit-pet{left:calc(50% + 200px)}}
+@media(max-width:1000px){.orbit-pet{width:32vw;top:110px;left:65%}}
+@media(max-width:760px){.orbit-pet{top:88px;left:auto;right:3%;width:min(31vw,122px)}}
+@media(prefers-reduced-motion:no-preference){
+ .orbit-float{animation:orbit-drift 5s ease-in-out infinite}
+ .orbit-stars{animation:orbit-spark 3s ease-in-out infinite alternate}
+ @keyframes orbit-drift{50%{transform:translateY(-9px)}}
+ @keyframes orbit-spark{to{opacity:.44}}
+}

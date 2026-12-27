@@ -12,7 +12,10 @@
     <script src="/assets/bundles/home-page.a0878e0f.js" defer></script>
     <script type="module" src="/assets/effects-loader.js"></script>
     <!-- bundles:end -->
-</head>
+    <link rel="stylesheet" href="/assets/nav-controls.css" />
+    <link rel="stylesheet" href="/assets/orbit-pet.css" />
+    <script defer src="/assets/orbit-pet.js"></script>
+  </head>
   <body data-star-theme data-page="home">
     <a class="skip-link" href="#main">跳到主要内容</a>
     <div class="atmo" aria-hidden="true"><canvas id="hero-canvas" width="96" height="60"></canvas></div>
@@ -59,7 +62,84 @@
       <div class="announce" data-announcement hidden></div>
 
       <section class="hero home-hero" id="hero">
-        <div class="home-hero-cubes" data-cubes-grid aria-hidden="true"></div>
+        <button type="button" class="orbit-pet" aria-label="摸摸月亮上的小猫">
+          <svg viewBox="0 0 500 355" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <defs>
+              <radialGradient id="moon-halo"><stop stop-color="#4576ff" stop-opacity=".46"/><stop offset="1" stop-color="#233a94" stop-opacity="0"/></radialGradient>
+              <linearGradient id="moon-light" x1=".18" y1=".25" x2=".53" y2="1"><stop stop-color="#fffde8"/><stop offset=".47" stop-color="#a3f2ff"/><stop offset=".82" stop-color="#5a9fea"/><stop offset="1" stop-color="#505fcf"/></linearGradient>
+              <radialGradient id="moon-fur" cx=".46" cy=".46" fx=".28" fy=".23" r=".56">
+                <stop stop-color="#fffdf6"/><stop offset=".44" stop-color="#fafaff"/>
+                <stop offset=".74" stop-color="#d5defa"/><stop offset=".91" stop-color="#9baee0"/>
+                <stop offset="1" stop-color="#bdfaff"/>
+              </radialGradient>
+              <radialGradient id="moon-shade"><stop stop-color="#162e78" stop-opacity=".68"/><stop offset="1" stop-color="#273778" stop-opacity="0"/></radialGradient>
+              <radialGradient id="moon-edge" cx=".22" cy=".18" r=".9"><stop stop-color="#9ff6ff"/><stop offset=".67" stop-color="#447de4"/><stop offset="1" stop-color="#30377b"/></radialGradient>
+              <linearGradient id="moon-ear" x2=".6" y2="1"><stop stop-color="#ac638c"/><stop offset=".68" stop-color="#ffb5c8"/><stop offset="1" stop-color="#ffdee5"/></linearGradient>
+              <filter id="moon-contact" x="-40%" y="-40%" width="190%" height="200%">
+                <feDropShadow dx="4" dy="6" stdDeviation="4" flood-color="#203683" flood-opacity=".45"/>
+              </filter>
+              <linearGradient id="moon-tip" x2=".35" y2="1"><stop stop-color="#6878a9"/><stop offset="1" stop-color="#b6c7ed"/></linearGradient>
+              <linearGradient id="moon-iris" x2="0" y2="1"><stop stop-color="#0a1533"/><stop offset=".6" stop-color="#294d80"/><stop offset="1" stop-color="#77ddff"/></linearGradient>
+              <radialGradient id="moon-blush"><stop stop-color="#ff94a3"/><stop offset="1" stop-color="#ffafbc" stop-opacity="0"/></radialGradient>
+              <path id="moon-glint" d="M0-15Q1-2 11 0Q1 1 0 15Q-1 1-11 0Q-1-2 0-15Z"/>
+              <path id="moon-shape" d="M128 36C28 159 106 329 264 315Q383 300 407 164C361 248 237 272 163 201Q90 138 128 36Z"/>
+            </defs>
+            <ellipse cx="249" cy="178" rx="245" ry="177" fill="url(#moon-halo)"/>
+            <g class="orbit-stars" fill="#ffdf9f">
+              <use href="#moon-glint" x="62" y="130"/><use href="#moon-glint" x="354" y="63"/>
+              <use href="#moon-glint" transform="translate(373 278) scale(.78)" fill="#baf6ff"/>
+              <use href="#moon-glint" transform="translate(248 49) scale(.47)" fill="#ecffff"/>
+              <circle cx="316" cy="88" r="2"/><circle cx="84" cy="239" r="2.5"/><circle cx="415" cy="100" r="2.8"/>
+              <path d="M130 255v43" stroke="#a4daff"/><use href="#moon-glint" x="130" y="302"/>
+            </g>
+            <g class="orbit-float">
+              <g class="tabby">
+                <g class="tabby-tail">
+                  <path fill="url(#moon-fur)" d="M313 218C433 239 441 107 379 113C351 117 351 151 373 155Q397 156 378 173Q359 191 326 175Z"/>
+                  <path fill="url(#moon-tip)" d="M409 133Q397 149 380 156C349 157 351 117 379 113Q399 111 409 133Z"/>
+                  <path stroke="#b6c8f2" stroke-width="8" d="M385 168q13 1 20 9m-34 5q13 4 16 13"/>
+                </g>
+                <path fill="url(#moon-fur)" d="M203 218Q204 139 284 129C346 118 377 178 352 227L271 263Z"/>
+                <path fill="url(#moon-tip)" d="M263 134Q323 111 348 157Q327 146 321 171Q307 193 279 173Z"/>
+                <path d="M157 190Q191 225 235 236L263 202Z" fill="#b1c6ee"/>
+                <ellipse cx="265" cy="184" rx="64" ry="56" fill="url(#moon-shade)"/>
+                <g class="tabby-head">
+                  <path fill="url(#moon-fur)" stroke="#deecff" stroke-width="2" d="M144 138C138 107 141 75 151 73Q160 70 189 99Q207 93 229 97Q260 64 270 69Q281 75 279 131Q291 147 290 162L298 159Q296 174 285 182L292 184Q272 218 215 220Q157 222 133 188L140 187Q128 177 124 162L133 165Q133 151 144 138Z"/>
+                  <path fill="url(#moon-tip)" d="M144 138Q136 41 172 89L189 99Q163 110 144 138M215 96L229 97Q282 30 279 131Q267 158 242 136Q228 106 215 96Z"/>
+                  <path fill="url(#moon-ear)" d="M151 123Q146 89 153 86Q157 85 176 104L165 108L168 110ZM244 101Q262 80 266 82Q271 88 269 118L258 108L259 105Z"/>
+                  <path fill="#f7f8ff" d="M185 100Q190 93 204 88L201 96Q206 90 218 88L214 98Z"/>
+                  <ellipse cx="162" cy="175" rx="21" ry="11" fill="url(#moon-blush)"/>
+                  <ellipse cx="258" cy="174" rx="21" ry="11" fill="url(#moon-blush)"/>
+                  <g class="tabby-eyes" fill="url(#moon-iris)">
+                    <ellipse cx="176" cy="153" rx="13" ry="16"/><ellipse cx="243" cy="153" rx="13" ry="16"/>
+                    <g class="tabby-pupils" fill="#0c1633">
+                      <ellipse cx="176" cy="152" rx="9.5" ry="12"/><ellipse cx="243" cy="152" rx="9.5" ry="12"/>
+                    </g>
+                    <g fill="#fff"><circle cx="172" cy="147" r="5"/><circle cx="239" cy="147" r="5"/><circle cx="181" cy="158" r="2"/><circle cx="248" cy="158" r="2"/></g>
+                  </g>
+                  <path class="tabby-smile" opacity="0" d="M162 156Q175 139 188 156M231 156Q244 139 257 156" stroke="#273459" stroke-width="5"/>
+                  <ellipse cx="201" cy="174" rx="11" ry="8" fill="#fff" opacity=".53"/>
+                  <ellipse cx="219" cy="174" rx="11" ry="8" fill="#fff" opacity=".53"/>
+                  <path fill="#c57688" d="M204 167Q210 164 216 167Q214 172 210 172T204 167"/>
+                  <path d="M210 172q-4 10-12 5m12-5q5 10 12 5" stroke="#403459" stroke-width="2.8"/>
+                  <path d="M149 171l-32-7m34 15-29 5m148-14 34-9m-36 17 30 5" stroke="#859bc4" stroke-width="1.8"/>
+                </g>
+                <path d="M128 36C28 159 106 329 264 315Q383 300 407 164Q393 310 271 325C106 344 19 160 128 36Z" fill="url(#moon-edge)"/>
+                <use href="#moon-shape" fill="url(#moon-light)" stroke="#bbf5ff" stroke-width="1.5"/>
+                <path d="M103 188Q138 298 260 303M329 284Q364 262 382 227" stroke="#c9fbff" stroke-width="2" opacity=".65"/>
+                <path d="M153 190Q221 261 331 229" stroke="#f4ffff" stroke-width="3"/>
+                <ellipse cx="226" cy="227" rx="66" ry="14" transform="rotate(16 226 227)" fill="url(#moon-shade)" opacity=".55"/>
+                <g fill="url(#moon-fur)" filter="url(#moon-contact)">
+                  <path d="M168 203C150 206 150 244 171 244Q189 246 196 217"/>
+                  <path d="M240 214C231 229 245 265 268 256Q285 248 272 223"/>
+                </g>
+                <path d="M165 241l1-7m8 9 1-7m83 20-2-7m11 7-2-8" stroke="#95a9d8" stroke-width="2"/>
+                <use href="#moon-glint" x="194" y="272" fill="#fff"/>
+                <path class="tabby-love" opacity="0" fill="#ff90a6" d="M301 87C247 54 293 37 301 58C320 29 349 61 301 87Z"/>
+              </g>
+            </g>
+          </svg>
+        </button>
         <div class="hero-inner wrap">
           <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>网站与软件目录</p>
           <h1 class="hero-title" id="hero-title">
