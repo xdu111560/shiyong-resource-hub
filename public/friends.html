@@ -8,8 +8,8 @@
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <!-- bundles:start -->
-    <link rel="stylesheet" href="/assets/bundles/friends.c891f60b.css" />
-    <script src="/assets/bundles/core.44caabeb.js" defer></script>
+    <link rel="stylesheet" href="/assets/bundles/friends.1d52af55.css" />
+    <script src="/assets/bundles/core.e5afa489.js" defer></script>
     <script src="/assets/bundles/friends-page.047658fa.js" defer></script>
     <!-- bundles:end -->
     <link rel="stylesheet" href="/assets/nav-controls.css" />
@@ -65,10 +65,36 @@
       </section>
       <section class="friends-content wrap" aria-label="拾友名录">
         <p id="friends-status" class="friends-status" role="status" aria-live="polite">正在确认身份…</p>
-        <div id="friends-gate" class="friends-gate" hidden>
-          <h2>登录后再来认识拾友</h2>
-          <p>支持邮箱验证码、GitHub 或匿名身份登录，登录后即可查看拾友名录</p>
-          <div class="cta-row"><button type="button" class="btn-solid" id="friends-create">登录拾用</button><button type="button" class="btn-line" id="friends-restore">使用恢复凭证</button></div>
+        <div id="friends-gate" class="friends-gate gate-showcase" hidden>
+          <div class="gate-main">
+            <span class="eyebrow">登录可见</span>
+            <h2>登录后再来认识拾友</h2>
+            <p>支持邮箱验证码、GitHub 或匿名身份登录，登录后即可查看拾友名录并展示自己的个人资料卡片。</p>
+            <div class="cta-row"><button type="button" class="btn-solid" id="friends-create">登录拾用</button><button type="button" class="btn-line" id="friends-restore">使用恢复凭证</button></div>
+          </div>
+          <aside class="gate-preview" aria-label="拾友卡片示意">
+            <div class="gate-preview-head">
+              <strong>拾友名录预览</strong>
+              <span class="gate-preview-pill">隐私保护 · 游客不可见</span>
+            </div>
+            <div class="gate-sample-cards" aria-hidden="true">
+              <div class="gate-sample-card">
+                <span class="gate-sample-avatar is-a">拾</span>
+                <div>
+                  <strong>效率工具爱好者</strong>
+                  <p>喜欢整理开源跨平台工具，常逛开发与笔记分类</p>
+                </div>
+              </div>
+              <div class="gate-sample-card">
+                <span class="gate-sample-avatar is-b">友</span>
+                <div>
+                  <strong>独立设计探索者</strong>
+                  <p>收藏了不少配色、矢量图标和在线白板网站</p>
+                </div>
+              </div>
+            </div>
+            <p class="gate-preview-note">以上为示意样式，真实拾友资料仅在登录后按分页呈现。</p>
+          </aside>
         </div>
         <div id="friends-member" hidden>
           <form id="friends-search" class="friends-search" role="search">

@@ -591,17 +591,40 @@
       SY.svgIcon ? SY.svgIcon('external', 15, 'btn-ic') : null,
     ]);
     if (entries.length > 1) {
-      const select = el('select', { class:'select', id:'resource-platform', 'aria-label':'选择使用平台' }, entries.map(x => el('option',{value:x.platform,text:labels[x.platform]})));
+      const select = el('select', { class:'select sr-only', id:'resource-platform', 'aria-label':'选择使用平台', tabindex:'-1' }, entries.map(x => el('option',{value:x.platform,text:labels[x.platform]})));
       const ua=navigator.userAgent,detected=/Android/i.test(ua)?'android':/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':/Macintosh|Mac OS X/i.test(ua)?'macos':/Linux/i.test(ua)?'linux':'windows';
       if(entries.some(x=>x.platform===detected))select.value=detected;
+      const pillGroup = el('div', { class:'platform-pills', role:'radiogroup', 'aria-label':'切换使用平台' });
+      const pillButtons = entries.map((entry) => {
+        const btn = el('button', {
+          type:'button',
+          class:'platform-pill',
+          role:'radio',
+          'aria-checked':'false',
+          dataset:{ platform: entry.platform },
+          text: labels[entry.platform] || entry.platform,
+        });
+        btn.addEventListener('click', () => {
+          if (select.value === entry.platform) return;
+          select.value = entry.platform;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        pillGroup.append(btn);
+        return btn;
+      });
       const choose=()=>{
         const match = entries.find(x=>x.platform===select.value) || entries[0];
         destination.href=match.url;
         const labelNode = destination.querySelector('.resource-official-text');
         if (labelNode) labelNode.textContent='访问 '+labels[match.platform]+' 官方入口';
         else destination.textContent='访问 '+labels[match.platform]+' 官方入口';
+        pillButtons.forEach((btn) => {
+          const active = btn.dataset.platform === match.platform;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-checked', String(active));
+        });
       };
-      select.addEventListener('change',choose);box.append(select);choose();
+      select.addEventListener('change',choose);box.append(pillGroup, select);choose();
     } else if (entries.length) {
       destination.href=entries[0].url;
       const labelNode = destination.querySelector('.resource-official-text');
@@ -719,6 +742,7 @@
   const platformSelect = document.getElementById('platform');
   const sortSelect = document.getElementById('sort');
   const note = document.getElementById('filter-note');
+  const quickbar = document.getElementById('cat-quickbar');
   const status = document.getElementById('list-status');
   const results = document.getElementById('results');
   const pager = document.getElementById('pagination');
@@ -755,11 +779,42 @@
     return `${window.location.pathname}${query ? `?${query}` : ''}`;
   }
 
+  function renderQuickbar(activeSlug) {
+    if (!quickbar) return;
+    quickbar.textContent = '';
+    if (!categories.length) return;
+    const allItems = [{ slug: '', name: '全部分类' }, ...categories];
+    for (const item of allItems) {
+      const active = (activeSlug || '') === item.slug;
+      const btn = el('button', {
+        type: 'button',
+        class: 'cat-quick-pill' + (active ? ' is-active' : ''),
+        'aria-pressed': String(active),
+        text: item.name,
+      });
+      btn.addEventListener('click', () => {
+        const cur = readState();
+        navigate(
+          {
+            q: qInput.value.trim().slice(0, 80),
+            category: item.slug,
+            sort: sortSelect.value,
+            platform: platformSelect ? platformSelect.value : cur.platform,
+            page: 1,
+          },
+          false
+        );
+      });
+      quickbar.appendChild(btn);
+    }
+  }
+
   function syncForm(state) {
     qInput.value = state.q;
     categorySelect.value = state.category;
     sortSelect.value = state.sort;
     if (platformSelect) platformSelect.value = state.platform;
+    renderQuickbar(state.category);
   }
 
   function scrollToResults() {

@@ -9,6 +9,7 @@
   const platformSelect = document.getElementById('platform');
   const sortSelect = document.getElementById('sort');
   const note = document.getElementById('filter-note');
+  const quickbar = document.getElementById('cat-quickbar');
   const status = document.getElementById('list-status');
   const results = document.getElementById('results');
   const pager = document.getElementById('pagination');
@@ -45,11 +46,42 @@
     return `${window.location.pathname}${query ? `?${query}` : ''}`;
   }
 
+  function renderQuickbar(activeSlug) {
+    if (!quickbar) return;
+    quickbar.textContent = '';
+    if (!categories.length) return;
+    const allItems = [{ slug: '', name: '全部分类' }, ...categories];
+    for (const item of allItems) {
+      const active = (activeSlug || '') === item.slug;
+      const btn = el('button', {
+        type: 'button',
+        class: 'cat-quick-pill' + (active ? ' is-active' : ''),
+        'aria-pressed': String(active),
+        text: item.name,
+      });
+      btn.addEventListener('click', () => {
+        const cur = readState();
+        navigate(
+          {
+            q: qInput.value.trim().slice(0, 80),
+            category: item.slug,
+            sort: sortSelect.value,
+            platform: platformSelect ? platformSelect.value : cur.platform,
+            page: 1,
+          },
+          false
+        );
+      });
+      quickbar.appendChild(btn);
+    }
+  }
+
   function syncForm(state) {
     qInput.value = state.q;
     categorySelect.value = state.category;
     sortSelect.value = state.sort;
     if (platformSelect) platformSelect.value = state.platform;
+    renderQuickbar(state.category);
   }
 
   function scrollToResults() {

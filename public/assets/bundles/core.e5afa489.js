@@ -1115,6 +1115,17 @@ MIT License, Copyright (c) amir_6539 (Amir_Code_09) */
     let mounted = null;
     let loading = false;
 
+    // 首页首屏顶部与搜索区已有 AI 入口，向下滚动后再柔和显现悬浮球，避免首屏视觉重复。
+    const syncLauncherVisibility = () => {
+      if (document.body.dataset.page !== 'home') return;
+      const drawerOpen = Boolean(drawer && !drawer.hidden);
+      launcher.classList.toggle('is-hero-hidden', !drawerOpen && window.scrollY < 320);
+    };
+    if (document.body.dataset.page === 'home') {
+      syncLauncherVisibility();
+      window.addEventListener('scroll', syncLauncherVisibility, { passive: true });
+    }
+
     function loadAssetOnce(tag, attr, url) {
       return new Promise((resolve, reject) => {
         if (document.querySelector(`${tag}[${attr}="${url}"]`)) return resolve();

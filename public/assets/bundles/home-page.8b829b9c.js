@@ -591,17 +591,40 @@
       SY.svgIcon ? SY.svgIcon('external', 15, 'btn-ic') : null,
     ]);
     if (entries.length > 1) {
-      const select = el('select', { class:'select', id:'resource-platform', 'aria-label':'选择使用平台' }, entries.map(x => el('option',{value:x.platform,text:labels[x.platform]})));
+      const select = el('select', { class:'select sr-only', id:'resource-platform', 'aria-label':'选择使用平台', tabindex:'-1' }, entries.map(x => el('option',{value:x.platform,text:labels[x.platform]})));
       const ua=navigator.userAgent,detected=/Android/i.test(ua)?'android':/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':/Macintosh|Mac OS X/i.test(ua)?'macos':/Linux/i.test(ua)?'linux':'windows';
       if(entries.some(x=>x.platform===detected))select.value=detected;
+      const pillGroup = el('div', { class:'platform-pills', role:'radiogroup', 'aria-label':'切换使用平台' });
+      const pillButtons = entries.map((entry) => {
+        const btn = el('button', {
+          type:'button',
+          class:'platform-pill',
+          role:'radio',
+          'aria-checked':'false',
+          dataset:{ platform: entry.platform },
+          text: labels[entry.platform] || entry.platform,
+        });
+        btn.addEventListener('click', () => {
+          if (select.value === entry.platform) return;
+          select.value = entry.platform;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        pillGroup.append(btn);
+        return btn;
+      });
       const choose=()=>{
         const match = entries.find(x=>x.platform===select.value) || entries[0];
         destination.href=match.url;
         const labelNode = destination.querySelector('.resource-official-text');
         if (labelNode) labelNode.textContent='访问 '+labels[match.platform]+' 官方入口';
         else destination.textContent='访问 '+labels[match.platform]+' 官方入口';
+        pillButtons.forEach((btn) => {
+          const active = btn.dataset.platform === match.platform;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-checked', String(active));
+        });
       };
-      select.addEventListener('change',choose);box.append(select);choose();
+      select.addEventListener('change',choose);box.append(pillGroup, select);choose();
     } else if (entries.length) {
       destination.href=entries[0].url;
       const labelNode = destination.querySelector('.resource-official-text');
@@ -904,13 +927,22 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) clearGlow(); });
   }
 
-  const EXAMPLES = [
+  const EXAMPLES_DESKTOP = [
     '名称或用途，如：画流程图',
-    '试试：传文件（局域网互传）',
-    '试试：剪视频（开源剪辑）',
+    '试试：传文件、局域网互传',
+    '试试：开源免费剪视频',
     '试试：谷歌浏览器',
-    '试试：本地 AI 与模型',
+    '试试：本地 AI 模型',
   ];
+  const EXAMPLES_MOBILE = [
+    '搜工具：画流程图',
+    '试试：传文件互传',
+    '试试：免费剪视频',
+    '试试：谷歌浏览器',
+    '试试：本地 AI',
+  ];
+  const mqNarrow = window.matchMedia('(max-width: 480px)');
+  const currentExamples = () => (mqNarrow && mqNarrow.matches ? EXAMPLES_MOBILE : EXAMPLES_DESKTOP);
   let exampleIdx = 0;
   let exampleTimer = 0;
   function stopExamples() {
@@ -922,13 +954,16 @@
       if (input && !input.value && isReducedMotion()) input.placeholder = '名称或用途';
       return;
     }
+    const list = currentExamples();
+    input.placeholder = list[exampleIdx % list.length];
     exampleTimer = window.setInterval(() => {
       if (!input || document.hidden || document.activeElement === input || input.value || isReducedMotion()) {
         stopExamples();
         return;
       }
-      exampleIdx = (exampleIdx + 1) % EXAMPLES.length;
-      input.placeholder = EXAMPLES[exampleIdx];
+      const activeList = currentExamples();
+      exampleIdx = (exampleIdx + 1) % activeList.length;
+      input.placeholder = activeList[exampleIdx];
     }, 3400);
   }
   if (input) {
@@ -938,6 +973,7 @@
     document.addEventListener('visibilitychange', syncExamples);
     const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (mqReduce && mqReduce.addEventListener) mqReduce.addEventListener('change', syncExamples);
+    if (mqNarrow && mqNarrow.addEventListener) mqNarrow.addEventListener('change', syncExamples);
     syncExamples();
   }
 

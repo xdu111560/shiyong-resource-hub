@@ -243,13 +243,22 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) clearGlow(); });
   }
 
-  const EXAMPLES = [
+  const EXAMPLES_DESKTOP = [
     '名称或用途，如：画流程图',
-    '试试：传文件（局域网互传）',
-    '试试：剪视频（开源剪辑）',
+    '试试：传文件、局域网互传',
+    '试试：开源免费剪视频',
     '试试：谷歌浏览器',
-    '试试：本地 AI 与模型',
+    '试试：本地 AI 模型',
   ];
+  const EXAMPLES_MOBILE = [
+    '搜工具：画流程图',
+    '试试：传文件互传',
+    '试试：免费剪视频',
+    '试试：谷歌浏览器',
+    '试试：本地 AI',
+  ];
+  const mqNarrow = window.matchMedia('(max-width: 480px)');
+  const currentExamples = () => (mqNarrow && mqNarrow.matches ? EXAMPLES_MOBILE : EXAMPLES_DESKTOP);
   let exampleIdx = 0;
   let exampleTimer = 0;
   function stopExamples() {
@@ -261,13 +270,16 @@
       if (input && !input.value && isReducedMotion()) input.placeholder = '名称或用途';
       return;
     }
+    const list = currentExamples();
+    input.placeholder = list[exampleIdx % list.length];
     exampleTimer = window.setInterval(() => {
       if (!input || document.hidden || document.activeElement === input || input.value || isReducedMotion()) {
         stopExamples();
         return;
       }
-      exampleIdx = (exampleIdx + 1) % EXAMPLES.length;
-      input.placeholder = EXAMPLES[exampleIdx];
+      const activeList = currentExamples();
+      exampleIdx = (exampleIdx + 1) % activeList.length;
+      input.placeholder = activeList[exampleIdx];
     }, 3400);
   }
   if (input) {
@@ -277,6 +289,7 @@
     document.addEventListener('visibilitychange', syncExamples);
     const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (mqReduce && mqReduce.addEventListener) mqReduce.addEventListener('change', syncExamples);
+    if (mqNarrow && mqNarrow.addEventListener) mqNarrow.addEventListener('change', syncExamples);
     syncExamples();
   }
 

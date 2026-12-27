@@ -7,9 +7,9 @@
     <meta name="description" content="这里整理网站和软件的用途介绍，并提供官方入口" />
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <!-- bundles:start -->
-    <link rel="stylesheet" href="/assets/bundles/editorial.d9e18bfc.css" />
-    <script src="/assets/bundles/core.44caabeb.js" defer></script>
-    <script src="/assets/bundles/about-page.9c1a2d31.js" defer></script>
+    <link rel="stylesheet" href="/assets/bundles/editorial.4d01b173.css" />
+    <script src="/assets/bundles/core.e5afa489.js" defer></script>
+    <script src="/assets/bundles/about-page.d67e6135.js" defer></script>
     <!-- bundles:end -->
     <link rel="stylesheet" href="/assets/nav-controls.css" />
 </head>
@@ -57,65 +57,96 @@
 
     <main id="main">
       <div class="announce" data-announcement hidden></div>
-      <section class="detail-shell">
-        <div class="wrap stage stage--about">
-          <div class="stage-copy">
-            <span class="eyebrow">关于拾用</span>
-            <article class="article">
-            <h1 class="about-title" tabindex="-1">拾用是做什么的？</h1>
-            <p>这里整理网站和软件的用途介绍，并提供官方入口</p>
+      <section class="detail-shell about-shell">
+        <div class="wrap about-layout">
+          <div class="about-main">
+            <div class="about-hero">
+              <span class="eyebrow">关于拾用</span>
+              <h1 class="about-title" tabindex="-1">拾用是做什么的？</h1>
+              <p class="lede">这里整理网站和软件的用途介绍，并提供可核验的官方入口，介绍先于链接。</p>
+            </div>
 
-            <h2 id="standards">收录标准</h2>
-            <ul>
-              <li>用途明确、来源可核、信息能帮助判断。</li>
-              <li>网站链接为公开的 <code>http</code> 或 <code>https</code> 页面。</li>
-              <li>软件仅记录官网或官方仓库，不收集、不托管 <code>.apk</code>、<code>.exe</code>、<code>.msi</code> 安装文件。</li>
-              <li>只有维护者核对通过的条目才会公开；地址失效时会标注或撤下。</li>
-            </ul>
+            <div class="about-card-grid">
+              <article class="about-card" id="standards">
+                <h2>收录标准</h2>
+                <ul>
+                  <li>用途明确、来源可核、信息能帮助判断。</li>
+                  <li>网站链接为公开的 <code>http</code> 或 <code>https</code> 页面。</li>
+                  <li>软件仅记录官网或官方仓库，不收集、不托管 <code>.apk</code>、<code>.exe</code>、<code>.msi</code> 安装文件。</li>
+                  <li>只有维护者核对通过的条目才会公开；地址失效时会标注或撤下。</li>
+                </ul>
+              </article>
 
-            <h2>不收录的内容</h2>
-            <ul>
-              <li>破解、激活、序列号、盗版影视与书籍。</li>
-              <li>来源不明的下载地址，或要求关闭杀毒软件才能运行的程序。</li>
-              <li>伪装成安装程序的网页、脚本与可执行宏。</li>
-              <li>需要填写敏感个人信息才能“领取”的资源。</li>
-            </ul>
+              <article class="about-card about-card--warn">
+                <h2>不收录的内容</h2>
+                <ul>
+                  <li>破解、激活、序列号、盗版影视与书籍。</li>
+                  <li>来源不明的下载地址，或要求关闭杀毒软件才能运行的程序。</li>
+                  <li>伪装成安装程序的网页、脚本与可执行宏。</li>
+                  <li>需要填写敏感个人信息才能“领取”的资源。</li>
+                </ul>
+              </article>
 
-            <h2>如何获取软件</h2>
-            <p>点击“访问官网”前往软件方页面，安装与更新由软件方提供。</p>
-            <p>下载前确认地址与发布者，按官方说明核对文件</p>
+              <article class="about-card">
+                <h2>如何获取软件</h2>
+                <p>点击“访问官网”前往软件方页面，安装与更新由软件方提供。</p>
+                <p>下载前确认地址与发布者，按官方说明核对文件。</p>
+              </article>
 
-            <h2>隐私与站点说明</h2>
-            <p>本站不接入第三方统计或追踪脚本，也不向第三方字体服务发送请求。</p>
-            <p>少数官网可能因网络或访问限制无法打开，条目会保留并标注。</p>
+              <article class="about-card">
+                <h2>隐私与内容维护</h2>
+                <p>本站不接入第三方统计或追踪脚本，也不向第三方字体服务发送请求。</p>
+                <p>条目核对后发布，少数官网可能因网络或访问限制无法打开，会保留并标注；失效或过时内容会及时更新或撤下。</p>
+              </article>
+            </div>
 
-            <h2>内容维护</h2>
-            <p>条目核对后发布，失效或信息过时的内容会更新或撤下。</p>
-
-            <h2>联系与纠错</h2>
-            <p>发现官方地址失效、描述过时或教程不匹配，请附上条目名称与页面地址，发送邮件至 <a href="mailto:mse320769@gmail.com">mse320769@gmail.com</a>。</p>
-
-            <p class="muted small about-fine">本页内容为站点自身说明，不构成对第三方软件安全性的担保。</p>
+            <article class="about-card about-card--wide">
+              <h2>联系与纠错</h2>
+              <p>发现官方地址失效、描述过时或教程不匹配，可在工具详情页直接点击「反馈问题」，或附上条目名称与页面地址发送邮件至 <a href="mailto:mse320769@gmail.com">mse320769@gmail.com</a>。</p>
+              <p class="muted small about-fine">本页内容为站点自身说明，不构成对第三方软件安全性的担保。</p>
             </article>
           </div>
-          <div class="sy-editorial-stage sy-editorial-stage--brand">
-<a class="sy-brand-card" href="#standards" aria-label="这里收录些什么？了解拾用的收录标准">
-    <div class="sy-brand-border"></div>
-    <div class="sy-brand-content">
-      <div class="sy-brand-logo">
-        <div class="sy-brand-logo1">
-          <img class="sy-brand-mark" src="/assets/logo.svg" alt="" width="33" height="33" />
-        </div>
-        <div class="sy-brand-logo2">
-          <span class="sy-brand-name">拾用</span>
-        </div>
-        <span class="sy-brand-trail"></span>
-      </div>
-      <span class="sy-brand-logo-bottom-text">SHIYONG</span>
-    </div>
-    <span class="sy-brand-bottom-text">这里收录些什么？</span>
-  </a>
-          </div>
+
+          <aside class="about-aside" aria-label="站点数据与快捷入口">
+            <div class="about-aside-card">
+              <div class="about-aside-brand">
+                <img src="/assets/logo.svg" alt="" width="34" height="34" />
+                <div>
+                  <strong>拾用 SHIYONG</strong>
+                  <span>透明来源 · 官方直达</span>
+                </div>
+              </div>
+              <div class="about-stats-grid" aria-label="站内实时收录统计">
+                <div class="about-stat">
+                  <strong id="about-stat-total">—</strong>
+                  <span>已收录工具</span>
+                </div>
+                <div class="about-stat">
+                  <strong id="about-stat-web">—</strong>
+                  <span>实用网站</span>
+                </div>
+                <div class="about-stat">
+                  <strong id="about-stat-sw">—</strong>
+                  <span>跨平台软件</span>
+                </div>
+                <div class="about-stat">
+                  <strong>5</strong>
+                  <span>覆盖平台</span>
+                </div>
+              </div>
+              <ul class="about-principles">
+                <li><strong>不托管安装包</strong><span>全部跳转软件方官网或开源仓库</span></li>
+                <li><strong>清晰标注费用</strong><span>免费 / 部分免费 / 付费一目了然</span></li>
+                <li><strong>持续巡检维护</strong><span>失效链接标注并定期复核</span></li>
+              </ul>
+              <div class="about-aside-actions">
+                <a class="btn-solid" href="/websites">逛网站目录</a>
+                <a class="btn-line" href="/software">逛软件目录</a>
+                <a class="btn-line" href="/submit">推荐好工具</a>
+                <a class="btn-line" href="/ai">✦ 问问拾用 AI</a>
+              </div>
+            </div>
+          </aside>
         </div>
       </section>
     </main>

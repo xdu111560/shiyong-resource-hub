@@ -62,7 +62,7 @@ const JS_BUNDLES = {
   'list-page': ['filter-select.js', 'resource-experience.js', 'stage.js', 'list.js'],
   'resource-page': ['resource-experience.js', 'detail.js', 'comments.js', 'share-ui.js'],
   'submit-page': ['filter-select.js', 'sy-editorial-cards.js', 'submit.js'],
-  'about-page': ['sy-editorial-cards.js'],
+  'about-page': ['sy-editorial-cards.js', 'about-stats.js'],
   'friends-page': ['friends.js'],
   'saved-page': ['resource-experience.js', 'saved.js'],
   'ai-page': ['resource-experience.js', 'ai.js', 'ai-tools.js'],
