@@ -1,29 +1,133 @@
-.orbit-pet.petted .tabby-eyes {opacity:0}
-.orbit-pet.petted :is(.tabby-love,.tabby-smile) {opacity:1}
-@media(prefers-reduced-motion:no-preference){
-  .tabby-tail {transform-origin:340px 196px}
-  .orbit-pet:is(:hover,:focus-visible) .tabby-tail {animation:tail-swish 1.6s ease-in-out infinite}
-  .orbit-pet.petted .tabby-love {animation:heart-pop 1.1s ease-out both;transform-origin:301px 68px}
-  .orbit-pet.petted .tabby {animation:pet-bounce .45s ease-out;transform-origin:239px 243px}
-  @keyframes tail-swish {0%,100%{transform:rotate(0)}45%{transform:rotate(12deg)}75%{transform:rotate(-6deg)}}
-  @keyframes heart-pop {0%{transform:translate(-10px,28px) scale(.2);opacity:0}30%{transform:translate(0,8px) scale(1.15);opacity:1}80%{opacity:1}100%{transform:translate(4px,-10px);opacity:0}}
-  @keyframes pet-bounce {30%{transform:scale(1.035,.93)}65%{transform:scale(.985,1.03)}}
+.orbit-pet {
+  position: absolute;
+  top: 102px;
+  left: 62%;
+  z-index: 4;
+  width: clamp(290px, 29vw, 420px);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.orbit-pet svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.orbit-pet:focus-visible {
+  outline: 2px solid #66e6d4;
+  outline-offset: 6px;
+}
+body.searching .orbit-pet {
+  display: none;
 }
 
-.orbit-pet {
-  position:absolute; top:132px; left:63%; z-index:4;
-  width:clamp(310px,31vw,480px); padding:0; border:0; border-radius:50%;
-  background:transparent; cursor:pointer; touch-action:manipulation;
+.orbit-pet .tabby-eyes,
+.orbit-pet .tabby-smile {
+  transition: opacity 0.16s ease;
 }
-.orbit-pet svg {display:block;width:100%;height:auto}
-.orbit-pet:focus-visible{outline:2px solid #70e4e0}
-body.searching .orbit-pet{display:none}
-@media(min-width:1550px){.orbit-pet{left:calc(50% + 200px)}}
-@media(max-width:1000px){.orbit-pet{width:32vw;top:110px;left:65%}}
-@media(max-width:760px){.orbit-pet{top:88px;left:auto;right:3%;width:min(31vw,122px)}}
-@media(prefers-reduced-motion:no-preference){
- .orbit-float{animation:orbit-drift 5s ease-in-out infinite}
- .orbit-stars{animation:orbit-spark 3s ease-in-out infinite alternate}
- @keyframes orbit-drift{50%{transform:translateY(-9px)}}
- @keyframes orbit-spark{to{opacity:.44}}
+.orbit-pet.petted .tabby-eyes {
+  opacity: 0;
+}
+.orbit-pet.petted :is(.tabby-love, .tabby-smile) {
+  opacity: 1;
+}
+
+@media (min-width: 1550px) {
+  .orbit-pet {
+    left: calc(50% + 196px);
+  }
+}
+@media (max-width: 1080px) {
+  .orbit-pet {
+    width: 30vw;
+    top: 104px;
+    left: 66%;
+  }
+}
+@media (max-width: 760px) {
+  .orbit-pet {
+    top: 76px;
+    left: auto;
+    right: 2.5%;
+    width: min(30vw, 118px);
+    opacity: 0.94;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-float {
+    animation: orbit-drift 6.4s ease-in-out infinite;
+  }
+  .orbit-celestial {
+    animation: orbit-breathe 5.2s ease-in-out infinite alternate;
+  }
+  .tabby-tail {
+    transform-origin: 266px 226px;
+    animation: tail-idle 5.6s ease-in-out infinite;
+  }
+  .orbit-pet:is(:hover, :focus-visible) .tabby-tail {
+    animation: tail-swish 1.8s ease-in-out infinite;
+  }
+  .tabby-eyes {
+    transform-origin: 195.5px 124px;
+    animation: cat-blink 6.2s ease-in-out infinite;
+  }
+  .orbit-pet.petted .tabby-eyes {
+    animation: none;
+  }
+  .orbit-pet.petted .tabby-ear-r {
+    transform-origin: 215px 98px;
+    animation: ear-twitch 0.42s ease-out;
+  }
+  .orbit-pet.petted .tabby-love {
+    transform-origin: 248px 92px;
+    animation: purr-rise 1.15s ease-out both;
+  }
+  .orbit-pet.petted .cat-body,
+  .orbit-pet.petted .tabby-head {
+    transform-origin: 206px 222px;
+    animation: pet-settle 0.46s ease-out;
+  }
+
+  @keyframes orbit-drift {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+  @keyframes orbit-breathe {
+    from { opacity: 0.92; }
+    to { opacity: 0.52; }
+  }
+  @keyframes tail-idle {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(5deg); }
+  }
+  @keyframes tail-swish {
+    0%, 100% { transform: rotate(0deg); }
+    40% { transform: rotate(10deg); }
+    72% { transform: rotate(-6deg); }
+  }
+  @keyframes cat-blink {
+    0%, 44%, 48%, 94%, 100% { transform: scaleY(1); }
+    46% { transform: scaleY(0.08); }
+  }
+  @keyframes ear-twitch {
+    0%, 100% { transform: rotate(0deg); }
+    35% { transform: rotate(10deg); }
+    70% { transform: rotate(-4deg); }
+  }
+  @keyframes purr-rise {
+    0% { transform: translate(-4px, 14px) scale(0.5); opacity: 0; }
+    28% { transform: translate(0, 2px) scale(1); opacity: 0.95; }
+    80% { opacity: 0.85; }
+    100% { transform: translate(6px, -14px) scale(0.95); opacity: 0; }
+  }
+  @keyframes pet-settle {
+    32% { transform: scale(1.02, 0.965); }
+    68% { transform: scale(0.992, 1.015); }
+  }
 }
