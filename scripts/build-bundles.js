@@ -45,6 +45,7 @@ const CSS_BUNDLES = {
     'sy-editorial-cards.css',
     'logo-interaction.css',
     'directory.css',
+    'hero-spotlight.css',
   ],
   list: ['app.css', 'stage.css', 'home-stars.css', 'logo-interaction.css', 'directory.css'],
   resource: ['app.css', 'sy-share.css', 'home-stars.css', 'resource-experience.css', 'logo-interaction.css', 'directory.css'],
@@ -57,7 +58,7 @@ const CSS_BUNDLES = {
 
 const JS_BUNDLES = {
   core: ['home-stars.js', 'site.js', 'recovery-file.js', 'visitor.js', 'effects.js', 'logo-interaction.js'],
-  'home-page': ['filter-select.js', 'resource-experience.js', 'home.js', 'neon-featured.js', 'share-ui.js', 'sy-editorial-cards.js'],
+  'home-page': ['filter-select.js', 'resource-experience.js', 'home.js', 'neon-featured.js', 'share-ui.js', 'sy-editorial-cards.js', 'hero-spotlight.js'],
   'list-page': ['filter-select.js', 'resource-experience.js', 'stage.js', 'list.js'],
   'resource-page': ['resource-experience.js', 'detail.js', 'comments.js', 'share-ui.js'],
   'submit-page': ['filter-select.js', 'sy-editorial-cards.js', 'submit.js'],

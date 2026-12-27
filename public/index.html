@@ -7,14 +7,12 @@
     <meta name="description" content="查找网站与 Windows、Android、macOS、Linux、iOS 软件，了解用途，再前往官网" />
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <!-- bundles:start -->
-    <link rel="stylesheet" href="/assets/bundles/home.8bbe79a6.css" />
+    <link rel="stylesheet" href="/assets/bundles/home.edcc5dbf.css" />
     <script src="/assets/bundles/core.f69dbebf.js" defer></script>
-    <script src="/assets/bundles/home-page.a0878e0f.js" defer></script>
+    <script src="/assets/bundles/home-page.fc7e5e5d.js" defer></script>
     <script type="module" src="/assets/effects-loader.js"></script>
     <!-- bundles:end -->
     <link rel="stylesheet" href="/assets/nav-controls.css" />
-    <link rel="stylesheet" href="/assets/orbit-pet.css" />
-    <script defer src="/assets/orbit-pet.js"></script>
   </head>
   <body data-star-theme data-page="home">
     <a class="skip-link" href="#main">跳到主要内容</a>
@@ -62,164 +60,8 @@
       <div class="announce" data-announcement hidden></div>
 
       <section class="hero home-hero" id="hero">
-        <button type="button" class="orbit-pet" aria-label="摸摸月亮上的小猫">
-          <svg viewBox="0 0 420 345" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <defs>
-              <radialGradient id="moon-aura" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#f7e3a8" stop-opacity=".14"/>
-                <stop offset="62%" stop-color="#8ab4f8" stop-opacity=".04"/>
-                <stop offset="100%" stop-color="#090d16" stop-opacity="0"/>
-              </radialGradient>
-              <linearGradient id="moon-gold" x1=".15" y1=".1" x2=".82" y2=".92">
-                <stop offset="0%" stop-color="#fdf1c7"/>
-                <stop offset="56%" stop-color="#f3d88e"/>
-                <stop offset="100%" stop-color="#d9b462"/>
-              </linearGradient>
-              <clipPath id="moon-clip">
-                <path d="M118 68C66 146 98 258 194 282C276 302 346 250 356 168C312 232 226 246 162 206C110 174 102 116 118 68Z"/>
-              </clipPath>
-              <clipPath id="kitten-head-clip">
-                <path d="M148 134C144 104 162 84 198 84C234 84 252 104 248 134C246 162 226 179 198 179C170 179 150 162 148 134Z"/>
-              </clipPath>
-              <clipPath id="kitten-body-clip">
-                <path d="M172 174C164 192 164 212 176 226C202 242 254 242 282 224C298 206 296 174 276 158C258 144 232 146 212 158Z"/>
-              </clipPath>
-              <clipPath id="kitten-tail-clip">
-                <path d="M276 208C314 210 344 176 336 144C331 124 310 120 304 134C299 145 310 154 312 162C315 174 300 186 276 186Z"/>
-              </clipPath>
-            </defs>
-
-            <!-- Soft storybook moonlight glow & delicate celestial dots -->
-            <circle cx="216" cy="178" r="154" fill="url(#moon-aura)"/>
-            <g class="orbit-celestial">
-              <circle cx="216" cy="176" r="142" stroke="#f5e3b0" stroke-opacity=".13" stroke-width="1" stroke-dasharray="2.5 8"/>
-              <path d="M66 118v7M62.5 121.5h7" stroke="#f8e8b8" stroke-opacity=".68" stroke-width="1.3"/>
-              <path d="M366 108v6M363 111h6" stroke="#a3d8ff" stroke-opacity=".58" stroke-width="1.2"/>
-              <circle cx="322" cy="74" r="2" fill="#f8e8b8" fill-opacity=".72"/>
-              <circle cx="92" cy="248" r="1.6" fill="#a3d8ff" fill-opacity=".55"/>
-              <circle cx="348" cy="260" r="1.5" fill="#f8e8b8" fill-opacity=".48"/>
-            </g>
-
-            <g class="orbit-float">
-              <g class="tabby">
-                <!-- Fluffy curled tail peeking up on the right -->
-                <g class="tabby-tail">
-                  <path d="M276 208C314 210 344 176 336 144C331 124 310 120 304 134C299 145 310 154 312 162C315 174 300 186 276 186Z" fill="#f7f2e8"/>
-                  <g clip-path="url(#kitten-tail-clip)">
-                    <path d="M300 116C322 116 344 134 342 156L302 152Z" fill="#778ba8"/>
-                    <path d="M312 166L342 176L336 188L306 177Z" fill="#778ba8" fill-opacity=".85"/>
-                    <path d="M294 184L318 206L306 214L284 192Z" fill="#778ba8" fill-opacity=".75"/>
-                  </g>
-                  <path d="M276 208C314 210 344 176 336 144C331 124 310 120 304 134C299 145 310 154 312 162C315 174 300 186 276 186Z" stroke="#222e48" stroke-width="2.2"/>
-                </g>
-
-                <!-- Cozy curled body tucked behind the moon's front edge -->
-                <g class="cat-body">
-                  <path d="M172 174C164 192 164 212 176 226C202 242 254 242 282 224C298 206 296 174 276 158C258 144 232 146 212 158Z" fill="#f7f2e8"/>
-                  <g clip-path="url(#kitten-body-clip)">
-                    <!-- Cozy dusty-blue tabby back patch -->
-                    <path d="M228 144C260 140 296 164 294 202C270 198 252 184 244 168C236 156 226 152 228 144Z" fill="#778ba8"/>
-                    <!-- Soft flat cel shadow along lower belly -->
-                    <path d="M166 204C202 224 256 224 290 202L292 244L164 244Z" fill="#cfd8e8" fill-opacity=".52"/>
-                  </g>
-                  <path d="M172 174C164 192 164 212 176 226C202 242 254 242 282 224C298 206 296 174 276 158C258 144 232 146 212 158Z" stroke="#222e48" stroke-width="2.2"/>
-                </g>
-
-                <!-- Warm matte honey-gold crescent moon (cradling the kitten) -->
-                <g class="moon-body">
-                  <path d="M118 68C66 146 98 258 194 282C276 302 346 250 356 168C312 232 226 246 162 206C110 174 102 116 118 68Z" fill="url(#moon-gold)"/>
-                  <g clip-path="url(#moon-clip)">
-                    <path d="M84 192C118 264 224 294 326 238C346 226 358 202 364 176L362 302L108 302Z" fill="#ba8f3b" fill-opacity=".22"/>
-                    <ellipse cx="140" cy="228" rx="10" ry="6" transform="rotate(24 140 228)" fill="#c99f49" fill-opacity=".34"/>
-                    <ellipse cx="164" cy="249" rx="4.5" ry="3" transform="rotate(14 164 249)" fill="#c99f49" fill-opacity=".28"/>
-                    <ellipse cx="294" cy="242" rx="7" ry="4.2" transform="rotate(-20 294 242)" fill="#c99f49" fill-opacity=".26"/>
-                    <!-- Crisp warm inner rim highlight -->
-                    <path d="M113 102C102 144 116 184 156 208" stroke="#fff9e2" stroke-opacity=".72" stroke-width="2.2"/>
-                    <!-- Soft shadow under the kitten's peeking paws -->
-                    <ellipse cx="170" cy="212" rx="16" ry="7" transform="rotate(26 170 212)" fill="#7d5e24" fill-opacity=".2"/>
-                    <ellipse cx="228" cy="231" rx="16" ry="7" transform="rotate(8 228 231)" fill="#7d5e24" fill-opacity=".2"/>
-                  </g>
-                  <path d="M118 68C66 146 98 258 194 282C276 302 346 250 356 168C312 232 226 246 162 206C110 174 102 116 118 68Z" stroke="#222e48" stroke-width="2.1"/>
-                </g>
-
-                <!-- Two chubby little paws resting right over the moon's rim -->
-                <g class="cat-paws">
-                  <!-- Left paw -->
-                  <path d="M158 195C150 204 152 218 164 221C175 224 185 216 184 205C183 197 174 191 158 195Z" fill="#f7f2e8" stroke="#222e48" stroke-width="2.1"/>
-                  <path d="M161 215l3-5M169 218l2-5" stroke="#8b9ab5" stroke-width="1.5"/>
-                  <!-- Right paw -->
-                  <path d="M214 215C208 226 214 239 227 239C239 239 245 229 241 218C237 210 222 209 214 215Z" fill="#f7f2e8" stroke="#222e48" stroke-width="2.1"/>
-                  <path d="M222 234l1-5M230 234l-1-5" stroke="#8b9ab5" stroke-width="1.5"/>
-                  <!-- Cute teal ribbon collar & tiny gold bell peeking under chin -->
-                  <path d="M176 177Q198 186 220 177" stroke="#5ed8c7" stroke-width="3.2"/>
-                  <circle cx="198" cy="184" r="4.4" fill="#f6cf6d" stroke="#222e48" stroke-width="1.6"/>
-                  <path d="M196 185h4" stroke="#222e48" stroke-width="1.1"/>
-                </g>
-
-                <!-- Adorable slightly-tilted picture-book kitten head -->
-                <g class="tabby-head">
-                  <!-- Left rounded ear -->
-                  <path d="M155 113C146 92 149 69 160 66C170 64 183 78 190 92" fill="#f7f2e8" stroke="#222e48" stroke-width="2.2"/>
-                  <path d="M159 103C154 90 156 78 162 76C167 75 175 83 180 93Z" fill="#ebb5bc"/>
-                  <!-- Right rounded ear (tabby-patched, twitches when petted) -->
-                  <g class="tabby-ear-r">
-                    <path d="M206 92C213 78 226 64 236 66C247 69 250 92 241 113" fill="#778ba8" stroke="#222e48" stroke-width="2.2"/>
-                    <path d="M216 93C221 83 229 75 234 76C240 78 242 90 237 103Z" fill="#ebb5bc"/>
-                  </g>
-
-                  <!-- Soft chubby round cheeks head shape -->
-                  <path d="M148 134C144 104 162 84 198 84C234 84 252 104 248 134C246 162 226 179 198 179C170 179 150 162 148 134Z" fill="#f7f2e8"/>
-                  <g clip-path="url(#kitten-head-clip)">
-                    <!-- Asymmetric dusty-blue-slate forehead patch (super cute hand-drawn charm!) -->
-                    <path d="M199 80C226 80 256 96 254 134C236 135 220 124 214 108C209 96 203 88 199 80Z" fill="#778ba8"/>
-                    <!-- Tiny soft forehead tabby stripe marks -->
-                    <path d="M192 84v11M198 84v14M204 85v10" stroke="#778ba8" stroke-width="3"/>
-                    <!-- Subtle matte flat cheek shadow at bottom edge -->
-                    <path d="M148 158C168 174 228 174 248 158L248 184L148 184Z" fill="#d7dfed" fill-opacity=".46"/>
-                  </g>
-                  <!-- Head outline + tiny cheek fluff notches -->
-                  <path d="M148 134C144 104 162 84 198 84C234 84 252 104 248 134C246 162 226 179 198 179C170 179 150 162 148 134Z" stroke="#222e48" stroke-width="2.2"/>
-
-                  <!-- Soft flat storybook blush (matte pastel, zero neon airbrush) -->
-                  <ellipse class="cat-blush" cx="163" cy="147" rx="8.5" ry="4.8" fill="#f2a8b2" fill-opacity=".5"/>
-                  <ellipse class="cat-blush" cx="233" cy="147" rx="8.5" ry="4.8" fill="#f2a8b2" fill-opacity=".5"/>
-
-                  <!-- Big warm storybook dark-ink round eyes (expressive, zero anime gloss) -->
-                  <g class="tabby-eyes">
-                    <g class="tabby-pupils-l">
-                      <ellipse cx="175" cy="134" rx="8.4" ry="9.4" fill="#1a243b"/>
-                      <circle cx="171.8" cy="130.2" r="3" fill="#fffdf8"/>
-                      <circle cx="178.4" cy="137.4" r="1.2" fill="#fffdf8" fill-opacity=".8"/>
-                    </g>
-                    <g class="tabby-pupils-r">
-                      <ellipse cx="221" cy="134" rx="8.4" ry="9.4" fill="#1a243b"/>
-                      <circle cx="217.8" cy="130.2" r="3" fill="#fffdf8"/>
-                      <circle cx="224.4" cy="137.4" r="1.2" fill="#fffdf8" fill-opacity=".8"/>
-                    </g>
-                  </g>
-
-                  <!-- Happy ^ ^ curved eyes when petted -->
-                  <path class="tabby-smile" opacity="0" d="M166 137Q175 126 184 137M212 137Q221 126 230 137" stroke="#1a243b" stroke-width="3.2"/>
-
-                  <!-- Tiny cute rose nose & sweet cat 'w' smile -->
-                  <path d="M194.5 142.5Q198 140.5 201.5 142.5Q199.8 146 198 146Q196.2 146 194.5 142.5Z" fill="#e08f9b"/>
-                  <path d="M198 146Q194.5 152.5 189 150.2M198 146Q201.5 152.5 207 150.2" stroke="#222e48" stroke-width="2.1"/>
-
-                  <!-- Delicate curved whiskers -->
-                  <path d="M154 142Q141 140 132 142M155 148Q143 149 135 153M242 142Q255 140 264 142M241 148Q253 149 261 153" stroke="#536585" stroke-opacity=".72" stroke-width="1.5"/>
-                </g>
-
-                <!-- Cute flat coral heart & tiny gold sparkle on pet -->
-                <g class="tabby-love" opacity="0">
-                  <path d="M266 96C255 87 256 75 264 76C268 77 270 81 271 84C272 80 276 76 280 77C288 79 286 92 266 96Z" fill="#f38ba0" stroke="#222e48" stroke-width="1.5"/>
-                  <path d="M250 74v8M246 78h8" stroke="#f7df94" stroke-width="1.6"/>
-                  <circle cx="290" cy="70" r="2.2" fill="#66e6d4"/>
-                </g>
-              </g>
-            </g>
-          </svg>
-        </button>
         <div class="hero-inner wrap">
+          <div class="hero-copy">
           <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>网站与软件目录</p>
           <h1 class="hero-title" id="hero-title">
             <span class="line"><span class="nowrap">想找个</span></span>
@@ -322,6 +164,46 @@
               <a href="/software?platform=ios">iOS</a>
             </div></details>
           </div>
+          </div>
+
+          <aside class="hero-stage" aria-label="拾用工具速览">
+            <div class="spot-deck" id="hero-spotlight">
+              <div class="spot-head">
+                <div class="spot-title-group">
+                  <span class="spot-live-dot" aria-hidden="true"></span>
+                  <span class="spot-label">工具速览</span>
+                  <span class="spot-count" id="spot-count"></span>
+                </div>
+                <button type="button" class="spot-shuffle" id="spot-shuffle" aria-label="换一批推荐工具">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.6M13.5 2.5v2.7h-2.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>换一批</span>
+                </button>
+              </div>
+              <div class="spot-tabs" role="tablist" aria-label="按分类速览">
+                <button type="button" class="spot-tab" role="tab" aria-selected="true" tabindex="0" data-spot-tab="featured">精选</button>
+                <button type="button" class="spot-tab" role="tab" aria-selected="false" tabindex="-1" data-spot-tab="ai">AI 工具</button>
+                <button type="button" class="spot-tab" role="tab" aria-selected="false" tabindex="-1" data-spot-tab="website">网站</button>
+                <button type="button" class="spot-tab" role="tab" aria-selected="false" tabindex="-1" data-spot-tab="software">软件</button>
+              </div>
+              <div class="spot-list" id="spot-list" role="tabpanel" aria-live="polite" aria-busy="true">
+                <div class="spot-skel" aria-hidden="true"></div>
+                <div class="spot-skel" aria-hidden="true"></div>
+                <div class="spot-skel" aria-hidden="true"></div>
+              </div>
+              <div class="spot-foot">
+                <div class="spot-stats" id="spot-stats"></div>
+                <div class="spot-foot-actions">
+                  <button type="button" class="spot-cmd-btn" id="spot-cmd" aria-label="打开全站快捷搜索">
+                    <kbd>Ctrl K</kbd>
+                    <span>速搜</span>
+                  </button>
+                  <a class="spot-more" id="spot-more" href="#featured">全部精选 →</a>
+                </div>
+              </div>
+            </div>
+          </aside>
 
         </div>
       </section>
