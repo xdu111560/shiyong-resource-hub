@@ -413,6 +413,25 @@ function initDb(options = {}) {
       saved_name TEXT NOT NULL, created_at TEXT NOT NULL,
       PRIMARY KEY(visitor_id,resource_id)
     );
+    CREATE INDEX IF NOT EXISTS idx_visitor_favorites_created ON visitor_favorites(created_at, resource_id);
+    CREATE TABLE IF NOT EXISTS resource_ratings (
+      visitor_id INTEGER NOT NULL REFERENCES visitors(id) ON DELETE CASCADE,
+      resource_id INTEGER NOT NULL REFERENCES resources(id) ON DELETE CASCADE,
+      score INTEGER NOT NULL CHECK (score >= 1 AND score <= 5),
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (visitor_id, resource_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_resource_ratings_resource ON resource_ratings(resource_id, score);
+    CREATE TABLE IF NOT EXISTS visitor_preferences (
+      visitor_id INTEGER PRIMARY KEY REFERENCES visitors(id) ON DELETE CASCADE,
+      enabled INTEGER NOT NULL DEFAULT 1,
+      platforms TEXT NOT NULL DEFAULT '[]',
+      categories TEXT NOT NULL DEFAULT '[]',
+      goals TEXT NOT NULL DEFAULT '[]',
+      free_only INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS resource_reports (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       visitor_id INTEGER NOT NULL REFERENCES visitors(id) ON DELETE CASCADE,

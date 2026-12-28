@@ -44,9 +44,13 @@ router.get('/categories', (req, res) => {
 });
 
 router.get('/discovery', (_req,res) => {
-  const topics = [...require('../discovery').topics].map(([key,[label]])=>({key,label,total:listResources({topic:key,pageSize:1}).total})).filter(t=>t.total);
-  const popular = q.all("SELECT r.id,r.name FROM visitor_favorites f JOIN resources r ON r.id=f.resource_id JOIN visitors v ON v.id=f.visitor_id WHERE r.status='published' AND r.deleted_at IS NULL AND v.status='active' GROUP BY r.id HAVING COUNT(*)>=3 ORDER BY COUNT(*) DESC, r.id DESC LIMIT 6");
-  res.json({topics,popular});
+  res.set(NO_STORE);
+  const discovery = require('../discovery');
+  const topics = [...discovery.topics].map(([key,[label]])=>({key,label,total:listResources({topic:key,pageSize:1}).total})).filter(t=>t.total);
+  const daily = discovery.getDailyDiscovery(q, getPublicResource);
+  const rankings = discovery.getFavoriteRankings(q, getPublicResource);
+  const popular = rankings.windows.all.items.map((item) => ({ id: item.id, name: item.name }));
+  res.json({ topics, popular, daily, rankings });
 });
 
 router.get('/resources', (req, res) => {

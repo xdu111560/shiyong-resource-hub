@@ -20,7 +20,21 @@ function identity(req) {
 }
 publicRouter.get('/resources/:id/personal', (req,res) => {
   const visitor = identity(req);const resource = getPublicResource(req.params.id);
-  res.json({ favorite: Boolean(q.get('SELECT 1 FROM visitor_favorites WHERE visitor_id=? AND resource_id=?', visitor.id,resource.id)) });
+  res.json({
+    favorite: Boolean(q.get('SELECT 1 FROM visitor_favorites WHERE visitor_id=? AND resource_id=?', visitor.id,resource.id)),
+    rating: actions.getRatingSummary(resource.id, visitor.id),
+  });
+});
+publicRouter.get('/resources/:id/rating', (req, res) => {
+  const current = visitors.getVisitorSession(req);
+  const viewerId = current && current.visitor.status === 'active' ? current.visitor.id : null;
+  res.json(actions.getRatingSummary(req.params.id, viewerId));
+});
+publicRouter.put('/resources/:id/rating', (req, res) => {
+  res.json(actions.rateResource(identity(req), req.params.id, req.body && req.body.score));
+});
+publicRouter.delete('/resources/:id/rating', (req, res) => {
+  res.json(actions.unrateResource(identity(req), req.params.id));
 });
 publicRouter.post('/resources/:id/favorite', (req,res) => res.json(actions.favorite(identity(req),req.params.id,true)));
 publicRouter.delete('/resources/:id/favorite', (req,res) => res.json(actions.favorite(identity(req),req.params.id,false)));
@@ -28,6 +42,10 @@ publicRouter.post('/resources/:id/reports', (req,res) => res.status(201).json(ac
 publicRouter.get('/visitor/favorite-ids', (req,res) => res.json(actions.listFavoriteIds(identity(req).id)));
 publicRouter.get('/visitor/favorites', (req,res) => res.json(actions.listFavorites(identity(req).id,req.query)));
 publicRouter.get('/visitor/reports', (req,res) => res.json(actions.listReports(req.query,identity(req).id)));
+publicRouter.get('/visitor/preferences', (req,res) => res.json({ preferences: actions.getPreferences(identity(req).id) }));
+publicRouter.put('/visitor/preferences', (req,res) => res.json({ preferences: actions.savePreferences(identity(req), req.body || {}) }));
+publicRouter.delete('/visitor/preferences', (req,res) => res.json({ preferences: actions.resetPreferences(identity(req)) }));
+publicRouter.get('/visitor/recommendations', (req,res) => res.json(actions.getPersonalRecommendations(identity(req), req.query)));
 const adminRouter = express.Router();
 adminRouter.get('/', (req,res) => res.json(actions.listReports(req.query)));
 adminRouter.patch('/:id', (req,res) => res.json(actions.reviewReport(req.params.id,req.body || {},req.admin.username)));

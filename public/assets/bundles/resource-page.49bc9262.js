@@ -203,9 +203,137 @@
     const submit = el('button',{type:'submit',class:'btn-solid sm',text:'提交反馈'});
     const cancel = el('button',{type:'button',class:'btn-line sm',text:'取消'});
     form.append(el('label',{for:'report-kind',text:'问题类型 '},[el('span',{class:'req-star',text:'*','aria-hidden':'true'})]),kind,el('label',{for:'report-body',text:'说明 '},[el('span',{class:'req-star',text:'*','aria-hidden':'true'})]),body,el('div',{class:'cta-row'},[submit,cancel]));
-    box.append(form);
-    let saved=false,busy=false,generation=0;
+
+    /* ---------- R2.3: 1-5 star interactive rating widget ---------- */
+    const ratingBox = el('div', { class: 'resource-rating', 'aria-label': '用户评分' });
+    const ratingSummaryEl = el('div', { class: 'rating-summary' }, [
+      el('span', { class: 'rating-score-text', text: '评分加载中…' }),
+    ]);
+    const starGroup = el('div', { class: 'rating-stars', role: 'radiogroup', 'aria-label': '给这个工具打分（1 到 5 星）' });
+    const starBtns = [];
+    for (let s = 1; s <= 5; s += 1) {
+      const btn = el('button', {
+        type: 'button',
+        class: 'rating-star',
+        role: 'radio',
+        'aria-checked': 'false',
+        'aria-label': `${s} 星`,
+        dataset: { score: String(s) },
+        text: '★',
+      });
+      starBtns.push(btn);
+      starGroup.append(btn);
+    }
+    const ratingMineEl = el('span', { class: 'rating-mine' });
+    const ratingRevokeBtn = el('button', { type: 'button', class: 'link-btn rating-revoke', text: '撤销评分', hidden: true });
+    const ratingControls = el('div', { class: 'rating-controls' }, [starGroup, ratingMineEl, ratingRevokeBtn]);
+    ratingBox.append(ratingSummaryEl, ratingControls);
+
+    box.append(ratingBox, form);
+    let saved=false,busy=false,ratingBusy=false,generation=0;
+    let ratingState = { count: 0, minCount: 3, sufficient: false, average: null, myScore: null };
     const viewerKey=()=>SY.visitor.current()?.publicId || '';
+
+    function paintStars(activeScore) {
+      const val = Number(activeScore) || 0;
+      starBtns.forEach((btn, idx) => {
+        const s = idx + 1;
+        btn.classList.toggle('is-filled', s <= val);
+        btn.setAttribute('aria-checked', String(ratingState.myScore === s));
+      });
+    }
+
+    function paintRating(data) {
+      if (!data) return;
+      ratingState = {
+        count: Number(data.count) || 0,
+        minCount: Number(data.minCount) || 3,
+        sufficient: Boolean(data.sufficient),
+        average: data.average === null || data.average === undefined ? null : Number(data.average),
+        myScore: data.myScore ? Number(data.myScore) : null,
+      };
+      ratingSummaryEl.textContent = '';
+      if (ratingState.sufficient && ratingState.average !== null) {
+        ratingSummaryEl.append(
+          el('strong', { class: 'rating-avg-pill', text: `★ ${ratingState.average.toFixed(1)}` }),
+          el('span', { class: 'rating-count-text', text: `${ratingState.count} 人有效评分` })
+        );
+      } else {
+        const detail = ratingState.count > 0
+          ? `评价较少（${ratingState.count} 人评分，满 ${ratingState.minCount} 人公开均分）`
+          : `评价较少（暂无评分，满 ${ratingState.minCount} 人公开均分）`;
+        ratingSummaryEl.append(el('span', { class: 'rating-count-text is-low', text: detail }));
+      }
+      paintStars(ratingState.myScore || 0);
+      if (ratingState.myScore) {
+        ratingMineEl.textContent = `你的评分：${ratingState.myScore} 星`;
+        ratingRevokeBtn.hidden = false;
+      } else {
+        ratingMineEl.textContent = viewerKey() ? '点击星星评分' : '登录后可评分';
+        ratingRevokeBtn.hidden = true;
+      }
+    }
+
+    async function submitScore(score) {
+      if (!SY.visitor.requireIdentity('创建或恢复身份后即可给工具评分')) return;
+      if (ratingBusy) return;
+      const key = viewerKey();
+      ratingBusy = true;
+      starBtns.forEach((b) => { b.disabled = true; });
+      ratingRevokeBtn.disabled = true;
+      try {
+        const data = await call('/resources/' + resource.id + '/rating', { method: 'PUT', body: { score } });
+        if (key === viewerKey()) {
+          paintRating(data);
+          hint.textContent = `已评分 ${score} 星，可随时修改或撤销`;
+        }
+      } catch (error) {
+        if (key === viewerKey()) hint.textContent = error.message;
+      } finally {
+        ratingBusy = false;
+        starBtns.forEach((b) => { b.disabled = false; });
+        ratingRevokeBtn.disabled = false;
+      }
+    }
+
+    starBtns.forEach((btn, idx) => {
+      const score = idx + 1;
+      btn.addEventListener('pointerenter', () => { if (!ratingBusy) paintStars(score); });
+      btn.addEventListener('click', () => submitScore(score));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          starBtns[(idx + 1) % 5].focus();
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          starBtns[(idx + 4) % 5].focus();
+        }
+      });
+    });
+    starGroup.addEventListener('pointerleave', () => { paintStars(ratingState.myScore || 0); });
+
+    ratingRevokeBtn.addEventListener('click', async () => {
+      if (!SY.visitor.requireIdentity('创建或恢复身份后即可管理评分')) return;
+      if (ratingBusy) return;
+      const key = viewerKey();
+      ratingBusy = true;
+      starBtns.forEach((b) => { b.disabled = true; });
+      ratingRevokeBtn.disabled = true;
+      try {
+        const data = await call('/resources/' + resource.id + '/rating', { method: 'DELETE' });
+        if (key === viewerKey()) {
+          paintRating(data);
+          hint.textContent = '已撤销你的评分';
+        }
+      } catch (error) {
+        if (key === viewerKey()) hint.textContent = error.message;
+      } finally {
+        ratingBusy = false;
+        starBtns.forEach((b) => { b.disabled = false; });
+        ratingRevokeBtn.disabled = false;
+      }
+    });
+
     function showSaved(value) {
       saved=Boolean(value);
       favorite.textContent='';
@@ -216,9 +344,32 @@
     }
     showSaved(false);
     async function refresh() {
-      const ticket=++generation,key=viewerKey();showSaved(false);hint.textContent='';form.hidden=true;form.reset();report.setAttribute('aria-expanded','false');
-      if(!key)return;
-      try { const data=await call('/resources/'+resource.id+'/personal');if(ticket===generation&&key===viewerKey()){ showSaved(data.favorite); setLocalFavorite(resource.id, data.favorite); } } catch(error) { if(ticket===generation&&key===viewerKey())hint.textContent=error.message; }
+      const ticket=++generation,key=viewerKey();
+      showSaved(false);
+      hint.textContent='';
+      form.hidden=true;
+      form.reset();
+      report.setAttribute('aria-expanded','false');
+      if(!key) {
+        ratingState.myScore = null;
+        try {
+          const r = await call('/resources/' + resource.id + '/rating');
+          if (ticket === generation && key === viewerKey()) paintRating(r);
+        } catch {
+          if (ticket === generation && key === viewerKey()) paintRating({ count: 0, minCount: 3, sufficient: false, average: null, myScore: null });
+        }
+        return;
+      }
+      try {
+        const data=await call('/resources/'+resource.id+'/personal');
+        if(ticket===generation&&key===viewerKey()){
+          showSaved(data.favorite);
+          setLocalFavorite(resource.id, data.favorite);
+          if (data.rating) paintRating(data.rating);
+        }
+      } catch(error) {
+        if(ticket===generation&&key===viewerKey())hint.textContent=error.message;
+      }
     }
     favorite.addEventListener('click',async()=>{
       if(!SY.visitor.requireIdentity('创建或恢复身份后，可以收藏资源，下次回来继续使用'))return;

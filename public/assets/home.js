@@ -554,36 +554,597 @@
 
   const topics = new Map();
   const shelf = document.getElementById('topic-links');
-  api('/api/discovery').then(data=>{
-    for (const {key,label,total} of data.topics) {
-      topics.set(key,label);
-      const card = el(
-        'a',
-        {
-          class: `topic-card is-${key}`,
-          href: '/?topic=' + encodeURIComponent(key),
-        },
-        [
-          el('span', { class: 'topic-card-icon' }, [topicGraphic(key)]),
-          el('span', { class: 'topic-card-copy' }, [
-            el('span', { class: 'topic-card-title', text: label }),
-            el('span', { class: 'topic-card-count', text: `${total} 款` }),
+  const dailySection = document.getElementById('daily-discovery');
+  const dailyDateEl = document.getElementById('daily-date');
+  const dailyGridEl = document.getElementById('daily-grid');
+  const rankingsSection = document.getElementById('rankings');
+  const rankingsTabsEl = document.getElementById('rankings-tabs');
+  const rankingsMetricEl = document.getElementById('rankings-metric');
+  const rankingsBodyEl = document.getElementById('rankings-body');
+
+  const PRICING_SHORT = { free: '免费', freemium: '基础免费', paid: '付费', unknown: '待核验' };
+  let rankingsData = null;
+  let activeRankWindow = 'week';
+
+  function bindReturnOnClick(linkNode, item) {
+    linkNode.addEventListener('click', () => {
+      try {
+        sessionStorage.setItem('sy:resourceReturn', JSON.stringify({ id: String(item.id), type: item.type, href: location.pathname + location.search }));
+      } catch { /* ignore */ }
+    });
+  }
+
+  function renderDailyDiscovery(daily) {
+    if (!dailySection || !dailyGridEl) return;
+    dailyGridEl.textContent = '';
+    const items = (daily && Array.isArray(daily.items)) ? daily.items : [];
+    if (!items.length) {
+      dailySection.hidden = true;
+      return;
+    }
+    dailySection.hidden = false;
+    if (dailyDateEl && daily.date) {
+      dailyDateEl.textContent = `${daily.date} · 北京时间`;
+    }
+    for (const item of items) {
+      const href = `/resources/${item.id}`;
+      const img = window.SY.iconImage(item, 'daily-icon-img', 44);
+      const catName = item.category ? item.category.name : (item.type === 'website' ? '网站' : '软件');
+      const priceText = PRICING_SHORT[(item.pricing && item.pricing.type) || 'unknown'] || '待核验';
+      const link = el('a', { class: 'daily-card-link', href, draggable: 'false' }, [
+        el('div', { class: 'daily-card-head' }, [
+          el('span', { class: 'daily-icon-box' }, [img]),
+          el('div', { class: 'daily-card-title-wrap' }, [
+            el('h3', { class: 'daily-card-title', text: item.name }),
+            el('div', { class: 'daily-card-tags' }, [
+              el('span', { class: 'badge res-type-badge', text: item.type === 'website' ? '网站' : '软件' }),
+              el('span', { class: 'daily-cat-label', text: catName }),
+              el('span', { class: 'daily-price-label', text: priceText }),
+            ]),
           ]),
-        ]
+        ]),
+        el('p', { class: 'daily-card-blurb', text: item.blurb || item.summary || '查看详细介绍与官方入口' }),
+      ]);
+      bindReturnOnClick(link, item);
+      const card = el('article', { class: 'daily-card', 'data-res-id': String(item.id) }, [link]);
+      if (window.SY.applyBrandTint) window.SY.applyBrandTint(card, img);
+      if (window.SY.library) {
+        const save = el('button', {
+          class: 'quick-save',
+          type: 'button',
+          'aria-pressed': 'false',
+          'aria-label': '收藏 ' + (item.name || '资源'),
+        });
+        window.SY.library.bindFavoriteButton(save, item.id, item.name || '资源');
+        card.append(save);
+      }
+      dailyGridEl.append(card);
+    }
+  }
+
+  function renderRankingsWindow(windowKey) {
+    if (!rankingsSection || !rankingsBodyEl || !rankingsData) return;
+    const windows = rankingsData.windows || {};
+    const win = windows[windowKey] || windows.week || windows.month || windows.all;
+    if (!win) {
+      rankingsSection.hidden = true;
+      return;
+    }
+    activeRankWindow = win.key;
+    if (rankingsTabsEl) {
+      for (const tab of rankingsTabsEl.querySelectorAll('[data-rank-window]')) {
+        const selected = tab.dataset.rankWindow === activeRankWindow;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.setAttribute('tabindex', selected ? '0' : '-1');
+      }
+    }
+    const minUsers = Number(rankingsData.minUsers || 3);
+    if (rankingsMetricEl) {
+      rankingsMetricEl.textContent = `统计指标：${win.metric}（至少 ${minUsers} 位有效用户收藏上榜，不含重复与封禁账号）`;
+    }
+    rankingsBodyEl.textContent = '';
+
+    if (win.items && win.items.length) {
+      const list = el('ol', { class: 'rankings-list' });
+      win.items.forEach((item, idx) => {
+        const rank = idx + 1;
+        const href = `/resources/${item.id}`;
+        const img = window.SY.iconImage(item, 'rank-icon-img', 36);
+        const catName = item.category ? item.category.name : (item.type === 'website' ? '网站' : '软件');
+        const link = el('a', { class: 'rank-item-link', href, draggable: 'false' }, [
+          el('span', { class: `rank-num${rank <= 3 ? ` is-top-${rank}` : ''}`, text: String(rank) }),
+          el('span', { class: 'rank-icon-box' }, [img]),
+          el('div', { class: 'rank-info' }, [
+            el('div', { class: 'rank-title-row' }, [
+              el('strong', { class: 'rank-name', text: item.name }),
+              el('span', { class: 'rank-cat', text: catName }),
+            ]),
+            el('p', { class: 'rank-summary', text: (item.summary || '').trim() || '查看详细介绍与官方入口' }),
+          ]),
+          el('span', { class: 'rank-count-pill', text: `${item.favoriteCount} 人收藏` }),
+        ]);
+        bindReturnOnClick(link, item);
+        const li = el('li', { class: 'rank-item', 'data-res-id': String(item.id) }, [link]);
+        if (window.SY.library) {
+          const save = el('button', {
+            class: 'quick-save rank-save',
+            type: 'button',
+            'aria-pressed': 'false',
+            'aria-label': '收藏 ' + (item.name || '资源'),
+          });
+          window.SY.library.bindFavoriteButton(save, item.id, item.name || '资源');
+          li.append(save);
+        }
+        list.append(li);
+      });
+      rankingsBodyEl.append(list);
+      return;
+    }
+
+    // Real empty state: never fabricate popularity; optionally show separate labeled editor picks.
+    const emptyBox = el('div', { class: 'rankings-empty' }, [
+      el('p', { class: 'rankings-empty-title', text: `${win.label}暂无达到 ${minUsers} 人收藏门槛的上榜工具` }),
+      el('p', { class: 'rankings-empty-sub', text: '榜单完全按真实有效用户的独立收藏记录统计，不虚构热度。登录后点爱心收藏你喜欢的工具即可参与统计。' }),
+    ]);
+    rankingsBodyEl.append(emptyBox);
+
+    const picks = Array.isArray(rankingsData.editorPicks) ? rankingsData.editorPicks : [];
+    if (picks.length) {
+      const wrap = el('div', { class: 'rankings-editor-fallback' }, [
+        el('div', { class: 'rankings-editor-head' }, [
+          el('strong', { text: '编辑精选（另列参考，非自然热度榜）' }),
+          el('span', { text: '按人工核验与实用度推荐' }),
+        ]),
+      ]);
+      const grid = el('div', { class: 'rankings-editor-grid' });
+      for (const item of picks.slice(0, 6)) {
+        const href = `/resources/${item.id}`;
+        const img = window.SY.iconImage(item, 'rank-icon-img', 32);
+        const a = el('a', { class: 'rankings-editor-chip', href }, [
+          el('span', { class: 'rank-icon-box is-sm' }, [img]),
+          el('span', { class: 'rankings-editor-copy' }, [
+            el('strong', { text: item.name }),
+            el('span', { text: item.category ? item.category.name : (item.type === 'website' ? '网站' : '软件') }),
+          ]),
+        ]);
+        bindReturnOnClick(a, item);
+        grid.append(a);
+      }
+      wrap.append(grid);
+      rankingsBodyEl.append(wrap);
+    }
+  }
+
+  if (rankingsTabsEl) {
+    const tabBtns = Array.from(rankingsTabsEl.querySelectorAll('[data-rank-window]'));
+    tabBtns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => renderRankingsWindow(btn.dataset.rankWindow));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const next = tabBtns[(idx + (e.key === 'ArrowRight' ? 1 : tabBtns.length - 1)) % tabBtns.length];
+        next.focus();
+        renderRankingsWindow(next.dataset.rankWindow);
+      });
+    });
+  }
+
+  function loadDiscovery() {
+    if (shelf) shelf.textContent = '';
+    const hot = document.getElementById('popular-links');
+    if (hot) hot.textContent = '';
+    api('/api/discovery').then(data=>{
+      for (const {key,label,total} of (data.topics || [])) {
+        topics.set(key,label);
+        const card = el(
+          'a',
+          {
+            class: `topic-card is-${key}`,
+            href: '/?topic=' + encodeURIComponent(key),
+          },
+          [
+            el('span', { class: 'topic-card-icon' }, [topicGraphic(key)]),
+            el('span', { class: 'topic-card-copy' }, [
+              el('span', { class: 'topic-card-title', text: label }),
+              el('span', { class: 'topic-card-count', text: `${total} 款` }),
+            ]),
+          ]
+        );
+        shelf.append(card);
+      }
+      const current = readState();
+      if (topics.has(current.topic)) {
+        document.getElementById('results-title').textContent = topics.get(current.topic);
+        renderNote(current,host.querySelector('.empty') ? 0 : 1);
+      }
+      if (data.popular && data.popular.length && hot) {
+        hot.append(el('strong',{text:'收藏榜'}));
+        for (const item of data.popular) hot.append(el('a',{href:'/resources/'+item.id,text:item.name}));
+      }
+      if (data.daily) renderDailyDiscovery(data.daily);
+      if (data.rankings && rankingsSection) {
+        rankingsData = data.rankings;
+        rankingsSection.hidden = false;
+        const defaultWin = data.rankings.windows?.week?.items?.length
+          ? 'week'
+          : data.rankings.windows?.month?.items?.length
+            ? 'month'
+            : data.rankings.windows?.all?.items?.length
+              ? 'all'
+              : 'week';
+        renderRankingsWindow(defaultWin);
+      }
+    }).catch(()=>{
+      if (dailySection && dailyGridEl) {
+        dailySection.hidden = false;
+        dailyGridEl.textContent = '';
+        const retry = el('button', { type: 'button', class: 'btn-line sm', text: '重试加载' });
+        retry.addEventListener('click', loadDiscovery);
+        dailyGridEl.append(el('div', { class: 'rankings-empty' }, [
+          el('p', { class: 'rankings-empty-title', text: '今日发现与榜单暂时无法加载' }),
+          retry,
+        ]));
+      }
+    });
+  }
+  loadDiscovery();
+
+  /* ---------- R2.4: Personalized "为你推荐" (logged-in only, zero device fingerprinting) ---------- */
+  const forYouSection = document.getElementById('for-you');
+  const forYouEditBtn = document.getElementById('for-you-edit-btn');
+  const forYouToggleBtn = document.getElementById('for-you-toggle-btn');
+  const forYouStatusEl = document.getElementById('for-you-status');
+  const forYouPrefsForm = document.getElementById('for-you-prefs');
+  const forYouBodyEl = document.getElementById('for-you-body');
+
+  const PREF_PLATFORMS = [
+    ['windows', 'Windows'],
+    ['macos', 'macOS'],
+    ['linux', 'Linux'],
+    ['android', 'Android'],
+    ['ios', 'iOS'],
+  ];
+  const PREF_GOALS = [
+    ['office', '日常办公'],
+    ['dev', '编程开发'],
+    ['design', '画图设计'],
+    ['media', '影音创作'],
+    ['study', '学习研究'],
+    ['play', '休闲解压'],
+    ['privacy', '隐私安全'],
+  ];
+
+  let forYouSeq = 0;
+  let forYouBusy = false;
+  let cachedCategories = null;
+  let currentForYouData = null;
+
+  function visitorKey() {
+    return (window.SY.visitor && window.SY.visitor.current && window.SY.visitor.current()?.publicId) || '';
+  }
+
+  async function ensureCategories() {
+    if (cachedCategories) return cachedCategories;
+    try {
+      const data = await api('/api/categories');
+      cachedCategories = Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []);
+    } catch {
+      cachedCategories = [];
+    }
+    return cachedCategories;
+  }
+
+  async function prefCall(path, options) {
+    if (window.SY.library && typeof window.SY.library.call === 'function') {
+      return window.SY.library.call(path, options);
+    }
+    const opts = options || {};
+    const method = opts.method || 'GET';
+    const headers = { ...(opts.headers || {}) };
+    if (method !== 'GET') {
+      headers['x-csrf-token'] = (window.SY.visitor && window.SY.visitor.state.session?.csrf) || '';
+      headers['Content-Type'] = 'application/json';
+    }
+    const res = await fetch('/api' + path, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      ...opts,
+      headers,
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || '操作失败，请重试');
+    return data;
+  }
+
+  function buildChipGroup(title, entries, selectedSet, groupName) {
+    const row = el('div', { class: 'pref-group' }, [
+      el('span', { class: 'pref-group-label', text: title }),
+    ]);
+    const list = el('div', { class: 'pref-chip-group', role: 'group', 'aria-label': title });
+    for (const [value, label] of entries) {
+      const pressed = selectedSet.has(value);
+      const chip = el('button', {
+        type: 'button',
+        class: 'pref-chip',
+        'aria-pressed': String(pressed),
+        dataset: { prefGroup: groupName, prefValue: value },
+        text: label,
+      });
+      chip.addEventListener('click', () => {
+        const next = chip.getAttribute('aria-pressed') !== 'true';
+        chip.setAttribute('aria-pressed', String(next));
+      });
+      list.append(chip);
+    }
+    row.append(list);
+    return row;
+  }
+
+  async function openPrefEditor(prefs) {
+    if (!forYouPrefsForm) return;
+    const cats = await ensureCategories();
+    const p = prefs || { platforms: [], categories: [], goals: [], freeOnly: false };
+    forYouPrefsForm.textContent = '';
+    forYouPrefsForm.append(
+      el('p', { class: 'pref-hint', text: '仅根据你主动勾选的偏好与已收藏工具生成推荐，不采集设备指纹，随时可关闭或重置。' }),
+      buildChipGroup('常用系统', PREF_PLATFORMS, new Set(p.platforms || []), 'platforms'),
+      buildChipGroup('使用用途', PREF_GOALS, new Set(p.goals || []), 'goals')
+    );
+    if (cats.length) {
+      forYouPrefsForm.append(
+        buildChipGroup('兴趣分类', cats.map((c) => [c.slug, c.name]), new Set(p.categories || []), 'categories')
       );
-      shelf.append(card);
     }
-    const current = readState();
-    if (topics.has(current.topic)) {
-      document.getElementById('results-title').textContent = topics.get(current.topic);
-      renderNote(current,host.querySelector('.empty') ? 0 : 1);
+    const freeInput = el('input', { type: 'checkbox', id: 'pref-free-only' });
+    freeInput.checked = Boolean(p.freeOnly);
+    const freeRow = el('label', { class: 'pref-check-row', for: 'pref-free-only' }, [
+      freeInput,
+      el('span', { text: '仅推荐完全免费工具' }),
+    ]);
+    const saveBtn = el('button', { type: 'submit', class: 'btn-solid sm', text: '保存偏好' });
+    const resetBtn = el('button', { type: 'button', class: 'btn-line sm', text: '重置偏好' });
+    const closeBtn = el('button', { type: 'button', class: 'btn-line sm', text: '收起' });
+
+    closeBtn.addEventListener('click', () => {
+      forYouPrefsForm.hidden = true;
+      if (forYouEditBtn) forYouEditBtn.setAttribute('aria-expanded', 'false');
+    });
+
+    resetBtn.addEventListener('click', async () => {
+      if (forYouBusy) return;
+      const key = visitorKey();
+      if (!key) return;
+      forYouBusy = true;
+      saveBtn.disabled = true;
+      resetBtn.disabled = true;
+      try {
+        await prefCall('/visitor/preferences', { method: 'DELETE' });
+        if (key !== visitorKey()) return;
+        forYouPrefsForm.hidden = true;
+        if (forYouEditBtn) forYouEditBtn.setAttribute('aria-expanded', 'false');
+        if (forYouStatusEl) forYouStatusEl.textContent = '已重置个性化偏好';
+        await loadForYou();
+      } catch (err) {
+        if (key === visitorKey() && forYouStatusEl) forYouStatusEl.textContent = err.message;
+      } finally {
+        forYouBusy = false;
+        saveBtn.disabled = false;
+        resetBtn.disabled = false;
+      }
+    });
+
+    forYouPrefsForm.onsubmit = async (event) => {
+      event.preventDefault();
+      if (forYouBusy) return;
+      const key = visitorKey();
+      if (!key) return;
+      const collect = (group) =>
+        Array.from(forYouPrefsForm.querySelectorAll(`button.pref-chip[data-pref-group="${group}"][aria-pressed="true"]`))
+          .map((b) => b.dataset.prefValue);
+      const payload = {
+        enabled: true,
+        platforms: collect('platforms'),
+        goals: collect('goals'),
+        categories: collect('categories'),
+        freeOnly: freeInput.checked,
+      };
+      forYouBusy = true;
+      saveBtn.disabled = true;
+      resetBtn.disabled = true;
+      try {
+        await prefCall('/visitor/preferences', { method: 'PUT', body: payload });
+        if (key !== visitorKey()) return;
+        forYouPrefsForm.hidden = true;
+        if (forYouEditBtn) forYouEditBtn.setAttribute('aria-expanded', 'false');
+        if (forYouStatusEl) forYouStatusEl.textContent = '偏好已保存，推荐已更新';
+        await loadForYou();
+      } catch (err) {
+        if (key === visitorKey() && forYouStatusEl) forYouStatusEl.textContent = err.message;
+      } finally {
+        forYouBusy = false;
+        saveBtn.disabled = false;
+        resetBtn.disabled = false;
+      }
+    };
+
+    forYouPrefsForm.append(freeRow, el('div', { class: 'cta-row' }, [saveBtn, resetBtn, closeBtn]));
+    forYouPrefsForm.hidden = false;
+    if (forYouEditBtn) forYouEditBtn.setAttribute('aria-expanded', 'true');
+  }
+
+  function renderForYou(data) {
+    if (!forYouSection || !forYouBodyEl) return;
+    currentForYouData = data;
+    forYouBodyEl.textContent = '';
+
+    if (!data) {
+      forYouSection.hidden = true;
+      return;
     }
-    if (data.popular.length) {
-      const hot = document.getElementById('popular-links');
-      hot.append(el('strong',{text:'收藏榜'}));
-      for (const item of data.popular) hot.append(el('a',{href:'/resources/'+item.id,text:item.name}));
+
+    forYouSection.hidden = false;
+    const isDisabled = data.state === 'disabled';
+    if (forYouToggleBtn) {
+      forYouToggleBtn.textContent = isDisabled ? '开启推荐' : '关闭推荐';
     }
-  }).catch(()=>{ /* optional shelf */ });
+    if (forYouEditBtn) {
+      forYouEditBtn.hidden = isDisabled;
+    }
+
+    if (isDisabled) {
+      forYouPrefsForm.hidden = true;
+      if (forYouEditBtn) forYouEditBtn.setAttribute('aria-expanded', 'false');
+      if (forYouStatusEl) forYouStatusEl.textContent = '已关闭个性化推荐，当前展示通用首页内容。';
+      const reopen = el('button', { type: 'button', class: 'btn-line sm', text: '重新开启为你推荐' });
+      reopen.addEventListener('click', () => toggleForYouEnabled(true));
+      forYouBodyEl.append(el('div', { class: 'for-you-collapsed' }, [
+        el('span', { text: '你的个性化推荐已暂停，不会影响搜索与最近更新。' }),
+        reopen,
+      ]));
+      return;
+    }
+
+    if (data.state === 'unconfigured') {
+      if (forYouStatusEl) forYouStatusEl.textContent = '尚未设置偏好或收藏，目前展示通用首页。你可以随时自定义系统、用途和兴趣。';
+      const setupBtn = el('button', { type: 'button', class: 'btn-solid sm', text: '设置我的偏好' });
+      setupBtn.addEventListener('click', () => openPrefEditor(data.preferences));
+      forYouBodyEl.append(el('div', { class: 'for-you-setup-card' }, [
+        el('div', { class: 'for-you-setup-copy' }, [
+          el('strong', { text: '定制你的「为你推荐」' }),
+          el('p', { text: '勾选常用系统、用途与兴趣分类，或收藏常用工具后，这里会为你挑选最匹配的资源并注明理由。' }),
+        ]),
+        setupBtn,
+      ]));
+      return;
+    }
+
+    const items = Array.isArray(data.items) ? data.items : [];
+    const prefCount = (data.preferences?.platforms?.length || 0)
+      + (data.preferences?.goals?.length || 0)
+      + (data.preferences?.categories?.length || 0)
+      + (data.preferences?.freeOnly ? 1 : 0);
+    if (forYouStatusEl) {
+      const parts = [];
+      if (prefCount) parts.push(`${prefCount} 项偏好`);
+      if (data.favoriteCount) parts.push(`${data.favoriteCount} 条收藏`);
+      forYouStatusEl.textContent = parts.length
+        ? `结合你的 ${parts.join(' 与 ')} 生成（仅自己可见，不采集设备指纹）`
+        : '结合你的偏好生成';
+    }
+
+    if (!items.length) {
+      const adjustBtn = el('button', { type: 'button', class: 'btn-line sm', text: '调整偏好' });
+      adjustBtn.addEventListener('click', () => openPrefEditor(data.preferences));
+      forYouBodyEl.append(el('div', { class: 'rankings-empty' }, [
+        el('p', { class: 'rankings-empty-title', text: '当前偏好组合下暂无未收藏的新推荐' }),
+        el('p', { class: 'rankings-empty-sub', text: '可以放宽平台或免费筛选条件，或稍后再来看看新收录的工具。' }),
+        adjustBtn,
+      ]));
+      return;
+    }
+
+    const grid = el('div', { class: 'for-you-grid' });
+    for (const item of items) {
+      const href = `/resources/${item.id}`;
+      const img = window.SY.iconImage(item, 'daily-icon-img', 40);
+      const catName = item.category ? item.category.name : (item.type === 'website' ? '网站' : '软件');
+      const link = el('a', { class: 'daily-card-link', href, draggable: 'false' }, [
+        el('div', { class: 'for-you-reason', text: item.recommendReason || '符合你的使用偏好' }),
+        el('div', { class: 'daily-card-head' }, [
+          el('span', { class: 'daily-icon-box' }, [img]),
+          el('div', { class: 'daily-card-title-wrap' }, [
+            el('h3', { class: 'daily-card-title', text: item.name }),
+            el('div', { class: 'daily-card-tags' }, [
+              el('span', { class: 'badge res-type-badge', text: item.type === 'website' ? '网站' : '软件' }),
+              el('span', { class: 'daily-cat-label', text: catName }),
+            ]),
+          ]),
+        ]),
+        el('p', { class: 'daily-card-blurb', text: (item.summary || '').trim() || '查看详细介绍与官方入口' }),
+      ]);
+      bindReturnOnClick(link, item);
+      const card = el('article', { class: 'daily-card for-you-card', 'data-res-id': String(item.id) }, [link]);
+      if (window.SY.applyBrandTint) window.SY.applyBrandTint(card, img);
+      if (window.SY.library) {
+        const save = el('button', {
+          class: 'quick-save',
+          type: 'button',
+          'aria-pressed': 'false',
+          'aria-label': '收藏 ' + (item.name || '资源'),
+        });
+        window.SY.library.bindFavoriteButton(save, item.id, item.name || '资源');
+        card.append(save);
+      }
+      grid.append(card);
+    }
+    forYouBodyEl.append(grid);
+  }
+
+  async function toggleForYouEnabled(nextEnabled) {
+    if (forYouBusy) return;
+    const key = visitorKey();
+    if (!key) return;
+    forYouBusy = true;
+    if (forYouToggleBtn) forYouToggleBtn.disabled = true;
+    try {
+      await prefCall('/visitor/preferences', { method: 'PUT', body: { enabled: Boolean(nextEnabled) } });
+      if (key !== visitorKey()) return;
+      await loadForYou();
+    } catch (err) {
+      if (key === visitorKey() && forYouStatusEl) forYouStatusEl.textContent = err.message;
+    } finally {
+      forYouBusy = false;
+      if (forYouToggleBtn) forYouToggleBtn.disabled = false;
+    }
+  }
+
+  async function loadForYou() {
+    if (!forYouSection) return;
+    const mySeq = ++forYouSeq;
+    const key = visitorKey();
+    if (!key) {
+      currentForYouData = null;
+      forYouSection.hidden = true;
+      if (forYouPrefsForm) forYouPrefsForm.hidden = true;
+      if (forYouBodyEl) forYouBodyEl.textContent = '';
+      if (forYouStatusEl) forYouStatusEl.textContent = '';
+      return;
+    }
+    try {
+      const data = await prefCall('/visitor/recommendations');
+      if (mySeq !== forYouSeq || key !== visitorKey()) return;
+      if (data.ownerPublicId && data.ownerPublicId !== key) return;
+      renderForYou(data);
+    } catch {
+      if (mySeq !== forYouSeq || key !== visitorKey()) return;
+      forYouSection.hidden = true;
+    }
+  }
+
+  if (forYouEditBtn) {
+    forYouEditBtn.addEventListener('click', () => {
+      if (!forYouPrefsForm) return;
+      if (!forYouPrefsForm.hidden) {
+        forYouPrefsForm.hidden = true;
+        forYouEditBtn.setAttribute('aria-expanded', 'false');
+      } else {
+        openPrefEditor(currentForYouData?.preferences);
+      }
+    });
+  }
+  if (forYouToggleBtn) {
+    forYouToggleBtn.addEventListener('click', () => {
+      const currentlyDisabled = currentForYouData && currentForYouData.state === 'disabled';
+      toggleForYouEnabled(currentlyDisabled);
+    });
+  }
+
+  if (window.SY.visitor && typeof window.SY.visitor.onChange === 'function') {
+    window.SY.visitor.onChange(() => { loadForYou(); });
+    if (!window.SY.visitor.state || !window.SY.visitor.state.loading) loadForYou();
+  }
+
   const initial = readState();
   syncForm(initial);
   load(initial, { scroll: hasFilters(initial) });
