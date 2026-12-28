@@ -237,7 +237,16 @@ const adminTeam = require('../admin-team');
 router.use('/admins', adminTeam.adminsRouter);
 router.use('/chat', adminTeam.chatRouter);
 router.use('/reports', require('./engagement').adminRouter);
+router.use('/commercial', require('./commercial').adminRouter);
 router.get('/search-misses', (_req,res) => res.set('Cache-Control','no-store').json(require('../discovery').stats()));
+router.get('/gaps', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(require('../gaps').listAdminGaps({ status: req.query.status, minHits: req.query.minHits }));
+});
+router.patch('/gaps/:id', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(require('../gaps').updateAdminGap(req.params.id, req.body || {}));
+});
 
 router.get('/maintenance', (_req,res) => {
   res.set('Cache-Control','no-store');

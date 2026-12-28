@@ -269,7 +269,120 @@
     );
     headerCard.appendChild(el('p', { class: 'summary', text: resource.summary || '详细介绍正在补充，可先查看用途与来源' }));
     headerCard.appendChild(window.SY.library.mount(resource));
-    headerCard.appendChild(el('a',{class:'ai-ask',href:'/ai?resource='+resource.id,text:'✦ 问问拾用 AI'}));
+
+    // R3.2: Detail page "找替代品" entry alongside existing "问问拾用 AI"
+    const altBtn = el('button', {
+      type: 'button',
+      class: 'btn-line sm detail-alt-btn',
+      id: 'btn-find-alternatives',
+      'aria-expanded': 'false',
+      'aria-controls': 'alternatives-panel',
+      text: '⇄ 找替代品',
+    });
+    const aiRow = el('div', { class: 'detail-ai-row' }, [
+      el('a', { class: 'ai-ask', href: '/ai?resource=' + resource.id, text: '✦ 问问拾用 AI' }),
+      altBtn,
+    ]);
+    const altPanel = el('section', { class: 'alt-panel', id: 'alternatives-panel', 'aria-label': '站内替代工具对比', hidden: true });
+    let altLoaded = false;
+    let altSeq = 0;
+
+    async function loadAlternatives(platformVal, freeVal) {
+      const mySeq = ++altSeq;
+      const body = altPanel.querySelector('.alt-results');
+      if (body) {
+        body.textContent = '';
+        body.append(el('p', { class: 'alt-note', text: '正在从已核验目录中筛选替代方案…' }));
+      }
+      try {
+        const qs = new URLSearchParams();
+        if (platformVal) qs.set('platform', platformVal);
+        if (freeVal) qs.set('freeOnly', '1');
+        const data = await api(`/api/resources/${resource.id}/alternatives` + (qs.toString() ? '?' + qs.toString() : ''));
+        if (mySeq !== altSeq || !body) return;
+        body.textContent = '';
+        if (data.shortfallNote) {
+          body.append(el('p', { class: 'alt-shortfall', text: data.shortfallNote }));
+        }
+        if (!data.items || !data.items.length) return;
+        const grid = el('div', { class: 'alt-grid' });
+        for (const cand of data.items) {
+          const officialNode = /^https?:\/\//i.test(cand.officialUrl || '')
+            ? el('a', { class: 'btn-line sm', href: cand.officialUrl, target: '_blank', rel: 'noopener noreferrer', text: '官方入口 ↗' })
+            : null;
+          grid.append(
+            el('article', { class: 'alt-card' }, [
+              el('div', { class: 'alt-card-head' }, [
+                window.SY.iconImage(cand, 'alt-card-icon', 32),
+                el('div', { class: 'alt-card-title-wrap' }, [
+                  el('a', { class: 'alt-card-name', href: '/resources/' + cand.id, text: cand.name }),
+                  el('span', { class: 'alt-card-cat', text: cand.category ? cand.category.name : (cand.type === 'website' ? '网站' : '软件') }),
+                ]),
+              ]),
+              el('dl', { class: 'alt-diff-list' }, [
+                el('dt', { text: '适用场景' }), el('dd', { text: cand.comparison.fitFor }),
+                el('dt', { text: '平台支持' }), el('dd', { text: cand.comparison.platformDiff }),
+                el('dt', { text: '费用对比' }), el('dd', { text: cand.comparison.pricingDiff }),
+                el('dt', { text: '主要差异' }), el('dd', { text: cand.comparison.keyDiff }),
+              ]),
+              el('div', { class: 'alt-card-actions' }, [
+                el('a', { class: 'btn-solid sm', href: '/resources/' + cand.id, text: '查看详情' }),
+                officialNode,
+              ]),
+            ])
+          );
+        }
+        body.append(grid);
+        const askAi = el('button', { type: 'button', class: 'btn-line sm alt-ask-ai', text: '让拾用 AI 深入对比这几款' });
+        askAi.addEventListener('click', () => {
+          const names = data.items.map((x) => x.name).join('、');
+          const qText = `请对比 ${resource.name} 与 ${names}，说明各自适用场景、平台、费用和主要差异。`;
+          try { sessionStorage.setItem('sy-lab-question', JSON.stringify({ question: qText, id: resource.id })); } catch {}
+          location.assign('/ai?resource=' + resource.id);
+        });
+        body.append(askAi);
+      } catch {
+        if (mySeq === altSeq && body) {
+          body.textContent = '';
+          body.append(el('p', { class: 'alt-note', text: '替代方案暂时无法读取，请稍后重试。' }));
+        }
+      }
+    }
+
+    altBtn.addEventListener('click', () => {
+      const opening = altPanel.hidden;
+      altPanel.hidden = !opening;
+      altBtn.setAttribute('aria-expanded', String(opening));
+      if (opening && !altLoaded) {
+        altLoaded = true;
+        const osSel = el('select', { class: 'alt-select', 'aria-label': '按平台筛选替代品' }, [
+          el('option', { value: '', text: '不限平台' }),
+          el('option', { value: 'windows', text: 'Windows' }),
+          el('option', { value: 'macos', text: 'macOS' }),
+          el('option', { value: 'linux', text: 'Linux' }),
+          el('option', { value: 'android', text: 'Android' }),
+          el('option', { value: 'ios', text: 'iOS' }),
+        ]);
+        const freeChk = el('input', { type: 'checkbox', id: 'alt-free-only' });
+        const reload = () => loadAlternatives(osSel.value, freeChk.checked);
+        osSel.addEventListener('change', reload);
+        freeChk.addEventListener('change', reload);
+        altPanel.append(
+          el('div', { class: 'alt-head' }, [
+            el('strong', { text: `与 ${resource.name} 可替代的站内已核验工具` }),
+            el('div', { class: 'alt-filters' }, [
+              osSel,
+              el('label', { class: 'alt-free-label', for: 'alt-free-only' }, [freeChk, el('span', { text: '仅看免费' })]),
+            ]),
+          ]),
+          el('div', { class: 'alt-results', 'aria-live': 'polite' })
+        );
+        reload();
+      }
+    });
+
+    headerCard.appendChild(aiRow);
+    headerCard.appendChild(altPanel);
     if (resource.tags && resource.tags.length) {
       const tags = el('div', { class: 'tags' }, resource.tags.map((tag) => el('span', { class: 'tag-pill', text: tag })));
       headerCard.appendChild(tags);

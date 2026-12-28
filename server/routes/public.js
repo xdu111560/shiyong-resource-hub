@@ -58,8 +58,32 @@ router.get('/resources', (req, res) => {
   const isSuggest = req.query.suggest === '1' || req.query.suggest === 'true';
   if (!isSuggest && !result.total && typeof req.query.q === 'string' && req.query.q.trim() && !req.query.category && !req.query.type && !req.query.platform && !req.query.topic && !req.query.omitFeatured && !req.query.featured) {
     require('../discovery').recordMiss(req.query.q);
+    require('../gaps').recordGap({
+      rawTerm: req.query.q,
+      source: 'search_miss',
+      fingerprint: visitors.visitorIpTag(req),
+    });
   }
   res.json(result);
+});
+
+router.post('/gaps/feedback', express.json({ limit: '4kb' }), (req, res) => {
+  res.set(NO_STORE);
+  const origin = req.headers.origin;
+  if (origin && origin !== expectedOrigin(req)) {
+    return res.status(403).json({ error: { code: 'CROSS_ORIGIN_BLOCKED', message: '跨站请求被拒绝' } });
+  }
+  const term = req.body && typeof req.body.term === 'string' ? req.body.term : '';
+  const gaps = require('../gaps');
+  if (!gaps.sanitizeGapTerm(term)) {
+    return res.status(400).json({ error: { code: 'INVALID_GAP_TERM', message: '请填写 2–36 字的工具名称或用途，勿包含邮箱、手机号、网址或密钥' } });
+  }
+  const out = gaps.recordGap({
+    rawTerm: term,
+    source: 'feedback',
+    fingerprint: visitors.visitorIpTag(req),
+  });
+  res.status(201).json({ ok: true, deduplicated: Boolean(out.deduplicated) });
 });
 
 const catalog=require('../catalog');
@@ -76,6 +100,16 @@ router.get('/resources/:id/similar', (req,res)=>{
     return {...resource,reason};
   });
   res.json({items});
+});
+
+router.get('/resources/:id/alternatives', (req, res) => {
+  res.set(NO_STORE);
+  const aiTools = require('../ai-tools');
+  res.json(aiTools.findAlternatives(req.params.id, {
+    platform: req.query.platform || '',
+    freeOnly: req.query.freeOnly === '1' || req.query.freeOnly === 'true',
+    limit: 3,
+  }));
 });
 
 router.get('/resources/:id', (req, res) => {

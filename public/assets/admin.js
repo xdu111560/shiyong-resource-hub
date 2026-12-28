@@ -982,8 +982,55 @@ async function toggleStatus(item, button) {
       const data = await adminFetch('/settings');
       settingsDefaults = data.defaults;
       fillSettings(data.settings);
+      loadCommercialPilot();
     } catch (error) {
       toast(errorText(error), 'error');
+    }
+  }
+
+  // Stage 4: Commercial Pilot Control Panel (all switches default OFF)
+  async function loadCommercialPilot() {
+    const panel = document.querySelector('section[data-panel="settings"]');
+    if (!panel) return;
+    let host = document.getElementById('admin-commercial-panel');
+    if (!host) {
+      host = el('div', { class: 'panel', id: 'admin-commercial-panel', style: 'margin-top:18px' });
+      panel.append(host);
+    }
+    host.textContent = '';
+    host.append(el('div', { class: 'panel-head' }, [el('h2', { text: '商业化试点总控（默认全关）' })]), el('p', { class: 'muted small', text: '所有试点入口默认关闭；关闭时公共站恢复原状，自然榜单、评分、AI 推荐与免费额度不受任何影响。' }));
+    try {
+      const data = await adminFetch('/commercial');
+      const flagSpecs = [
+        ['developerPromo', 'R4.1 独立开发者推广'],
+        ['sponsorSlots', 'R4.2 赞助推荐位'],
+        ['vendorCoop', 'R4.3 软件厂商合作'],
+        ['proAiDemo', 'R4.4 高级 AI 演示（模拟权益）'],
+        ['enterpriseDemo', 'R4.5 企业工具选型报告样例'],
+      ];
+      const checks = {};
+      const flagBox = el('div', { style: 'display:flex;flex-wrap:wrap;gap:12px;margin:12px 0' });
+      for (const [key, label] of flagSpecs) {
+        const chk = el('input', { type: 'checkbox' });
+        chk.checked = Boolean(data.flags && data.flags[key]);
+        checks[key] = chk;
+        flagBox.append(el('label', { style: 'display:inline-flex;align-items:center;gap:6px;cursor:pointer' }, [chk, el('span', { text: label })]));
+      }
+      const saveFlagsBtn = el('button', { type: 'button', class: 'btn-solid sm', text: '保存试点开关' });
+      saveFlagsBtn.addEventListener('click', async () => {
+        saveFlagsBtn.disabled = true;
+        try {
+          const body = {};
+          for (const [k] of flagSpecs) body[k] = checks[k].checked;
+          await adminFetch('/commercial/flags', { method: 'PUT', body });
+          toast('商业化试点开关已更新');
+          loadCommercialPilot();
+        } catch (e) { toast(errorText(e), 'error'); saveFlagsBtn.disabled = false; }
+      });
+      host.append(flagBox, saveFlagsBtn);
+      host.append(el('p', { class: 'small muted', style: 'margin-top:12px', text: `开发者推广申请：${(data.devPromos || []).length} 条 ｜ 赞助位：${(data.sponsors || []).length} 条 ｜ 厂商合作申请：${(data.vendorInquiries || []).length} 条` }));
+    } catch (e) {
+      host.append(el('p', { class: 'form-error', text: '加载试点状态失败：' + errorText(e) }));
     }
   }
 
@@ -2224,6 +2271,57 @@ async function toggleStatus(item, button) {
         ),
       ]);
       settingsBox.append(topicCard);
+
+      // R3.5: 待收录清单（搜索零结果与用户缺口汇总，已过滤敏感信息并去重）
+      const gapCard = el('div', { class: 'ai-admin-card', id: 'admin-gaps-card' }, [
+        el('strong', { text: '待收录清单（搜索零结果 & 用户缺口汇总）' }),
+        el('p', { class: 'ai-admin-note', text: '仅展示已过滤隐私/密钥、按日去重且达到统计门槛（≥ 2 次）的真实缺口；转草稿仅进入投稿待审队列，不会自动发布。' }),
+      ]);
+      const gapListBox = el('div', { class: 'ai-admin-gaps', style: 'margin-top:10px;display:grid;gap:8px' }, [
+        el('span', { class: 'ai-admin-note', text: '正在读取待收录清单…' }),
+      ]);
+      gapCard.append(gapListBox);
+      settingsBox.append(gapCard);
+
+      adminFetch('/gaps?status=open&minHits=2').then((gapData) => {
+        if (seq !== aiLoadSeq || !gapListBox.isConnected) return;
+        gapListBox.replaceChildren();
+        const items = Array.isArray(gapData.items) ? gapData.items : [];
+        if (!items.length) {
+          gapListBox.append(el('span', { class: 'ai-admin-note', text: '暂无达到门槛的待收录缺口' }));
+          return;
+        }
+        for (const item of items) {
+          const ignoreBtn = el('button', { type: 'button', class: 'mini', text: '忽略' });
+          const draftBtn = el('button', { type: 'button', class: 'mini', text: '转为待审草稿' });
+          ignoreBtn.addEventListener('click', async () => {
+            ignoreBtn.disabled = true;
+            try {
+              await adminFetch(`/gaps/${item.id}`, { method: 'PATCH', body: { action: 'ignore' } });
+              toast(`已忽略「${item.term}」`);
+              await loadAI();
+            } catch (e) { toast(errorText(e), 'error'); ignoreBtn.disabled = false; }
+          });
+          draftBtn.addEventListener('click', async () => {
+            draftBtn.disabled = true;
+            try {
+              const out = await adminFetch(`/gaps/${item.id}`, { method: 'PATCH', body: { action: 'draft' } });
+              toast(`已转为投稿待审草稿（${out.receiptCode}），请在「投稿审核」核验后发布`);
+              await loadAI();
+            } catch (e) { toast(errorText(e), 'error'); draftBtn.disabled = false; }
+          });
+          gapListBox.append(
+            el('div', { class: 'ai-admin-user', style: 'padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap' }, [
+              el('span', { text: `${item.term}（${item.hitCount} 次 · ${item.source === 'feedback' ? '用户反馈' : '搜索零结果'}）` }),
+              el('div', { style: 'display:flex;gap:6px' }, [draftBtn, ignoreBtn]),
+            ])
+          );
+        }
+      }).catch(() => {
+        if (seq === aiLoadSeq && gapListBox.isConnected) {
+          gapListBox.replaceChildren(el('span', { class: 'ai-admin-note', text: '待收录清单读取失败' }));
+        }
+      });
 
       // 个人额度列表
       usersBox.replaceChildren();

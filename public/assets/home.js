@@ -789,6 +789,35 @@
   }
   loadDiscovery();
 
+  // R4.2: Independent sponsored placements (default OFF; hidden when disabled or empty)
+  (function loadSponsors() {
+    const sec = document.getElementById('commercial-sponsors');
+    const grid = document.getElementById('sponsors-grid');
+    if (!sec || !grid) return;
+    fetch('/api/commercial/sponsors', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !data.enabled || !Array.isArray(data.items) || !data.items.length) {
+          sec.hidden = true;
+          return;
+        }
+        grid.textContent = '';
+        for (const sp of data.items) {
+          grid.append(
+            el('a', { class: 'sponsor-card', href: sp.targetUrl, target: '_blank', rel: 'sponsored noopener noreferrer' }, [
+              el('div', { class: 'sponsor-card-head' }, [
+                el('strong', { text: sp.title }),
+                el('span', { class: 'sponsor-badge', text: sp.badgeLabel || '赞助' }),
+              ]),
+              el('p', { text: sp.summary }),
+            ])
+          );
+        }
+        sec.hidden = false;
+      })
+      .catch(() => { sec.hidden = true; });
+  })();
+
   /* ---------- R2.4: Personalized "为你推荐" (logged-in only, zero device fingerprinting) ---------- */
   const forYouSection = document.getElementById('for-you');
   const forYouEditBtn = document.getElementById('for-you-edit-btn');

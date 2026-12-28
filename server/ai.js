@@ -370,7 +370,10 @@ function tagTool(req, res, next) {
   next();
 }
 router.post('/discover', tagTool, tools.run('web'));
-router.post('/identify', tagTool, express.raw({ type: 'image/jpeg', limit: '950kb' }), tools.run('image'));
+router.post('/identify', tagTool, express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '950kb' }), tools.run('image'));
+router.post('/analyze-screenshot', tagTool, express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '950kb' }), tools.run('analyze'));
+router.post('/recommend-spec', (req, res) => res.json(tools.recommendBySpec(req.body || {})));
+router.get('/setup-kit', (req, res) => res.json(tools.buildSetupKit(req.query || {})));
 
 router.post('/chat', (req, res, next) => chat(req, res).catch(next));
 

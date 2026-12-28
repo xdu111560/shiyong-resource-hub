@@ -662,4 +662,97 @@
 
   syncType();
   loadConfig();
+
+  // R4.1 & R4.3: Commercial pilot entries (hidden by default unless admin enables flags)
+  (function initCommercialSubmit() {
+    var box = document.getElementById('commercial-submit-extras');
+    if (!box || !SY || !SY.el) return;
+    var el = SY.el;
+    fetch('/api/commercial/status', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.flags) return;
+        var flags = data.flags;
+        if (!flags.developerPromo && !flags.vendorCoop) {
+          box.hidden = true;
+          return;
+        }
+        box.textContent = '';
+        box.hidden = false;
+
+        if (flags.developerPromo) {
+          var dMsg = el('p', { class: 'hint', role: 'status', 'aria-live': 'polite' });
+          var dForm = el('form', { class: 'submit-form commercial-card' }, [
+            el('h2', { text: '独立开发者推广申请（试点）' }),
+            el('p', { class: 'hint', text: '须登录后提交，经管理员审核通过后才可展示；退回后可修改重提。' }),
+            el('input', { class: 'input', name: 'productName', required: true, maxlength: 80, placeholder: '产品名称 *' }),
+            el('input', { class: 'input', name: 'productUrl', required: true, maxlength: 400, placeholder: '产品官方链接（https://...）*' }),
+            el('input', { class: 'input', name: 'developerClaim', required: true, maxlength: 240, placeholder: '开发者身份声明（如：本项目独立作者 / 官方维护者）*' }),
+            el('input', { class: 'input', name: 'freeScope', required: true, maxlength: 240, placeholder: '长期免费功能范围说明 *' }),
+            el('input', { class: 'input', name: 'assetLicense', required: true, maxlength: 240, placeholder: '图标与截图素材授权声明 *' }),
+            el('textarea', { class: 'textarea', name: 'summary', rows: 2, required: true, maxlength: 240, placeholder: '一句话产品介绍 *' }),
+            el('button', { type: 'submit', class: 'btn-solid sm', text: '提交推广审核' }),
+            dMsg,
+          ]);
+          dForm.addEventListener('submit', function (ev) {
+            ev.preventDefault();
+            if (!SY.visitor || !SY.visitor.requireIdentity('请先登录后提交独立开发者推广申请')) return;
+            var fd = new FormData(dForm);
+            var body = {};
+            fd.forEach(function (v, k) { body[k] = String(v).trim(); });
+            fetch('/api/commercial/dev-promos', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', 'x-csrf-token': (SY.visitor.state.session && SY.visitor.state.session.csrf) || '' },
+              body: JSON.stringify(body),
+            })
+              .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+              .then(function (res) {
+                if (!res.ok) throw new Error((res.j.error && res.j.error.message) || '提交失败');
+                dForm.reset();
+                dMsg.textContent = '已提交审核（编号 #' + res.j.id + '），审核通过前不会公开展示。';
+              })
+              .catch(function (err) { dMsg.textContent = err.message; });
+          });
+          box.append(dForm);
+        }
+
+        if (flags.vendorCoop) {
+          var vMsg = el('p', { class: 'hint', role: 'status', 'aria-live': 'polite' });
+          var vForm = el('form', { class: 'submit-form commercial-card' }, [
+            el('h2', { text: '软件厂商合作申请（试点）' }),
+            el('p', { class: 'hint', text: '联系人信息仅授权管理员后台查看。也可直接发送邮件至 ' + (data.businessContact || 'mse320769@gmail.com') }),
+            el('input', { class: 'input', name: 'companyName', required: true, maxlength: 80, placeholder: '厂商或团队名称 *' }),
+            el('input', { class: 'input', name: 'productName', required: true, maxlength: 80, placeholder: '产品名称 *' }),
+            el('input', { class: 'input', name: 'productUrl', maxlength: 400, placeholder: '产品官网（选填，https://...）' }),
+            el('input', { class: 'input', name: 'contactName', required: true, maxlength: 40, placeholder: '联系人姓名 *' }),
+            el('input', { class: 'input', name: 'contactEmail', type: 'email', required: true, maxlength: 120, placeholder: '联系邮箱 *' }),
+            el('textarea', { class: 'textarea', name: 'message', rows: 3, required: true, maxlength: 600, placeholder: '合作意向与说明 *' }),
+            el('button', { type: 'submit', class: 'btn-solid sm', text: '提交合作申请' }),
+            vMsg,
+          ]);
+          vForm.addEventListener('submit', function (ev) {
+            ev.preventDefault();
+            var fd = new FormData(vForm);
+            var body = {};
+            fd.forEach(function (v, k) { body[k] = String(v).trim(); });
+            fetch('/api/commercial/vendor-inquiries', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body),
+            })
+              .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+              .then(function (res) {
+                if (!res.ok) throw new Error((res.j.error && res.j.error.message) || '提交失败');
+                vForm.reset();
+                vMsg.textContent = res.j.message || '合作申请已登记。';
+              })
+              .catch(function (err) { vMsg.textContent = err.message; });
+          });
+          box.append(vForm);
+        }
+      })
+      .catch(function () { box.hidden = true; });
+  })();
 })();

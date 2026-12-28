@@ -3647,3 +3647,305 @@ body.searching .home-for-you {
     flex-direction: column;
   }
 }
+
+/* ============================================================================
+   Stage 3: R3.1 Spec Picker, R3.2 Detail Alternatives, R3.3 Shot Analysis, R3.4 Kit
+   ============================================================================ */
+.detail-ai-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+.detail-alt-btn {
+  background: rgba(19, 31, 50, .86);
+  border: 1px solid rgba(114, 158, 224, .36);
+  color: var(--sky-text);
+  border-radius: 999px;
+  min-height: 36px;
+}
+.detail-alt-btn:hover {
+  background: rgba(49, 90, 220, .24);
+  border-color: rgba(102, 230, 212, .56);
+}
+.alt-panel {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(9, 14, 25, .74);
+  border: 1px solid rgba(102, 230, 212, .3);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.alt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.alt-head strong {
+  color: var(--sky-text);
+  font-size: 14.5px;
+}
+.alt-filters {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.alt-select {
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--sky-edge);
+  background: #0b1322;
+  color: var(--sky-text);
+  font: inherit;
+  font-size: 13px;
+}
+.alt-free-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--sky-soft);
+  cursor: pointer;
+}
+.alt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.alt-card {
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(19, 31, 50, .86);
+  border: 1px solid rgba(114, 158, 224, .24);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.alt-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.alt-card-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 8px;
+  flex: none;
+}
+.alt-card-title-wrap {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.alt-card-name {
+  color: var(--sky-text);
+  font-weight: 700;
+  font-size: 14.5px;
+  text-decoration: none;
+}
+.alt-card-name:hover {
+  color: var(--sky-accent);
+  text-decoration: underline;
+}
+.alt-card-cat {
+  font-size: 11.5px;
+  color: #8ea7c9;
+}
+.alt-diff-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.alt-diff-list dt {
+  color: #8ea7c9;
+  font-weight: 600;
+}
+.alt-diff-list dd {
+  margin: 0;
+  color: var(--sky-soft);
+}
+.alt-card-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.alt-card .btn-line,
+.alt-ask-ai {
+  background: rgba(11, 19, 34, .82);
+  border: 1px solid rgba(114, 158, 224, .32);
+  color: var(--sky-text);
+  border-radius: 10px;
+}
+.alt-shortfall,
+.alt-note {
+  margin: 0;
+  font-size: 13px;
+  color: #fde68a;
+}
+.alt-note {
+  color: #93abc9;
+}
+.lab-hw-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #93abc9;
+}
+.kit-group {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(9, 14, 25, .56);
+  border: 1px solid rgba(114, 158, 224, .22);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kit-group-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kit-badge {
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(114, 158, 224, .18);
+  color: #cfe0f6;
+}
+.kit-badge.is-req {
+  background: rgba(102, 230, 212, .16);
+  color: #a6fff4;
+}
+.kit-explain {
+  font-size: 12px;
+  color: #8ea7c9;
+}
+.kit-slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(19, 31, 50, .72);
+}
+.kit-slot-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.kit-slot-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kit-slot-label {
+  font-size: 12px;
+  color: #93abc9;
+}
+.kit-slot-price {
+  font-size: 11.5px;
+  color: #a6fff4;
+}
+.kit-slot-sum {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--sky-soft);
+}
+.shot-result-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(9, 14, 25, .64);
+  border: 1px solid rgba(114, 158, 224, .26);
+}
+.shot-result-box h3 {
+  margin: 10px 0 4px;
+  font-size: 13.5px;
+  color: #a6fff4;
+}
+.shot-result-box h3:first-child {
+  margin-top: 0;
+}
+.shot-result-box p,
+.shot-result-box li {
+  font-size: 13px;
+  color: var(--sky-soft);
+  line-height: 1.55;
+}
+@media (max-width: 900px) {
+  .alt-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Stage 4: Commercial Pilot (Hidden when flags are OFF) */
+body.searching .home-sponsors {
+  display: none;
+}
+.sponsors-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.sponsor-card {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(19, 31, 50, .86);
+  border: 1px solid rgba(251, 191, 36, .34);
+  text-decoration: none;
+  color: var(--sky-text);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sponsor-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sponsor-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(245, 158, 11, .18);
+  border: 1px solid rgba(251, 191, 36, .45);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.sponsor-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--sky-soft);
+}
+.commercial-submit-extras {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+  margin-bottom: 48px;
+}
+.commercial-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (max-width: 760px) {
+  .sponsors-grid,
+  .commercial-submit-extras {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

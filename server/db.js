@@ -453,6 +453,73 @@ function initDb(options = {}) {
       PRIMARY KEY (collection_id, resource_id)
     );
     CREATE INDEX IF NOT EXISTS idx_visitor_collection_items_order ON visitor_collection_items(collection_id, position ASC, added_at ASC);
+    CREATE TABLE IF NOT EXISTS missing_resource_gaps (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      term_key TEXT NOT NULL UNIQUE,
+      display_term TEXT NOT NULL,
+      source TEXT NOT NULL DEFAULT 'search_miss' CHECK (source IN ('search_miss', 'feedback')),
+      hit_count INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'ignored', 'merged', 'drafted')),
+      merged_into_id INTEGER REFERENCES missing_resource_gaps(id) ON DELETE SET NULL,
+      draft_submission_id INTEGER,
+      first_seen_at TEXT NOT NULL,
+      last_seen_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_gaps_status_hits ON missing_resource_gaps(status, hit_count DESC, last_seen_at DESC);
+    CREATE TABLE IF NOT EXISTS missing_resource_gap_hits (
+      gap_id INTEGER NOT NULL REFERENCES missing_resource_gaps(id) ON DELETE CASCADE,
+      fp_hash TEXT NOT NULL,
+      hit_day TEXT NOT NULL,
+      PRIMARY KEY (gap_id, fp_hash, hit_day)
+    );
+    CREATE TABLE IF NOT EXISTS developer_promos (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      visitor_id INTEGER NOT NULL REFERENCES visitors(id) ON DELETE CASCADE,
+      product_name TEXT NOT NULL,
+      product_url TEXT NOT NULL,
+      developer_claim TEXT NOT NULL,
+      free_scope TEXT NOT NULL,
+      asset_license TEXT NOT NULL,
+      summary TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','changes_requested','approved','rejected','withdrawn')),
+      review_note TEXT NOT NULL DEFAULT '',
+      reviewed_by TEXT NOT NULL DEFAULT '',
+      reviewed_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_dev_promos_status ON developer_promos(status, updated_at DESC);
+    CREATE TABLE IF NOT EXISTS sponsor_placements (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      summary TEXT NOT NULL,
+      target_url TEXT NOT NULL,
+      slot_key TEXT NOT NULL DEFAULT 'home_banner',
+      badge_label TEXT NOT NULL DEFAULT '赞助',
+      starts_at TEXT NOT NULL,
+      ends_at TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','active','paused','withdrawn')),
+      created_by TEXT NOT NULL DEFAULT 'admin',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_sponsors_active ON sponsor_placements(status, starts_at, ends_at);
+    CREATE TABLE IF NOT EXISTS vendor_inquiries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      company_name TEXT NOT NULL,
+      product_name TEXT NOT NULL,
+      product_url TEXT NOT NULL DEFAULT '',
+      coop_type TEXT NOT NULL DEFAULT 'general',
+      contact_name TEXT NOT NULL,
+      contact_email TEXT NOT NULL,
+      message TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','contacted','in_progress','closed')),
+      follow_up_note TEXT NOT NULL DEFAULT '',
+      updated_by TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_vendor_inquiries_status ON vendor_inquiries(status, created_at DESC);
     CREATE TABLE IF NOT EXISTS resource_reports (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       visitor_id INTEGER NOT NULL REFERENCES visitors(id) ON DELETE CASCADE,
