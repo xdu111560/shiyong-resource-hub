@@ -6,6 +6,7 @@ const express = require('express');
 const config = require('./config');
 const { errorBody } = require('./errors');
 const { getPublicResource } = require('./resources');
+const { getPublicCollection } = require('./collections');
 const { q } = require('./db');
 const { LABELS: PLATFORM_LABELS } = require('./platforms');
 const seo = require('./seo');
@@ -252,6 +253,29 @@ app.get('/sitemap.xml', (req, res) => {
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache');
   res.send(seo.sitemapXml());
+});
+
+app.get('/c/:slug', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  let col = null;
+  try {
+    col = getPublicCollection(req.params.slug);
+  } catch {
+    col = null;
+  }
+  const tpl = fs.readFileSync(path.join(config.publicDir, 'collection.html'), 'utf8');
+  if (!col) {
+    res.status(404).type('text/html; charset=utf-8').send(seo.injectNoindex(tpl));
+    return;
+  }
+  const desc = col.description || `${col.owner.nickname} 分享的 ${col.itemCount} 款实用工具合集`;
+  const html = seo.injectPageMeta(tpl, {
+    pathname: `/c/${col.slug}`,
+    title: `${col.title} · 拾用工具合集`,
+    description: desc,
+    noindex: false,
+  });
+  res.status(200).type('text/html; charset=utf-8').send(html);
 });
 
 app.get('/resources/:id', (req, res) => {

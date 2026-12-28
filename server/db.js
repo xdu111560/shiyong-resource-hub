@@ -432,6 +432,27 @@ function initDb(options = {}) {
       free_only INTEGER NOT NULL DEFAULT 0,
       updated_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS visitor_collections (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      visitor_id INTEGER NOT NULL REFERENCES visitors(id) ON DELETE CASCADE,
+      slug TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      private_note TEXT NOT NULL DEFAULT '',
+      is_public INTEGER NOT NULL DEFAULT 0 CHECK (is_public IN (0, 1)),
+      published_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_visitor_collections_owner ON visitor_collections(visitor_id, updated_at DESC);
+    CREATE TABLE IF NOT EXISTS visitor_collection_items (
+      collection_id INTEGER NOT NULL REFERENCES visitor_collections(id) ON DELETE CASCADE,
+      resource_id INTEGER NOT NULL REFERENCES resources(id) ON DELETE CASCADE,
+      position INTEGER NOT NULL DEFAULT 0,
+      added_at TEXT NOT NULL,
+      PRIMARY KEY (collection_id, resource_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_visitor_collection_items_order ON visitor_collection_items(collection_id, position ASC, added_at ASC);
     CREATE TABLE IF NOT EXISTS resource_reports (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       visitor_id INTEGER NOT NULL REFERENCES visitors(id) ON DELETE CASCADE,

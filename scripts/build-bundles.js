@@ -65,6 +65,7 @@ const JS_BUNDLES = {
   'about-page': ['sy-editorial-cards.js', 'about-stats.js'],
   'friends-page': ['friends.js'],
   'saved-page': ['resource-experience.js', 'saved.js'],
+  'collection-page': ['resource-experience.js', 'collection.js'],
   'ai-page': ['resource-experience.js', 'ai.js', 'ai-tools.js'],
   'notfound-page': ['detail.js'],
 };
@@ -78,6 +79,7 @@ const PAGE_MAP = {
   'about.html': { css: 'editorial', js: ['core', 'about-page'] },
   'friends.html': { css: 'friends', js: ['core', 'friends-page'] },
   'saved.html': { css: 'saved', js: ['core', 'saved-page'] },
+  'collection.html': { css: 'saved', js: ['core', 'collection-page'] },
   'ai.html': { css: 'ai', js: ['core', 'ai-page'] },
   '404.html': { css: 'notfound', js: ['core', 'notfound-page'] },
 };

@@ -3,6 +3,7 @@ const express = require('express');
 const { q } = require('../db');
 const visitors = require('../visitors');
 const actions = require('../engagement');
+const collections = require('../collections');
 const { intId } = require('../validate');
 const { getPublicResource } = require('../resources');
 const { httpError } = require('../errors');
@@ -46,6 +47,18 @@ publicRouter.get('/visitor/preferences', (req,res) => res.json({ preferences: ac
 publicRouter.put('/visitor/preferences', (req,res) => res.json({ preferences: actions.savePreferences(identity(req), req.body || {}) }));
 publicRouter.delete('/visitor/preferences', (req,res) => res.json({ preferences: actions.resetPreferences(identity(req)) }));
 publicRouter.get('/visitor/recommendations', (req,res) => res.json(actions.getPersonalRecommendations(identity(req), req.query)));
+
+// R2.5 & R2.6: Named collections (owner-only CRUD + preview) & public read-only share
+publicRouter.get('/visitor/collections', (req, res) => res.json(collections.listMyCollections(identity(req))));
+publicRouter.post('/visitor/collections', (req, res) => res.status(201).json(collections.createCollection(identity(req), req.body || {})));
+publicRouter.patch('/visitor/collections/:id', (req, res) => res.json(collections.updateCollection(identity(req), req.params.id, req.body || {})));
+publicRouter.delete('/visitor/collections/:id', (req, res) => res.json(collections.deleteCollection(identity(req), req.params.id)));
+publicRouter.post('/visitor/collections/:id/items', (req, res) => res.status(201).json(collections.addCollectionItem(identity(req), req.params.id, req.body && req.body.resourceId)));
+publicRouter.delete('/visitor/collections/:id/items/:resourceId', (req, res) => res.json(collections.removeCollectionItem(identity(req), req.params.id, req.params.resourceId)));
+publicRouter.put('/visitor/collections/:id/order', (req, res) => res.json(collections.reorderCollectionItems(identity(req), req.params.id, req.body && req.body.resourceIds)));
+publicRouter.get('/visitor/collections/:id/preview', (req, res) => res.json(collections.previewCollection(identity(req), req.params.id)));
+publicRouter.get('/collections/:slug', (req, res) => res.json(collections.getPublicCollection(req.params.slug)));
+
 const adminRouter = express.Router();
 adminRouter.get('/', (req,res) => res.json(actions.listReports(req.query)));
 adminRouter.patch('/:id', (req,res) => res.json(actions.reviewReport(req.params.id,req.body || {},req.admin.username)));
