@@ -100,7 +100,7 @@
 
   // ---------- tabs ----------
   const TAB_TITLES = {
-    dashboard: '概览',
+    dashboard: '概览', traffic:'数据分析',
     resources: '资源管理',
     categories: '分类管理',
     submissions: '投稿审核',
@@ -117,6 +117,7 @@
 
   function setTab(name) {
     activeTab = name;
+    window.SYTraffic?.select(name,adminFetch);
     for (const button of document.querySelectorAll('#admin-tabs button')) {
       button.setAttribute('aria-selected', String(button.dataset.tab === name));
     }

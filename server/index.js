@@ -11,6 +11,8 @@ initDb();
 const cleanupAI = require('./ai').cleanup;
 const cleanupAuthCodes = require('./visitor-auth').cleanupExpiredEmailCodes;
 const cleanupAdminChat = require('./admin-team').purgeExpiredChatMessages;
+require('./traffic').purge();
+setInterval(() => require('./traffic').purge(), 3600000).unref();
 cleanupAI();
 cleanupAuthCodes();
 cleanupAdminChat();

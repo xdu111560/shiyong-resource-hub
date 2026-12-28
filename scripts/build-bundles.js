@@ -57,7 +57,7 @@ const CSS_BUNDLES = {
 };
 
 const JS_BUNDLES = {
-  core: ['home-stars.js', 'site.js', 'recovery-file.js', 'visitor.js', 'effects.js', 'logo-interaction.js'],
+  core: ['traffic.js', 'home-stars.js', 'site.js', 'recovery-file.js', 'visitor.js', 'effects.js', 'logo-interaction.js'],
   'home-page': ['filter-select.js', 'resource-experience.js', 'home.js', 'neon-featured.js', 'share-ui.js', 'sy-editorial-cards.js', 'hero-spotlight.js'],
   'list-page': ['filter-select.js', 'resource-experience.js', 'stage.js', 'list.js'],
   'resource-page': ['resource-experience.js', 'detail.js', 'comments.js', 'share-ui.js'],

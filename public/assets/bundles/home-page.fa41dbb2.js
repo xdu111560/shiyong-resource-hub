@@ -1015,6 +1015,7 @@
       host.textContent = '';
       host.setAttribute('aria-busy', 'false');
       count.textContent = (hasFilters(state) ? '找到 ' : '共 ') + data.total + ' 条';
+      if (+state.page===1) window.dispatchEvent(new CustomEvent('sy:result',{detail:{term:state.q,empty:!data.total}}));
       renderNote(state, data.total);
       renderPagination(state, data);
       if (!data.items.length) {

@@ -393,6 +393,7 @@ function initDb(options = {}) {
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec('PRAGMA busy_timeout = 5000;');
   db.exec(SCHEMA);
+  db.exec(require('./traffic').schema);
   migrateResourceColumns();
   createResourceIconsTable();
   createCommentsTable();

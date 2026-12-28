@@ -214,7 +214,7 @@
         );
         panel.appendChild(
           el('div', { class: 'cta-row' }, [
-            el('a', { class: 'btn-line', href: official, target: '_blank', rel: 'noopener noreferrer' }, [
+            el('a', { class: 'btn-line', href: official, 'data-official-id':resource.id, target: '_blank', rel: 'noopener noreferrer' }, [
               el('span', { text: hasEntries ? '访问项目主页' : '访问官网' }),
               el('span', { class: 'knob' }, [el('span', { class: 'dot' })]),
             ]),
@@ -308,7 +308,7 @@
         const grid = el('div', { class: 'alt-grid' });
         for (const cand of data.items) {
           const officialNode = /^https?:\/\//i.test(cand.officialUrl || '')
-            ? el('a', { class: 'btn-line sm', href: cand.officialUrl, target: '_blank', rel: 'noopener noreferrer', text: '官方入口 ↗' })
+            ? el('a', { class: 'btn-line sm', href: cand.officialUrl, 'data-official-id':cand.id, target: '_blank', rel: 'noopener noreferrer', text: '官方入口 ↗' })
             : null;
           grid.append(
             el('article', { class: 'alt-card' }, [

@@ -43,6 +43,7 @@ app.use((req, res, next) => {
 
 app.use(createGlobalLimiter());
 
+app.post('/api/traffic', require('express-rate-limit').rateLimit({windowMs:60000,limit:120,legacyHeaders:false}), express.json({limit:'1kb'}), require('./traffic').collect);
 app.use('/api/admin', adminRoutes);
 app.use('/api/ai', require('./ai').router);
 app.use('/api/visitor/auth', require('./visitor-auth').router);

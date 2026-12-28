@@ -9,7 +9,9 @@
     <link rel="stylesheet" href="/assets/app.css" />
     <script src="/assets/site.js" defer></script>
     <script src="/assets/filter-select.js" defer></script>
-    <script src="/assets/admin.js" defer></script>
+    <link rel="stylesheet" href="/assets/traffic-admin.css" />
+    <script src="/assets/traffic-admin.js" defer></script>
+    <script src="/assets/admin.js?v=traffic1" defer></script>
   <link rel="stylesheet" href="/assets/resource-experience.css" /><script src="/assets/admin-engagement.js" defer></script>  <link rel="stylesheet" href="/assets/ai.css" /><link rel="stylesheet" href="/assets/admin-agent.css" /><link rel="stylesheet" href="/assets/admin-team.css" />
   </head>
   <body class="admin-body" data-page="admin" data-page-title="管理后台">
@@ -61,6 +63,7 @@
         </a>
         <nav class="admin-tabs" aria-label="后台分区" id="admin-tabs">
           <button type="button" data-tab="dashboard" aria-selected="true">概览</button>
+          <button type="button" data-tab="traffic" aria-selected="false">数据分析</button>
           <button type="button" data-tab="resources" aria-selected="false">资源</button>
           <button type="button" data-tab="categories" aria-selected="false">分类</button>
           <button type="button" data-tab="submissions" aria-selected="false">投稿审核 <span class="tab-badge" id="pending-count" hidden>0</span></button>
@@ -97,6 +100,7 @@
           </div>
         </div>
 
+        <section data-panel="traffic" class="hidden" id="traffic" aria-label="数据分析"></section>
         <section data-panel="dashboard" aria-label="概览">
           <div class="panel">
             <div class="panel-head">

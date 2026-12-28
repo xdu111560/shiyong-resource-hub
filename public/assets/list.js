@@ -283,6 +283,7 @@
       if (seq !== renderSeq) return;
       if (stopLoading) stopLoading();
       const hasFilters = Boolean(state.sub || state.traits || state.q || state.category || state.platform || state.sort !== 'random');
+      if (+state.page===1) window.dispatchEvent(new CustomEvent('sy:result',{detail:{term:state.q,empty:!data.total}}));
       status.textContent = data.total === 0 ? '共 0 条' : `共 ${data.total} 条 · 第 ${data.page} / ${data.totalPages} 页`;
       if (!data.items.length) {
         renderEmpty(state, hasFilters);

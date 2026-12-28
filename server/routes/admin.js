@@ -231,6 +231,12 @@ router.post('/password', requireAdmin, requireCsrf, (req, res, next) => {
 });
 
 router.use(requireAdmin, requireSameOrigin, requireCsrf);
+router.get('/traffic', (req,res)=>{
+  res.set('Cache-Control','private, no-store');
+  const days=Number(req.query.days||7);
+  if (![1,7,30,90].includes(days)) return res.sendStatus(400);
+  res.json(require('../traffic').report(days));
+});
 router.use('/ai', require('../ai').admin);
 router.use('/agent', require('../admin-agent').router);
 const adminTeam = require('../admin-team');
