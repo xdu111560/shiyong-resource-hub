@@ -38,6 +38,7 @@ const {
   fail,
 } = require('./validate');
 
+const catalog = require('./catalog');
 const SELECT_BASE = `
 	SELECT r.*, c.name AS category_name, c.slug AS category_slug,
 	       f.original_name AS file_name, f.size AS file_size, f.sha256 AS file_sha256, f.ext AS file_ext,
@@ -102,6 +103,7 @@ function mapResource(row, { detail = false, admin = false } = {}) {
     iconUrl: admin ? null : publicIconUrl(row),
     commentCount: Number(row.comment_count || 0),
   };
+  if (!admin) base.catalog = catalog.info(row);
   if (detail) base.description = row.description;
   if (admin) {
     /* 只取图标字段：attachAdminIcon 返回的是原始行合并结果，不能整体覆盖已映射字段。 */
@@ -182,6 +184,16 @@ function listResources(params = {}, { admin = false } = {}) {
     if (params.type !== 'website' && params.type !== 'software') throw fail('type 只能是 website 或 software', 'type');
     where.push('r.type = ?');
     args.push(params.type);
+  }
+  if (!admin && (params.sub || params.traits)) {
+    const flags = String(params.traits || '').split(',').filter(Boolean);
+    if (flags.some(f=> !['free','open','guest','zh'].includes(f)) || String(params.sub||'').length>40) throw fail('筛选条件无效','traits');
+    const ids = catalog.index(q,params.type).filter(r=>
+      (!params.sub || r.sub===params.sub) &&
+      flags.every(f=> f==='free' ? ['free','freemium'].includes(r.pricing_type) : r[f])
+    ).map(r=>r.id);
+    where.push('r.id IN (SELECT value FROM json_each(?))');
+    args.push(JSON.stringify(ids));
   }
   if (params.platform) {
     if (typeof params.platform !== 'string' || !Object.hasOwn(platforms.LABELS, params.platform)) {

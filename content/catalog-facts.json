@@ -1,0 +1,3836 @@
+{
+  "https://www.blender.org/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "9aabe14ccde88a9b18",
+    "source": "https://flathub.org/apps/org.blender.Blender",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.hibitsoft.ir/Uninstaller.html": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.sysceo.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.tbtool.cn/": {
+    "open": false,
+    "zh": true,
+    "guest": false
+  },
+  "https://github.com/farion1231/cc-switch": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://chatgpt.com/download/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://github.com/clash-verge-rev/clash-verge-rev": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "浏览与隐私"
+  },
+  "https://claude.com/download": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.crossdesk.cn/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://github.com/deepseek-ai/deepseek-harness": {
+    "open": true,
+    "zh": true,
+    "guest": false
+  },
+  "https://foliapro.cn/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://obsproject.com/download": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "730ddbaee09bfd5cd3",
+    "source": "https://flathub.org/apps/com.obsproject.Studio",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.jetbrains.com/pycharm/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "代码与调试"
+  },
+  "https://steampp.net/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://code.visualstudio.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.winstep.net/nexus.asp": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.workbuddy.cn/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "模型与对话"
+  },
+  "https://github.com/tidain/YunX-Desktop": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.zotero.org/download/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "35a48c9828e85084e0",
+    "source": "https://flathub.org/apps/org.zotero.Zotero",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://ente.com/auth/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "账号与安全"
+  },
+  "https://github.com/chen08209/FlClash": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "浏览与隐私"
+  },
+  "https://localsend.org/download": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "ee3ae420961711ceff",
+    "source": "https://flathub.org/apps/org.localsend.localsend_app",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://play.google.com/store/apps/details?id=ru.iiec.pydroid3": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://github.com/termux/termux-app": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://wand.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "游戏平台"
+  },
+  "https://uptodown-android.en.uptodown.com/android": {
+    "open": false,
+    "zh": true,
+    "guest": false,
+    "sub": "应用商店"
+  },
+  "https://ollama.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.anaconda.com/download": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://chatboxai.app/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://github.com/TeamFlos/phira": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "音游节奏"
+  },
+  "https://www.google.cn/chrome/": {
+    "open": false,
+    "zh": true,
+    "guest": false
+  },
+  "https://store.steampowered.com/about/": {
+    "open": false,
+    "zh": true,
+    "guest": false
+  },
+  "https://voicestudio.sh/zh/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://store.epicgames.com/download": {
+    "open": false,
+    "zh": true,
+    "guest": false
+  },
+  "https://github.com/microsoft/PowerToys": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://github.com/Genymobile/scrcpy": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "设备管理"
+  },
+  "https://rustdesk.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://syncthing.net/": {
+    "open": true,
+    "zh": false,
+    "guest": true
+  },
+  "https://www.ventoy.net/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "设备管理"
+  },
+  "https://files.community/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://rufus.ie/": {
+    "open": true,
+    "zh": true,
+    "guest": true
+  },
+  "https://github.com/qarmin/czkawka": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "032f71262440c9a624",
+    "source": "https://flathub.org/apps/com.github.qarmin.czkawka",
+    "caption": "Linux 桌面界面 · Flathub",
+    "sub": "文件与同步"
+  },
+  "https://deskflow.org/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://ql-win.github.io/QuickLook-Website/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://github.com/Stirling-Tools/Stirling-PDF": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://affine.pro/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://github.com/hiroi-sora/Umi-OCR": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://b3log.org/siyuan/": {
+    "open": true,
+    "zh": true,
+    "guest": false
+  },
+  "https://getsharex.com/": {
+    "open": true,
+    "zh": false,
+    "guest": true
+  },
+  "https://keepassxc.org/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "aab9e07ab7e610bde1",
+    "source": "https://flathub.org/apps/org.keepassxc.KeePassXC",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://calibre-ebook.com/": {
+    "open": true,
+    "zh": true,
+    "guest": true
+  },
+  "https://www.sumatrapdfreader.org/": {
+    "open": true,
+    "zh": true,
+    "guest": true
+  },
+  "https://www.flowlauncher.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "日常效率"
+  },
+  "https://github.com/hluk/CopyQ": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "输入与剪贴板"
+  },
+  "https://github.com/yt-dlp/yt-dlp": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://motrix.app/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://losslesscut.app/": {
+    "open": true,
+    "zh": false,
+    "guest": true
+  },
+  "https://www.qbittorrent.org/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "ee6b7c2e7a04adc8ba",
+    "source": "https://flathub.org/apps/org.qbittorrent.qBittorrent",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://mpv.io/": {
+    "open": true,
+    "zh": false,
+    "guest": true
+  },
+  "https://www.screentogif.com/": {
+    "open": true,
+    "zh": false,
+    "guest": true,
+    "sub": "截图与录屏"
+  },
+  "https://handbrake.fr/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "aee4b5f9dfc839eb7a",
+    "source": "https://flathub.org/apps/fr.handbrake.ghb",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.videolan.org/vlc/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "1376c55e4b17208d88",
+    "source": "https://flathub.org/apps/org.videolan.VLC",
+    "caption": "Linux 桌面界面 · Flathub",
+    "sub": "视频播放"
+  },
+  "https://www.audacityteam.org/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "2ab73eab1f430320c9",
+    "source": "https://flathub.org/apps/org.audacityteam.Audacity",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.shotcut.org/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "520ce02e8093d271c4",
+    "source": "https://flathub.org/apps/org.shotcut.Shotcut",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://penpot.app/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://upscayl.org/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.freecad.org/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "2f0ef8e73fe4070d90",
+    "source": "https://flathub.org/apps/org.freecad.FreeCAD",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://flameshot.org/": {
+    "open": true,
+    "zh": false,
+    "guest": true,
+    "image": "2e77284e20dbec6edb",
+    "source": "https://flathub.org/apps/org.flameshot.Flameshot",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://graphite.art/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://github.com/Blinue/Magpie": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "设备管理"
+  },
+  "https://imageglass.org/": {
+    "open": true,
+    "zh": false,
+    "guest": true
+  },
+  "https://www.darktable.org/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "1f9613d3ff2d3d3f62",
+    "source": "https://flathub.org/apps/org.darktable.Darktable",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.pixelorama.org/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "插画与绘图"
+  },
+  "https://krita.org/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "56fda62cc765f91926",
+    "source": "https://flathub.org/apps/org.kde.krita",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://github.com/microsoft/terminal": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://zed.dev/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://github.com/jesseduffield/lazygit": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://tabby.sh/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "代码与调试"
+  },
+  "https://github.com/CherryHQ/cherry-studio": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://dbeaver.io/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.usebruno.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://jan.ai/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://devtoys.app/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://notepad-plus-plus.org/": {
+    "open": true,
+    "zh": true,
+    "guest": true
+  },
+  "https://www.voidtools.com/zh-cn/downloads/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://zh.snipaste.com/download.html": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.7-zip.org/download.html": {
+    "open": true,
+    "zh": true,
+    "guest": true
+  },
+  "https://github.com/zhongyang219/TrafficMonitor/releases": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.rainmeter.net/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.rocksdanister.com/lively/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://geekuninstaller.com/download": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "设备管理"
+  },
+  "https://apps.ankiweb.net/": {
+    "open": true,
+    "zh": true,
+    "guest": true
+  },
+  "https://obsidian.md/download": {
+    "open": false,
+    "zh": true,
+    "guest": true,
+    "image": "62000a1a682d4fd82c",
+    "source": "https://flathub.org/apps/md.obsidian.Obsidian",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.geogebra.org/download": {
+    "open": false,
+    "zh": true,
+    "guest": true
+  },
+  "https://octave.org/download": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "c7973853d2891c8f6e",
+    "source": "https://flathub.org/apps/org.octave.Octave",
+    "caption": "Linux 桌面界面 · Flathub",
+    "sub": "数学与科学"
+  },
+  "https://stellarium.org/": {
+    "open": true,
+    "zh": true,
+    "guest": false,
+    "image": "1a2f8ad9d2eaee40e7",
+    "source": "https://flathub.org/apps/org.stellarium.Stellarium",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://gcompris.net/downloads-en.html": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "9ce902305ba9b13848",
+    "source": "https://flathub.org/apps/org.kde.gcompris",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://github.com/ankidroid/Anki-Android": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "bd7c60301163f2a1a4",
+    "source": "https://f-droid.org/packages/com.ichi2.anki/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://kstars.kde.org/": {
+    "open": true,
+    "zh": false,
+    "guest": true,
+    "image": "e7203ba5752debbb04",
+    "source": "https://flathub.org/apps/org.kde.kstars",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.freeplane.org/": {
+    "open": false,
+    "zh": false,
+    "guest": true
+  },
+  "https://xournalpp.github.io/installation/": {
+    "open": true,
+    "zh": false,
+    "guest": true,
+    "image": "cdf226a76815b10339",
+    "source": "https://flathub.org/apps/com.github.xournalpp.xournalpp",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.libreoffice.org/download/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "68d19a1b6e7cf0b604",
+    "source": "https://flathub.org/apps/org.libreoffice.LibreOffice",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.onlyoffice.com/download-desktop": {
+    "open": true,
+    "zh": true,
+    "guest": false,
+    "image": "d9b6cd309d8cecbfff",
+    "source": "https://flathub.org/apps/org.onlyoffice.desktopeditors",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.thunderbird.net/": {
+    "open": true,
+    "zh": true,
+    "guest": false,
+    "image": "bfddfc40f9bfa03f24",
+    "source": "https://flathub.org/apps/org.mozilla.Thunderbird",
+    "caption": "Linux 桌面界面 · Flathub",
+    "sub": "邮件与通讯"
+  },
+  "https://joplinapp.org/help/install/": {
+    "open": true,
+    "zh": true,
+    "guest": false,
+    "image": "7ee23fc57d9d50a576",
+    "source": "https://flathub.org/apps/net.cozic.joplin_desktop",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://okular.kde.org/download/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "f53ab90b352ad4b19d",
+    "source": "https://flathub.org/apps/org.kde.okular",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://rnote.flxzt.net/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "04e864717438f38072",
+    "source": "https://flathub.org/apps/com.github.flxzt.rnote",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://ghostwriter.kde.org/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "文档与扫描"
+  },
+  "https://github.com/OmGodse/Notally": {
+    "open": true,
+    "zh": false,
+    "guest": true,
+    "image": "9b631fe0fd9930a5bd",
+    "source": "https://f-droid.org/packages/com.omgodse.notally/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://kate-editor.org/get-it/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "5e2ab1fae4db2a531e",
+    "source": "https://flathub.org/apps/org.kde.kate",
+    "caption": "Linux 桌面界面 · Flathub",
+    "sub": "代码与调试"
+  },
+  "https://tasks.org/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "101e1c8932a11454f9",
+    "source": "https://f-droid.org/packages/org.tasks/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/zhanghai/MaterialFiles": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "f782497d46b72bc3a3",
+    "source": "https://f-droid.org/packages/me.zhanghai.android.files/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/deckerst/aves": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "d667cee2fa7a526d27",
+    "source": "https://f-droid.org/packages/deckers.thibault.aves.libre/",
+    "caption": "Android 界面 · F-Droid",
+    "sub": "相机与相册"
+  },
+  "https://github.com/FossifyOrg/Calendar": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "be0287aae150b8417b",
+    "source": "https://f-droid.org/packages/org.fossify.calendar/",
+    "caption": "Android 界面 · F-Droid",
+    "sub": "日历与时钟"
+  },
+  "https://f-droid.org/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "3045c7a5b67ba195f7",
+    "source": "https://f-droid.org/packages/org.fdroid.fdroid/",
+    "caption": "Android 界面 · F-Droid",
+    "sub": "应用商店"
+  },
+  "https://kdeconnect.kde.org/download.html": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "275f01ca3c577009d1",
+    "source": "https://f-droid.org/packages/org.kde.kdeconnect_tp/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/breezy-weather/breezy-weather": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "a5a6b5b5f846c7a7c7",
+    "source": "https://f-droid.org/packages/org.breezyweather/",
+    "caption": "Android 界面 · F-Droid",
+    "sub": "生活与记账"
+  },
+  "https://github.com/iSoron/uhabits": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "48323819e8c31d4d9b",
+    "source": "https://f-droid.org/packages/org.isoron.uhabits/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://organicmaps.app/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "29a0dd4efb28ff9881",
+    "source": "https://f-droid.org/packages/app.organicmaps/",
+    "caption": "Android 界面 · F-Droid",
+    "sub": "地图与出行"
+  },
+  "https://github.com/FossifyOrg/Voice-Recorder": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "d65587b7385526db89",
+    "source": "https://f-droid.org/packages/org.fossify.voicerecorder/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://news.nononsenseapps.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "a3b44c329e5925dc36",
+    "source": "https://f-droid.org/packages/com.nononsenseapps.feeder/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://lmstudio.ai/download": {
+    "open": false,
+    "zh": false,
+    "guest": true,
+    "sub": "模型与对话"
+  },
+  "https://anythingllm.com/download": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "模型与对话"
+  },
+  "https://comfy.org/download": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://cursor.com/download": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://download.deepseek.com/": {
+    "open": false,
+    "zh": true,
+    "guest": false,
+    "sub": "模型与对话"
+  },
+  "https://www.doubao.com/download": {
+    "open": false,
+    "zh": true,
+    "guest": false,
+    "sub": "模型与对话"
+  },
+  "https://buzzcaptions.com/": {
+    "open": true,
+    "zh": false,
+    "guest": true,
+    "image": "63415ebb40438774c0",
+    "source": "https://flathub.org/apps/io.github.chidiwilliams.Buzz",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.nomic.ai/gpt4all": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "e3d06d7226ccd4029d",
+    "source": "https://flathub.org/apps/io.gpt4all.gpt4all",
+    "caption": "Linux 桌面界面 · Flathub",
+    "sub": "模型与对话"
+  },
+  "https://github.com/woheller69/whisperIME": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "6cb1eb6dcfa05a929b",
+    "source": "https://f-droid.org/packages/org.woheller69.whisper/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/woheller69/ttsengine": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "3b98fd06597e0a0e44",
+    "source": "https://f-droid.org/packages/org.woheller69.ttsengine/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://www.gimp.org/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "5f90062bc39a8d11d0",
+    "source": "https://flathub.org/apps/org.gimp.GIMP",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://inkscape.org/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "ebeff5d848624136e4",
+    "source": "https://flathub.org/apps/org.inkscape.Inkscape",
+    "caption": "Linux 桌面界面 · Flathub",
+    "sub": "插画与绘图"
+  },
+  "https://www.digikam.org/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "24796d3bb16a1121b8",
+    "source": "https://flathub.org/apps/org.kde.digikam",
+    "caption": "Linux 桌面界面 · Flathub",
+    "sub": "相机与相册"
+  },
+  "https://www.pinta-project.com/": {
+    "open": true,
+    "zh": false,
+    "guest": true,
+    "image": "21c4fee90528f0193c",
+    "source": "https://flathub.org/apps/com.github.PintaProject.Pinta",
+    "caption": "Linux 桌面界面 · Flathub",
+    "sub": "图片处理"
+  },
+  "https://kdenlive.org/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "b1eea056c4e2f8d51d",
+    "source": "https://flathub.org/apps/org.kde.kdenlive",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.openshot.org/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "d8932e2401ff6aac65",
+    "source": "https://flathub.org/apps/org.openshot.OpenShot",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://musescore.org/": {
+    "open": false,
+    "zh": true,
+    "guest": true
+  },
+  "https://tenacityaudio.org/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "daaa22e3955c8f0139",
+    "source": "https://flathub.org/apps/org.tenacityaudio.Tenacity",
+    "caption": "Linux 桌面界面 · Flathub",
+    "sub": "音乐创作"
+  },
+  "https://glaxnimate.org/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "51e9a045c90f89b327",
+    "source": "https://flathub.org/apps/org.kde.glaxnimate",
+    "caption": "Linux 桌面界面 · Flathub",
+    "sub": "动画制作"
+  },
+  "https://github.com/FossifyOrg/Music-Player": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "6ccdce7eab0464cffd",
+    "source": "https://f-droid.org/packages/org.fossify.musicplayer/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://bitwarden.com/download/": {
+    "open": false,
+    "zh": true,
+    "guest": false,
+    "sub": "账号与安全"
+  },
+  "https://brave.com/download/": {
+    "open": true,
+    "zh": true,
+    "guest": false,
+    "image": "bb3e39a617c21b4923",
+    "source": "https://flathub.org/apps/com.brave.Browser",
+    "caption": "Linux 桌面界面 · Flathub",
+    "sub": "浏览与隐私"
+  },
+  "https://www.mozilla.org/firefox/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "image": "7d0c67a410c57b1007",
+    "source": "https://flathub.org/apps/org.mozilla.firefox",
+    "caption": "Linux 桌面界面 · Flathub",
+    "sub": "浏览与隐私"
+  },
+  "https://cryptomator.org/downloads/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "3367abc102cdc1ff3a",
+    "source": "https://flathub.org/apps/org.cryptomator.Cryptomator",
+    "caption": "Linux 桌面界面 · Flathub",
+    "sub": "账号与安全"
+  },
+  "https://getaegis.app/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "6e557e0ba53597e887",
+    "source": "https://f-droid.org/packages/com.beemdevelopment.aegis/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://www.keepassdx.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "272ca7fdceeba7451c",
+    "source": "https://f-droid.org/packages/com.kunzisoft.keepass.libre/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://netguard.me/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "928d20efa3309a5933",
+    "source": "https://f-droid.org/packages/eu.faircode.netguard/",
+    "caption": "Android 界面 · F-Droid",
+    "sub": "浏览与隐私"
+  },
+  "https://rethinkdns.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "18efee590a7b174fc3",
+    "source": "https://f-droid.org/packages/com.celzero.bravedns/",
+    "caption": "Android 界面 · F-Droid",
+    "sub": "浏览与隐私"
+  },
+  "https://filezilla-project.org/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://mullvad.net/browser": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "image": "aa065818d86cd720e9",
+    "source": "https://flathub.org/apps/net.mullvad.MullvadBrowser",
+    "caption": "Linux 桌面界面 · Flathub",
+    "sub": "浏览与隐私"
+  },
+  "http://xiazaitu.com/": {
+    "open": false,
+    "zh": true,
+    "guest": false,
+    "sub": "文件与同步"
+  },
+  "https://motionsites.ai/?prompt=halden-port-hero": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "设计素材"
+  },
+  "https://reactbits.dev/get-started/index": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://uiverse.io/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "设计素材"
+  },
+  "https://pixabay.com/videos/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://skillsmp.com/zh/community": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://excalidraw.com/": {
+    "open": true,
+    "zh": true,
+    "guest": true,
+    "sub": "插画与绘图"
+  },
+  "https://app.diagrams.net/": {
+    "open": true,
+    "zh": true,
+    "guest": true
+  },
+  "https://modelscope.cn/": {
+    "open": false,
+    "zh": true,
+    "guest": false,
+    "sub": "模型与对话"
+  },
+  "https://huggingface.co/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "模型与对话"
+  },
+  "https://github.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://phira.moe/chart?page=2&order=-updated": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "音游节奏"
+  },
+  "https://tinypng.com/": {
+    "open": false,
+    "zh": false,
+    "guest": true
+  },
+  "https://www.ilovepdf.com/zh-cn": {
+    "open": false,
+    "zh": true,
+    "guest": false
+  },
+  "https://squoosh.app/": {
+    "open": true,
+    "zh": false,
+    "guest": true
+  },
+  "https://convertio.co/zh/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.processon.com/": {
+    "open": false,
+    "zh": true,
+    "guest": false,
+    "sub": "工程制图"
+  },
+  "https://www.yuque.com/": {
+    "open": false,
+    "zh": true,
+    "guest": false
+  },
+  "https://icon-sets.iconify.design/": {
+    "open": true,
+    "zh": false,
+    "guest": true,
+    "sub": "设计素材"
+  },
+  "https://www.photopea.com/": {
+    "open": false,
+    "zh": true,
+    "guest": true
+  },
+  "https://unsplash.com/": {
+    "open": false,
+    "zh": false,
+    "guest": true
+  },
+  "https://www.iconfont.cn/": {
+    "open": false,
+    "zh": true,
+    "guest": false
+  },
+  "https://coolors.co/": {
+    "open": false,
+    "zh": false,
+    "guest": true
+  },
+  "https://www.remove.bg/zh": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://123apps.com/cn/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.pexels.com/zh-cn/": {
+    "open": false,
+    "zh": false,
+    "guest": true,
+    "sub": "设计素材"
+  },
+  "https://freesound.org/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "设计素材"
+  },
+  "https://www.canva.cn/": {
+    "open": false,
+    "zh": true,
+    "guest": false,
+    "sub": "设计工具"
+  },
+  "https://suno.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "音乐创作"
+  },
+  "https://it-tools.tech/": {
+    "open": true,
+    "zh": false,
+    "guest": true
+  },
+  "https://developer.mozilla.org/zh-CN/": {
+    "open": true,
+    "zh": false,
+    "guest": true,
+    "sub": "编程学习"
+  },
+  "https://codepen.io/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://caniuse.com/": {
+    "open": false,
+    "zh": false,
+    "guest": true
+  },
+  "https://regex101.com/": {
+    "open": false,
+    "zh": false,
+    "guest": true
+  },
+  "https://www.runoob.com/": {
+    "open": false,
+    "zh": true,
+    "guest": false
+  },
+  "https://oi-wiki.org/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "编程学习"
+  },
+  "https://www.desmos.com/calculator?lang=zh-CN": {
+    "open": false,
+    "zh": false,
+    "guest": true
+  },
+  "https://www.deepl.com/zh/translator": {
+    "open": false,
+    "zh": true,
+    "guest": false
+  },
+  "https://www.virustotal.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "账号与安全"
+  },
+  "https://gchq.github.io/CyberChef/": {
+    "open": true,
+    "zh": false,
+    "guest": true
+  },
+  "https://pairdrop.net/": {
+    "open": true,
+    "zh": false,
+    "guest": true
+  },
+  "https://speed.cloudflare.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://play2048.co/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://passer-by.com/pacman/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "动作竞速"
+  },
+  "https://ellisonleao.github.io/clumsy-bird/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "动作竞速"
+  },
+  "https://hexgl.bkcore.com/play/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://phoboslab.org/xtype/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://d07riv.github.io/diabloweb/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "动作竞速"
+  },
+  "https://tailuge.github.io/billiards/dist/index.html": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "休闲游戏"
+  },
+  "https://0hh1.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://0hn0.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://bsehovac.github.io/the-cube/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://maxwellito.github.io/breaklock/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "休闲益智"
+  },
+  "https://shapez.io/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://handle.antfu.me/": {
+    "open": true,
+    "zh": true,
+    "guest": false
+  },
+  "https://hellowordl.net/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://worldle.teuteuf.fr/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "休闲益智"
+  },
+  "https://sudokuexchange.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://cssgridgarden.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "编程学习"
+  },
+  "https://learngitbranching.js.org/?locale=zh_CN": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "编程学习"
+  },
+  "https://mystery.knightlab.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://lichess.org/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://online-go.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://playstrategy.org/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://lishogi.org/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://lidraughts.org/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://hanab.live/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://pokemonshowdown.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://kaetram.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://18xx.games/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://crawl.develz.org/play.htm": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://pmotschmann.github.io/Evolve/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://ivark.github.io/AntimatterDimensions/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://sparticle999.github.io/SpaceCompany/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://swarmsim.github.io/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://sandspiel.club/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "休闲游戏"
+  },
+  "https://orb.farm/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://paveldogreat.github.io/WebGL-Fluid-Simulation/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://copy.sh/life/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://victorribeiro.com/isocity/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://musiclab.chromeexperiments.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.beepbox.co/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "音乐创作"
+  },
+  "https://moonrider.xyz/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "音游节奏"
+  },
+  "https://dos.zone/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://game.haiyong.site/": {
+    "open": true,
+    "zh": true,
+    "guest": false,
+    "sub": "游戏平台"
+  },
+  "https://gd.games/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "游戏平台"
+  },
+  "https://monkeytype.com/": {
+    "open": true,
+    "zh": false,
+    "guest": true,
+    "sub": "休闲游戏"
+  },
+  "https://openguessr.com/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "休闲益智"
+  },
+  "https://wayou.github.io/t-rex-runner/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://ihtasham42.github.io/progress-knight/": {
+    "open": true,
+    "zh": false,
+    "guest": false
+  },
+  "https://iamkun.github.io/tower_game/": {
+    "open": true,
+    "zh": false,
+    "guest": false,
+    "sub": "休闲益智"
+  },
+  "https://worldofsolitaire.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://neal.fun/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "休闲游戏"
+  },
+  "https://weavesilk.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "休闲游戏"
+  },
+  "https://asoftmurmur.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://mynoise.net/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.window-swap.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.incredibox.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "音乐创作"
+  },
+  "https://www.autodraw.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://patatap.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "音乐创作"
+  },
+  "https://radio.garden/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://pointerpointer.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "休闲游戏"
+  },
+  "https://theuselessweb.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://www.airpano.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://aidn.jp/mikutap/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "音乐创作"
+  },
+  "https://www.yikm.net/": {
+    "open": false,
+    "zh": true,
+    "guest": false,
+    "sub": "游戏平台"
+  },
+  "https://musclewiki.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "运动与放松"
+  },
+  "https://tophub.today/": {
+    "open": false,
+    "zh": true,
+    "guest": false
+  },
+  "https://web.archive.org/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://lab.magiconch.com/nbnhhsh/": {
+    "open": true,
+    "zh": true,
+    "guest": false
+  },
+  "https://www.wolframalpha.com/": {
+    "open": false,
+    "zh": false,
+    "guest": false
+  },
+  "https://colorhunt.co/": {
+    "open": false,
+    "zh": false,
+    "guest": true
+  },
+  "https://cli.im/": {
+    "open": false,
+    "zh": true,
+    "guest": false
+  },
+  "https://earth.nullschool.net/": {
+    "open": false,
+    "zh": false,
+    "guest": false,
+    "sub": "数学与科学"
+  },
+  "https://tinywow.com/": {
+    "open": false,
+    "zh": false,
+    "guest": true
+  },
+  "https://vscodium.com/": {
+    "sub": "代码与调试",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "d64caa30541995d158",
+    "source": "https://flathub.org/apps/com.vscodium.codium",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://geany.org/": {
+    "sub": "代码与调试",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "20270fa45177595028",
+    "source": "https://flathub.org/apps/org.geany.Geany",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://meld.app/": {
+    "sub": "代码与调试",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "04bf46da34d9a6f86c",
+    "source": "https://flathub.org/apps/org.gnome.meld",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://apps.kde.org/kdiff3": {
+    "sub": "代码与调试",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "b8e57c904b65785073",
+    "source": "https://flathub.org/apps/org.kde.kdiff3",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://godotengine.org/": {
+    "sub": "游戏开发",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "9bed6371af57169ad1",
+    "source": "https://flathub.org/apps/org.godotengine.Godot",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.kicad.org/": {
+    "sub": "工程制图",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "10f77740ccaff67d67",
+    "source": "https://flathub.org/apps/org.kicad.KiCad",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://openscad.org/": {
+    "sub": "工程制图",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "441d7aad5542f3deef",
+    "source": "https://flathub.org/apps/org.openscad.OpenSCAD",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://apps.kde.org/filelight": {
+    "sub": "设备管理",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "3dee02840741c9adf3",
+    "source": "https://flathub.org/apps/org.kde.filelight",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://apps.kde.org/kleopatra/": {
+    "sub": "账号与安全",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "7ec9d98be88aa870a2",
+    "source": "https://flathub.org/apps/org.kde.kleopatra",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://labplot.kde.org/": {
+    "sub": "数学与科学",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "0b3d7c5e7a4aba0892",
+    "source": "https://flathub.org/apps/org.kde.labplot2",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://picard.musicbrainz.org/": {
+    "sub": "音乐播放",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "42bf7df64b06acfb26",
+    "source": "https://flathub.org/apps/org.musicbrainz.Picard",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://hugin.sourceforge.net/": {
+    "sub": "图片处理",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "3e9ae9aebcff818f79",
+    "source": "https://flathub.org/apps/net.sourceforge.Hugin",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://opentoonz.github.io/e/": {
+    "sub": "动画制作",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "468902d165c25555c2",
+    "source": "https://flathub.org/apps/io.github.OpenToonz",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://tuxpaint.org/": {
+    "sub": "插画与绘图",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "c5fe86fd0b70551689",
+    "source": "https://flathub.org/apps/org.tuxpaint.Tuxpaint",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://gajim.org/": {
+    "sub": "邮件与通讯",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "58ad3404d20867ab0a",
+    "source": "https://flathub.org/apps/org.gajim.Gajim",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://github.com/pdfarranger/pdfarranger": {
+    "sub": "文档与扫描",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "08f65123461c575c40",
+    "source": "https://flathub.org/apps/com.github.jeromerobert.pdfarranger",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://texstudio.org/": {
+    "sub": "文档与扫描",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "5ef3b829df0eedc060",
+    "source": "https://flathub.org/apps/org.texstudio.TeXstudio",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.pencil2d.org/": {
+    "sub": "动画制作",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "02b540b5eaec6ac1ae",
+    "source": "https://flathub.org/apps/org.pencil2d.Pencil2D",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.mapeditor.org/": {
+    "sub": "游戏开发",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "e99d013ac0b6e4d996",
+    "source": "https://flathub.org/apps/org.mapeditor.Tiled",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://zealdocs.org/": {
+    "sub": "代码与调试",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "f36074f0f96016733b",
+    "source": "https://flathub.org/apps/org.zealdocs.Zeal",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://jasp-stats.org/": {
+    "sub": "数学与科学",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "e503d2498002847552",
+    "source": "https://flathub.org/apps/org.jaspstats.JASP",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.flightgear.org/": {
+    "sub": "休闲益智",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "542b8b28ff90cdbae9",
+    "source": "https://flathub.org/apps/org.flightgear.FlightGear",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.bleachbit.org/": {
+    "sub": "设备管理",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "80284fa29104305ca1",
+    "source": "https://flathub.org/apps/org.bleachbit.BleachBit",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://librecad.org/": {
+    "sub": "工程制图",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "5d42241deacca1ee07",
+    "source": "https://flathub.org/apps/org.librecad.librecad",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://github.com/dail8859/NotepadNext": {
+    "sub": "代码与调试",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "654e34891970cdb4fe",
+    "source": "https://flathub.org/apps/com.github.dail8859.NotepadNext",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://github.com/maxwhipw/marmalade-stt-android": {
+    "sub": "输入与剪贴板",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "1885dc8b014b6cd996",
+    "source": "https://f-droid.org/packages/app.marmalade.stt/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/LeanBitLab/LeanType": {
+    "sub": "输入与剪贴板",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "02a467866559851b96",
+    "source": "https://f-droid.org/packages/com.leanbitlab.leantype/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/ximeiorg/Xime": {
+    "sub": "输入与剪贴板",
+    "guest": false,
+    "zh": true,
+    "open": true,
+    "image": "9af8880579df8075bb",
+    "source": "https://f-droid.org/packages/com.kingzcheung.xime/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/GPLaider/KeliBoard": {
+    "sub": "输入与剪贴板",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "2cbc035e714edb01bd",
+    "source": "https://f-droid.org/packages/io.github.gplaider.keliboard/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/fei0316/OpenCC-android-app": {
+    "sub": "输入与剪贴板",
+    "guest": false,
+    "zh": true,
+    "open": true,
+    "image": "1a829eff45a133080a",
+    "source": "https://f-droid.org/packages/com.iatfei.tsconverter/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/HeliBorg/HeliBoard": {
+    "sub": "输入与剪贴板",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "22a5a121f5f97b3b02",
+    "source": "https://f-droid.org/packages/helium314.keyboard/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/yuetyam/jyutping-android": {
+    "sub": "输入与剪贴板",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "ccae80dda1de05dd00",
+    "source": "https://f-droid.org/packages/org.jyutping.jyutping/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/plateaukao/sweetlime": {
+    "sub": "输入与剪贴板",
+    "guest": false,
+    "zh": true,
+    "open": true,
+    "image": "3a33913c9c13e830d4",
+    "source": "https://f-droid.org/packages/net.toload.main.hd/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/FossifyOrg/Keyboard": {
+    "sub": "输入与剪贴板",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "8701b6c24fab616b1b",
+    "source": "https://f-droid.org/packages/org.fossify.keyboard/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/crazydan-studio/kuaizi-ime-android": {
+    "sub": "输入与剪贴板",
+    "guest": false,
+    "zh": true,
+    "open": true,
+    "image": "1bbef498461464567a",
+    "source": "https://f-droid.org/packages/org.crazydan.studio.app.ime.kuaizi/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/rozPierog/Cofi": {
+    "sub": "日历与时钟",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "050ddadb8476efab1f",
+    "source": "https://f-droid.org/packages/com.omelan.cofi/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://codeberg.org/jlmakiola/calendula": {
+    "sub": "日历与时钟",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "3f0396e90c4e15eeca",
+    "source": "https://f-droid.org/packages/de.jeanlucmakiola.calendula/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/GT-610/lunadial": {
+    "sub": "日历与时钟",
+    "guest": false,
+    "zh": true,
+    "open": true,
+    "image": "58682569aa9d8fd5c4",
+    "source": "https://f-droid.org/packages/com.gt610.lunadial/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/santirodriguez/CountAway": {
+    "sub": "日历与时钟",
+    "guest": false,
+    "zh": true,
+    "open": true,
+    "image": "fabf35b759c8979da4",
+    "source": "https://f-droid.org/packages/com.santiagorodriguez.countaway/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/BlackyHawky/Clock": {
+    "sub": "日历与时钟",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "c6530bb251ea6e1919",
+    "source": "https://f-droid.org/packages/com.best.deskclock/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/ncosgray/cuppa_mobile": {
+    "sub": "日历与时钟",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "c9d7d4c262e4b2bcd7",
+    "source": "https://f-droid.org/packages/com.nathanatos.Cuppa/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Etar-Group/Etar-Calendar": {
+    "sub": "日历与时钟",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "cf1008ad775f25b947",
+    "source": "https://f-droid.org/packages/ws.xsoh.etar/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/forrestguice/SuntimesWidget": {
+    "sub": "日历与时钟",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "fb290d48d8fa21f18f",
+    "source": "https://f-droid.org/packages/com.forrestguice.suntimeswidget/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Wilm0r/giggity": {
+    "sub": "日历与时钟",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "fa8bfcd48451155cd4",
+    "source": "https://f-droid.org/packages/net.gaast.giggity/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/FossifyOrg/Clock": {
+    "sub": "日历与时钟",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "09fa4918ee0d8597bb",
+    "source": "https://f-droid.org/packages/org.fossify.clock/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/vicolo-dev/chrono": {
+    "sub": "日历与时钟",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "52fc1fa3bc6c1ac675",
+    "source": "https://f-droid.org/packages/com.vicolo.chrono/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/FriesI23/mhabit": {
+    "sub": "习惯与专注",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "3af70ce2225beab331",
+    "source": "https://f-droid.org/packages/io.github.friesi23.mhabit/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/msbelaid/PlugBrain": {
+    "sub": "习惯与专注",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "b5baeb81c8df169bf3",
+    "source": "https://f-droid.org/packages/app.plugbrain.android/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/InlitX/streak": {
+    "sub": "习惯与专注",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "2b034a22ce66e7cd52",
+    "source": "https://f-droid.org/packages/com.streak.app/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Vladyslav-Soldatenko/ProcrastiLearn": {
+    "sub": "习惯与专注",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "5acbb2faceb684815f",
+    "source": "https://f-droid.org/packages/com.procrastilearn.app/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/adrcotfas/goodtime": {
+    "sub": "习惯与专注",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "7dfde6abfd35d8a223",
+    "source": "https://f-droid.org/packages/com.apps.adrcotfas.goodtime/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/resurrectdev1/grove": {
+    "sub": "习惯与专注",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "ba4e09851fb8ec6def",
+    "source": "https://f-droid.org/packages/com.resurrect.grove/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/ahmet-cetinkaya/whph": {
+    "sub": "习惯与专注",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "c40de69ebd3c6dfd31",
+    "source": "https://f-droid.org/packages/me.ahmetcetinkaya.whph/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/nsh07/Tomato": {
+    "sub": "习惯与专注",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "b4894edd3754cc7fe8",
+    "source": "https://f-droid.org/packages/org.nsh07.pomodoro/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/LinwoodDev/Butterfly": {
+    "sub": "任务与笔记",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "1ad38a2129cf3fbe3a",
+    "source": "https://f-droid.org/packages/dev.linwood.butterfly/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/quillpad/quillpad": {
+    "sub": "任务与笔记",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "91b3cb76379a77ac86",
+    "source": "https://f-droid.org/packages/io.github.quillpad/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/dongdongbh/Mindwtr": {
+    "sub": "任务与笔记",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "eb1d373c24eb515297",
+    "source": "https://f-droid.org/packages/tech.dongdongbh.mindwtr/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/ZhuJHua/moodiary": {
+    "sub": "任务与笔记",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "5ae6f105f8dfa8a790",
+    "source": "https://f-droid.org/packages/cn.yooss.moodiary/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/donmor/Tiddloid": {
+    "sub": "任务与笔记",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "21c99bb1d933053f8b",
+    "source": "https://f-droid.org/packages/top.donmor.tiddloid/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/soraiyu/foxappmemo": {
+    "sub": "任务与笔记",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "81e63fa553ab485ab5",
+    "source": "https://f-droid.org/packages/com.rtneg.foxappmemo/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/jeiel85/markleaf-android": {
+    "sub": "任务与笔记",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "d932f4906418890352",
+    "source": "https://f-droid.org/packages/com.markleaf.notes/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Super12138/VerveDo": {
+    "sub": "任务与笔记",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "df9322fcb3589a0f34",
+    "source": "https://f-droid.org/packages/cn.super12138.todo/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/amarradi/leafpad": {
+    "sub": "任务与笔记",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "aadb3f8e3136af9d96",
+    "source": "https://f-droid.org/packages/com.git.amarradi.leafpad/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/gentlecat/counter/": {
+    "sub": "任务与笔记",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "8ff1ca277f6cb7b8da",
+    "source": "https://f-droid.org/packages/me.tsukanov.counter/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Crazy-Marvin/ToDont": {
+    "sub": "任务与笔记",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "e07b0772795f8fbfef",
+    "source": "https://f-droid.org/packages/rocks.poopjournal.todont/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/itdolan31/crystalpad": {
+    "sub": "任务与笔记",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "4ac4a58050589b54ef",
+    "source": "https://f-droid.org/packages/com.git.itdolan31.crystalpad/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/spacecowboy/NotePad": {
+    "sub": "任务与笔记",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "3469615a11d92ccbb2",
+    "source": "https://f-droid.org/packages/com.nononsenseapps.notepad/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://gitlab.com/Varlorg/uNote/tree/HEAD": {
+    "sub": "任务与笔记",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "6f1c64b361705997c1",
+    "source": "https://f-droid.org/packages/app.varlorg.unote/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Kin69/EasyNotes": {
+    "sub": "任务与笔记",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "3ec288b9cff3d66cf3",
+    "source": "https://f-droid.org/packages/com.kin.easynotes/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/AshkanRafiee/Libre-Contacts-Backup": {
+    "sub": "邮件与通讯",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "28eaf80b2fabed6751",
+    "source": "https://f-droid.org/packages/com.ashkanrafiee.librecontactsbackup/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/meshenger-app/meshenger-android": {
+    "sub": "邮件与通讯",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "6ba67dccb4087060b9",
+    "source": "https://f-droid.org/packages/d.d.meshenger/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://codeberg.org/emon/sterna-mail": {
+    "sub": "邮件与通讯",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "e6079fbb9b95d19c99",
+    "source": "https://f-droid.org/packages/app.sterna/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/M66B/FairEmail": {
+    "sub": "邮件与通讯",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "72964b41edc34b45d7",
+    "source": "https://f-droid.org/packages/eu.faircode.email/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/FossifyOrg/Contacts": {
+    "sub": "邮件与通讯",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "661246e349377d8054",
+    "source": "https://f-droid.org/packages/org.fossify.contacts/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/thunderbird/thunderbird-android": {
+    "sub": "邮件与通讯",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "246316be9ff937d704",
+    "source": "https://f-droid.org/packages/com.fsck.k9/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://framagit.org/dystopia-project/simple-email": {
+    "sub": "邮件与通讯",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "10d47451f864b25cc2",
+    "source": "https://f-droid.org/packages/org.dystopia.email/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://codeberg.org/iNPUTmice/lttrs-android": {
+    "sub": "邮件与通讯",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "7ba57e6f43dda4886e",
+    "source": "https://f-droid.org/packages/rs.ltt.android/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/FossifyOrg/Documents": {
+    "sub": "文档与扫描",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "3f68ef6847c7b416fc",
+    "source": "https://f-droid.org/packages/org.fossify.documents/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/potatameister/PaperKnifePlus": {
+    "sub": "文档与扫描",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "62302e485461b5d24f",
+    "source": "https://f-droid.org/packages/com.paperknifeplus.app/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/opendocument-app/OpenDocument.droid": {
+    "sub": "文档与扫描",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "3bbcbad5294b2bd284",
+    "source": "https://f-droid.org/packages/at.tomtasche.reader/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/SubhamTyagi/android-ocr": {
+    "sub": "文档与扫描",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "c01f59f764a02aa907",
+    "source": "https://f-droid.org/packages/io.github.subhamtyagi.ocr/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/markusfisch/BinaryEye": {
+    "sub": "文档与扫描",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "1a04937ce9fdb92ad3",
+    "source": "https://f-droid.org/packages/de.markusfisch.android.binaryeye/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/hikashop-nicolas/omnitext": {
+    "sub": "文档与扫描",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "d575080d773afd2b7c",
+    "source": "https://f-droid.org/packages/app.omnitext/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://gitlab.com/mudlej_android/mj_pdf_reader": {
+    "sub": "文档与扫描",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "5c889e87b7b9ce908a",
+    "source": "https://f-droid.org/packages/com.gitlab.mudlej.MjPdfReader/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://gitlab.com/verdettoqr/verdetto-android": {
+    "sub": "文档与扫描",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "22ec879303e2333eac",
+    "source": "https://f-droid.org/packages/com.verdettoqr.scanner/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/abumalick/QRieux": {
+    "sub": "文档与扫描",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "0763f82d0d08cd8b23",
+    "source": "https://f-droid.org/packages/net.hilson.qrieux/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/moneymanagerex/android-money-manager-ex": {
+    "sub": "生活与记账",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "828b70c96cbd430e5d",
+    "source": "https://f-droid.org/packages/com.money.manager.ex/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://git.comunes.org/comunes/tane": {
+    "sub": "生活与记账",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "c783e123bfd7624dcf",
+    "source": "https://f-droid.org/packages/org.comunes.tane/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/SeineEloquenz/fosswallet": {
+    "sub": "生活与记账",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "ef21f23df998329d22",
+    "source": "https://f-droid.org/packages/nz.eloque.foss_wallet/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/calca/caravella": {
+    "sub": "生活与记账",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "72d058145234da0a0e",
+    "source": "https://f-droid.org/packages/io.caravella.egm/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Battor/freshmate": {
+    "sub": "生活与记账",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "2de3c292794215084f",
+    "source": "https://f-droid.org/packages/com.battor.freshmate/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/CatimaLoyalty/Android": {
+    "sub": "生活与记账",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "7db1394289a71cab25",
+    "source": "https://f-droid.org/packages/me.hackerchick.catima/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/flauschtrud/broccoli": {
+    "sub": "生活与记账",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "d0f803577b316ed46c",
+    "source": "https://f-droid.org/packages/com.flauschcode.broccoli/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/NielsLee/FoodRecords": {
+    "sub": "生活与记账",
+    "guest": false,
+    "zh": true,
+    "open": true,
+    "image": "bc2f7e875d8b045bcf",
+    "source": "https://f-droid.org/packages/lying.fengfeng.foodrecords/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/zimbelstern/Tournant": {
+    "sub": "生活与记账",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "64938dbe3e65f761a8",
+    "source": "https://f-droid.org/packages/eu.zimbelstern.tournant/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/fearmikey/Vectura-Garage": {
+    "sub": "生活与记账",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "2054ebb566b9800fc9",
+    "source": "https://f-droid.org/packages/com.fearmikey.garage/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://gitlab.com/eneiluj/moneybuster": {
+    "sub": "生活与记账",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "c74c3797fcbfe8b614",
+    "source": "https://f-droid.org/packages/net.eneiluj.moneybuster/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Guiforge/bati": {
+    "sub": "运动与放松",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "353e7aeed87ad0eda1",
+    "source": "https://f-droid.org/packages/com.guiforge.bati/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Limecore-Studio/limelog": {
+    "sub": "运动与放松",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "81b5837ba74b3761e2",
+    "source": "https://f-droid.org/packages/com.limecore.workouttracker/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/WildeBeast2521/kalimory": {
+    "sub": "运动与放松",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "b6493f6e4ad6fc0cce",
+    "source": "https://f-droid.org/packages/io.github.wildebeast2521.kalimory/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/labexp/osmtracker-android": {
+    "sub": "运动与放松",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "bdec5843e0544e18fd",
+    "source": "https://f-droid.org/packages/net.osmtracker/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/waozixyz/inbe": {
+    "sub": "运动与放松",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "8b7db11188f7c39ce5",
+    "source": "https://f-droid.org/packages/xyz.waozi.inbe/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/jaimebg/Ambio": {
+    "sub": "运动与放松",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "7997fd6436c58e0b31",
+    "source": "https://f-droid.org/packages/com.jbgsoft.ambio/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/brandonp2412/Flex": {
+    "sub": "运动与放松",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "0dae0be966f0c054e2",
+    "source": "https://f-droid.org/packages/com.presley.flexify/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/oliexdev/openScale": {
+    "sub": "运动与放松",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "f4f1e1160fd81534ec",
+    "source": "https://f-droid.org/packages/com.health.openscale/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://codeberg.org/tslocum/meditationassistant": {
+    "sub": "运动与放松",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "9b4a236a15e389ac53",
+    "source": "https://f-droid.org/packages/sh.ftp.rocketninelabs.meditationassistant.opensource/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/trynoice/android-app": {
+    "sub": "运动与放松",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "befef1c6683b5002f3",
+    "source": "https://f-droid.org/packages/com.github.ashutoshgngwr.noice/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://codeberg.org/OpenTracksApp/OpenTracks": {
+    "sub": "运动与放松",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "16b4682630888201b8",
+    "source": "https://f-droid.org/packages/de.dennisguse.opentracks/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/wger-project/flutter": {
+    "sub": "运动与放松",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "1f62c0561c2840d362",
+    "source": "https://f-droid.org/packages/de.wger.flutter/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/mendhak/gpslogger": {
+    "sub": "运动与放松",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "71099ae0f625661e4f",
+    "source": "https://f-droid.org/packages/com.mendhak.gpslogger/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/janekbt/MeditationApp": {
+    "sub": "运动与放松",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "41f1cba2236e153ab7",
+    "source": "https://f-droid.org/packages/io.github.janekbt.Meditate/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://codeberg.org/jannis/FitoTrack": {
+    "sub": "运动与放松",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "8011ec0bb3196ed514",
+    "source": "https://f-droid.org/packages/de.tadris.fitness/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://codeberg.org/Gonbei774/CalisthenicsMemory": {
+    "sub": "运动与放松",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "2a18ffe079051a11aa",
+    "source": "https://f-droid.org/packages/io.github.gonbei774.calisthenicsmemory/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/jonasoreland/runnerup": {
+    "sub": "运动与放松",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "f1144e5a3c5fbe9172",
+    "source": "https://f-droid.org/packages/org.runnerup.free/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/thefraggle/mapflip": {
+    "sub": "地图与出行",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "78cdd5a91a0734d08d",
+    "source": "https://f-droid.org/packages/de.goork.mapflip/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/barbeau/gpstest": {
+    "sub": "地图与出行",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "73f8448304d19ebc30",
+    "source": "https://f-droid.org/packages/com.android.gpstest.osmdroid/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://codeberg.org/retiolus/osm2gmaps": {
+    "sub": "地图与出行",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "4fb97e2fe4e3314ac0",
+    "source": "https://f-droid.org/packages/net.retiolus.osm2gmaps/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/TyphoonEyeOrg/TyphoonEyeAndroid": {
+    "sub": "地图与出行",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "4039129a5df2171c8e",
+    "source": "https://f-droid.org/packages/seamain.org.typhoonEye/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://gitlab.com/mvglasow/satstat": {
+    "sub": "地图与出行",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "646e8d3614f5493e89",
+    "source": "https://f-droid.org/packages/com.vonglasow.michael.satstat/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Pygmalion69/OpenTopoMapViewer": {
+    "sub": "地图与出行",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "d49dfe6af2cc694f20",
+    "source": "https://f-droid.org/packages/org.nitri.opentopo/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/streetcomplete/StreetComplete": {
+    "sub": "地图与出行",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "7223cf048147a22f2b",
+    "source": "https://f-droid.org/packages/de.westnordost.streetcomplete/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/osmandapp/Osmand": {
+    "sub": "地图与出行",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "a8f94bfabe6ff349df",
+    "source": "https://f-droid.org/packages/net.osmand.plus/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Bartixxx32/Parked": {
+    "sub": "地图与出行",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "e4dab6b688b6ff2d94",
+    "source": "https://f-droid.org/packages/com.bartixxx.parked/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Kr0oked/Compass": {
+    "sub": "地图与出行",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "61aeba40eae2b9f09a",
+    "source": "https://f-droid.org/packages/com.bobek.compass/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/SimonSchubert/Braincup": {
+    "sub": "词典与记忆",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "0300148062fa2992ea",
+    "source": "https://f-droid.org/packages/com.inspiredandroid.braincup/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/rh-id/a-flash-deck": {
+    "sub": "词典与记忆",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "6a50dfd1929d93111d",
+    "source": "https://f-droid.org/packages/m.co.rh.id.a_flash_deck/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/mumu-lhl/Ciyue": {
+    "sub": "词典与记忆",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "90af2abd0c908b62a4",
+    "source": "https://f-droid.org/packages/org.eu.mumulhl.ciyue/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/PROTO-fish/slashfacts": {
+    "sub": "词典与记忆",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "579cce2e0c8af7e289",
+    "source": "https://f-droid.org/packages/fish.proto.slashfacts/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Crissium/SilverDict-mobile": {
+    "sub": "词典与记忆",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "83919bf2fec5b649e8",
+    "source": "https://f-droid.org/packages/com.gmail.blandilyte.silverdict/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/newerZGQ/day_exam": {
+    "sub": "词典与记忆",
+    "guest": false,
+    "zh": true,
+    "open": true,
+    "image": "4ca991fdbbc60e5ca3",
+    "source": "https://f-droid.org/packages/com.gorden.dayexam/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/AlienKevin/wordshk_app": {
+    "sub": "词典与记忆",
+    "guest": false,
+    "zh": true,
+    "open": true,
+    "image": "f40f30972e8e2faec7",
+    "source": "https://f-droid.org/packages/hk.words.wordshk/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/gergelyvagujhelyi/CalculatorM3": {
+    "sub": "数学与科学",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "c8ebce79c7c6a35f1f",
+    "source": "https://f-droid.org/packages/com.vagujhelyigergely.calculatorm3/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/woheller69/whoBIRD": {
+    "sub": "数学与科学",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "3adc58737dde87fbbb",
+    "source": "https://f-droid.org/packages/org.woheller69.whobird/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/mo271/guessaday": {
+    "sub": "数学与科学",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "e8de8fccbca6451fc0",
+    "source": "https://f-droid.org/packages/com.goltzkiste.guessaday/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/mkulesh/microMathematics": {
+    "sub": "数学与科学",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "ed3d3aaa9f928ba6c4",
+    "source": "https://f-droid.org/packages/com.mkulesh.micromath.plus/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/ochadenas/cpudefense": {
+    "sub": "数学与科学",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "464c784cbd9696b24b",
+    "source": "https://f-droid.org/packages/de.chadenas.cpudefense/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://pari.math.u-bordeaux.fr/git/paridroid.git/": {
+    "sub": "数学与科学",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "e355d22a3284861cf0",
+    "source": "https://f-droid.org/packages/fr.ubordeaux.math.paridroid/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/kiwix/kiwix-android": {
+    "sub": "数学与科学",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "08fe4c47688a382fef",
+    "source": "https://f-droid.org/packages/org.kiwix.kiwixmobile.standalone/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/FossifyOrg/Calculator": {
+    "sub": "数学与科学",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "cfc93a2d3cd34519cf",
+    "source": "https://f-droid.org/packages/org.fossify.math/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/nsh07/WikiReader": {
+    "sub": "数学与科学",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "27a01ffa54f8223ad6",
+    "source": "https://f-droid.org/packages/org.nsh07.wikireader/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/clementwzk/OpenCalc": {
+    "sub": "数学与科学",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "f05cf53118e225ca11",
+    "source": "https://f-droid.org/packages/com.darkempire78.opencalculator/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/forzzzzz/Calculator-You": {
+    "sub": "数学与科学",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "b78f25f4310188a650",
+    "source": "https://f-droid.org/packages/com.marktka.calculatorYou/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/rh-id/a-news-provider": {
+    "sub": "阅读与资讯",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "0b07ee68f2fb273367",
+    "source": "https://f-droid.org/packages/m.co.rh.id.a_news_provider/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://gitlab.com/bisada/OCBookmarks": {
+    "sub": "阅读与资讯",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "a09e0d54e14bffb016",
+    "source": "https://f-droid.org/packages/org.schabi.nxbookmarks/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/shelf-books/android": {
+    "sub": "阅读与资讯",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "cf80ccda332416b7c4",
+    "source": "https://f-droid.org/packages/dev.tn3w.shelf/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/lneugebauer/nextcloud-cookbook": {
+    "sub": "阅读与资讯",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "b982470fe133f328f0",
+    "source": "https://f-droid.org/packages/de.lukasneugebauer.nextcloudcookbook/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/casimir/frigoligo": {
+    "sub": "阅读与资讯",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "69bb1c0630f1bef09a",
+    "source": "https://f-droid.org/packages/net.casimirlab.frigoligo/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/plateaukao/einkbro": {
+    "sub": "阅读与资讯",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "ad393ca1119ddde8a4",
+    "source": "https://f-droid.org/packages/info.plateaukao.einkbro/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/mohamedaminelouati/Feedora": {
+    "sub": "阅读与资讯",
+    "guest": false,
+    "zh": true,
+    "open": true,
+    "image": "af2b196b4e30df15dd",
+    "source": "https://f-droid.org/packages/com.mohamedaminelouati.feedora/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/foobnix/LibreraReader": {
+    "sub": "阅读与资讯",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "d4dea5f725ee9f7a9c",
+    "source": "https://f-droid.org/packages/com.foobnix.pro.pdf.reader/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Ashinch/ReadYou": {
+    "sub": "阅读与资讯",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "28754bc1b8a74ecb8b",
+    "source": "https://f-droid.org/packages/me.ash.reader/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/LeetaoGoooo/RSSAid": {
+    "sub": "阅读与资讯",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "3f5145b1dd3b223327",
+    "source": "https://f-droid.org/packages/com.gmail.cn.leetao94.rssaid/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/chmouel/liseur": {
+    "sub": "阅读与资讯",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "baf07c3ce9104754b7",
+    "source": "https://f-droid.org/packages/com.chmouel.liseur/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/brandonp2412/BeatBridge": {
+    "sub": "音乐播放",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "44644c7c010afa50bf",
+    "source": "https://f-droid.org/packages/com.beatbridge/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Nikita-sud/latentjam": {
+    "sub": "音乐播放",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "fab6924a1bd362a159",
+    "source": "https://f-droid.org/packages/io.github.nikitasud.latentjam.kmp/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/AirLyrics/AirLyrics": {
+    "sub": "音乐播放",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "aaf7acb236976dd28a",
+    "source": "https://f-droid.org/packages/com.andsi.airlyrics/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/mardous/BoomingMusic": {
+    "sub": "音乐播放",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "58b074c056fbc2160d",
+    "source": "https://f-droid.org/packages/com.mardous.booming/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://codeberg.org/mathisdt/sdbviewer": {
+    "sub": "音乐播放",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "79471f0a1a39478ee2",
+    "source": "https://f-droid.org/packages/org.zephyrsoft.sdbviewer/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/tjysunset/phocid": {
+    "sub": "音乐播放",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "175deab21f9de81832",
+    "source": "https://f-droid.org/packages/org.sunsetware.phocid/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/nico-alvz/kasette": {
+    "sub": "音乐播放",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "5b63c721b769b2eb59",
+    "source": "https://f-droid.org/packages/com.kasette.app/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/OxygenCobalt/Auxio": {
+    "sub": "音乐播放",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "d6ddcb59a110f1c824",
+    "source": "https://f-droid.org/packages/org.oxycblt.auxio/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/chr56/Phonograph_Plus": {
+    "sub": "音乐播放",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "47b3b39bb99d130e6a",
+    "source": "https://f-droid.org/packages/player.phonograph.plus/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://gitlab.com/souch/SMP": {
+    "sub": "音乐播放",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "7936430fb1d1e0c10c",
+    "source": "https://f-droid.org/packages/souch.smp/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/RisorseArtificiali/anti-vocale": {
+    "sub": "录音与转写",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "ad91b1b245182759d4",
+    "source": "https://f-droid.org/packages/com.antivocale.app/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/maxwhipw/marmalade-tts-android": {
+    "sub": "录音与转写",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "8d331ca9bd2fa407eb",
+    "source": "https://f-droid.org/packages/app.marmalade.tts/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/AcideFluorhydrique/voicememos": {
+    "sub": "录音与转写",
+    "guest": false,
+    "zh": true,
+    "open": true,
+    "image": "fba69618a0039ab5f5",
+    "source": "https://f-droid.org/packages/io.github.acidefluorhydrique.voicememos/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/xiaoshihou514/jiyi": {
+    "sub": "录音与转写",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "b85e2068acd8fc6abb",
+    "source": "https://f-droid.org/packages/com.github.xiaoshihou.jiyi/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/bitplane/Microphone": {
+    "sub": "录音与转写",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "a09337175a38b6b472",
+    "source": "https://f-droid.org/packages/net.bitplane.android.microphone/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/FellipitoPV/NekoVideo": {
+    "sub": "视频播放",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "13bbe00b276b0daacf",
+    "source": "https://f-droid.org/packages/com.nkls.nekovideo/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/nova-video-player/aos-AVP": {
+    "sub": "视频播放",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "81c574dca59759d139",
+    "source": "https://f-droid.org/packages/org.courville.nova/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/FossifyOrg/Gallery": {
+    "sub": "相机与相册",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "de21eee6fa5bb60f1b",
+    "source": "https://f-droid.org/packages/org.fossify.gallery/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/dozingcat/VectorCamera": {
+    "sub": "相机与相册",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "dc1fed7b581bbb4609",
+    "source": "https://f-droid.org/packages/com.dozingcatsoftware.vectorcamera/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/SecureCamera/SecureCameraAndroid": {
+    "sub": "相机与相册",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "93b7e0f0d8d2ef156f",
+    "source": "https://f-droid.org/packages/com.darkrockstudios.app.securecamera/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://codeberg.org/Starfish/Imagepipe": {
+    "sub": "相机与相册",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "24aa2eba9ae58c3fc2",
+    "source": "https://f-droid.org/packages/de.kaffeemitkoffein.imagepipe/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/iakdis/librecamera": {
+    "sub": "相机与相册",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "28a91512841d4999eb",
+    "source": "https://f-droid.org/packages/com.iakmds.librecamera/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/tenzap/exif-thumbnail-adder": {
+    "sub": "相机与相册",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "792c04df55a323eeb8",
+    "source": "https://f-droid.org/packages/com.exifthumbnailadder.app/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/FossifyOrg/Camera": {
+    "sub": "相机与相册",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "119938dd098a61e659",
+    "source": "https://f-droid.org/packages/org.fossify.camera/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Crazy-Marvin/MetadataRemover": {
+    "sub": "相机与相册",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "f601d5a314cfaa4a60",
+    "source": "https://f-droid.org/packages/rocks.poopjournal.metadataremover/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://gitlab.com/juanitobananas/scrambled-exif/tree/HEAD": {
+    "sub": "相机与相册",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "c1890aacceb64d1f87",
+    "source": "https://f-droid.org/packages/com.jarsilio.android.scrambledeggsif/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://codeberg.org/thetwom/metronome": {
+    "sub": "音乐创作",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "cc611a7f4392cd013c",
+    "source": "https://f-droid.org/packages/de.moekadu.metronomenext/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/egdels/bluesharpbendingapp": {
+    "sub": "音乐创作",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "4d0d3ffa78121c0c13",
+    "source": "https://f-droid.org/packages/de.schliweb.bluesharpbendingapp/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Kr0oked/Tuner": {
+    "sub": "音乐创作",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "ce6a94b5a5d294a4f8",
+    "source": "https://f-droid.org/packages/com.bobek.tuner/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/FossifyOrg/Paint": {
+    "sub": "插画与绘图",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "889b2a8cbab8594def",
+    "source": "https://f-droid.org/packages/org.fossify.paint/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/handewo/neon": {
+    "sub": "插画与绘图",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "5ca3f6f8383a605501",
+    "source": "https://f-droid.org/packages/com.github.handewo.neon/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/markusfisch/ShaderEditor": {
+    "sub": "代码与调试",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "e0f1b03bbdfa53e16c",
+    "source": "https://f-droid.org/packages/de.markusfisch.android.shadereditor/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/HarlonWang/TrendingAI": {
+    "sub": "代码与调试",
+    "guest": false,
+    "zh": true,
+    "open": true,
+    "image": "93fc2368e0cf976ebf",
+    "source": "https://f-droid.org/packages/whl.trending.ai/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/massivemadness/Squircle-CE": {
+    "sub": "代码与调试",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "7167d5e9bbeff83292",
+    "source": "https://f-droid.org/packages/com.blacksquircle.ui/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/F0x1d/LogFox": {
+    "sub": "代码与调试",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "ef47a6e1d01be29a0a",
+    "source": "https://f-droid.org/packages/com.f0x1d.logfox/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/hushenghao/AndroidEasterEggs": {
+    "sub": "设备管理",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "ce7d65d3224a001a08",
+    "source": "https://f-droid.org/packages/com.dede.android_eggs/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/d4rken-org/capod": {
+    "sub": "设备管理",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "524ab03936b23d3a44",
+    "source": "https://f-droid.org/packages/eu.darken.capod/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/soraiyu/KyuubiMask": {
+    "sub": "设备管理",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "7f5c870f8d9cc60e5a",
+    "source": "https://f-droid.org/packages/com.rtneg.kyuubimask/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Crazy-Marvin/Flashy": {
+    "sub": "设备管理",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "bacedc1260615ae6be",
+    "source": "https://f-droid.org/packages/rocks.poopjournal.flashy/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/riko2chen/WakeUpScreen": {
+    "sub": "设备管理",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "3140e96115da12720c",
+    "source": "https://f-droid.org/packages/com.symeonchen.wakeupscreen/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/ZorinOS/zorin-connect-android": {
+    "sub": "设备管理",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "5f3fdd0776fbac83be",
+    "source": "https://f-droid.org/packages/com.zorinos.zorin_connect/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://git.server47.de/jens/Automation": {
+    "sub": "设备管理",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "417ecc5d28dc7f9dbe",
+    "source": "https://f-droid.org/packages/com.jens.automation2/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/open-mpi/hwloc": {
+    "sub": "设备管理",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "7a92dcab134778b4f3",
+    "source": "https://f-droid.org/packages/com.hwloc.lstopo/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://gitlab.com/juanitobananas/auto-auto-rotate": {
+    "sub": "设备管理",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "df1e2ef1053b56bb0e",
+    "source": "https://f-droid.org/packages/com.jarsilio.android.autoautorotate/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://gitlab.com/juanitobananas/wave-up/tree/HEAD": {
+    "sub": "设备管理",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "4214fbe5082574d979",
+    "source": "https://f-droid.org/packages/com.jarsilio.android.waveup/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/kamgurgul/cpu-info": {
+    "sub": "设备管理",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "0499ab61c81930fb21",
+    "source": "https://f-droid.org/packages/com.kgurgul.cpuinfo/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/d4rken-org/permission-pilot": {
+    "sub": "设备管理",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "308e45dabe858c21cd",
+    "source": "https://f-droid.org/packages/eu.darken.myperm/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/abdalmoniem/Caffeinate": {
+    "sub": "设备管理",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "70a1a70cfe1e3846c1",
+    "source": "https://f-droid.org/packages/com.hifnawy.caffeinate/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/FossifyOrg/File-Manager": {
+    "sub": "文件与同步",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "11682c69b251bbeff8",
+    "source": "https://f-droid.org/packages/org.fossify.filemanager/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/howeyc/crocgui": {
+    "sub": "文件与同步",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "d4514e35535c92f594",
+    "source": "https://f-droid.org/packages/com.github.howeyc.crocgui/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/phpbg/easysync": {
+    "sub": "文件与同步",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "38fde3031f4f3b9181",
+    "source": "https://f-droid.org/packages/com.phpbg.easysync/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/leon-cleaning-services/leon": {
+    "sub": "浏览与隐私",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "336387cdba3191e80c",
+    "source": "https://f-droid.org/packages/com.svenjacobs.app.leon/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/duckduckgo/Android": {
+    "sub": "浏览与隐私",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "79d818be9e42a70a3a",
+    "source": "https://f-droid.org/packages/com.duckduckgo.mobile.android/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Slion/Fulguris": {
+    "sub": "浏览与隐私",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "1035e53dcc6bf08c05",
+    "source": "https://f-droid.org/packages/net.slions.fulguris.full.fdroid/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/lz233/Tarnhelm": {
+    "sub": "浏览与隐私",
+    "guest": false,
+    "zh": true,
+    "open": true,
+    "image": "170ddcef6e54929ac3",
+    "source": "https://f-droid.org/packages/cn.ac.lz233.tarnhelm/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://gitweb.stoutner.com/?p=PrivacyBrowserAndroid.git;a=summary": {
+    "sub": "浏览与隐私",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "9fa0c53c5d2f88fa24",
+    "source": "https://f-droid.org/packages/com.stoutner.privacybrowser.standard/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/lihongxi-g/osmium-authenticator": {
+    "sub": "账号与安全",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "e976cd3540ddf122af",
+    "source": "https://f-droid.org/packages/com.safekey.authenticator/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/helloworld1/FreeOTPPlus": {
+    "sub": "账号与安全",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "bdd897d25616aa050a",
+    "source": "https://f-droid.org/packages/org.liberty.android.freeotpplus/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/freeotp/freeotp-android": {
+    "sub": "账号与安全",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "6d014d223fb3920a40",
+    "source": "https://f-droid.org/packages/org.fedorahosted.freeotp/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/brandonp2412/BlockDrop": {
+    "sub": "休闲益智",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "928ed79df621c0b241",
+    "source": "https://f-droid.org/packages/com.blockdrop.game/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/AcideFluorhydrique/carrot": {
+    "sub": "休闲益智",
+    "guest": false,
+    "zh": true,
+    "open": true,
+    "image": "c1e8d4644dc3e439f8",
+    "source": "https://f-droid.org/packages/io.github.acidefluorhydrique.carrot/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://gitlab.com/lecarore/breakout71": {
+    "sub": "休闲益智",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "de3b46f92fc835739d",
+    "source": "https://f-droid.org/packages/me.lecaro.breakout/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/agateau/pixelwheels": {
+    "sub": "休闲益智",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "1e4bf4e1f80fa8b201",
+    "source": "https://f-droid.org/packages/com.agateau.tinywheels.android/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/lexica/lexica": {
+    "sub": "休闲益智",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "2fa36537d5b507f65b",
+    "source": "https://f-droid.org/packages/com.serwylo.lexica/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/andstatus/game2048": {
+    "sub": "休闲益智",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "de497d4a813b73fc8c",
+    "source": "https://f-droid.org/packages/org.andstatus.game2048/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://codeberg.org/scovillo/bubble-penetration": {
+    "sub": "休闲益智",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "e0467a003b0bdf3a47",
+    "source": "https://f-droid.org/packages/org.codeberg.scovillo.bubble/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Galaxy-rio/SudokuYou": {
+    "sub": "休闲益智",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "df7e2e0ca94d40cb60",
+    "source": "https://f-droid.org/packages/com.galaxyrio.sudokusolver/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/gvtulder/tessel": {
+    "sub": "休闲益智",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "b9d15f618b1ce0ea39",
+    "source": "https://f-droid.org/packages/net.vantulder.tessel/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/meikpiep/gauguin": {
+    "sub": "休闲益智",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "b11bce8dc7d6ab4cfd",
+    "source": "https://f-droid.org/packages/org.piepmeyer.gauguin/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/stastnypremysl/Mines3D": {
+    "sub": "休闲益智",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "7bb5743ca0c2fb5f66",
+    "source": "https://f-droid.org/packages/cos.premy.mines/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Itsfrz/TicTacToe": {
+    "sub": "休闲益智",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "a3d8f008f16b7506eb",
+    "source": "https://f-droid.org/packages/com.itsfrz.tictactoe/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://codeberg.org/lanticy/guandan": {
+    "sub": "棋牌策略",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "84939f608c84668a33",
+    "source": "https://f-droid.org/packages/page.codeberg.lanticy.guandan/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/kalarina-bit/Matewave": {
+    "sub": "棋牌策略",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "ba7b2c5eb9dedca0da",
+    "source": "https://f-droid.org/packages/cc.skysparkle.matewave/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/samthegliderpilot/GoDroid": {
+    "sub": "棋牌策略",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "046bcdbeb06ce98240",
+    "source": "https://f-droid.org/packages/com.samthegliderpilot.godroid/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/shlusiak/Freebloks-Android": {
+    "sub": "棋牌策略",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "5efeac34f908edd193",
+    "source": "https://f-droid.org/packages/de.saschahlusiak.freebloks/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/WingSword/YiGameCopilotX": {
+    "sub": "棋牌策略",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "75d4db1a8f30614547",
+    "source": "https://f-droid.org/packages/org.walks.gamecopilot/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/cocodedk/chess-puzzles": {
+    "sub": "棋牌策略",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "e496f35f9394723951",
+    "source": "https://f-droid.org/packages/dk.cocode.chess/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/playhex/playhex": {
+    "sub": "棋牌策略",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "506edb8ece3b541f6f",
+    "source": "https://f-droid.org/packages/org.playhex.twa/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/calcitem/Sanmill": {
+    "sub": "棋牌策略",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "db49d268712e0e9ac5",
+    "source": "https://f-droid.org/packages/com.calcitem.sanmill/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/Crazy-Marvin/Halma": {
+    "sub": "棋牌策略",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "c7f7996e33d44b47c6",
+    "source": "https://f-droid.org/packages/app.halma/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://gitlab.com/x653/bullseye": {
+    "sub": "游戏辅助",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "b74c1a695f01987848",
+    "source": "https://f-droid.org/packages/x653.bullseye/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://gitlab.com/onestepb/dart-checker": {
+    "sub": "游戏辅助",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "897e2a25a0e6e2c9d7",
+    "source": "https://f-droid.org/packages/com.DartChecker/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/AEFeinstein/mtg-familiar": {
+    "sub": "游戏辅助",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "6b32e3b78c4c7439c5",
+    "source": "https://f-droid.org/packages/com.gelakinetic.mtgfam/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://github.com/mueller-ma/TabletopTools": {
+    "sub": "游戏辅助",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "2c0c5392ec1fdace40",
+    "source": "https://f-droid.org/packages/com.github.muellerma.tabletoptools/",
+    "caption": "Android 界面 · F-Droid"
+  },
+  "https://qgis.org/": {
+    "sub": "工程制图",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "50d57d2595a5d0591d",
+    "source": "https://flathub.org/apps/org.qgis.qgis",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.gnucash.org/": {
+    "sub": "生活与记账",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "a7a820eaf202d02f71",
+    "source": "https://flathub.org/apps/org.gnucash.GnuCash",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://kmymoney.org/": {
+    "sub": "生活与记账",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "cc837da9d9574aae11",
+    "source": "https://flathub.org/apps/org.kde.kmymoney",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://mixxx.org/": {
+    "sub": "音乐创作",
+    "guest": true,
+    "zh": false,
+    "open": true,
+    "image": "baaad7b6f1468bf91e",
+    "source": "https://flathub.org/apps/org.mixxx.Mixxx",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://jitsi.org/": {
+    "sub": "邮件与通讯",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "b837024a97aafb4cdd",
+    "source": "https://flathub.org/apps/org.jitsi.jitsi-meet",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.retroarch.com/": {
+    "sub": "游戏辅助",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "c18fa7a0a130e2e08e",
+    "source": "https://flathub.org/apps/org.libretro.RetroArch",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.openttd.org/": {
+    "sub": "棋牌策略",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "7d217e58771fab3171",
+    "source": "https://flathub.org/apps/org.openttd.OpenTTD",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://supertuxkart.net/": {
+    "sub": "休闲益智",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "70af0d969d0a243d3e",
+    "source": "https://flathub.org/apps/net.supertuxkart.SuperTuxKart",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.wesnoth.org/": {
+    "sub": "棋牌策略",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "aa0a6076620010bc04",
+    "source": "https://flathub.org/apps/org.wesnoth.Wesnoth",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.supertux.org/": {
+    "sub": "休闲益智",
+    "guest": true,
+    "zh": true,
+    "open": true,
+    "image": "abd8ed77db46709979",
+    "source": "https://flathub.org/apps/org.supertuxproject.SuperTux",
+    "caption": "Linux 桌面界面 · Flathub"
+  },
+  "https://www.scummvm.org/": {
+    "sub": "游戏辅助",
+    "guest": false,
+    "zh": false,
+    "open": true,
+    "image": "cc709bf6744b6bab89",
+    "source": "https://flathub.org/apps/org.scummvm.ScummVM",
+    "caption": "Linux 桌面界面 · Flathub"
+  }
+}

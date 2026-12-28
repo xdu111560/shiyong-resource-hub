@@ -17,11 +17,46 @@
   const PAGE_SIZE = 12;
   let categories = [];
 
+  const traits = {free:'基础免费',open:'开源',guest:'免注册',zh:'支持中文'};
+  let facets=[];
+  const filters=el('div',{class:'catalog-extra'});
+  const topics=el('div',{class:'catalog-row','aria-label':'二级分类',role:'group'});
+  const options=el('div',{class:'catalog-row','aria-label':'资源特性',role:'group'});
+  filters.append(topics,options);
+  note.before(filters);
+
+  function renderFacets(state){
+    const selected = (state.traits || '').split(',').filter(Boolean);
+    const values = facets.filter(f=>f.category===state.category);
+    topics.hidden=!values.length;
+    topics.replaceChildren(el('span',{text:'细分用途'}));
+    options.replaceChildren(el('span',{text:'资源特性'}));
+    function option(parent,label,pressed,change){
+      const btn=el('button',{type:'button',text:label,'aria-pressed':String(pressed)});
+      btn.addEventListener('click',()=>{
+        navigate({...state,q:qInput.value.trim(),...change,page:1},false,{stay:true});
+        const next=Array.from(parent.querySelectorAll('button')).find(b=>b.textContent===label);
+        if(next)next.focus({preventScroll:true});
+      });
+      parent.append(btn);
+    }
+    for(const f of values){
+      option(topics,f.name,state.sub===f.name,{sub:state.sub===f.name?'':f.name});
+    }
+    for(const [id,label] of Object.entries(traits)){
+      const on=selected.includes(id);
+      option(options,label,on,{traits:(on?selected.filter(x=>x!==id):selected.concat(id)).join(',')});
+    }
+    options.append(el('small',{text:'可多选 · 基础免费包含免费版'}));
+  }
+
   function readState() {
     const params = new URLSearchParams(window.location.search);
     const platform = params.get('platform') || '';
     return {
       q: (params.get('q') || '').slice(0, 80),
+      traits: (params.get('traits') || '').split(',').filter(x=>Object.hasOwn(traits,x)).join(','),
+      sub: (params.get('sub') || '').slice(0,40),
       category: params.get('category') || '',
       sort: ['random', 'updated', 'created', 'name'].includes(params.get('sort')) ? params.get('sort') : 'random',
       page: Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1),
@@ -32,6 +67,8 @@
   function buildQuery(state) {
     const params = new URLSearchParams();
     params.set('type', type);
+    if (state.traits) params.set('traits',state.traits);
+    if (state.sub && state.category) params.set('sub',state.sub);
     if (state.q) params.set('q', state.q);
     if (state.category) params.set('category', state.category);
     if (state.sort !== 'random') params.set('sort', state.sort);
@@ -64,12 +101,13 @@
         navigate(
           {
             q: qInput.value.trim().slice(0, 80),
+            traits:cur.traits,
             category: item.slug,
             sort: sortSelect.value,
             platform: platformSelect ? platformSelect.value : cur.platform,
             page: 1,
           },
-          false
+          false, {stay:true}
         );
       });
       quickbar.appendChild(btn);
@@ -82,6 +120,7 @@
     sortSelect.value = state.sort;
     if (platformSelect) platformSelect.value = state.platform;
     renderQuickbar(state.category);
+    renderFacets(state);
   }
 
   function scrollToResults() {
@@ -97,7 +136,7 @@
       if (replace) window.history.replaceState(null, '', url);
       else window.history.pushState(null, '', url);
     }
-    render(state, { scroll: true, focus: opts.focus });
+    render(state, { scroll: !opts.stay, focus: opts.focus });
   }
 
   // B3-R3：翻页后焦点落在结果区标题，键盘用户不会掉回 body。
@@ -130,6 +169,8 @@
       const labels = { updated: '最近更新', created: '最近收录', name: '按名称' };
       chips.push({ key: 'sort', label: `排序：${labels[state.sort] || state.sort}` });
     }
+    if(state.sub && state.category) chips.push({key:'sub',label:state.sub});
+    if(state.traits) chips.push({key:'traits',label:state.traits.split(',').map(k=>traits[k]).join(' · ')});
     if (!chips.length) return;
     note.appendChild(el('span', { text: '当前条件：' }));
     for (const chip of chips) {
@@ -137,6 +178,7 @@
       const remove = el('button', { type: 'button', text: '移除', 'aria-label': `移除${chip.label}` });
       remove.addEventListener('click', () => {
         const next = Object.assign({}, state, { page: 1 });
+        if(chip.key==='category') next.sub='';
         next[chip.key] = chip.key === 'sort' ? 'random' : '';
         navigate(next, false);
       });
@@ -240,7 +282,7 @@
       const data = await api(endpoint, renderAbort ? { signal: renderAbort.signal } : undefined);
       if (seq !== renderSeq) return;
       if (stopLoading) stopLoading();
-      const hasFilters = Boolean(state.q || state.category || state.platform || state.sort !== 'random');
+      const hasFilters = Boolean(state.sub || state.traits || state.q || state.category || state.platform || state.sort !== 'random');
       status.textContent = data.total === 0 ? '共 0 条' : `共 ${data.total} 条 · 第 ${data.page} / ${data.totalPages} 页`;
       if (!data.items.length) {
         renderEmpty(state, hasFilters);
@@ -285,7 +327,8 @@
   async function init() {
     syncSearchFloat();
     try {
-      const data = await api('/api/categories');
+      const [data,groups] = await Promise.all([api('/api/categories'),api('/api/catalog/facets?type='+type).catch(()=>({items:[]}))]);
+      facets=groups.items;
       categories = data.items || [];
       for (const category of categories) {
         categorySelect.appendChild(el('option', { value: category.slug, text: category.name }));
@@ -308,13 +351,15 @@
         /* fall through to normal render */
       }
     }
-    render(state, { scroll: Boolean(state.q || state.category || state.platform || state.page > 1) });
+    render(state, { scroll: state.page > 1 });
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       navigate(
         {
           q: qInput.value.trim().slice(0, 80),
+          traits: readState().traits,
+          sub: readState().category===categorySelect.value ? readState().sub : '',
           category: categorySelect.value,
           sort: sortSelect.value,
           platform: platformSelect ? platformSelect.value : '',
@@ -329,12 +374,14 @@
         navigate(
           {
             q: qInput.value.trim().slice(0, 80),
-            category: categorySelect.value,
+            traits: readState().traits,
+          sub: readState().category===categorySelect.value ? readState().sub : '',
+          category: categorySelect.value,
             sort: sortSelect.value,
             platform: platformSelect ? platformSelect.value : '',
             page: 1,
           },
-          false
+          false, {stay:true}
         );
       });
     }

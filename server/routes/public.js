@@ -58,6 +58,22 @@ router.get('/resources', (req, res) => {
   res.json(result);
 });
 
+const catalog=require('../catalog');
+router.get('/catalog/facets', (req,res)=>{
+  const type=req.query.type;
+  if (!['website','software'].includes(type)) return res.status(400).json({error:{message:'请选择资源类型'}});
+  res.json({items:catalog.facets(q,type)});
+});
+router.get('/resources/:id/similar', (req,res)=>{
+  const r=getPublicResource(req.params.id);
+  const base=q.get('SELECT r.*,c.slug category_slug FROM resources r LEFT JOIN categories c ON r.category_id=c.id WHERE r.id=?',r.id);
+  const items=catalog.related(q,base).map(({id,reason})=>{
+    const {description,...resource}=getPublicResource(id);
+    return {...resource,reason};
+  });
+  res.json({items});
+});
+
 router.get('/resources/:id', (req, res) => {
   res.json({ resource: getPublicResource(req.params.id) });
 });

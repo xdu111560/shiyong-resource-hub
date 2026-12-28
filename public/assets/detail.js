@@ -319,6 +319,11 @@
       });
       facts.appendChild(sourceLine);
     }
+    if (resource.catalog) {
+      const f=resource.catalog;
+      const names=[f.sub,f.open&&'开源',f.guest&&'免注册',f.zh&&'支持中文'].filter(Boolean);
+      facts.appendChild(el('div',{class:'catalog-facts'},names.map(text=>el('span',{text}))));
+    }
     if (facts.childElementCount) main.appendChild(facts);
 
     const bodyText = resource.description && resource.description.trim() ? resource.description.trim() : '';
@@ -327,6 +332,20 @@
       el('p', { class: 'detail-body-text', text: bodyText || '详细介绍正在补充，可先查看用途与来源' }),
     ]);
     main.appendChild(bodyEl);
+    const factsExtra=resource.catalog;
+    if (factsExtra?.image) {
+      const label = resource.name + ' 使用截图';
+      const imagePath='/assets/previews/'+factsExtra.image+'.webp';
+      const preview=el('a',{class:'catalog-shot',href:imagePath,target:'_blank',rel:'noopener noreferrer','aria-label':label+'，新标签页查看大图'},[
+        el('img',{src:imagePath,alt:label,loading:'lazy',decoding:'async'}),
+        el('span',{text:'查看大图 ↗'})
+      ]);
+      main.appendChild(el('section',{id:'sec-screen',class:'catalog-preview'},[
+        el('h2',{class:'detail-subhead',text:'使用截图'}),preview,
+        el('a',{href:factsExtra.source,target:'_blank',rel:'noopener noreferrer',text:factsExtra.caption+' ↗'})
+      ]));
+    }
+
 
     const grid = el('div', { class: 'detail-grid' }, [main, sideCard(resource)]);
     root.appendChild(grid);
@@ -334,6 +353,7 @@
     // R11: Section navigation only when content is substantial, never empty tabs.
     const tocItems = [];
     if (facts.childElementCount) tocItems.push({ href: '#sec-facts', label: '费用与核验' });
+    if (factsExtra?.image) tocItems.push({href:'#sec-screen',label:'使用截图'});
     if (bodyText.length >= 60) tocItems.push({ href: '#sec-body', label: '详细介绍' });
     if (comments && !comments.hidden) tocItems.push({ href: '#comments', label: '用户留言' });
     let tocNav = null;
@@ -352,13 +372,10 @@
       const seen=JSON.parse(sessionStorage.getItem('sy:recent')||'[]');
       sessionStorage.setItem('sy:recent',JSON.stringify([{id:resource.id,name:resource.name},...seen.filter(x=>x.id!==resource.id)].slice(0,12)));
     } catch {}
-    if (resource.category?.slug || resource.category?.id) {
-      const params=new URLSearchParams({category:resource.category.slug||resource.category.id,pageSize:50});
-      api('/api/resources?'+params).then(({items})=>{
-        const score = x => x.tags.filter(t=>resource.tags.includes(t)).length;
-        const matches=items.filter(x=>x.id!==resource.id).sort((a,b)=>score(b)-score(a)).slice(0,3);
+    {
+      api('/api/resources/'+resource.id+'/similar').then(({items:matches})=>{
         if (!matches.length || !grid.isConnected) return;
-        const related=el('section',{class:'related-tools',id:'sec-related'},[el('h2',{text:'同类工具'}),el('div',{class:'grid-res'},matches.map(window.SY.resourceCard))]);
+        const related=el('section',{class:'related-tools',id:'sec-related'},[el('h2',{text:'同类工具'}),el('div',{class:'grid-res'},matches.map(item=>el('div',{class:'catalog-match'},[el('small',{text:'同样适合 · '+item.reason}),window.SY.resourceCard(item)])))]);
         grid.after(related);
         if (window.SYEffect) window.SYEffect.refresh(related);
         if (tocNav && tocNav.isConnected && !tocNav.querySelector('a[href="#sec-related"]')) {
